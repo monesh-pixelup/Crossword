@@ -80,6 +80,9 @@ async function buildMask(src: string): Promise<Mask> {
   return { w, h, bits };
 }
 
+/** Screens that show the concierge as a still image: phone widths, and touch screens without a mouse. */
+const STILL_ON = "(max-width: 759px), (hover: none) and (pointer: coarse)";
+
 const smoothstep = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -113,19 +116,33 @@ export function GlitchFigure({ src, alt, className, style, frame, settings }: Gl
   const plain = useRef<HTMLImageElement>(null);
   const [built, setBuilt] = useState(false);
 
+  // Phones and tablets keep the plain image: they have no cursor to glitch it, and three.js plus its render loop are
+  // the heaviest work on the home page's main thread there. Elsewhere the mosaic loads once the page has finished
+  // loading and the browser is idle, so it never competes with the first paint.
   useEffect(() => {
     let m: HoloMosaic | null = null;
     let alive = true;
-    import("./holo-mosaic").then(({ HoloMosaic }) => {
-      if (!alive || !host.current) return;
-      if (plain.current) plain.current.style.display = "none";
-      m = new HoloMosaic(host.current, src, { alt, cursor });
-      m.setLook(LOOK);
-      mosaic.current = m;
-      setBuilt(true);
-    });
+    if (window.matchMedia(STILL_ON).matches) return;
+    const build = () =>
+      import("./holo-mosaic").then(({ HoloMosaic }) => {
+        if (!alive || !host.current) return;
+        if (plain.current) plain.current.style.display = "none";
+        m = new HoloMosaic(host.current, src, { alt, cursor });
+        m.setLook(LOOK);
+        mosaic.current = m;
+        setBuilt(true);
+      });
+    let idle = 0;
+    const whenIdle = () => {
+      idle = window.requestIdleCallback ? window.requestIdleCallback(build, { timeout: 2000 }) : window.setTimeout(build, 200);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
     return () => {
       alive = false;
+      window.removeEventListener("load", whenIdle);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      window.clearTimeout(idle);
       m?.dispose();
       mosaic.current = null;
     };
