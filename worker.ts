@@ -24,7 +24,7 @@ type Env = Record<string, unknown>;
 /** The hosts search engines may index. Anything else (staging.crossword.ai, workers.dev previews) is sent noindex. */
 const INDEXED_HOSTS = new Set(["crossword.ai", "www.crossword.ai"]);
 
-export default {
+const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const response = await handle(request, env, ctx);
     if (INDEXED_HOSTS.has(new URL(request.url).hostname)) return response;
@@ -33,6 +33,8 @@ export default {
     return marked;
   },
 };
+
+export default worker;
 
 /** OpenNext, with the edge image cache in front of /_next/image. */
 async function handle(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
