@@ -21,25 +21,37 @@ const IMAGE_CACHE_CONTROL = "public, max-age=86400, stale-while-revalidate=25920
 
 type Env = Record<string, unknown>;
 
+/** The hosts search engines may index. Anything else (staging.crossword.ai, workers.dev previews) is sent noindex. */
+const INDEXED_HOSTS = new Set(["crossword.ai", "www.crossword.ai"]);
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    const url = new URL(request.url);
-    if (request.method !== "GET" || url.pathname !== "/_next/image") return openNext.fetch(request, env, ctx);
-
-    // The optimizer picks AVIF, WebP or the source format from Accept, so the cache key carries that choice.
-    const accept = request.headers.get("Accept") ?? "";
-    const format = accept.includes("image/avif") ? "avif" : accept.includes("image/webp") ? "webp" : "source";
-    const key = new Request(`${url.origin}/_next/image${url.search}${url.search ? "&" : "?"}__format=${format}`);
-    const cache = (caches as unknown as { default: Cache }).default;
-
-    const hit = await cache.match(key);
-    if (hit) return hit;
-
-    const response: Response = await openNext.fetch(request, env, ctx);
-    if (!response.ok) return response;
-    const cacheable = new Response(response.body, response);
-    if (!cacheable.headers.has("Cache-Control")) cacheable.headers.set("Cache-Control", IMAGE_CACHE_CONTROL);
-    ctx.waitUntil(cache.put(key, cacheable.clone()));
-    return cacheable;
+    const response = await handle(request, env, ctx);
+    if (INDEXED_HOSTS.has(new URL(request.url).hostname)) return response;
+    const marked = new Response(response.body, response);
+    marked.headers.set("X-Robots-Tag", "noindex");
+    return marked;
   },
 };
+
+/** OpenNext, with the edge image cache in front of /_next/image. */
+async function handle(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.pathname !== "/_next/image") return openNext.fetch(request, env, ctx);
+
+  // The optimizer picks AVIF, WebP or the source format from Accept, so the cache key carries that choice.
+  const accept = request.headers.get("Accept") ?? "";
+  const format = accept.includes("image/avif") ? "avif" : accept.includes("image/webp") ? "webp" : "source";
+  const key = new Request(`${url.origin}/_next/image${url.search}${url.search ? "&" : "?"}__format=${format}`);
+  const cache = (caches as unknown as { default: Cache }).default;
+
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  const response: Response = await openNext.fetch(request, env, ctx);
+  if (!response.ok) return response;
+  const cacheable = new Response(response.body, response);
+  if (!cacheable.headers.has("Cache-Control")) cacheable.headers.set("Cache-Control", IMAGE_CACHE_CONTROL);
+  ctx.waitUntil(cache.put(key, cacheable.clone()));
+  return cacheable;
+}
