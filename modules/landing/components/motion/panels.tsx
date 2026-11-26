@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentType, useEffect, useRef, useState } from "react";
+import { type ComponentType, type RefObject, useEffect, useRef, useState } from "react";
 import type { InsightVisual } from "../../config/insights";
 import type { LifecycleVisual } from "../../config/lifecycle";
 import {
@@ -113,6 +113,29 @@ export const insightVisuals: Record<InsightVisual, InsightVisualEntry> = {
 };
 
 /**
+ * Whether the element has come within a screen of the viewport, and stays true after. The mock-ups mount their visual
+ * only then: each visual brings dozens of images and running animations, and drawn from the start (all of them, the
+ * whole page down) they held up the first paint on phones and kept the main thread busy. Their panels are fixed-size,
+ * so nothing moves when a visual arrives.
+ */
+function useNearScreen(ref: RefObject<HTMLElement | null>) {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setNear(true);
+      },
+      { rootMargin: "100% 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, near]);
+  return near;
+}
+
+/**
  * Replays a mock-up's visual each time it comes back into view (at least 30% on screen) after being mostly scrolled
  * away: the visuals only restart themselves once fully off screen, which a sticky or tall mock-up rarely is. Returns
  * the ref for the mock-up and a count to key its visual with.
@@ -149,6 +172,7 @@ export function LifecyclePanel({ visual, run }: { visual?: LifecycleVisual; run:
   // A feature without a visual yet shows nothing (decorative).
   const entry = visual ? lifecycleVisuals[visual] : null;
   const [ref, replay] = useReplayOnReturn();
+  const near = useNearScreen(ref);
   return (
     <div
       ref={ref}
@@ -170,12 +194,12 @@ export function LifecyclePanel({ visual, run }: { visual?: LifecycleVisual; run:
       */}
       <div aria-hidden className="absolute inset-0">
         {/* eslint-disable-next-line @next/next/no-img-element -- fixed 738 × 680 frame art */}
-        <img src={frameBackground.src} alt="" className="absolute inset-0 size-full" />
+        <img src={frameBackground.src} alt="" loading="lazy" className="absolute inset-0 size-full" />
         {/* eslint-disable-next-line @next/next/no-img-element -- fixed 738 × 680 frame art */}
-        <img src={frameTexture.src} alt="" className="absolute top-[15.98px] left-[13.16px] h-[648.036px] w-[711.68px]" />
+        <img src={frameTexture.src} alt="" loading="lazy" className="absolute top-[15.98px] left-[13.16px] h-[648.036px] w-[711.68px]" />
       </div>
       <div inert className="contents">
-        {entry && (
+        {entry && near && (
           // Keyed by the feature (not by replays): changing tabs crossfades the new mock-up over the last one, on the
           // frame, with the site's tab crossfade (SwapFade).
           <SwapFade swapKey={visual ?? ""}>
@@ -193,6 +217,7 @@ export function InsightPanel({ visual, run }: { visual: InsightVisual; run: numb
   const { label } = insightVisuals[visual];
   const [ref, replay] = useReplayOnReturn();
   const { Component } = insightVisuals[visual];
+  const near = useNearScreen(ref);
 
   return (
     <div
@@ -203,11 +228,13 @@ export function InsightPanel({ visual, run }: { visual: InsightVisual; run: numb
     >
       <div inert className="contents">
         {/* A new tab crossfades over the last; the same visual restarting (`run`) just replays in place. */}
-        <SwapFade swapKey={visual}>
-          <HomeMotion>
-            <Component key={`${visual}-${run}-${replay}`} />
-          </HomeMotion>
-        </SwapFade>
+        {near && (
+          <SwapFade swapKey={visual}>
+            <HomeMotion>
+              <Component key={`${visual}-${run}-${replay}`} />
+            </HomeMotion>
+          </SwapFade>
+        )}
       </div>
     </div>
   );
@@ -226,6 +253,7 @@ export function InsightPanel({ visual, run }: { visual: InsightVisual; run: numb
  */
 export function ShopperPanel() {
   const [ref, replay] = useReplayOnReturn();
+  const near = useNearScreen(ref);
   const label =
     "A shopper searches for Gillette, clicks Harry's sponsored comparison, and lands on a Harry's product page where Crossword compares the razor with Gillette's to win the sale";
   return (
@@ -236,9 +264,11 @@ export function ShopperPanel() {
         className="relative h-[599px] w-[1280px] shrink-0 overflow-clip select-none scale-to-container [--fit-width:1280px] max-md:hidden"
       >
         <div inert className="contents">
-          <HomeMotion>
-            <SponsoredComparisonMotion key={replay} />
-          </HomeMotion>
+          {near && (
+            <HomeMotion>
+              <SponsoredComparisonMotion key={replay} />
+            </HomeMotion>
+          )}
         </div>
       </div>
       <div
@@ -247,9 +277,11 @@ export function ShopperPanel() {
         className="relative h-[440px] w-[353px] shrink-0 overflow-clip select-none scale-to-container [--fit-width:353px] md:hidden"
       >
         <div inert className="contents">
-          <HomeMotion>
-            <SponsoredComparisonMobileMotion key={replay} />
-          </HomeMotion>
+          {near && (
+            <HomeMotion>
+              <SponsoredComparisonMobileMotion key={replay} />
+            </HomeMotion>
+          )}
         </div>
       </div>
     </div>
