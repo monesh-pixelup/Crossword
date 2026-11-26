@@ -1,0 +1,12 @@
+# Cache headers for files Workers serves straight from static assets (public/ and .next/static).
+# https://developers.cloudflare.com/workers/static-assets/headers
+# https://opennext.js.org/cloudflare/caching#static-assets-caching
+# Without this file every asset went out as "max-age=0, must-revalidate", so a repeat visit re-checked each file.
+
+# Build output: names carry a content hash, so they never change.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# public/ images keep fixed names, so a day fresh, then served stale while the browser re-checks for a month.
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=2592000

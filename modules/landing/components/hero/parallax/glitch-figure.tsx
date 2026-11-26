@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
-import { HoloMosaic } from "./holo-mosaic";
+import type { HoloMosaic } from "./holo-mosaic";
 import { GlitchCursor } from "./motion";
 
 export type GlitchSettings = {
@@ -107,12 +107,26 @@ export function GlitchFigure({ src, alt, className, style, frame, settings }: Gl
   const { auto, interval, peak, faceCalm } = s;
   const { radius, strength, rest, motion, warp } = s.cursor;
 
+  // The server draws the cutout as a plain image, so the concierge is there at first paint. The mosaic (three.js, about
+  // 120 KB compressed) loads after, off the critical path, and takes over: the plain image is hidden at once and then
+  // dropped, so the two never show together.
+  const plain = useRef<HTMLImageElement>(null);
+  const [built, setBuilt] = useState(false);
+
   useEffect(() => {
-    const m = new HoloMosaic(host.current!, src, { alt, cursor });
-    m.setLook(LOOK);
-    mosaic.current = m;
+    let m: HoloMosaic | null = null;
+    let alive = true;
+    import("./holo-mosaic").then(({ HoloMosaic }) => {
+      if (!alive || !host.current) return;
+      if (plain.current) plain.current.style.display = "none";
+      m = new HoloMosaic(host.current, src, { alt, cursor });
+      m.setLook(LOOK);
+      mosaic.current = m;
+      setBuilt(true);
+    });
     return () => {
-      m.dispose();
+      alive = false;
+      m?.dispose();
       mosaic.current = null;
     };
     // The mosaic is built once; a new source is swapped in below.
@@ -176,5 +190,10 @@ export function GlitchFigure({ src, alt, className, style, frame, settings }: Gl
     };
   }, [frame, src, cursor, strength, warp, faceCalm]);
 
-  return <div ref={host} className={className} style={style} />;
+  return (
+    <div ref={host} className={className ? `holo-mosaic ${className}` : "holo-mosaic"} style={style}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- stand-in for the mosaic's own <img>, same class and source */}
+      {!built && <img ref={plain} src={src} alt={alt} className="holo-mosaic__img" decoding="async" />}
+    </div>
+  );
 }

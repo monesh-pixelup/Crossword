@@ -2,6 +2,7 @@
 
 import { getImageProps, type StaticImageData } from "next/image";
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import overlay from "../../../assets/hero/parallax/overlay.webp";
 import { type GlitchSettings, GlitchFigure } from "./glitch-figure";
 import "./hero-parallax.css";
@@ -25,12 +26,18 @@ function SceneImage({
   style,
   sizes,
   first,
+  phoneFirst = false,
   className = "hero-scene__crop",
 }: {
   src: StaticImageData;
   style?: CSSProperties;
   sizes: string;
   first: boolean;
+  /**
+   * The phone banner drawn before the layout is measured: on a phone it is the largest paint, but it stays lazy so
+   * wider screens (where it is hidden) never fetch it. So it is also preloaded, at high priority, for phone widths only.
+   */
+  phoneFirst?: boolean;
   className?: string;
 }) {
   const { props } = getImageProps({
@@ -40,6 +47,15 @@ function SceneImage({
     loading: first ? "eager" : "lazy",
     fetchPriority: first ? "high" : "auto",
   });
+  if (phoneFirst) {
+    preload(props.src, {
+      as: "image",
+      imageSrcSet: props.srcSet,
+      imageSizes: props.sizes,
+      fetchPriority: "high",
+      media: `(max-width: ${COMPACT_BELOW - 1}px)`,
+    });
+  }
   // The layer is placed by hand (`style`), so drop the intrinsic size and the optimizer's inline style.
   const { width: _w, height: _h, style: _s, ...img } = props;
   // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- scene layer placed by hand; alt="" from getImageProps
@@ -283,7 +299,7 @@ export function HeroScene({
           already loaded when the measured layout takes over). Hidden from 760px (lazy, so never fetched there).
         */}
         {width === null && compactLayers && (
-          <SceneImage src={compactLayers[0].src} sizes={layerSizes(1, true)} first={false} className="hero-scene__pending-banner" />
+          <SceneImage src={compactLayers[0].src} sizes={layerSizes(1, true)} first={false} phoneFirst className="hero-scene__pending-banner" />
         )}
         {overlayContent?.(state)}
         <div
