@@ -98,7 +98,7 @@ export const apparel: JourneySummary[] = [
     brand: "kite-club",
     title: "Narrow the collection in two questions",
     problem: "A shopper scrolls past 18 products without opening one, unsure how the styles differ.",
-    does: "A banner in the grid offers to narrow things down in two questions, like daily court shoes or running comfort, and filters the page.",
+    does: "A note in the grid asks what the pair is for and how it should feel, then sorts the page with the three best pairs in the shopper’s size first.",
     trigger: "18 products scrolled past with no product opened.",
     goal: "The shopper opens a short list that suits them.",
     channels: ["on-page", "website-chat"],

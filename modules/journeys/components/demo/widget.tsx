@@ -67,7 +67,7 @@ function Chip({ label, device, tapping, picked, onPage }: { label: string; devic
   );
 }
 
-function Sparkle({ className }: { className?: string }) {
+export function Sparkle({ className }: { className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 16 16" className={className} fill="currentColor">
       <path d="M8 1.5c.4 2.9 1.6 4.1 4.5 4.5-2.9.4-4.1 1.6-4.5 4.5C7.6 7.6 6.4 6.4 3.5 6 6.4 5.6 7.6 4.4 8 1.5Zm4.2 7.6c.2 1.4.8 2 2.3 2.2-1.5.2-2.1.8-2.3 2.2-.2-1.4-.8-2-2.2-2.2 1.4-.2 2-.8 2.2-2.2Z" />

@@ -8,6 +8,7 @@ import { detail, stepOf } from "../../config/detail";
 import type { BrandId, JourneyDemo as Demo } from "../../lib/types";
 import "./demo.css";
 import { CheckoutPage } from "./checkout";
+import { CollectionPage } from "./collection";
 import { BrowserFrame, DESKTOP, PHONE, PhoneFrame } from "./frames";
 import { PdpPage } from "./pdp";
 import { StoresPage } from "./stores";
@@ -33,7 +34,7 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
     "--b-soft": brand.palette.soft,
   } as CSSProperties;
   const { screen: on } = view.page;
-  // Switching to WhatsApp, the checkout or the stores page (or back to the product page) is a new screen, so it comes in as one.
+  // Switching to WhatsApp, the checkout, the stores page or a collection (or to the product page) is a new screen, so it comes in as one.
   const screen = (
     <div key={on} className="motion-safe:animate-[jd-in_400ms_ease-out]">
       {on === "whatsapp" ? (
@@ -42,13 +43,16 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
         <CheckoutPage demo={demo} view={view} brand={brand} device={device} />
       ) : on === "stores" ? (
         <StoresPage demo={demo} view={view} brand={brand} device={device} />
+      ) : on === "collection" ? (
+        <CollectionPage demo={demo} view={view} brand={brand} device={device} />
       ) : (
         <PdpPage demo={demo} view={view} brand={brand} device={device} />
       )}
     </div>
   );
-  const address =
-    on === "whatsapp" ? "web.whatsapp.com" : on === "site" ? `${brand.domain}/products/${shownProduct(demo, view)}` : `${brand.domain}/${on}`;
+  const path =
+    on === "site" ? `products/${shownProduct(demo, view)}` : on === "collection" ? `collections/${demo.collection?.title.toLowerCase()}` : on;
+  const address = on === "whatsapp" ? "web.whatsapp.com" : `${brand.domain}/${path}`;
   return (
     <div className={cn("@container w-full", className)} style={{ aspectRatio: `${size.width} / ${size.height}` }}>
       <div

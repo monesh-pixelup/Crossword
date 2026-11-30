@@ -179,10 +179,10 @@ export type DemoCard =
 export type PdpState = {
   /**
    * The screen in front of the shopper: the store's site (the default), the store's checkout at its payment step (a
-   * demo with `checkout`), the store's page about its shops (a demo with `stores`), or WhatsApp, the store's chat in
-   * the app on a phone and in WhatsApp Web on a desktop.
+   * demo with `checkout`), the store's page about its shops (a demo with `stores`), a collection's page (a demo with
+   * `collection`), or WhatsApp, the store's chat in the app on a phone and in WhatsApp Web on a desktop.
    */
-  screen?: "site" | "checkout" | "stores" | "whatsapp";
+  screen?: "site" | "checkout" | "stores" | "collection" | "whatsapp";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
   product?: string;
   /** The size under the shopper's pointer. */
@@ -210,6 +210,11 @@ export type PdpState = {
   payment?: "none" | "waiting" | "failed";
   /** On the checkout, the order placed: its confirmation takes the payment step's place. */
   placed?: boolean;
+  /**
+   * On a collection's page, sorted by Crossword's answer: the page goes back to its top, with the note first in the
+   * grid and its picks after it.
+   */
+  sorted?: boolean;
 };
 
 /**
@@ -251,10 +256,10 @@ export type DemoStep = {
  * Where the on-page component sits: under the product's name, above the sizes, under the add-to-bag button, below
  * the fold, in a section of its own that the page scrolls down to, in the bag drawer, under what's in the bag, on
  * the checkout's payment step, under one of the payment options (`inline.option`) or above them, in the message the
- * checkout shows when a payment fails (`page.payment: "failed"`), or under the heading of the store's page about its
- * shops.
+ * checkout shows when a payment fails (`page.payment: "failed"`), under the heading of the store's page about its
+ * shops, or in a collection's grid, between two rows of products (first in the grid once the page is sorted).
  */
-export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores";
+export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid";
 
 /** A payment option's icon on the checkout. */
 export type PayIcon = "upi" | "card" | "bank" | "cash" | "later";
@@ -328,6 +333,25 @@ export type PdpDemo = {
    * it, then each shop, drawn.
    */
   stores?: { title: string; intro: string; list: StoreInfo[] };
+  /**
+   * A collection's page, for a demo that starts there (`page.screen: "collection"`): its heading and how many styles it
+   * holds, the filters the shopper has set and its sort order; the rows in view at the start, four products each, the
+   * page scrolled part way down (Crossword's note opens after the first row, and the phone shows each row's first
+   * two); then, once Crossword sorts the page (`page.sorted`), its picks after the note, the products that follow them
+   * and the sort order's new name. `tags` puts a word on a product's picture ("Just dropped"); a pick's tag reads
+   * "Picked for you".
+   */
+  collection?: {
+    title: string;
+    count: number;
+    filters: string[];
+    sort: string;
+    rows: string[][];
+    picks: string[];
+    rest: string[];
+    sorted: string;
+    tags?: Record<string, string>;
+  };
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */
