@@ -23,12 +23,12 @@ const bySlug = new Map(journeys.map((j) => [j.slug, j]));
 
 export const getJourney = (slug: string) => bySlug.get(slug);
 
-export const getJourneyPage = (slug: string): JourneyPage | undefined => pages[slug];
+export const getJourneyPage = (slug: string): JourneyPage | undefined => pages.get(slug);
 
 /** Slugs of the journeys that have a page. */
-export const pageSlugs = Object.keys(pages);
+export { pageSlugs } from "../config/pages/slugs";
 
-export const hasPage = (slug: string) => slug in pages;
+export const hasPage = (slug: string) => pages.has(slug);
 
 export const relatedJourneys = (page: JourneyPage) =>
   page.related.map((slug) => bySlug.get(slug)).filter((j): j is JourneySummary => Boolean(j));

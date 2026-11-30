@@ -1,0 +1,6 @@
+/**
+ * The journeys that have a page of their own, one file each in this folder (<slug>.ts). The proxy reads this list alone
+ * to give every other /journeys/<slug> a real 404, so it stays apart from the pages' content; index.ts stops the build
+ * if it doesn't name exactly the pages registered there.
+ */
+export const pageSlugs: readonly string[] = ["apparel-size-fit-advisor"];

@@ -39,7 +39,7 @@ const PAGES = [
 const journeyDir = path.join(root, "modules/journeys/config/pages");
 const JOURNEYS = fs
   .readdirSync(journeyDir)
-  .filter((f) => f.endsWith(".ts") && f !== "index.ts")
+  .filter((f) => f.endsWith(".ts") && f !== "index.ts" && f !== "slugs.ts")
   .map((f) => {
     const src = fs.readFileSync(path.join(journeyDir, f), "utf8");
     const slug = /\bslug:\s*"([^"]+)"/.exec(src)?.[1];
