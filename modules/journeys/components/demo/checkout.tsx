@@ -61,6 +61,12 @@ function orderOf(demo: PdpDemo, view: DemoView) {
   return { product, extras, total, size: `${system ? `${system} ` : "Size "}${view.page.size}` };
 }
 
+/** What the option picked takes today, when that's less than the total (a split plan's first payment). */
+const dueToday = (checkout: Checkout, view: DemoView) => checkout.options.find((o) => o.label === view.page.pay)?.due;
+
+/** The Pay button's words: the total, or what the option picked takes today. A step taps the button by these words. */
+const payLabel = (checkout: Checkout, view: DemoView, total: number, brand: Brand) => `Pay ${formatPrice(dueToday(checkout, view) ?? total, brand.currency)}`;
+
 /** The checkout's steps in the header, the ones done ticked: the bag, the delivery address, then payment. */
 function Trail({ placed }: { placed: boolean }) {
   return (
@@ -198,9 +204,13 @@ function ConfirmationLines({ lines }: { lines: string[] }) {
   );
 }
 
-/** The order summary beside the payment step: each line in the bag, the subtotal, free delivery and the total. */
-function Summary({ demo, view, brand }: Omit<Props, "checkout">) {
+/**
+ * The order summary beside the payment step: each line in the bag, the subtotal, free delivery and the total, then what
+ * is due today when the option picked takes less (a split plan).
+ */
+function Summary({ demo, checkout, view, brand }: Props) {
   const { product, extras, total, size } = orderOf(demo, view);
+  const due = dueToday(checkout, view);
   const row = "flex items-baseline justify-between";
   return (
     <aside className="flex w-[336px] shrink-0 flex-col self-start rounded-[16px] bg-white px-5 pt-4 pb-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
@@ -224,6 +234,12 @@ function Summary({ demo, view, brand }: Omit<Props, "checkout">) {
         <span className="text-[19px] font-semibold">{formatPrice(total, brand.currency)}</span>
       </p>
       {brand.currency === "INR" && <p className="text-right text-[11.5px] text-(--b-ink)/50">Incl. of all taxes</p>}
+      {due !== undefined && (
+        <p className={cn(row, "mt-3 rounded-[10px] bg-[color-mix(in_srgb,var(--b-soft)_55%,white)] px-3 py-2 motion-safe:animate-[jd-in_400ms_ease-out]")}>
+          <span className="text-[13px] font-semibold">Due today</span>
+          <span className="text-[15px] font-semibold">{formatPrice(due, brand.currency)}</span>
+        </p>
+      )}
     </aside>
   );
 }
@@ -231,7 +247,7 @@ function Summary({ demo, view, brand }: Omit<Props, "checkout">) {
 function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
   const { total } = orderOf(demo, view);
   const { placed } = view.page;
-  const label = `Pay ${formatPrice(total, brand.currency)}`;
+  const label = payLabel(checkout, view, total, brand);
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
       <header className="flex h-14 shrink-0 items-center gap-6 border-b border-black/[0.06] bg-white px-8">
@@ -275,7 +291,7 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
             </>
           )}
         </div>
-        <Summary demo={demo} view={view} brand={brand} />
+        <Summary demo={demo} checkout={checkout} view={view} brand={brand} />
       </div>
 
       <ChatPanel demo={demo} view={view} brand={brand} device="desktop" />
@@ -286,7 +302,7 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
 function CheckoutPhone({ demo, checkout, view, brand }: Props) {
   const { product, extras, total, size } = orderOf(demo, view);
   const { placed, fit } = view.page;
-  const label = `Pay ${formatPrice(total, brand.currency)}`;
+  const label = payLabel(checkout, view, total, brand);
   return (
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
       <div className="relative z-10 bg-white">

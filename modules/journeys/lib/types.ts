@@ -291,11 +291,12 @@ export type PdpDemo = {
   /**
    * The store's checkout, at its payment step, for a demo that goes there (`page.screen: "checkout"`): the delivery
    * address, already filled in; the payment options in order, each with a line under it and its icon (`off` when the
-   * order can't use it); and the order number and lines its confirmation shows once the shopper pays.
+   * order can't use it, `due` when it takes less than the total today, as a split plan's first payment does, which the
+   * Pay button then shows); and the order number and lines its confirmation shows once the shopper pays.
    */
   checkout?: {
     address: string;
-    options: { label: string; note: string; icon: PayIcon; off?: boolean }[];
+    options: { label: string; note: string; icon: PayIcon; off?: boolean; due?: number }[];
     placed: { order: string; lines: string[] };
   };
   /** The chat's first line when the on-page component opens it (what it passes along). */
