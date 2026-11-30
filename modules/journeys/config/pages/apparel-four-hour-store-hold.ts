@@ -1,0 +1,231 @@
+import type { JourneyPage } from "../../lib/types";
+
+/**
+ * Apparel OMNI-01, hold a pair at the store for four hours (the board's "In-Store Reservation & Concierge
+ * Specialist", AGENT-STORE-HOLD): a shopper who needs a pair sooner than delivery allows gets it held at a store
+ * nearby, takes the pass to WhatsApp, and extends the hold from the reminder an hour before it ends. Shown on Kite
+ * Club with the Northpaw Ridge XT; every brand, shoe, store, pass and time is made up. The board's card sends the pass
+ * on WhatsApp and its table says "Store SMS"; this page uses WhatsApp, as the try-on page (MOFU-04) does. The shopper
+ * sends the first WhatsApp message, as on the waitlist page, so no phone number is typed or shown.
+ */
+export const apparelFourHourStoreHold: JourneyPage = {
+  slug: "apparel-four-hour-store-hold",
+  seo: {
+    title: "Reserve in store for same-day pickup, with a WhatsApp pass",
+    description:
+      "When delivery is too slow, Crossword holds the pair at a nearby store for four hours, sends the pass on WhatsApp and reminds the shopper before it ends.",
+  },
+  h1: "Hold a pair at your store for same-day pickup",
+  answer:
+    "When delivery can’t arrive in time, Crossword holds the pair at a store near the shopper for four hours. The shopper gets a pass in the chat and, with one tap, on WhatsApp with directions. An hour before the hold ends, Crossword reminds them and offers two more hours.",
+  moment: {
+    trigger: "A shopper in Bengaluru picks UK 9 on the Northpaw Ridge XT, a ₹16,999 trail shoe, and asks if it can arrive by Friday.",
+    state: "Leaves on a trek early on Saturday, and delivery takes 2 to 4 days.",
+    step: 1,
+  },
+  demo: {
+    kind: "pdp",
+    product: "northpaw-ridge-xt",
+    sizes: {
+      label: "Select size (UK)",
+      options: ["6", "7", "8", "9", "10", "11", "12"],
+      soldOut: ["6"],
+    },
+    badges: ["New season"],
+    // No on-page component in this journey: the shopper asks in the chat.
+    inline: { title: "" },
+    context: "Delivery and pickup · Ridge XT",
+    placeholder: "Ask about delivery, sizes or stores",
+    note: "Free express delivery in 2 to 4 days",
+    // The hero's loop: the pass sent to WhatsApp, the reminder, the extra two hours.
+    loop: { steps: [3, 4, 5], pace: 0.9 },
+    steps: [
+      {
+        caption: "A shopper in Bengaluru opens the Northpaw Ridge XT, a ₹16,999 trail shoe, and picks UK 9.",
+        page: { size: "9", bag: "ready" },
+        time: "1:40 PM",
+        hold: 1800,
+      },
+      {
+        caption: "Before adding it to the bag, they ask the chat if the pair can arrive by Friday.",
+        shopper: "Can these reach me by Friday? I’m off on a trek on Saturday.",
+        agent: "Delivery to you takes 2 to 4 days, so Friday isn’t certain. But our **Indiranagar** store has **UK 9** on the shelf. Shall I hold it for **4 hours**?",
+        chips: ["Hold UK 9 for 4 hours", "Deliver it anyway"],
+        page: { panel: "open" },
+      },
+      {
+        caption: "They ask for the hold. The reservations specialist holds the pair and shows the pass in the chat.",
+        tap: "Hold UK 9 for 4 hours",
+        agent: "Done. **UK 9** is on hold at Kite Club Indiranagar until **5:40 PM** today. Show this pass at the counter.",
+        card: {
+          type: "pass",
+          title: "Store pass",
+          code: "KC7316",
+          lines: ["Ridge XT in Moss / Signal Orange, UK 9", "Kite Club Indiranagar, until 5:40 PM today", "Pay at the store when you collect"],
+        },
+        chips: ["Send the pass to WhatsApp", "Directions"],
+        hold: 3600,
+      },
+      {
+        caption: "They send the pass to WhatsApp. WhatsApp opens with the message written, they send it, and the pass comes back.",
+        tap: "Send the pass to WhatsApp",
+        shopper: "Send my store pass: KC7316",
+        agent: "Here’s your pass. Show it at the counter at **Kite Club Indiranagar**, 100 Feet Road, and your pair will be ready.",
+        card: {
+          type: "pass",
+          title: "Store pass",
+          code: "KC7316",
+          lines: ["Ridge XT, UK 9", "Until 5:40 PM today"],
+        },
+        link: "Directions",
+        page: { screen: "whatsapp" },
+        day: "Wednesday",
+        time: "1:42 PM",
+        hold: 3200,
+      },
+      {
+        caption: "At 4:40 PM, an hour before the hold ends, Kite Club checks in.",
+        agent: "Your hold at Indiranagar ends in 1 hour, at **5:40 PM**. Running late? I can keep your pair for 2 more hours.",
+        chips: ["Extend by 2 hours", "Cancel my hold"],
+        time: "4:40 PM",
+      },
+      {
+        caption: "They take the two hours. The store team gets the new time too.",
+        tap: "Extend by 2 hours",
+        agent: "Done. Your pair is held until **7:40 PM**. See you at Indiranagar.",
+        time: "4:41 PM",
+        hold: 3000,
+      },
+    ],
+  },
+  value: {
+    shopper: [
+      "A pair today, when delivery would come too late.",
+      "The pass and directions on WhatsApp.",
+      "Two more hours, in one tap, when they run late.",
+    ],
+    brand: [
+      "Sales that a slow delivery date would have lost.",
+      "Fewer no-shows, with a reminder an hour before each hold ends.",
+      "Pairs back on the shelf on time when nobody collects them.",
+    ],
+  },
+  steps: [
+    {
+      title: "It checks the stores",
+      body: "When delivery can’t arrive in time, Crossword checks stock in the shopper’s size at your stores nearby.",
+    },
+    {
+      title: "It holds the pair",
+      body: "The reservations specialist holds the pair for four hours and shows the pass in the chat. The store team gets the hold and sets the pair aside.",
+    },
+    {
+      title: "It sends the pass",
+      body: "One tap sends the pass to WhatsApp, with a link to directions to the store.",
+    },
+    {
+      title: "It keeps the hold on time",
+      body: "An hour before the hold ends, it reminds the shopper and offers two more hours. A pair nobody collects goes back on the shelf.",
+    },
+  ],
+  agents: {
+    cluster: "drops",
+    specialist: "Reservations specialist",
+    role: "Holds a pair at a store for the shopper, sends the pass and keeps the hold on time.",
+    partners: [
+      {
+        name: "Store concierge",
+        role: "Tells shoppers near a store what is in stock there, and offers a try-on.",
+      },
+      {
+        name: "Checkout agent",
+        role: "Takes the order for delivery when the shopper would rather wait.",
+      },
+    ],
+  },
+  voices: {
+    ask: "Can I pick these up today instead?",
+    replies: [
+      {
+        brand: "kite-club",
+        text: "Yep. Our Indiranagar store has your size. I can hold it for 4 hours and send the pass to your WhatsApp.",
+      },
+      {
+        brand: "velvet-monsoon",
+        text: "Certainly. Our boutique nearby has your size, and we would be happy to set it aside for four hours. Your pass will come to you on WhatsApp.",
+      },
+      {
+        brand: "kestrel-run",
+        text: "Yes. The nearest store has your size. We’ll hold it for 4 hours and send the pass to WhatsApp. Need longer? Just ask.",
+      },
+    ],
+  },
+  setup: {
+    entry: {
+      where: "The chat on product pages, for shoppers near one of your stores",
+      when: ["Asks if a pair can arrive sooner than delivery allows", "Asks to collect a pair at a store"],
+    },
+    welcome: "Delivery to you takes 2 to 4 days, so Friday isn’t certain. But our Indiranagar store has UK 9 on the shelf. Shall I hold it for 4 hours?",
+    starters: ["Hold UK 9 for 4 hours", "Deliver it anyway"],
+    proactive: [
+      {
+        when: "The hold is placed",
+        says: "Done. UK 9 is on hold at Kite Club Indiranagar until 5:40 PM today. Show this pass at the counter.",
+      },
+      {
+        when: "An hour before the hold ends",
+        says: "Your hold at Indiranagar ends in 1 hour, at 5:40 PM. Running late? I can keep your pair for 2 more hours.",
+      },
+      {
+        when: "Nobody collects the pair",
+        says: "Your hold at Indiranagar has ended, and the pair is back on the shelf. Want me to hold it again, or deliver it instead?",
+      },
+    ],
+    goal: "The shopper collects the pair at the store the same day.",
+    handoff: "The store team gets each hold, and each new end time, as it happens. If the shopper would rather wait for delivery, the checkout agent takes the order.",
+    platforms: ["Crossword’s chat on your site", "WhatsApp, from your business number"],
+    data: [
+      "Live stock by size in each store",
+      "Your stores, with addresses, opening hours and map links",
+      "Where each store’s team should get its holds",
+      "Your WhatsApp Business number, and a reminder message WhatsApp has approved",
+    ],
+    controls: [
+      "How long a hold lasts, and how much time an extension adds",
+      "How far a store can be from the shopper",
+      "When the reminder goes out",
+      "Its tone, and the words it uses and avoids",
+    ],
+  },
+  related: ["apparel-reserve-in-store", "apparel-delivery-date-by-pin-code", "apparel-store-events-and-cafe"],
+  faq: [
+    {
+      q: "Does the shopper pay to hold a pair?",
+      a: "No. They pay at the store when they collect it.",
+    },
+    {
+      q: "Which stores can hold a pair?",
+      a: "Any store within the distance you set that has the pair in the shopper’s size. Crossword checks stock size by size before it offers a hold.",
+    },
+    {
+      q: "How does the store team know?",
+      a: "Crossword sends each hold to the store as it’s placed, with the pass number, the pair, the size and the end time, and sends the new time when a hold is extended.",
+    },
+    {
+      q: "How does the pass reach WhatsApp?",
+      a: "Tapping “Send the pass to WhatsApp” opens WhatsApp with a message written. When the shopper sends it, the pass comes back with directions, and the reminder can reach them there.",
+    },
+    {
+      q: "Can a hold be extended more than once?",
+      a: "By default, once, by two hours, from the reminder. You set how long a hold lasts and how much time an extension adds.",
+    },
+    {
+      q: "What if the shopper doesn’t come?",
+      a: "When the hold ends, the pair goes back on the shelf and the shopper hears on WhatsApp. They can hold it again or order it for delivery.",
+    },
+    {
+      q: "How much work is setup for my team?",
+      a: "With Managed Launch, Crossword’s team connects your store stock and your WhatsApp number, writes the reminder for WhatsApp to approve, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+    },
+  ],
+};

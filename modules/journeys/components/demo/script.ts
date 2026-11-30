@@ -128,13 +128,14 @@ export type Beat = { index: number; phase: Phase; ms: number };
 export type Crop = { x: number; y: number; width: number; height: number };
 
 /**
- * The part of a demo's desktop frame that shows the moment the journey starts: on a product page, the buying column
- * (the name and price, the sizes and the button).
+ * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
+ * buying column (the name and price, the sizes and the button), or the chat's messages when the chat is open.
  */
-export function momentCrop(demo: JourneyDemo): Crop {
+export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
     case "pdp":
-      return { x: 500, y: 128, width: 490, height: 348 };
+      // With the chat open, lower and a little shorter: its messages sit at its foot, just above the composer.
+      return surfaceOf(viewAt(demo, step).page) === "chat" ? { x: 500, y: 224, width: 490, height: 324 } : { x: 500, y: 128, width: 490, height: 348 };
   }
 }
 

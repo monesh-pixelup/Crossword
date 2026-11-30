@@ -102,10 +102,10 @@ export function DemoAutoplay({ demo, brandId, device, short = false, className }
 }
 
 /**
- * Part of one frame, enlarged: `crop` is the region in the frame's design pixels (cropFor gives each demo's), drawn
+ * Part of one frame, enlarged: `crop` is the region in the frame's design pixels (momentCrop gives each demo's), drawn
  * to fill the width it's given. Used for the moment a journey starts.
  */
-export function DemoCrop({ demo, brandId, device, index, crop, className }: FrameProps & { crop: Crop }) {
+export function DemoCrop({ demo, brandId, device, index, phase, crop, className }: FrameProps & { crop: Crop }) {
   const size = device === "phone" ? PHONE : DESKTOP;
   return (
     <div className={cn("@container relative w-full overflow-hidden", className)} style={{ aspectRatio: `${crop.width} / ${crop.height}` }}>
@@ -114,7 +114,7 @@ export function DemoCrop({ demo, brandId, device, index, crop, className }: Fram
         style={{ "--fit-width": `${crop.width}px`, "--fit-height": `${crop.height}px`, width: crop.width, height: crop.height } as CSSProperties}
       >
         <div className="absolute" style={{ left: -crop.x, top: -crop.y, width: size.width }}>
-          <DemoFrame demo={demo} brandId={brandId} device={device} index={index} />
+          <DemoFrame demo={demo} brandId={brandId} device={device} index={index} phase={phase} />
         </div>
       </div>
     </div>

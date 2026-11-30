@@ -5,6 +5,7 @@ import { BACKDROP_SIZES, sceneImage } from "@/modules/retain/components/motion/s
 import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, DemoCard } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
+import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { boldParts, type DemoView, isTapping, keepSizes, plain, type WaEntry } from "./script";
@@ -156,6 +157,9 @@ function cardLines(card: DemoCard): { title: string; lines: string[] } | undefin
       const [a, b] = card.products.map((id) => findProduct(id).product.name);
       return { title: `${a} or ${b}`, lines: card.rows.map((r) => `${r.label}: ${r.values[0]} / ${r.values[1]}`) };
     }
+    case "pass":
+      // The title and number are on the pass itself, at the top of the message.
+      return { title: "", lines: card.lines };
     case "product":
       return undefined;
   }
@@ -165,10 +169,11 @@ function cardLines(card: DemoCard): { title: string; lines: string[] } | undefin
 function Theirs({ entry, first, view, brand, device }: { entry: Extract<WaEntry, { from: "agent" }>; first: boolean; view: DemoView; brand: Brand; device: Device }) {
   const web = device === "desktop";
   const product = entry.card?.type === "product" ? findProduct(entry.card.product).product : undefined;
+  const pass = entry.card?.type === "pass" ? entry.card : undefined;
   const list = entry.card ? cardLines(entry.card) : undefined;
   const note = entry.card?.type === "product" ? entry.card.note : undefined;
   const buttons = [...(entry.chips ?? []).map((label) => ({ label, link: false })), ...(entry.link ? [{ label: entry.link, link: true }] : [])];
-  const fixed = Boolean(product || buttons.length);
+  const fixed = Boolean(product || pass || buttons.length);
   // The last block keeps room on its last line for the time.
   const blocks: { key: string; node: ReactNode }[] = [];
   if (entry.text) blocks.push({ key: "text", node: <Text text={entry.text} /> });
@@ -177,7 +182,7 @@ function Theirs({ entry, first, view, brand, device }: { entry: Extract<WaEntry,
       key: "list",
       node: (
         <>
-          <strong className="font-semibold">{list.title}</strong>
+          {list.title && <strong className="font-semibold">{list.title}</strong>}
           {list.lines.map((l) => (
             <span key={l} className="block">
               • {l}
@@ -204,6 +209,19 @@ function Theirs({ entry, first, view, brand, device }: { entry: Extract<WaEntry,
         {product && (
           <div className={cn("relative m-[3px] mb-0 overflow-hidden rounded-[6px] bg-(--b-soft)", web ? "h-[176px]" : "h-[142px]")}>
             <ProductArt product={product} className={cn("absolute left-1/2 -translate-x-1/2", web ? "top-[-14px] w-[320px]" : "top-[-12px] w-[262px]")} />
+          </div>
+        )}
+        {pass && (
+          // The pass as the store sends it, an image at the top of the message: the scan code and the number.
+          <div className={cn("m-[3px] mb-0 flex items-center gap-4 rounded-[6px] bg-(--b-ink) text-white", web ? "h-[118px] px-5" : "h-[104px] px-4")}>
+            <span className={cn("shrink-0 rounded-[6px] bg-white p-[6px] text-(--b-ink)", web ? "size-[84px]" : "size-[74px]")}>
+              <PassCode code={pass.code} className="size-full" />
+            </span>
+            <span className="flex min-w-0 flex-col">
+              <span className="text-[11px] leading-4 font-semibold tracking-[0.12em] text-white/65 uppercase">{pass.title}</span>
+              <span className={cn("font-semibold tracking-[0.08em]", web ? "text-[24px] leading-8" : "text-[22px] leading-7")}>{pass.code}</span>
+              <span className="text-[12px] leading-4 text-white/65">{brand.name}</span>
+            </span>
           </div>
         )}
         <div className={cn("flex flex-col gap-1 px-[9px] pt-[6px] pb-[8px]", textSize(web))}>

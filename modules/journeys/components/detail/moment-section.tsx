@@ -7,7 +7,7 @@ import { Label, SectionHead } from "./section-head";
 
 /**
  * The moment the journey starts: what sets it off and where the shopper's head is, each on a rule in the stage's
- * colour, beside a close-up of the page at that step (the demo's buying column, enlarged).
+ * colour, beside a close-up of the page at that step (the demo's buying column, or the chat when it's open, enlarged).
  */
 export function MomentSection({ summary, page, accent }: { summary: JourneySummary; page: JourneyPage; accent: string }) {
   const { moment, demo } = page;
@@ -38,7 +38,7 @@ export function MomentSection({ summary, page, accent }: { summary: JourneySumma
 
         <figure className="flex flex-col gap-3">
           <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_0.5px_var(--color-engraved),0_30px_60px_-30px_rgba(20,20,20,0.35)]">
-            <DemoCrop demo={demo} brandId={summary.brand} device="desktop" index={moment.step} crop={momentCrop(demo)} />
+            <DemoCrop demo={demo} brandId={summary.brand} device="desktop" index={moment.step} crop={momentCrop(demo, moment.step)} />
           </div>
           <figcaption className="font-sans text-[13.5px] leading-5 text-ink-muted">{demo.steps[moment.step].caption}</figcaption>
         </figure>

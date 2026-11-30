@@ -71,9 +71,10 @@ export const apparelReserveInStore: JourneyPage = {
         shopper: "I’m between 9 and 10",
         agent: "Done. **UK 9 and UK 10** are on hold at Kite Club Bandra until **6:30 PM** today.",
         card: {
-          type: "note",
-          title: "Your hold",
-          lines: ["9K Cloud in Rain Cloud, UK 9 and UK 10", "Kite Club Bandra, until 6:30 PM today", "Pass KC4821, to show at the counter", "Pay at the store for the pair you keep"],
+          type: "pass",
+          title: "Store pass",
+          code: "KC4821",
+          lines: ["9K Cloud in Rain Cloud, UK 9 and UK 10", "Kite Club Bandra, until 6:30 PM today", "Pay at the store for the pair you keep"],
         },
         chips: ["Address and hours", "Send the pass to WhatsApp"],
         hold: 4000,

@@ -70,6 +70,17 @@ function CardText({ card }: { card: DemoCard }) {
         </div>
       );
     }
+    case "pass":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">
+            {card.title}: {card.code}
+          </p>
+          {card.lines.map((l) => (
+            <p key={l}>{l}</p>
+          ))}
+        </div>
+      );
     case "note":
       return (
         <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">

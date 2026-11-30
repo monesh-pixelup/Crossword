@@ -3,6 +3,7 @@ import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, DemoCard, InlineSpot, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
+import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
 import { boldParts, type DemoView, isTapping, keepSizes } from "./script";
 
@@ -258,6 +259,34 @@ function Card({ card, brand }: { card: DemoCard; brand: Brand }) {
             </div>
           ))}
         </dl>
+      </div>
+    );
+  }
+  if (card.type === "pass") {
+    return (
+      <div className="w-[92%] self-start overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)]">
+        <div className="flex items-center gap-3 bg-(--b-ink) p-3 text-white">
+          <span className="size-[58px] shrink-0 rounded-[8px] bg-white p-[5px] text-(--b-ink)">
+            <PassCode code={card.code} className="size-full" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="text-[10.5px] leading-4 font-semibold tracking-[0.12em] text-white/65 uppercase">{card.title}</span>
+            <span className="text-[21px] leading-7 font-semibold tracking-[0.08em]">{card.code}</span>
+          </span>
+        </div>
+        {/* The tear line, notched at both ends like a ticket's. */}
+        <div aria-hidden className="relative border-t border-dashed border-black/15">
+          <span className="absolute -top-[6px] -left-[6px] size-3 rounded-full bg-(--b-paper)" />
+          <span className="absolute -top-[6px] -right-[6px] size-3 rounded-full bg-(--b-paper)" />
+        </div>
+        <ul className="flex flex-col gap-1 px-3.5 pt-2.5 pb-3">
+          {card.lines.map((l) => (
+            <li key={l} className="flex gap-2 text-[12.5px] leading-[17px] text-(--b-ink)">
+              <span className="mt-[6px] size-1 shrink-0 rounded-full bg-(--b-accent)" />
+              {l}
+            </li>
+          ))}
+        </ul>
       </div>
     );
   }

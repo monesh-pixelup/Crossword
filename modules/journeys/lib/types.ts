@@ -158,7 +158,9 @@ export type DemoCard =
   /** A short titled list (policy terms, what's included). */
   | { type: "note"; title: string; lines: string[] }
   /** Two products side by side (ids from the brand's products), a row per point of difference with each one's value. */
-  | { type: "compare"; products: [string, string]; rows: { label: string; values: [string, string] }[] };
+  | { type: "compare"; products: [string, string]; rows: { label: string; values: [string, string] }[] }
+  /** A pass to show at a store: its title, its number (drawn with a scan code beside it), then a line per detail. */
+  | { type: "pass"; title: string; code: string; lines: string[] };
 
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
