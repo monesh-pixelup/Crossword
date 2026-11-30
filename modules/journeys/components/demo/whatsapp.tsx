@@ -171,8 +171,11 @@ function cardLines(card: DemoCard, brand: Brand): { title: string; lines: string
   }
 }
 
-/** The store's message: a picture of the product (for a product card), the words, a footer, then its buttons. */
-function Theirs({ entry, first, view, brand, device }: { entry: Extract<WaEntry, { from: "agent" }>; first: boolean; view: DemoView; brand: Brand; device: Device }) {
+/**
+ * The store's message: a picture of the product (for a product card), the words, a footer, then its buttons. `tapped`
+ * when the button being tapped is one of them.
+ */
+function Theirs({ entry, first, tapped, view, brand, device }: { entry: Extract<WaEntry, { from: "agent" }>; first: boolean; tapped: boolean; view: DemoView; brand: Brand; device: Device }) {
   const web = device === "desktop";
   const product = entry.card?.type === "product" ? findProduct(entry.card.product).product : undefined;
   const pass = entry.card?.type === "pass" ? entry.card : undefined;
@@ -251,7 +254,7 @@ function Theirs({ entry, first, view, brand, device }: { entry: Extract<WaEntry,
         >
           <Glyph d={b.link ? glyphs.link : glyphs.reply} className="size-4" />
           {b.label}
-          {isTapping(view, b.label, "whatsapp") && <Pointer device={device} pressing />}
+          {tapped && isTapping(view, b.label, "whatsapp") && <Pointer device={device} pressing />}
         </span>
       ))}
     </div>
@@ -288,13 +291,16 @@ function Thread({ view, brand, device, className }: { view: DemoView; brand: Bra
   const { entries } = view.wa;
   // The latest date line reads "Today"; earlier ones keep their weekday.
   const today = entries.findLastIndex((e) => e.from === "day");
+  // A tapped button is the latest one with its words: an older message can offer the same button.
+  const label = view.tapping?.in === "whatsapp" ? view.tapping.label : undefined;
+  const tapped = label ? entries.findLastIndex((e) => e.from === "agent" && (e.chips?.includes(label) || e.link === label)) : -1;
   return (
     <div className={cn("flex flex-col justify-end overflow-hidden *:shrink-0", className)}>
       {entries.map((e, i) => {
         const first = entries[i - 1]?.from !== e.from;
         if (e.from === "day") return <Day key={e.key} label={i === today ? "Today" : e.day} web={web} />;
         if (e.from === "shopper") return <Mine key={e.key} entry={e} first={first} brand={brand} web={web} />;
-        return <Theirs key={e.key} entry={e} first={first} view={view} brand={brand} device={device} />;
+        return <Theirs key={e.key} entry={e} first={first} tapped={i === tapped} view={view} brand={brand} device={device} />;
       })}
     </div>
   );
