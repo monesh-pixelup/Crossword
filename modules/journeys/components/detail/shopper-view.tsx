@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { Rails } from "@/modules/marketing/components/rails";
-import { findProduct } from "../../config/brands";
+import { findProduct, formatPrice } from "../../config/brands";
 import { detail } from "../../config/detail";
 import type { Brand, DemoCard, JourneyDemo } from "../../lib/types";
 import { DemoStepper } from "../demo/journey-demo";
@@ -24,7 +24,7 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-function CardText({ card }: { card: DemoCard }) {
+function CardText({ card, brand }: { card: DemoCard; brand: Brand }) {
   switch (card.type) {
     case "fit":
       return (
@@ -81,6 +81,21 @@ function CardText({ card }: { card: DemoCard }) {
           ))}
         </div>
       );
+    case "look": {
+      const items = card.products.map((id) => findProduct(id).product);
+      const total = items.reduce((sum, p) => sum + p.price, 0);
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {items.map((p) => (
+            <p key={p.id}>
+              {p.name}, {formatPrice(p.price, brand.currency)}
+            </p>
+          ))}
+          <p>The whole look: {formatPrice(total, brand.currency)}</p>
+        </div>
+      );
+    }
     case "note":
       return (
         <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
@@ -135,7 +150,7 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                     </span>
                   </p>
                 )}
-                {step.card && <CardText card={step.card} />}
+                {step.card && <CardText card={step.card} brand={brand} />}
                 {choices.length > 0 && (
                   <p className="flex flex-col gap-1">
                     <Label>{labels.choices}</Label>

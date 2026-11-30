@@ -4,8 +4,8 @@ import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandMark, Wordmark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
-import { type DemoView, isTapping, shownProduct } from "./script";
-import { ChatPanel, type Device, InlineFit, inlineSpot, Pointer } from "./widget";
+import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
+import { ChatPanel, type Device, InlineFit, LookSection, Pointer } from "./widget";
 
 /**
  * The brand's product page with Crossword on it: desktop (1000 × 600, gallery beside the details) or phone
@@ -111,6 +111,45 @@ function AddToBag({ demo, view, device }: { demo: PdpDemo; view: DemoView; devic
   );
 }
 
+/** The bag in the store's header, with its count (none while it's empty). In a demo that fills the bag, each new count pops in. */
+function BagIcon({ demo, view }: { demo: PdpDemo; view: DemoView }) {
+  const { items } = view.page;
+  const fills = demo.steps.some((s) => s.page?.items !== undefined);
+  return (
+    <span className="relative">
+      <Icon d={icons.bag} />
+      {items > 0 && (
+        <span
+          key={items}
+          className={cn(
+            "absolute -top-1 -right-1.5 grid size-4 place-items-center rounded-full bg-(--b-accent) text-[9.5px] font-bold text-white",
+            fills && "motion-safe:animate-[jd-pop_450ms_ease-out]",
+          )}
+        >
+          {items}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** The closed sections a product page lists under the fold, under a styling section. */
+function MoreDetails({ device }: { device: Device }) {
+  const phone = device === "phone";
+  return (
+    <div className={cn("flex flex-col", phone ? "mt-6 px-4" : "mt-8 px-8")}>
+      {["Product details", "Delivery and returns", "Reviews"].map((t) => (
+        <p key={t} className={cn("flex items-center justify-between border-t border-black/[0.08] font-semibold", phone ? "h-12 text-[13.5px]" : "h-[52px] text-[14px]")}>
+          {t}
+          <span aria-hidden className="text-[18px] font-normal text-(--b-ink)/50">
+            +
+          </span>
+        </p>
+      ))}
+    </div>
+  );
+}
+
 /** The tags beside the price; the shopper can tap one (a final-sale label, say). */
 function Badges({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   return (
@@ -132,10 +171,12 @@ function Badges({ demo, view, device }: { demo: PdpDemo; view: DemoView; device:
 }
 
 function PdpDesktop({ demo, view, brand, product }: Props) {
+  // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put.
+  const below = inlineSpot(demo) === "below";
   return (
-    <div className="relative h-[600px] w-[1000px] bg-(--b-paper) font-dm-sans text-(--b-ink)">
-      {brand.promo && <p className="grid h-[26px] place-items-center bg-(--b-ink) text-[11.5px] tracking-[0.02em] text-white/90">{brand.promo}</p>}
-      <nav className="flex h-14 items-center justify-between border-b border-black/[0.06] bg-white px-8">
+    <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
+      {brand.promo && <p className="grid h-[26px] shrink-0 place-items-center bg-(--b-ink) text-[11.5px] tracking-[0.02em] text-white/90">{brand.promo}</p>}
+      <nav className="flex h-14 shrink-0 items-center justify-between border-b border-black/[0.06] bg-white px-8">
         <span className="flex items-center gap-2.5">
           <BrandMark brand={brand} size={26} />
           <Wordmark brand={brand} size={19} />
@@ -148,70 +189,77 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
         <span className="flex items-center gap-4 text-(--b-ink)">
           <Icon d={icons.search} />
           <Icon d={icons.heart} />
-          <span className="relative">
-            <Icon d={icons.bag} />
-            <span className="absolute -top-1 -right-1.5 grid size-4 place-items-center rounded-full bg-(--b-accent) text-[9.5px] font-bold text-white">1</span>
-          </span>
+          <BagIcon demo={demo} view={view} />
         </span>
       </nav>
 
-      <div className="flex gap-9 px-8 pt-6">
-        <div className="flex w-[452px] shrink-0 flex-col gap-3">
-          <div className="relative h-[392px] overflow-hidden rounded-[18px] bg-(--b-soft)">
-            <span className="absolute top-4 left-4 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-(--b-ink)">{demo.badges[0]}</span>
-            <ProductArt product={product} className="absolute top-[64px] left-1/2 w-[420px] -translate-x-1/2" />
-          </div>
-          <div className="grid grid-cols-4 gap-3">
-            {[0, 1, 2, 3].map((i) => (
-              <span
-                key={i}
-                className={cn(
-                  "relative h-16 overflow-hidden rounded-[12px]",
-                  i === 3 ? "bg-(--b-accent)" : "bg-(--b-soft)",
-                  i === 0 && "shadow-[0_0_0_2px_var(--b-ink)]",
-                )}
-              >
-                <ProductArt
-                  product={product}
-                  className={cn(
-                    "absolute left-1/2 -translate-x-1/2",
-                    i === 1 && "-scale-x-100",
-                    i === 2 ? "top-[-20px] w-[200px] translate-x-[-30%]" : "top-0 w-[108px]",
-                  )}
-                />
-              </span>
-            ))}
-          </div>
-        </div>
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div className={cn(below && "transition-transform duration-700 ease-in-out", below && view.page.fit !== "hidden" && "-translate-y-[500px]")}>
+          <div className="flex gap-9 px-8 pt-6">
+            <div className="flex w-[452px] shrink-0 flex-col gap-3">
+              <div className="relative h-[392px] overflow-hidden rounded-[18px] bg-(--b-soft)">
+                <span className="absolute top-4 left-4 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-(--b-ink)">{demo.badges[0]}</span>
+                <ProductArt product={product} className="absolute top-[64px] left-1/2 w-[420px] -translate-x-1/2" />
+              </div>
+              <div className="grid grid-cols-4 gap-3">
+                {[0, 1, 2, 3].map((i) => (
+                  <span
+                    key={i}
+                    className={cn(
+                      "relative h-16 overflow-hidden rounded-[12px]",
+                      i === 3 ? "bg-(--b-accent)" : "bg-(--b-soft)",
+                      i === 0 && "shadow-[0_0_0_2px_var(--b-ink)]",
+                    )}
+                  >
+                    <ProductArt
+                      product={product}
+                      className={cn(
+                        "absolute left-1/2 -translate-x-1/2",
+                        i === 1 && "-scale-x-100",
+                        i === 2 ? "top-[-20px] w-[200px] translate-x-[-30%]" : "top-0 w-[108px]",
+                      )}
+                    />
+                  </span>
+                ))}
+              </div>
+            </div>
 
-        <div className="flex w-[448px] flex-col">
-          {product.label && <p className="text-[11.5px] font-semibold tracking-[0.14em] text-(--b-ink)/55 uppercase">{product.label}</p>}
-          <p className="mt-1 text-[30px] leading-[34px] font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
-            {product.name}
-          </p>
-          {product.variant && <p className="mt-0.5 text-[14px] text-(--b-ink)/60">{product.variant}</p>}
-          <InlineFit demo={demo} view={view} device="desktop" at="name" />
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="flex items-baseline gap-2">
-              <span className="text-[22px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
-              {brand.currency === "INR" && <span className="text-[12px] text-(--b-ink)/50">Incl. of all taxes</span>}
-            </p>
-            <Badges demo={demo} view={view} device="desktop" />
+            <div className="flex w-[448px] flex-col">
+              {product.label && <p className="text-[11.5px] font-semibold tracking-[0.14em] text-(--b-ink)/55 uppercase">{product.label}</p>}
+              <p className="mt-1 text-[30px] leading-[34px] font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
+                {product.name}
+              </p>
+              {product.variant && <p className="mt-0.5 text-[14px] text-(--b-ink)/60">{product.variant}</p>}
+              <InlineFit demo={demo} view={view} device="desktop" at="name" />
+              <div className="mt-3 flex items-center justify-between gap-3">
+                <p className="flex items-baseline gap-2">
+                  <span className="text-[22px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
+                  {brand.currency === "INR" && <span className="text-[12px] text-(--b-ink)/50">Incl. of all taxes</span>}
+                </p>
+                <Badges demo={demo} view={view} device="desktop" />
+              </div>
+              <InlineFit demo={demo} view={view} device="desktop" at="sizes" />
+              <p className="mt-5 mb-2.5 flex items-center justify-between text-[13px]">
+                <span className="font-semibold">{demo.sizes.label}</span>
+                <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>
+              </p>
+              <Sizes demo={demo} view={view} device="desktop" />
+              <div className="mt-3.5">
+                <AddToBag demo={demo} view={view} device="desktop" />
+              </div>
+              <InlineFit demo={demo} view={view} device="desktop" at="bag" />
+              <p className="mt-2.5 flex items-center gap-2 text-[12.5px] text-(--b-ink)/60">
+                <Icon d={icons.truck} className="size-4" />
+                {demo.note}
+              </p>
+            </div>
           </div>
-          <InlineFit demo={demo} view={view} device="desktop" at="sizes" />
-          <p className="mt-5 mb-2.5 flex items-center justify-between text-[13px]">
-            <span className="font-semibold">{demo.sizes.label}</span>
-            <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>
-          </p>
-          <Sizes demo={demo} view={view} device="desktop" />
-          <div className="mt-3.5">
-            <AddToBag demo={demo} view={view} device="desktop" />
-          </div>
-          <InlineFit demo={demo} view={view} device="desktop" at="bag" />
-          <p className="mt-2.5 flex items-center gap-2 text-[12.5px] text-(--b-ink)/60">
-            <Icon d={icons.truck} className="size-4" />
-            {demo.note}
-          </p>
+          {below && (
+            <>
+              <LookSection demo={demo} view={view} brand={brand} device="desktop" />
+              <MoreDetails device="desktop" />
+            </>
+          )}
         </div>
       </div>
 
@@ -222,11 +270,13 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 
 // How far the phone's page scrolls: once the on-page component opens, so the sizes, the component and the button are in
 // view. A closed badge needs less: none above the sizes, and just enough under the button to show it with the shoe.
-const phoneScroll = { none: "translate-y-0", badge: "-translate-y-[64px]", open: "-translate-y-[232px]" };
+// A styling section below the fold takes the page down to it.
+const phoneScroll = { none: "translate-y-0", badge: "-translate-y-[64px]", open: "-translate-y-[232px]", below: "-translate-y-[626px]" };
 
 function PdpPhone({ demo, view, brand, product }: Props) {
   const { fit } = view.page;
-  const scroll = fit === "hidden" ? "none" : fit !== "badge" ? "open" : inlineSpot(demo) === "bag" ? "badge" : "none";
+  const spot = inlineSpot(demo);
+  const scroll = fit === "hidden" ? "none" : spot === "below" ? "below" : fit !== "badge" ? "open" : spot === "bag" ? "badge" : "none";
   return (
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
       <div className="relative z-10 bg-white">
@@ -237,10 +287,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             <BrandMark brand={brand} size={22} />
             <Wordmark brand={brand} size={16} />
           </span>
-          <span className="relative">
-            <Icon d={icons.bag} />
-            <span className="absolute -top-1 -right-1.5 grid size-4 place-items-center rounded-full bg-(--b-accent) text-[9.5px] font-bold text-white">1</span>
-          </span>
+          <BagIcon demo={demo} view={view} />
         </nav>
       </div>
 
@@ -285,6 +332,12 @@ function PdpPhone({ demo, view, brand, product }: Props) {
               {demo.note}
             </p>
           </div>
+          {spot === "below" && (
+            <>
+              <LookSection demo={demo} view={view} brand={brand} device="phone" />
+              <MoreDetails device="phone" />
+            </>
+          )}
         </div>
       </div>
 

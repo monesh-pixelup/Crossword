@@ -1,23 +1,42 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Product } from "../../lib/types";
 
 /**
- * The demo brands' products, drawn: flat shapes with soft light and a ground shadow, so every fictional store has
+ * The demo brands' products, drawn: flat shapes with soft light and a shadow, so every fictional store has
  * real-looking stock without photos that carry another brand's marks. Each drawing reads the colours it needs from
  * the product (`colors`), so one shoe drawing serves every colourway.
+ *
+ * Every drawing sits in the same 400 × 260 frame, so products of a kind line up wherever they're shown. With `fit`,
+ * the frame closes in on the drawing instead (see `boxes`), for a thumbnail or a flat lay that sizes each piece on its
+ * own: a pair of trousers fills its tile's height, a tee its width.
  *
  * Gradient and filter ids come from the product's id and colours (no hooks), so a drawing works in server and client
  * components alike; the same product twice on a page shares identical definitions, which is harmless.
  */
-export function ProductArt({ product, className }: { product: Product; className?: string }) {
+export function ProductArt({ product, className, style, fit = false }: { product: Product; className?: string; style?: CSSProperties; fit?: boolean }) {
   const id = `pa-${hash(product.id + JSON.stringify(product.colors))}`;
   const draw = drawings[product.art as keyof typeof drawings];
+  const box = (fit && boxes[product.art]) || [0, 0, 400, 260];
   return (
-    <svg viewBox="0 0 400 260" className={className} role="img" aria-label={`${product.label ? `${product.label} ` : ""}${product.name}`}>
-      {draw ? draw(product.colors, id) : <Placeholder product={product} id={id} />}
+    <svg viewBox={box.join(" ")} className={className} style={style} role="img" aria-label={`${product.label ? `${product.label} ` : ""}${product.name}`}>
+      {draw ? draw(product.colors, id, product) : <Placeholder product={product} id={id} />}
     </svg>
   );
 }
+
+/** Each drawing's own box in the frame (x, y, width, height), its shadow included, for `fit`. */
+const boxes: Partial<Record<Product["art"], [number, number, number, number]>> = {
+  "sneaker-terrace": [24, 60, 356, 176],
+  "sneaker-court": [24, 58, 356, 178],
+  "sneaker-trail": [26, 44, 352, 192],
+  "sneaker-high": [24, 4, 356, 232],
+  "sneaker-runner": [20, 46, 364, 190],
+  tee: [44, 16, 312, 236],
+  cargo: [116, 6, 168, 256],
+  trousers: [116, 6, 168, 256],
+  socks: [68, 22, 266, 200],
+  "care-kit": [96, 18, 252, 220],
+};
 
 function hash(text: string) {
   let h = 5381;
@@ -27,7 +46,21 @@ function hash(text: string) {
 
 type Colors = Record<string, string>;
 
-/** The soft ground shadow every drawing stands on. */
+/** The shadow a garment casts on the surface it's laid on: its shapes (the children), dark, blurred and dropped. */
+function Drop({ id, children, dy = 5 }: { id: string; children: ReactNode; dy?: number }) {
+  return (
+    <>
+      <filter id={`${id}-drop`} x="-20%" y="-20%" width="140%" height="150%">
+        <feGaussianBlur stdDeviation="5" />
+      </filter>
+      <g transform={`translate(0 ${dy})`} fill="#000" opacity={0.2} filter={`url(#${id}-drop)`}>
+        {children}
+      </g>
+    </>
+  );
+}
+
+/** The soft shadow under a drawing that stands upright: a shoe, a jar or a bottle. */
 function Ground({ id, cx = 202, cy = 222, rx = 168 }: { id: string; cx?: number; cy?: number; rx?: number }) {
   return (
     <>
@@ -256,7 +289,211 @@ const sneakers = {
   },
 };
 
-const drawings: Partial<Record<Product["art"], (c: Colors, id: string) => ReactNode>> = { ...sneakers };
+/**
+ * A pair of trousers laid flat, front up: a waistband, a fly, slant pockets and two legs from one crotch point.
+ * Cargos are roomier, with a drawcord waist and a bellows pocket on each thigh; trousers are straighter, with belt loops,
+ * a button and a pressed crease down each leg.
+ */
+function pants(c: Colors, id: string, cargo: boolean) {
+  const outline = cargo
+    ? "M146 14L254 14L258 34C262 50 264 62 264 72L272 244C272 247 270 249 267 249L212 249C209 249 207 247 207 244L201 118C200.6 115 199.4 115 199 118L193 244C193 247 191 249 188 249L133 249C130 249 128 247 128 244L136 72C136 62 138 50 142 34Z"
+    : "M148 14L252 14L255 32C259 48 261 60 261 70L258 244C258 247 256 249 253 249L210 249C207 249 205 247 205 244L201 114C200.6 111 199.4 111 199 114L195 244C195 247 193 249 190 249L147 249C144 249 142 247 142 244L139 70C139 60 141 48 145 32Z";
+  const band = cargo ? 34 : 32;
+  const line = { stroke: c.stitch, strokeWidth: 1.3, fill: "none" } as const;
+  const stitch = { ...line, strokeDasharray: "3 3" } as const;
+  return (
+    <>
+      <defs>
+        <Sheen id={`${id}-sh`} from={0.16} to={0.12} />
+      </defs>
+      <Drop id={id}>
+        <path d={outline} />
+      </Drop>
+      <path d={outline} fill={c.body} />
+      {/* Waistband: gathered over elastic with a drawcord, or flat with belt loops and a button. */}
+      <path d={`M${cargo ? 142 : 145} ${band}L${cargo ? 258 : 255} ${band}`} {...line} />
+      {cargo ? (
+        <>
+          {Array.from({ length: 15 }, (_, i) => 151 + i * 7).map((x) => (
+            <path key={x} d={`M${x} 18L${x} ${band - 3}`} stroke="rgba(0,0,0,0.16)" strokeWidth={1.2} />
+          ))}
+          <circle cx={194} cy={27} r={2} fill="rgba(0,0,0,0.35)" />
+          <circle cx={206} cy={27} r={2} fill="rgba(0,0,0,0.35)" />
+          <path d="M194 27C192 42 189 52 190 62M206 27C208 42 211 52 210 62" stroke={c.cord} strokeWidth={2.6} strokeLinecap="round" fill="none" />
+          <path d="M190 60L190 68M210 60L210 68" stroke={c.stitch} strokeWidth={3.6} strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          {[160, 184, 216, 240].map((x) => (
+            <rect key={x} x={x - 2.5} y={12} width={5} height={band - 8} rx={1.5} fill={c.body} stroke="rgba(0,0,0,0.16)" strokeWidth={1} />
+          ))}
+          <circle cx={205} cy={23} r={3.6} fill={c.button} stroke="rgba(0,0,0,0.2)" strokeWidth={0.8} />
+        </>
+      )}
+      {/* The fly's J-stitch, the centre seam and the slant pockets. */}
+      <path d={`M205 ${band}L205 78C205 86 201 90 196 92`} {...stitch} />
+      <path d={`M200 ${band}L200 96`} {...line} />
+      <path d={`M${cargo ? 158 : 160} ${band}C${cargo ? 157 : 159} 50 150 62 ${cargo ? 139 : 141} 70`} {...line} />
+      <path d={`M${cargo ? 242 : 240} ${band}C${cargo ? 243 : 241} 50 250 62 ${cargo ? 261 : 259} 70`} {...line} />
+      {cargo ? (
+        // A bellows pocket on each thigh, under a snapped flap; a dart at each knee.
+        [0, 1].map((side) => {
+          const x = side ? 229 : 137;
+          return (
+            <g key={side}>
+              <path
+                d={`M${x} 136L${x + 34} 136L${x + 34} 182C${x + 34} 185 ${x + 32} 187 ${x + 29} 187L${x + 5} 187C${x + 2} 187 ${x} 185 ${x} 182Z`}
+                fill={c.body}
+                stroke="rgba(0,0,0,0.28)"
+                strokeWidth={1.2}
+              />
+              <path d={`M${x + 17} 142L${x + 17} 186`} {...line} />
+              <path d={`M${x - 1} 126L${x + 35} 126L${x + 35} 141L${x - 1} 141Z`} fill={c.body} stroke="rgba(0,0,0,0.3)" strokeWidth={1.2} />
+              <circle cx={x + 17} cy={135} r={2.4} fill={c.stitch} />
+              <path d={`M${x + 4} 206C${x + 14} 202 ${x + 22} 202 ${x + 32} 206`} {...line} />
+            </g>
+          );
+        })
+      ) : (
+        <path d="M170 72L170 246M230 72L230 246" stroke="rgba(0,0,0,0.1)" strokeWidth={1.4} />
+      )}
+      {/* Hem stitching. */}
+      <path d={cargo ? "M131 243L190 243M210 243L269 243" : "M145 243L192 243M208 243L255 243"} {...stitch} />
+      <path d={outline} fill={`url(#${id}-sh)`} />
+    </>
+  );
+}
+
+const garments = {
+  /** A tee laid flat: dropped shoulders, short wide sleeves, a ribbed collar over the back's inside, a small chest print. */
+  tee: (c: Colors, id: string) => {
+    const outline =
+      "M170 28C150 32 128 38 106 46L56 108L90 134L114 114L112 224C112 229 115 232 120 232L280 232C285 232 288 229 288 224L286 114L310 134L344 108L294 46C272 38 250 32 230 28C220 34 210 36 200 36C190 36 180 34 170 28Z";
+    const backCollar = "M170 28C180 34 190 36 200 36C210 36 220 34 230 28L227 33C218 39 209 41 200 41C191 41 182 39 173 33Z";
+    const stitch = { stroke: "rgba(0,0,0,0.16)", strokeWidth: 1.2, strokeDasharray: "3 3", fill: "none" } as const;
+    return (
+      <>
+        <defs>
+          <Sheen id={`${id}-sh`} from={0.3} to={0.1} />
+        </defs>
+        <Drop id={id}>
+          <path d={outline} />
+        </Drop>
+        <path d={outline} fill={c.body} />
+        {/* The back's inside, seen through the neck, with its collar; then the front collar over it. */}
+        <path d="M170 28C180 34 190 36 200 36C210 36 220 34 230 28C222 42 212 48 200 48C188 48 178 42 170 28Z" fill="rgba(0,0,0,0.3)" />
+        <path d={backCollar} fill={c.body} />
+        <path d={backCollar} fill="rgba(0,0,0,0.14)" />
+        <path d="M170 28C178 42 188 48 200 48C212 48 222 42 230 28L237 30C228 49 215 56 200 56C185 56 172 49 163 30Z" fill={c.body} />
+        <path d="M163 30C172 49 185 56 200 56C215 56 228 49 237 30" stroke="rgba(0,0,0,0.16)" strokeWidth={1.2} fill="none" />
+        {/* Dropped shoulder seams, and soft folds from the arms. */}
+        <path d="M106 46C112 68 115 92 114 114M294 46C288 68 285 92 286 114" stroke="rgba(0,0,0,0.13)" strokeWidth={1.3} fill="none" />
+        <path d="M121 121C133 130 141 142 145 158M279 121C267 130 259 142 255 158" stroke="rgba(0,0,0,0.035)" strokeWidth={10} strokeLinecap="round" fill="none" />
+        {/* Hem and sleeve stitching. */}
+        <path d="M116 224L284 224M59.6 103.2L93.6 129.2M340.4 103.2L306.4 129.2" {...stitch} />
+        {/* The brand's mark, small, on the chest. */}
+        <g transform="translate(236 70)" fill="none" stroke={c.print} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 2.5 19 9.5 12 16.5 5 9.5Z M5 9.5h14 M12 2.5v14 M12 16.5c-1.6 1.5 1.6 2.6 0 4.6" />
+        </g>
+        <path d={outline} fill={`url(#${id}-sh)`} />
+      </>
+    );
+  },
+
+  cargo: (c: Colors, id: string) => pants(c, id, true),
+  trousers: (c: Colors, id: string) => pants(c, id, false),
+
+  /** A three-pack of crew socks, fanned out flat: ribbed cuffs, a stripe, darker heels and toes. */
+  socks: (c: Colors, id: string) => {
+    const sock =
+      "M0 6C0 2.7 2.7 0 6 0L40 0C43.3 0 46 2.7 46 6L46 108C46 117 53 124 62 124L98 124C109 124 118 133 118 144C118 155 109 164 98 164L34 164C15 164 0 149 0 130Z";
+    const places = [
+      { color: c.a, at: "translate(86 30) rotate(-5)" },
+      { color: c.b, at: "translate(142 40)" },
+      { color: c.c, at: "translate(198 50) rotate(5)" },
+    ];
+    return (
+      <>
+        <defs>
+          <Sheen id={`${id}-sh`} from={0.32} to={0.1} />
+        </defs>
+        <Drop id={id}>
+          {places.map((p) => (
+            <path key={p.at} d={sock} transform={p.at} />
+          ))}
+        </Drop>
+        {places.map((p) => (
+          <g key={p.at} transform={p.at}>
+            <path d={sock} fill={p.color} stroke="rgba(0,0,0,0.12)" strokeWidth={1} />
+            {Array.from({ length: 9 }, (_, i) => 5 + i * 4.5).map((x) => (
+              <path key={x} d={`M${x} 3L${x} 24`} stroke="rgba(0,0,0,0.09)" strokeWidth={1.2} />
+            ))}
+            <path d="M0 26L46 26" stroke="rgba(0,0,0,0.12)" strokeWidth={1} />
+            {c.band && <path d="M0 33h46v5H0z" fill={c.band} />}
+            <path d="M0 114L0 130C0 149 15 164 34 164L44 164C36 154 32 140 32 126C32 120 30 116 26 114Z" fill="rgba(0,0,0,0.08)" />
+            <path d="M98 124C109 124 118 133 118 144C118 155 109 164 98 164L92 164C98 156 100 150 100 144C100 136 98 130 92 124Z" fill="rgba(0,0,0,0.08)" />
+            <path d={sock} fill={`url(#${id}-sh)`} />
+          </g>
+        ))}
+      </>
+    );
+  },
+};
+
+const kits = {
+  /** A suede care kit: a cleaner bottle with the brand's label, a brush lying in front, an eraser block behind it. */
+  "care-kit": (c: Colors, id: string, product: Product) => {
+    const cap = "M134 34C134 30 137 28 141 28L157 28C161 28 164 30 164 34L164 58L134 58Z";
+    const bottle = "M132 58L166 58C168 66 176 72 180 80L180 206C180 213 175 218 168 218L130 218C123 218 118 213 118 206L118 80C122 72 130 66 132 58Z";
+    const brush = "M0 12C0 5 5 0 12 0L150 0C158 0 164 6 164 14L164 26L0 26Z";
+    return (
+      <>
+        <defs>
+          {/* Light across a round bottle: shade at both edges, a highlight left of centre. */}
+          <linearGradient id={`${id}-cyl`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity={0.12} />
+            <stop offset="0.28" stopColor="#fff" stopOpacity={0.3} />
+            <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.22} />
+          </linearGradient>
+          <Sheen id={`${id}-sh`} from={0.35} to={0.12} />
+        </defs>
+        <Ground id={id} cx={222} cy={220} rx={124} />
+        {/* The eraser, behind the brush, in a paper band. */}
+        <g transform="translate(250 132) rotate(8)">
+          <rect width={60} height={40} rx={6} fill="#e9e4da" />
+          <rect y={15} width={60} height={11} fill={c.label} />
+          <rect width={60} height={40} rx={6} fill={`url(#${id}-sh)`} />
+        </g>
+        {/* The bottle: cap, body, label. */}
+        <path d={cap} fill="#ece8df" />
+        <path d={cap} fill={`url(#${id}-cyl)`} />
+        <path d={bottle} fill={c.bottle} />
+        <path d="M118 112L180 112L180 176L118 176Z" fill={c.label} />
+        {product.printed && (
+          <text x={149} y={146} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={15} letterSpacing={1.5} fill="#fff">
+            {product.printed}
+          </text>
+        )}
+        <path d="M128 158L170 158" stroke="rgba(255,255,255,0.7)" strokeWidth={2} strokeLinecap="round" />
+        <path d="M134 165L164 165" stroke="rgba(255,255,255,0.5)" strokeWidth={2} strokeLinecap="round" />
+        <path d={bottle} fill={`url(#${id}-cyl)`} />
+        {/* The brush, lying in front: a wooden back over dark bristles. */}
+        <g transform="translate(166 178) rotate(-8)">
+          <path d="M0 26L164 26L161 38L3 38Z" fill="#2b2622" />
+          {Array.from({ length: 26 }, (_, i) => 8 + i * 6).map((x) => (
+            <path key={x} d={`M${x} 28L${x} 37`} stroke="rgba(255,255,255,0.16)" strokeWidth={1} />
+          ))}
+          <path d={brush} fill={c.brush} />
+          <path d="M14 8C60 6 110 7 150 10M18 17C70 15 120 16 156 19" stroke="rgba(0,0,0,0.12)" strokeWidth={1.2} fill="none" />
+          <path d={brush} fill={`url(#${id}-sh)`} />
+        </g>
+      </>
+    );
+  },
+};
+
+const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: Product) => ReactNode>> = { ...sneakers, ...garments, ...kits };
 
 /** Until a kind has its drawing: a soft tile with the product's name, in its first colour. */
 function Placeholder({ product, id }: { product: Product; id: string }) {

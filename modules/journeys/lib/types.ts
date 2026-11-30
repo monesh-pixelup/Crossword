@@ -69,6 +69,7 @@ export type ArtKind =
   | "sneaker-high"
   | "tee"
   | "cargo"
+  | "trousers"
   | "socks"
   | "care-kit"
   | "gummy-jar"
@@ -160,7 +161,9 @@ export type DemoCard =
   /** Two products side by side (ids from the brand's products), a row per point of difference with each one's value. */
   | { type: "compare"; products: [string, string]; rows: { label: string; values: [string, string] }[] }
   /** A pass to show at a store: its title, its number (drawn with a scan code beside it), then a line per detail. */
-  | { type: "pass"; title: string; code: string; lines: string[] };
+  | { type: "pass"; title: string; code: string; lines: string[] }
+  /** An outfit: its name, then its pieces (ids from the brand's products) side by side with their prices and the total. */
+  | { type: "look"; title: string; products: string[] };
 
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
@@ -181,6 +184,8 @@ export type PdpState = {
   panel?: "closed" | "open" | "wide";
   /** The add-to-bag button: idle, highlighted once the size is set, or the demo's waitlist button (a sold-out size picked). */
   bag?: "idle" | "ready" | "waitlist";
+  /** The count on the bag icon in the store's header: 1 unless a step changes it, and none at 0 (an empty bag). */
+  items?: number;
 };
 
 /**
@@ -218,8 +223,11 @@ export type DemoStep = {
   time?: string;
 };
 
-/** Where the on-page component sits: under the product's name, above the sizes, or under the add-to-bag button. */
-export type InlineSpot = "name" | "sizes" | "bag";
+/**
+ * Where the on-page component sits: under the product's name, above the sizes, under the add-to-bag button, or below
+ * the fold, in a section of its own that the page scrolls down to.
+ */
+export type InlineSpot = "name" | "sizes" | "bag" | "below";
 
 /** A journey that happens on a product page, with Crossword's on-page component and chat. */
 export type PdpDemo = {
@@ -232,9 +240,18 @@ export type PdpDemo = {
   /**
    * The on-page component: its heading, and its closing line. It sits above the sizes; with `badge`, it is a badge (the
    * heading, with `icon`) that opens into the component when the shopper taps it, under the product's name unless `at`
-   * puts it elsewhere ("bag": under the add-to-bag button).
+   * puts it elsewhere ("bag": under the add-to-bag button). Below the fold (`at: "below"`), it is a styling section:
+   * the heading, the agent's note with its chips, and `looks`, each laid flat with the page's shoe.
    */
-  inline: { title: string; done?: string; badge?: boolean; at?: InlineSpot; icon?: "shield" | "pin" };
+  inline: {
+    title: string;
+    done?: string;
+    badge?: boolean;
+    at?: InlineSpot;
+    icon?: "shield" | "pin";
+    /** The looks a styling section shows: each a name and its pieces (ids from the brand's products), the shoe added. */
+    looks?: { name: string; products: string[] }[];
+  };
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */

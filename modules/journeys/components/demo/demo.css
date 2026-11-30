@@ -68,3 +68,16 @@
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--b-accent) 0%, transparent);
   }
 }
+
+/* The count on the bag icon when it changes. */
+@keyframes jd-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: none;
+  }
+}

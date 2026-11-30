@@ -1,4 +1,5 @@
-import type { DemoCard, DemoStep, JourneyDemo, PdpState } from "../../lib/types";
+import { findProduct } from "../../config/brands";
+import type { DemoCard, DemoStep, InlineSpot, JourneyDemo, PdpDemo, PdpState } from "../../lib/types";
 
 /**
  * A demo plays step by step, and each step in phases: the shopper taps a chip, their message lands, the agent
@@ -38,7 +39,10 @@ export type DemoView = {
 /** Whether `label` is being tapped right now, on the page, in the chat or in WhatsApp. */
 export const isTapping = (view: DemoView, label: string, where: Surface) => view.tapping?.label === label && view.tapping.in === where;
 
-const startPage: Required<PdpState> = { screen: "site", product: "", hover: "", size: "", fit: "hidden", panel: "closed", bag: "idle" };
+const startPage: Required<PdpState> = { screen: "site", product: "", hover: "", size: "", fit: "hidden", panel: "closed", bag: "idle", items: 1 };
+
+/** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
+export const inlineSpot = (demo: PdpDemo): InlineSpot => demo.inline.at ?? (demo.inline.badge ? "name" : "sizes");
 
 export const surfaceOf = (page: Required<PdpState>): Surface => (page.screen === "whatsapp" ? "whatsapp" : page.panel !== "closed" ? "chat" : "page");
 
@@ -129,13 +133,19 @@ export type Crop = { x: number; y: number; width: number; height: number };
 
 /**
  * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
- * buying column (the name and price, the sizes and the button), or the chat's messages when the chat is open.
+ * buying column (the name and price, the sizes and the button), the styling section when the page has scrolled down
+ * to it, or the chat's messages when the chat is open.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
-    case "pdp":
+    case "pdp": {
+      const { page } = viewAt(demo, step);
       // With the chat open, lower and a little shorter: its messages sit at its foot, just above the composer.
-      return surfaceOf(viewAt(demo, step).page) === "chat" ? { x: 500, y: 224, width: 490, height: 324 } : { x: 500, y: 128, width: 490, height: 348 };
+      if (surfaceOf(page) === "chat") return { x: 500, y: 224, width: 490, height: 324 };
+      // Scrolled down to the styling section: its heading, the note and the first look.
+      if (inlineSpot(demo) === "below" && page.fit !== "hidden") return { x: 20, y: 130, width: 518, height: 380 };
+      return { x: 500, y: 128, width: 490, height: 348 };
+    }
   }
 }
 
@@ -171,10 +181,11 @@ function holdFor(step: DemoStep) {
   return words ? Math.min(4500, Math.max(1500, 900 + words * 60)) : 1800;
 }
 
-/** A card's words, for how long its step holds: a compare card is read row by row, so it counts in full. */
+/** A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its pieces. */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
   if (card?.type === "compare") return card.rows.map((r) => [r.label, ...r.values].join(" ")).join(" ");
+  if (card?.type === "look") return [card.title, ...card.products.map((id) => findProduct(id).product.name)].join(" ");
   return "";
 }
 

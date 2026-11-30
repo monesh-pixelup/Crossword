@@ -3,9 +3,10 @@ import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, DemoCard, InlineSpot, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
+import { FlatLay } from "../art/look-art";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
-import { boldParts, type DemoView, isTapping, keepSizes } from "./script";
+import { boldParts, type DemoView, inlineSpot, isTapping, keepSizes, shownProduct } from "./script";
 
 /**
  * Crossword as the shopper sees it, in the brand's colours (set as --b-* on the demo's root): the on-page component
@@ -136,9 +137,6 @@ function Reveal({ shown, gap, children }: { shown: boolean; gap: string; childre
   );
 }
 
-/** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
-export const inlineSpot = (demo: PdpDemo): InlineSpot => demo.inline.at ?? (demo.inline.badge ? "name" : "sizes");
-
 /**
  * Crossword's on-page component. A note with chips, then the closing line once the shopper has their answer; or, for
  * a demo whose component is a badge, a badge that opens into the same note when the shopper taps it. The product page
@@ -203,6 +201,66 @@ function InlineBadge({ demo, view, device }: { demo: PdpDemo; view: DemoView; de
         </div>
       )}
     </Reveal>
+  );
+}
+
+/**
+ * The styling section below the fold (a demo whose component sits `at: "below"`): its heading, then the stylist's note
+ * with its chips (or, at the end, its closing line) beside the looks, each laid flat with the shoe on the page. The
+ * look whose chip the shopper taps is ringed. On the phone the looks run off the screen's edge, as a carousel's do.
+ */
+export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
+  const { product: shoe } = findProduct(shownProduct(demo, view));
+  const phone = device === "phone";
+  return (
+    <section className={phone ? "px-4 pt-3" : "px-8 pt-9"}>
+      <div className="flex items-end justify-between gap-4">
+        <span className="flex flex-col">
+          <span className={cn("font-semibold tracking-[-0.01em]", phone ? "text-[19px] leading-6" : "text-[23px] leading-7")} style={{ fontFamily: brand.wordmark.font }}>
+            {demo.inline.title}
+          </span>
+          <span className={cn("text-(--b-ink)/60", phone ? "text-[12px] leading-4" : "text-[13px] leading-[18px]")}>How our stylists wear the {shoe.name}</span>
+        </span>
+        {!phone && <span className="text-[13px] text-(--b-ink)/65 underline underline-offset-2">See all looks</span>}
+      </div>
+      <div className={cn("flex gap-3", phone ? "mt-3 flex-col" : "mt-4")}>
+        <div className={cn("shrink-0 rounded-[16px] bg-(--b-soft)", phone ? "p-3.5" : "w-[288px] p-4")}>
+          <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
+            <Sparkle className="size-3.5 text-(--b-accent)" />
+            {brand.name} stylist
+          </p>
+          {view.page.fit === "done" && demo.inline.done ? (
+            <div className="mt-2.5">
+              <Done text={demo.inline.done} />
+            </div>
+          ) : (
+            <Asking view={view} device={device} />
+          )}
+        </div>
+        <div className={cn("flex gap-3", phone && "w-max")}>
+          {demo.inline.looks?.map((look) => {
+            const pieces = look.products.map((id) => findProduct(id).product);
+            const price = pieces.reduce((sum, p) => sum + p.price, 0);
+            return (
+              <div key={look.name} className={cn("flex shrink-0 flex-col", phone ? "w-[148px]" : "w-[200px]")}>
+                <span
+                  className={cn(
+                    "rounded-[16px] bg-white p-2.5 transition-shadow duration-300",
+                    view.inline.picked === look.name ? "shadow-[0_0_0_2px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.07)]",
+                  )}
+                >
+                  <FlatLay pieces={[...pieces, shoe]} className="w-full" />
+                </span>
+                <span className={cn("mt-2 font-semibold", phone ? "text-[12.5px] leading-4" : "text-[13.5px] leading-[18px]")}>{look.name}</span>
+                <span className={cn("text-(--b-ink)/60", phone ? "text-[11.5px] leading-4" : "text-[12.5px] leading-[17px]")}>
+                  {pieces.length} pieces · {formatPrice(price, brand.currency)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -287,6 +345,29 @@ function Card({ card, brand }: { card: DemoCard; brand: Brand }) {
             </li>
           ))}
         </ul>
+      </div>
+    );
+  }
+  if (card.type === "look") {
+    const items = card.products.map((id) => findProduct(id).product);
+    const price = items.reduce((sum, p) => sum + p.price, 0);
+    return (
+      <div className="w-full self-start overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)]">
+        <div className="grid grid-cols-3 gap-2 px-2.5 pt-2.5 pb-2">
+          {items.map((p) => (
+            <div key={p.id} className="flex min-w-0 flex-col">
+              <span className="h-[60px] rounded-[10px] bg-(--b-soft)/70 p-1.5">
+                <ProductArt product={p} fit className="size-full" />
+              </span>
+              <span className="mt-1.5 truncate text-[12px] leading-4 font-semibold text-(--b-ink)">{p.name}</span>
+              <span className="text-[11.5px] leading-4 text-(--b-ink)/60">{formatPrice(p.price, brand.currency)}</span>
+            </div>
+          ))}
+        </div>
+        <p className="flex items-baseline justify-between gap-3 bg-(--b-soft) px-3.5 py-2">
+          <span className="text-[10.5px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">{card.title}</span>
+          <span className="text-[13px] leading-4 font-semibold text-(--b-ink)">{formatPrice(price, brand.currency)}</span>
+        </p>
       </div>
     );
   }

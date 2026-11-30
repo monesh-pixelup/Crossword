@@ -147,7 +147,7 @@ type Sized = { web: boolean };
 const textSize = (web: boolean) => (web ? "text-[14.2px] leading-[19px]" : "text-[15px] leading-[20px]");
 
 /** A short titled list in a message, as WhatsApp sets one: the title in bold, a line per point. */
-function cardLines(card: DemoCard): { title: string; lines: string[] } | undefined {
+function cardLines(card: DemoCard, brand: Brand): { title: string; lines: string[] } | undefined {
   switch (card.type) {
     case "note":
       return card;
@@ -160,6 +160,12 @@ function cardLines(card: DemoCard): { title: string; lines: string[] } | undefin
     case "pass":
       // The title and number are on the pass itself, at the top of the message.
       return { title: "", lines: card.lines };
+    case "look": {
+      const items = card.products.map((id) => findProduct(id).product);
+      const total = items.reduce((sum, p) => sum + p.price, 0);
+      const lines = items.map((p) => `${p.name}, ${formatPrice(p.price, brand.currency)}`);
+      return { title: card.title, lines: [...lines, `The whole look: ${formatPrice(total, brand.currency)}`] };
+    }
     case "product":
       return undefined;
   }
@@ -170,7 +176,7 @@ function Theirs({ entry, first, view, brand, device }: { entry: Extract<WaEntry,
   const web = device === "desktop";
   const product = entry.card?.type === "product" ? findProduct(entry.card.product).product : undefined;
   const pass = entry.card?.type === "pass" ? entry.card : undefined;
-  const list = entry.card ? cardLines(entry.card) : undefined;
+  const list = entry.card ? cardLines(entry.card, brand) : undefined;
   const note = entry.card?.type === "product" ? entry.card.note : undefined;
   const buttons = [...(entry.chips ?? []).map((label) => ({ label, link: false })), ...(entry.link ? [{ label: entry.link, link: true }] : [])];
   const fixed = Boolean(product || pass || buttons.length);
