@@ -16,7 +16,7 @@ export const hub = {
   finder: {
     eyebrow: "The library",
     searchLabel: "Search journeys",
-    searchPlaceholder: "Search: try “size”, “WhatsApp” or “gift”",
+    searchPlaceholder: "Try “size” or “WhatsApp”",
     filters: { vertical: "Vertical", stage: "Stage", channel: "Channel" },
     all: "All",
     clear: "Clear filters",

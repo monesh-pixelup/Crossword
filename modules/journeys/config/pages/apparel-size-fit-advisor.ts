@@ -224,7 +224,7 @@ export const apparelSizeFitAdvisor: JourneyPage = {
       a: "On the product page, as a short note above the sizes, and in Crossword’s chat on your site. The fit notes carry on to the cart and to support.",
     },
     {
-      q: "How long does setup take?",
+      q: "How much work is setup for my team?",
       a: "With Managed Launch, Crossword’s team builds and tests the journey from your fit notes and policies, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
     },
   ],
