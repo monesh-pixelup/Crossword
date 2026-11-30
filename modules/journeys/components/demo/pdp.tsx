@@ -253,11 +253,10 @@ function Badges({ demo, view, device }: { demo: PdpDemo; view: DemoView; device:
   );
 }
 
-function PdpDesktop({ demo, view, brand, product }: Props) {
-  // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put.
-  const below = inlineSpot(demo) === "below";
+/** The store's header on desktop: the promo line, then the logo, the menu (`active` marked) and the icons. */
+export function DesktopHeader({ demo, view, brand, active }: { demo: PdpDemo; view: DemoView; brand: Brand; active?: string }) {
   return (
-    <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
+    <>
       {brand.promo && <p className="grid h-[26px] shrink-0 place-items-center bg-(--b-ink) text-[11.5px] tracking-[0.02em] text-white/90">{brand.promo}</p>}
       <nav className="flex h-14 shrink-0 items-center justify-between border-b border-black/[0.06] bg-white px-8">
         <span className="flex items-center gap-2.5">
@@ -266,7 +265,9 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
         </span>
         <span className="flex gap-7 text-[13.5px] font-medium text-(--b-ink)/75">
           {brand.nav.map((n) => (
-            <span key={n}>{n}</span>
+            <span key={n} className={cn(n === active && "font-semibold text-(--b-ink)")}>
+              {n}
+            </span>
           ))}
         </span>
         <span className="flex items-center gap-4 text-(--b-ink)">
@@ -275,6 +276,33 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
           <BagIcon demo={demo} view={view} />
         </span>
       </nav>
+    </>
+  );
+}
+
+/** The store's header on the phone: the status bar, then the menu button, the logo and the bag. */
+export function PhoneHeader({ demo, view, brand }: { demo: PdpDemo; view: DemoView; brand: Brand }) {
+  return (
+    <div className="relative z-10 bg-white">
+      <StatusBar time={view.clock} />
+      <nav className="flex h-12 items-center justify-between border-b border-black/[0.06] px-4">
+        <Icon d={icons.menu} />
+        <span className="flex items-center gap-2">
+          <BrandMark brand={brand} size={22} />
+          <Wordmark brand={brand} size={16} />
+        </span>
+        <BagIcon demo={demo} view={view} />
+      </nav>
+    </div>
+  );
+}
+
+function PdpDesktop({ demo, view, brand, product }: Props) {
+  // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put.
+  const below = inlineSpot(demo) === "below";
+  return (
+    <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
+      <DesktopHeader demo={demo} view={view} brand={brand} />
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div className={cn(below && "transition-transform duration-700 ease-in-out", below && view.page.fit !== "hidden" && "-translate-y-[500px]")}>
@@ -363,17 +391,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
   const scroll = fit === "hidden" ? "none" : spot === "below" ? "below" : fit !== "badge" ? "open" : spot === "bag" ? "badge" : "none";
   return (
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
-      <div className="relative z-10 bg-white">
-        <StatusBar time={view.clock} />
-        <nav className="flex h-12 items-center justify-between border-b border-black/[0.06] px-4">
-          <Icon d={icons.menu} />
-          <span className="flex items-center gap-2">
-            <BrandMark brand={brand} size={22} />
-            <Wordmark brand={brand} size={16} />
-          </span>
-          <BagIcon demo={demo} view={view} />
-        </nav>
-      </div>
+      <PhoneHeader demo={demo} view={view} brand={brand} />
 
       <div className="absolute inset-x-0 top-[94px] bottom-0 overflow-hidden bg-(--b-paper)">
         <div className={cn("transition-transform duration-700 ease-in-out", phoneScroll[scroll])}>

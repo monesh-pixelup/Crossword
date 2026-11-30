@@ -143,7 +143,8 @@ function Reveal({ shown, gap, children }: { shown: boolean; gap: string; childre
 /**
  * Crossword's on-page component. A note with chips, then the closing line once the shopper has their answer; or, for
  * a demo whose component is a badge, a badge that opens into the same note when the shopper taps it. The product page
- * offers three spots (under the name, above the sizes, under the add-to-bag button) and the checkout one (`pay`);
+ * offers three spots (under the name, above the sizes, under the add-to-bag button), the checkout two (`pay` on the
+ * payment step, `failed` in its message when a payment fails) and the stores page one (`stores`, under its heading);
  * each demo's component draws in its own and the others draw nothing.
  */
 export function InlineFit({ demo, view, device, at }: { demo: PdpDemo; view: DemoView; device: Device; at: InlineSpot }) {

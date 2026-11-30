@@ -154,7 +154,8 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
  * buying column (the name and price, the sizes and the button), the styling section when the page has scrolled down
  * to it, the bag drawer when it's open, the chat's messages when the chat is open, the conversation in WhatsApp, or
- * on the checkout the payment options, or the message over them once the shopper has tapped Pay.
+ * on the checkout the payment options, or the message over them once the shopper has tapped Pay, or on the stores
+ * page the heading and the note, with the first column of shops.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -168,6 +169,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "checkout" && page.payment !== "none") return { x: 250, y: 150, width: 500, height: 380 };
       // Otherwise the payment options with the note among them, down to the Pay button.
       if (page.screen === "checkout") return { x: 16, y: 162, width: 604, height: 470 };
+      // On the stores page, the heading with the note under it, and the first column of shops beside them.
+      if (page.screen === "stores") return { x: 12, y: 124, width: 680, height: 490 };
       // The bag drawer: the pair in the bag, and the note under it down to its products.
       if (page.cart === "open") return { x: 600, y: 98, width: 400, height: 336 };
       // Scrolled down to the styling section: its heading, the note and the first look.

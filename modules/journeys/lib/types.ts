@@ -179,9 +179,10 @@ export type DemoCard =
 export type PdpState = {
   /**
    * The screen in front of the shopper: the store's site (the default), the store's checkout at its payment step (a
-   * demo with `checkout`), or WhatsApp, the store's chat in the app on a phone and in WhatsApp Web on a desktop.
+   * demo with `checkout`), the store's page about its shops (a demo with `stores`), or WhatsApp, the store's chat in
+   * the app on a phone and in WhatsApp Web on a desktop.
    */
-  screen?: "site" | "checkout" | "whatsapp";
+  screen?: "site" | "checkout" | "stores" | "whatsapp";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
   product?: string;
   /** The size under the shopper's pointer. */
@@ -249,13 +250,30 @@ export type DemoStep = {
 /**
  * Where the on-page component sits: under the product's name, above the sizes, under the add-to-bag button, below
  * the fold, in a section of its own that the page scrolls down to, in the bag drawer, under what's in the bag, on
- * the checkout's payment step, under one of the payment options (`inline.option`) or above them, or in the message the
- * checkout shows when a payment fails (`page.payment: "failed"`).
+ * the checkout's payment step, under one of the payment options (`inline.option`) or above them, in the message the
+ * checkout shows when a payment fails (`page.payment: "failed"`), or under the heading of the store's page about its
+ * shops.
  */
-export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed";
+export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores";
 
 /** A payment option's icon on the checkout. */
 export type PayIcon = "upi" | "card" | "bank" | "cash" | "later";
+
+/** One of a store's shops, as its page about them shows it (see PdpDemo["stores"]). */
+export type StoreInfo = {
+  /** Where it is, as the store names it ("Jubilee Hills"), and its city. */
+  name: string;
+  city: string;
+  /** What it has besides the shoes, in a few words: "Terrace café · Garden stage". */
+  has: string;
+  /** Today's hours: "11 AM to 9 PM". */
+  hours: string;
+  /**
+   * How its front is drawn: its floors, its colour, and what marks it out (a roof terrace, a tree beside it, a balcony,
+   * arched windows).
+   */
+  look: { floors: 1 | 2 | 3; tone: string; extra?: "terrace" | "tree" | "balcony" | "arches" };
+};
 
 /** A journey that happens on a product page, with Crossword's on-page component and chat. */
 export type PdpDemo = {
@@ -305,6 +323,11 @@ export type PdpDemo = {
     options: { label: string; note: string; icon: PayIcon; off?: boolean; due?: number }[];
     placed: { order: string; lines: string[] };
   };
+  /**
+   * The store's page about its shops, for a demo that goes there (`page.screen: "stores"`): its heading, the line under
+   * it, then each shop, drawn.
+   */
+  stores?: { title: string; intro: string; list: StoreInfo[] };
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */
