@@ -56,6 +56,8 @@ export const apparelNarrowTheCollection: JourneyPage = {
     context: "Sneakers · Light runners",
     placeholder: "Ask about a style, fit or delivery",
     note: "Free express delivery in 2 to 4 days",
+    // The still frame where the demo can't play: the sorted page, with the note and the three picks.
+    poster: 3,
     // The hero's loop: the first answer, the second question answered, the sorted page, then the pick opened.
     loop: { steps: [2, 3, 4], pace: 0.95 },
     steps: [
