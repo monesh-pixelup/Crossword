@@ -166,6 +166,11 @@ function cardLines(card: DemoCard, brand: Brand): { title: string; lines: string
       const lines = items.map((p) => `${p.name}, ${formatPrice(p.price, brand.currency)}`);
       return { title: card.title, lines: [...lines, `The whole look: ${formatPrice(total, brand.currency)}`] };
     }
+    case "track": {
+      const { product } = findProduct(card.product);
+      const steps = card.steps.map(([step, when], i) => `${step}: ${when}${i === card.at ? " (now)" : ""}`);
+      return { title: `${card.title}, ${product.name}${card.note ? ` in ${card.note}` : ""}`, lines: [...steps, ...card.lines] };
+    }
     case "product":
       return undefined;
   }

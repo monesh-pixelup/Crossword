@@ -105,6 +105,33 @@ function CardText({ card, brand }: { card: DemoCard; brand: Brand }) {
           ))}
         </div>
       );
+    case "track": {
+      const { product } = findProduct(card.product);
+      return (
+        <div className="flex flex-col gap-1.5 bg-cream px-4 py-3 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+          <p className="font-sans text-[13px] font-semibold text-ink">
+            {card.title}: {product.name}
+            {card.note && `, ${card.note}`}
+          </p>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 font-sans text-[14px] leading-5">
+            {card.steps.map(([step, when], i) => (
+              <Fragment key={step}>
+                <dt className={i === card.at ? "font-semibold text-ink" : "text-ink-muted"}>{step}</dt>
+                <dd className={i === card.at ? "font-semibold text-ink" : "text-ink-soft"}>
+                  {when}
+                  {i === card.at && " (where it is now)"}
+                </dd>
+              </Fragment>
+            ))}
+          </dl>
+          {card.lines.map((l) => (
+            <p key={l} className="font-sans text-[14px] leading-5 text-ink-soft">
+              {l}
+            </p>
+          ))}
+        </div>
+      );
+    }
   }
 }
 

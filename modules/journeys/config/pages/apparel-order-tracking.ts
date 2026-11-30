@@ -1,0 +1,223 @@
+import type { JourneyPage } from "../../lib/types";
+
+/**
+ * Apparel POST-01, where is my order (the board's "Order Tracking Specialist", AGENT-WISMO-01): a shopper asks the
+ * chat on the site where their order is, gives the order number and sees each step from the courier's live updates;
+ * when the courier can't reach them that afternoon, a WhatsApp message lets them leave instructions, and the pair
+ * arrives. Shown on Kite Club with the Velo Nine 9K Cloud; every brand, shoe, order number and tracking number is made
+ * up. The board's lookup by order number or phone number, its tracker card, the courier's failed call, the two ways to
+ * fix it (new instructions or the team) and the handoff after 48 hours are kept. The board names a real courier and
+ * shows its tracking number; the page says express courier. Its failed-call alert reaches the shopper on WhatsApp,
+ * since they have left the site by then.
+ */
+export const apparelOrderTracking: JourneyPage = {
+  slug: "apparel-order-tracking",
+  seo: {
+    title: "Order tracking in chat and WhatsApp, with no support ticket",
+    description:
+      "Crossword answers “where is my order?” from your courier’s live updates, shows each step in the chat and messages shoppers on WhatsApp if delivery fails.",
+  },
+  h1: "Answer “where is my order?” before it becomes a ticket",
+  answer:
+    "When a shopper asks where an order is, in your site’s chat or on WhatsApp, Crossword finds it from the order number and reads your courier’s live updates. It shows each step from packed to delivered. If the courier can’t deliver, it messages the shopper on WhatsApp with a way to fix it.",
+  moment: {
+    trigger: "On a Wednesday morning, a shopper in Mumbai opens the chat on Kite Club’s site and asks where their order is.",
+    state: "Ordered the ₹15,999 9K Cloud on Monday and hasn’t had an update since.",
+    step: 1,
+  },
+  demo: {
+    kind: "pdp",
+    product: "velo-nine-9k",
+    sizes: {
+      label: "Select size (UK)",
+      options: ["6", "7", "8", "9", "10", "11", "12"],
+      soldOut: ["7"],
+    },
+    badges: ["Bestseller"],
+    // No on-page component in this journey: the shopper asks in the chat.
+    inline: { title: "" },
+    placeholder: "Type an order number or a question",
+    note: "Free express delivery in 2 to 4 days",
+    // The hero's loop: the order found with its steps, the courier's failed call on WhatsApp, the shopper's note passed on.
+    loop: { steps: [2, 3, 4], pace: 0.9 },
+    steps: [
+      {
+        caption: "A shopper in Mumbai ordered the Velo Nine 9K Cloud on Monday. On Wednesday morning, with no update since, they open Kite Club’s site.",
+        page: { items: 0 },
+        time: "10:40 AM",
+        hold: 1800,
+      },
+      {
+        caption: "They open the chat and ask where their order is. The order tracking specialist asks which one.",
+        shopper: "Where is my order?",
+        agent: "I can check that. What’s your order number, or the phone number you used at checkout?",
+        page: { panel: "open" },
+      },
+      {
+        caption: "They type the order number. The specialist finds the order and reads the courier’s live updates.",
+        shopper: "KC-20418",
+        // The card names the order, the pair and the size, so the words don’t. No-break spaces keep names and times whole.
+        agent: "Found it. Your **9K\u00a0Cloud** left our Mumbai hub yesterday and is out for delivery today.",
+        card: {
+          type: "track",
+          title: "Order KC-20418",
+          product: "velo-nine-9k",
+          note: "UK 9",
+          steps: [
+            ["Ordered", "Mon"],
+            ["Packed", "Mon"],
+            ["Shipped", "Tue"],
+            ["Out for delivery", "Today, 9:10 AM"],
+            ["Delivered", "By 7 PM"],
+          ],
+          at: 3,
+          lines: ["Express courier, tracking number 84920194"],
+        },
+        time: "10:41 AM",
+        hold: 3800,
+      },
+      {
+        caption: "At 2:20 PM, the courier logs a call it couldn’t get through. Kite Club messages the shopper on WhatsApp.",
+        agent: "The courier tried to call you at **2:15\u00a0PM** but couldn’t get through. Your **9K\u00a0Cloud** is still out for delivery today. Want to leave instructions for the courier? Just reply here.",
+        chips: ["Alert the delivery team"],
+        page: { screen: "whatsapp" },
+        day: "Wednesday",
+        time: "2:20 PM",
+      },
+      {
+        caption: "They reply with a note for the courier. The specialist passes it on.",
+        shopper: "Please leave it with the guard at Gate\u00a02.",
+        agent: "Done. I’ve passed your note to the courier: leave it with the guard at Gate\u00a02. It’s still due before **7\u00a0PM** today.",
+        time: "2:22 PM",
+      },
+      {
+        caption: "At 5:42 PM the pair arrives, and Kite Club confirms where it was left.",
+        agent: "Delivered at **5:42\u00a0PM** and left with the guard at Gate\u00a02. Enjoy the **9K\u00a0Cloud**!",
+        time: "5:42 PM",
+        hold: 3000,
+      },
+    ],
+  },
+  value: {
+    shopper: [
+      "Where the order is, from an order number, at any hour.",
+      "Each step from packed to delivered, with the tracking number.",
+      "A message on WhatsApp when delivery goes wrong, with a way to fix it.",
+    ],
+    brand: [
+      "Fewer “where is my order?” tickets for your team.",
+      "Fewer parcels sent back after a courier couldn’t reach the shopper.",
+      "Your team brought in only when a delay runs past 48 hours.",
+    ],
+  },
+  steps: [
+    {
+      title: "It finds the order",
+      body: "A shopper asks in the chat or on WhatsApp and gives an order number or the phone number used at checkout.",
+    },
+    {
+      title: "It reads the courier",
+      body: "It pulls the courier’s live updates and shows each step, from packed to delivered, with the tracking number.",
+    },
+    {
+      title: "It flags problems",
+      body: "When the courier logs a failed call or a delay, the shopper gets a WhatsApp message with a way to fix it.",
+    },
+    {
+      title: "It hands off long delays",
+      body: "When a delay runs past 48 hours, the case goes to your support team with the order and the courier’s updates.",
+    },
+  ],
+  agents: {
+    cluster: "after",
+    specialist: "Order tracking specialist",
+    role: "Finds the order, reads the courier’s updates and tells the shopper where it is, on your site or WhatsApp.",
+    partners: [
+      {
+        name: "Delivery concierge",
+        role: "Answers questions about delivery times by pin code, in the same chat.",
+      },
+      {
+        name: "Returns specialist",
+        role: "Takes over when the shopper wants to exchange or return the pair.",
+      },
+    ],
+  },
+  voices: {
+    ask: "Where is my order?",
+    replies: [
+      {
+        brand: "kite-club",
+        text: "It’s out for delivery! Your 9K Cloud is with the courier and due before 7 PM today. Want the tracking link?",
+      },
+      {
+        brand: "velvet-monsoon",
+        text: "Your order is out for delivery and should reach you before 7 PM today. May I send you the courier’s tracking link?",
+      },
+      {
+        brand: "kestrel-run",
+        text: "Out for delivery, due before 7 PM today. Tracking number 84920194 if you want to follow it live.",
+      },
+    ],
+  },
+  setup: {
+    entry: {
+      where: "The chat on your site, and WhatsApp",
+      when: ["Asks where an order is", "Types an order number"],
+    },
+    welcome: "Tracking an order? Share your order number or the phone number you used at checkout, and I’ll check with the courier.",
+    starters: ["Track my latest order", "Delivery times"],
+    proactive: [
+      {
+        when: "The shopper gives an order number",
+        says: "Found it. Your 9K Cloud left our Mumbai hub yesterday and is out for delivery today.",
+      },
+      {
+        when: "The courier can’t reach the shopper",
+        says: "The courier tried to call you at 2:15 PM but couldn’t get through. Your 9K Cloud is still out for delivery today. Want to leave instructions for the courier? Just reply here.",
+      },
+    ],
+    goal: "The shopper knows where the order is, and it arrives, without a support ticket.",
+    handoff:
+      "When a delay runs past 48 hours, or the shopper taps Alert the delivery team, the case goes to your support team in your helpdesk, with the order and the courier’s updates.",
+    platforms: ["The chat on your site, on desktop and phone", "WhatsApp, from your business number"],
+    data: ["Orders, with the phone number and WhatsApp consent given at checkout", "Live tracking from your couriers", "Your hubs and courier times by pin code"],
+    controls: [
+      "Which courier updates send a WhatsApp message",
+      "How long a delay runs before your team takes over",
+      "Whether shoppers can leave notes for the courier",
+      "Its tone, and the words it uses and avoids",
+    ],
+  },
+  related: ["apparel-delivery-date-by-pin-code", "apparel-size-exchange", "apparel-care-tips-and-drops"],
+  faq: [
+    {
+      q: "How does it find the order?",
+      a: "From the order number, or from the phone number used at checkout once the shopper enters a one-time code sent to it. On WhatsApp, the number they write from is enough. It shows where the order is, never the address or payment details.",
+    },
+    {
+      q: "Where do the updates come from?",
+      a: "From your couriers’ own tracking, read as the shopper asks, so each step shows when the courier logged it. It works with the couriers you already use.",
+    },
+    {
+      q: "What happens when a delivery goes wrong?",
+      a: "When the courier logs a failed call, a missed delivery or a delay, the shopper gets a WhatsApp message that says what happened and offers a fix: a note for the courier, or a call from your team.",
+    },
+    {
+      q: "Can the shopper change the address?",
+      a: "Notes for the courier, such as where to leave the parcel or when to call, go straight to the courier. A new address goes to your team to approve.",
+    },
+    {
+      q: "When does a person step in?",
+      a: "When a delay runs past 48 hours, or when the shopper taps Alert the delivery team. The case reaches your helpdesk with the order and the courier’s updates, so nobody asks the shopper twice.",
+    },
+    {
+      q: "Who gets WhatsApp updates?",
+      a: "Only shoppers who agreed at checkout to hear about their order on WhatsApp. Others see the same steps when they ask in the chat.",
+    },
+    {
+      q: "How much work is setup for my team?",
+      a: "With Managed Launch, Crossword’s team connects your orders and couriers, writes the messages with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+    },
+  ],
+};

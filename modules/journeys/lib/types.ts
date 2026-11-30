@@ -167,7 +167,13 @@ export type DemoCard =
   /** A pass to show at a store: its title, its number (drawn with a scan code beside it), then a line per detail. */
   | { type: "pass"; title: string; code: string; lines: string[] }
   /** An outfit: its name, then its pieces (ids from the brand's products) side by side with their prices and the total. */
-  | { type: "look"; title: string; products: string[] };
+  | { type: "look"; title: string; products: string[] }
+  /**
+   * An order on its way: its number, the product (an id from the brand's products) with a note such as the size, then
+   * each step with when it happened or is due. Steps before `at` are done, `at` is where the order is now; a line per
+   * detail (the courier, the tracking number) follows.
+   */
+  | { type: "track"; title: string; product: string; note?: string; steps: [string, string][]; at: number; lines: string[] };
 
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {

@@ -201,11 +201,15 @@ function holdFor(step: DemoStep) {
   return words ? Math.min(4500, Math.max(1500, 900 + words * 60)) : 1800;
 }
 
-/** A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its pieces. */
+/**
+ * A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its
+ * pieces; an order's progress by its steps and lines.
+ */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
   if (card?.type === "compare") return card.rows.map((r) => [r.label, ...r.values].join(" ")).join(" ");
   if (card?.type === "look") return [card.title, ...card.products.map((id) => findProduct(id).product.name)].join(" ");
+  if (card?.type === "track") return [...card.steps.flat(), ...card.lines].join(" ");
   return "";
 }
 

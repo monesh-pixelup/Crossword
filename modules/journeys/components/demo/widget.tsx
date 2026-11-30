@@ -455,6 +455,61 @@ function Card({ card, brand }: { card: DemoCard; brand: Brand }) {
       </div>
     );
   }
+  if (card.type === "track") {
+    const { product } = findProduct(card.product);
+    return (
+      <div className="w-[92%] self-start overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)]">
+        <div className="flex items-center gap-3 bg-(--b-soft) px-3 py-2.5">
+          <span className="h-[38px] w-[54px] shrink-0 rounded-[8px] bg-white p-1">
+            <ProductArt product={product} fit className="size-full" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="text-[10.5px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">{card.title}</span>
+            <span className="truncate text-[13px] leading-[18px] font-semibold text-(--b-ink)">
+              {product.name}
+              {card.note && ` · ${keepSizes(card.note)}`}
+            </span>
+          </span>
+        </div>
+        {/* The steps down a line: the ones done filled and ticked, where the order is now ringed, the rest hollow. */}
+        <ol className="flex flex-col px-3.5 py-1.5">
+          {card.steps.map(([step, when], i) => {
+            const done = i < card.at;
+            const now = i === card.at;
+            return (
+              <li key={step} className="relative flex items-center gap-2.5 py-[5px]">
+                {i < card.steps.length - 1 && <span aria-hidden className={cn("absolute top-1/2 left-[6px] h-full w-[2px]", done ? "bg-(--b-ink)" : "bg-black/10")} />}
+                <span
+                  className={cn(
+                    "relative grid size-3.5 shrink-0 place-items-center rounded-full",
+                    done && "bg-(--b-ink) text-white",
+                    now && "bg-(--b-accent) shadow-[0_0_0_3px_color-mix(in_srgb,var(--b-accent)_28%,white)]",
+                    !done && !now && "bg-white shadow-[inset_0_0_0_2px_rgba(0,0,0,0.14)]",
+                  )}
+                >
+                  {done && (
+                    <svg aria-hidden viewBox="0 0 16 16" className="size-2.5" fill="none" stroke="currentColor" strokeWidth={2.6}>
+                      <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <span className={cn("min-w-0 flex-1 text-[12.5px] leading-4", now ? "font-semibold text-(--b-ink)" : done ? "text-(--b-ink)" : "text-(--b-ink)/50")}>{step}</span>
+                <span className={cn("shrink-0 text-right text-[12px] leading-4", now ? "font-semibold text-(--b-ink)" : "text-(--b-ink)/55")}>{when}</span>
+              </li>
+            );
+          })}
+        </ol>
+        <ul className="flex flex-col gap-1 border-t border-black/[0.06] px-3.5 pt-2 pb-2.5">
+          {card.lines.map((l) => (
+            <li key={l} className="flex gap-2 text-[12.5px] leading-[17px] text-(--b-ink)">
+              <span className="mt-[6px] size-1 shrink-0 rounded-full bg-(--b-accent)" />
+              {l}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   if (card.type === "product") {
     const { product } = findProduct(card.product);
     return (

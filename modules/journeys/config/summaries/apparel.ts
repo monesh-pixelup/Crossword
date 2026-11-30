@@ -322,7 +322,7 @@ export const apparel: JourneySummary[] = [
     brand: "kite-club",
     title: "Where is my order?",
     problem: "A customer wants to know where the order is.",
-    does: "Crossword pulls live courier data and shows each milestone and the tracking link, on the site or WhatsApp, with no support ticket.",
+    does: "Crossword reads the courier’s live updates, shows each step in the chat or on WhatsApp, and messages the shopper when a delivery goes wrong.",
     trigger: "A customer asks about an order or enters an order number.",
     goal: "Fewer ‘where is my order’ tickets.",
     channels: ["website-chat", "whatsapp"],
