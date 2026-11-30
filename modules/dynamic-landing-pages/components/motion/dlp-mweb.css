@@ -197,6 +197,9 @@
    Melatonin row — the answer — stays in view. */
 .dlp-motion.hv2 .smw .cmp-module { padding-top: 18px; }
 .dlp-motion.hv2 .smw .cmp-module__title { padding-bottom: 8px; }
+/* Site: the title's icon (an <img>, 16.4 × 16.1) keeps its own size at the top of the row. As a flex item it stretched
+   to the text column's height (taller on the phone, with the answer's slot under the title), and read as a tall bar. */
+.dlp-motion.hv2 .smw .cmp-module__title > img { flex: none; align-self: flex-start; width: 16.4468px; height: 16.1409px; }
 .dlp-motion.hv2 .smw .cmp-row:is([data-name="Row / Gummies"], [data-name="Row / Servings"], [data-name="Row / Ingredients"]) { display: none; }
 .dlp-motion.hv2 .smw .cmp-row :is(.ill-comparison-row__value-a, .ill-comparison-row__value-b) { white-space: normal; }
 /* 05m: the game in full. The thread's edge fade (12px top, 24px bottom)
