@@ -1,0 +1,258 @@
+import { cn } from "@/lib/cn";
+import { findProduct, formatPrice } from "../../config/brands";
+import type { Brand, PdpDemo } from "../../lib/types";
+import { BrandMark, Wordmark } from "../art/brand-mark";
+import { ProductArt } from "../art/product-art";
+import { StatusBar } from "./frames";
+import type { DemoView } from "./script";
+import { ChatPanel, type Device, InlineFit, Pointer } from "./widget";
+
+/**
+ * The brand's product page with Crossword on it: desktop (1000 × 600, gallery beside the details) or phone
+ * (360 × 740, scrolling to the sizes once the on-page component appears). The state comes from the demo's script.
+ */
+export function PdpPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
+  const { product } = findProduct(demo.product);
+  return device === "phone" ? (
+    <PdpPhone demo={demo} view={view} brand={brand} product={product} />
+  ) : (
+    <PdpDesktop demo={demo} view={view} brand={brand} product={product} />
+  );
+}
+
+type Props = { demo: PdpDemo; view: DemoView; brand: Brand; product: ReturnType<typeof findProduct>["product"] };
+
+function Icon({ d, className }: { d: string; className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={cn("size-5", className)} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+
+const icons = {
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Zm9 2-4-4",
+  heart: "M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z",
+  bag: "M5 8h14l-1.2 12H6.2L5 8Zm4 0V6.5a3 3 0 0 1 6 0V8",
+  menu: "M4 7h16M4 12h16M4 17h16",
+  truck: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
+};
+
+function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  const { hover, size } = view.page;
+  return (
+    <div className={cn("grid gap-2", device === "phone" ? "grid-cols-7 gap-1.5" : "grid-cols-7")}>
+      {demo.sizes.options.map((s) => {
+        const selected = size === s;
+        const soldOut = demo.sizes.soldOut?.includes(s);
+        const hovered = !selected && hover === s;
+        return (
+          <span
+            key={s}
+            className={cn(
+              "relative grid place-items-center rounded-[10px] font-medium transition-[background-color,color,box-shadow] duration-300",
+              device === "phone" ? "h-10 text-[13px]" : "h-[42px] text-[14px]",
+              selected
+                ? "bg-(--b-ink) text-white"
+                : hovered
+                  ? "bg-white text-(--b-ink) shadow-[0_0_0_1.5px_var(--b-ink)]"
+                  : "bg-white text-(--b-ink) shadow-[0_0_0_1px_rgba(0,0,0,0.12)]",
+              soldOut && "text-(--b-ink)/35 line-through",
+            )}
+          >
+            {s}
+            {hovered && <Pointer device={device} />}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function AddToBag({ view, device }: { view: DemoView; device: Device }) {
+  const ready = view.page.bag === "ready";
+  return (
+    <span
+      className={cn(
+        "grid place-items-center rounded-[12px] text-[15px] font-semibold text-white transition-colors duration-300",
+        device === "phone" ? "h-12" : "h-[50px]",
+        ready ? "bg-(--b-accent) motion-safe:animate-[jd-ready_1.6s_ease-in-out_infinite]" : "bg-(--b-ink)",
+      )}
+    >
+      {ready && view.page.size ? `Add to bag · ${view.page.size}` : "Add to bag"}
+    </span>
+  );
+}
+
+function Badges({ demo }: { demo: PdpDemo }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {demo.badges.map((b, i) => (
+        <span
+          key={b}
+          className={cn(
+            "rounded-full px-2.5 py-[3px] text-[11.5px] leading-4 font-semibold",
+            i === 0 ? "bg-[color-mix(in_srgb,var(--b-accent2)_30%,white)] text-(--b-ink)" : "text-(--b-ink)/75 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.15)]",
+          )}
+        >
+          {b}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function PdpDesktop({ demo, view, brand, product }: Props) {
+  return (
+    <div className="relative h-[600px] w-[1000px] bg-(--b-paper) font-dm-sans text-(--b-ink)">
+      {brand.promo && <p className="grid h-[26px] place-items-center bg-(--b-ink) text-[11.5px] tracking-[0.02em] text-white/90">{brand.promo}</p>}
+      <nav className="flex h-14 items-center justify-between border-b border-black/[0.06] bg-white px-8">
+        <span className="flex items-center gap-2.5">
+          <BrandMark brand={brand} size={26} />
+          <Wordmark brand={brand} size={19} />
+        </span>
+        <span className="flex gap-7 text-[13.5px] font-medium text-(--b-ink)/75">
+          {brand.nav.map((n) => (
+            <span key={n}>{n}</span>
+          ))}
+        </span>
+        <span className="flex items-center gap-4 text-(--b-ink)">
+          <Icon d={icons.search} />
+          <Icon d={icons.heart} />
+          <span className="relative">
+            <Icon d={icons.bag} />
+            <span className="absolute -top-1 -right-1.5 grid size-4 place-items-center rounded-full bg-(--b-accent) text-[9.5px] font-bold text-white">1</span>
+          </span>
+        </span>
+      </nav>
+
+      <div className="flex gap-9 px-8 pt-6">
+        <div className="flex w-[452px] shrink-0 flex-col gap-3">
+          <div className="relative h-[392px] overflow-hidden rounded-[18px] bg-(--b-soft)">
+            <span className="absolute top-4 left-4 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-(--b-ink)">{demo.badges[0]}</span>
+            <ProductArt product={product} className="absolute top-[64px] left-1/2 w-[420px] -translate-x-1/2" />
+          </div>
+          <div className="grid grid-cols-4 gap-3">
+            {[0, 1, 2, 3].map((i) => (
+              <span
+                key={i}
+                className={cn(
+                  "relative h-16 overflow-hidden rounded-[12px]",
+                  i === 3 ? "bg-(--b-accent)" : "bg-(--b-soft)",
+                  i === 0 && "shadow-[0_0_0_2px_var(--b-ink)]",
+                )}
+              >
+                <ProductArt
+                  product={product}
+                  className={cn(
+                    "absolute left-1/2 -translate-x-1/2",
+                    i === 1 && "-scale-x-100",
+                    i === 2 ? "top-[-20px] w-[200px] translate-x-[-30%]" : "top-0 w-[108px]",
+                  )}
+                />
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex w-[448px] flex-col">
+          {product.label && <p className="text-[11.5px] font-semibold tracking-[0.14em] text-(--b-ink)/55 uppercase">{product.label}</p>}
+          <p className="mt-1 text-[30px] leading-[34px] font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
+            {product.name}
+          </p>
+          {product.variant && <p className="mt-0.5 text-[14px] text-(--b-ink)/60">{product.variant}</p>}
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <p className="flex items-baseline gap-2">
+              <span className="text-[22px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
+              {brand.currency === "INR" && <span className="text-[12px] text-(--b-ink)/50">Incl. of all taxes</span>}
+            </p>
+            <Badges demo={demo} />
+          </div>
+          <p className="mt-5 mb-2.5 flex items-center justify-between text-[13px]">
+            <span className="font-semibold">{demo.sizes.label}</span>
+            <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>
+          </p>
+          <Sizes demo={demo} view={view} device="desktop" />
+          <InlineFit demo={demo} view={view} device="desktop" />
+          <div className="mt-3.5">
+            <AddToBag view={view} device="desktop" />
+          </div>
+          <p className="mt-2.5 flex items-center gap-2 text-[12.5px] text-(--b-ink)/60">
+            <Icon d={icons.truck} className="size-4" />
+            {demo.note}
+          </p>
+        </div>
+      </div>
+
+      <ChatPanel demo={demo} view={view} brand={brand} device="desktop" />
+    </div>
+  );
+}
+
+function PdpPhone({ demo, view, brand, product }: Props) {
+  // Once the on-page component shows, the page scrolls so the sizes, the component and the button are in view.
+  const scrolled = view.page.fit !== "hidden";
+  return (
+    <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
+      <div className="relative z-10 bg-white">
+        <StatusBar />
+        <nav className="flex h-12 items-center justify-between border-b border-black/[0.06] px-4">
+          <Icon d={icons.menu} />
+          <span className="flex items-center gap-2">
+            <BrandMark brand={brand} size={22} />
+            <Wordmark brand={brand} size={16} />
+          </span>
+          <span className="relative">
+            <Icon d={icons.bag} />
+            <span className="absolute -top-1 -right-1.5 grid size-4 place-items-center rounded-full bg-(--b-accent) text-[9.5px] font-bold text-white">1</span>
+          </span>
+        </nav>
+      </div>
+
+      <div className="absolute inset-x-0 top-[94px] bottom-0 overflow-hidden bg-(--b-paper)">
+        <div className={cn("transition-transform duration-700 ease-in-out", scrolled ? "-translate-y-[232px]" : "translate-y-0")}>
+          {brand.promo && <p className="grid h-7 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>}
+          <div className="relative h-[268px] bg-(--b-soft)">
+            <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold">{demo.badges[0]}</span>
+            <ProductArt product={product} className="absolute top-[52px] left-1/2 w-[330px] -translate-x-1/2" />
+            <span className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+              {[0, 1, 2, 3].map((i) => (
+                <span key={i} className={cn("size-1.5 rounded-full", i === 0 ? "bg-(--b-ink)" : "bg-(--b-ink)/25")} />
+              ))}
+            </span>
+          </div>
+          <div className="flex flex-col px-4 pt-4 pb-6">
+            {product.label && <p className="text-[10.5px] font-semibold tracking-[0.14em] text-(--b-ink)/55 uppercase">{product.label}</p>}
+            <p className="mt-0.5 text-[24px] leading-[28px] font-semibold" style={{ fontFamily: brand.wordmark.font }}>
+              {product.name}
+            </p>
+            {product.variant && <p className="text-[13px] text-(--b-ink)/60">{product.variant}</p>}
+            <p className="mt-2 flex items-baseline gap-2">
+              <span className="text-[19px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
+              {brand.currency === "INR" && <span className="text-[11px] text-(--b-ink)/50">Incl. of all taxes</span>}
+            </p>
+            <div className="mt-2">
+              <Badges demo={demo} />
+            </div>
+            <p className="mt-4 mb-2 flex items-center justify-between text-[12.5px]">
+              <span className="font-semibold">{demo.sizes.label}</span>
+              <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>
+            </p>
+            <Sizes demo={demo} view={view} device="phone" />
+            <InlineFit demo={demo} view={view} device="phone" />
+            <div className="mt-3">
+              <AddToBag view={view} device="phone" />
+            </div>
+            <p className="mt-2.5 flex items-center gap-2 text-[11.5px] text-(--b-ink)/60">
+              <Icon d={icons.truck} className="size-4" />
+              {demo.note}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <ChatPanel demo={demo} view={view} brand={brand} device="phone" />
+      <span className="absolute bottom-2 left-1/2 z-40 h-[5px] w-[120px] -translate-x-1/2 rounded-full bg-black/80" />
+    </div>
+  );
+}

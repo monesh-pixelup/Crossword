@@ -1,0 +1,126 @@
+import { Fragment } from "react";
+import { Rails } from "@/modules/marketing/components/rails";
+import { detail } from "../../config/detail";
+import type { Brand, DemoCard, JourneyDemo } from "../../lib/types";
+import { DemoStepper } from "../demo/journey-demo";
+import { boldParts, viewAt } from "../demo/script";
+import { Label, SectionHead } from "./section-head";
+
+/** A line with its `**bold**` runs set in bold. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {boldParts(text).map((p, i) =>
+        p.bold ? (
+          <strong key={i} className="font-semibold text-ink">
+            {p.text}
+          </strong>
+        ) : (
+          <Fragment key={i}>{p.text}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+function CardText({ card }: { card: DemoCard }) {
+  switch (card.type) {
+    case "fit":
+      return (
+        <div className="flex flex-col gap-1.5 bg-cream px-4 py-3 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+          <p className="font-sans text-[13px] font-semibold text-ink">{card.title}</p>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 font-sans text-[14px] leading-5">
+            {card.rows.map(([k, v]) => (
+              <Fragment key={k}>
+                <dt className="text-ink-muted">{k}</dt>
+                <dd className="text-ink-soft">{v}</dd>
+              </Fragment>
+            ))}
+          </dl>
+          <p className="font-sans text-[14px] font-semibold text-ink">{card.verdict}</p>
+        </div>
+      );
+    case "product":
+      return <p className="font-sans text-[14px] text-ink-soft">{card.note ?? card.product}</p>;
+    case "note":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {card.lines.map((l) => (
+            <p key={l}>{l}</p>
+          ))}
+        </div>
+      );
+  }
+}
+
+/**
+ * The demo as text, every step in order: what happens on the page, what the shopper says or taps, and what Crossword
+ * answers, on the page or in the chat (signed with the store's name, as the chat shows it). Rendered on the server, so
+ * readers, screen readers and search engines all get the words the shopper reads.
+ */
+export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand }) {
+  const labels = detail.sees;
+  return (
+    <details className="group bg-[#fffdf6] shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-7 py-5 font-serif text-[21px] leading-6 tracking-[-0.03em] text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon max-md:px-5 [&::-webkit-details-marker]:hidden">
+        {labels.transcript}
+        <span aria-hidden className="relative size-3.5 shrink-0">
+          <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-ink-soft" />
+          <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-ink-soft transition-transform duration-300 group-open:scale-y-0 motion-reduce:transition-none" />
+        </span>
+      </summary>
+      <ol className="flex flex-col px-7 pb-3 max-md:px-5">
+        {demo.steps.map((step, i) => {
+          const inChat = viewAt(demo, i).page.panel === "open";
+          const said = step.shopper ?? step.tap;
+          return (
+            <li key={i} className="grid gap-x-6 gap-y-3 border-t-[0.5px] border-line py-5 md:grid-cols-[40px_minmax(0,1fr)]">
+              <span className="font-serif text-[22px] leading-6 font-light text-label-olive tabular-nums">{i + 1}</span>
+              <div className="flex flex-col gap-3">
+                <p className="font-sans text-[14px] leading-5 text-ink-muted italic">{step.caption}</p>
+                {said && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.you}</Label>
+                    <span className="font-sans text-[15.5px] leading-6 text-ink-soft">{said}</span>
+                  </p>
+                )}
+                {step.agent && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{inChat ? brand.name : labels.page}</Label>
+                    <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
+                      <Rich text={step.agent} />
+                    </span>
+                  </p>
+                )}
+                {step.card && <CardText card={step.card} />}
+                {step.chips && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.choices}</Label>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{step.chips.join(" · ")}</span>
+                  </p>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </details>
+  );
+}
+
+/** What the shopper sees: the demo one step at a time (desktop or phone), on a sand panel, with the transcript under it. */
+export function ShopperView({ demo, brand, accent }: { demo: JourneyDemo; brand: Brand; accent: string }) {
+  return (
+    <section aria-labelledby="journey-sees" className="relative bg-cream pt-(--section-pad)">
+      <Rails />
+      <div className="flex content-width flex-col gap-10 max-md:gap-8">
+        <SectionHead id="journey-sees" eyebrow={detail.sees.eyebrow} title={detail.sees.title} intro={detail.sees.intro} accent={accent} />
+        <div className="bg-sand p-8 shadow-[inset_0_0_0_0.5px_var(--color-engraved)] max-md:-mx-[calc(var(--page-pad)-var(--frame-inset))] max-md:px-4 max-md:py-6">
+          <DemoStepper demo={demo} brandId={brand.id} />
+        </div>
+        <Transcript demo={demo} brand={brand} />
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,272 @@
+/**
+ * The journeys library (issue #32): every shopping journey Crossword runs, from Payal's journey board (the Miro PDF in
+ * the project files), listed on /journeys and, once written, given a page of its own at /journeys/<slug>.
+ *
+ * A journey has a summary (config/summaries: what the hub lists, written for all of them) and, once its page is
+ * built, a page (config/pages: one file per journey). The brands that show each journey are fictional (config/brands).
+ */
+
+export type VerticalId = "apparel" | "wellness" | "beauty" | "jewelry";
+
+/** The customer lifecycle stages Anant set out on #32, in order. */
+export type StageId = "discovery" | "consideration" | "checkout" | "post-purchase" | "retention";
+
+/** Where the journey reaches the shopper. */
+export type ChannelId = "website-chat" | "on-page" | "landing-page" | "whatsapp" | "sms" | "email" | "in-store";
+
+export type BrandId =
+  | "kite-club"
+  | "velvet-monsoon"
+  | "kestrel-run"
+  | "sunspore"
+  | "kindhand"
+  | "calderwood"
+  | "blushbird"
+  | "formula-fern"
+  | "knotwise"
+  | "lucky-loop"
+  | "moonthread"
+  | "halden";
+
+/** What the hub lists for every journey: enough to find it and see what it does. */
+export type JourneySummary = {
+  /** The journey's ID on the board, e.g. "MOFU-02" (unique within its vertical). */
+  ref: string;
+  /** The page's address under /journeys/, unique across the library. */
+  slug: string;
+  vertical: VerticalId;
+  stage: StageId;
+  /** The fictional brand that shows the journey. */
+  brand: BrandId;
+  /** The journey's name, as a shopper's moment (sentence case, short). */
+  title: string;
+  /** What the shopper is going through, in one sentence. */
+  problem: string;
+  /** What Crossword does about it, in one sentence. */
+  does: string;
+  /** When the journey starts. */
+  trigger: string;
+  /** What success looks like, from the board's "Goal and outcome". */
+  goal: string;
+  channels: ChannelId[];
+  /** The specialist agent that runs it, in plain words (e.g. "Fit specialist"). */
+  agent: string;
+  /** The board's archetype tag where it has one (wellness and beauty, jewelry "core" journeys). */
+  scope?: string;
+};
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* Brands                                                                                                              */
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+export type Currency = "INR" | "USD";
+
+export type ArtKind =
+  | "sneaker-terrace"
+  | "sneaker-court"
+  | "sneaker-trail"
+  | "sneaker-runner"
+  | "tee"
+  | "cargo"
+  | "socks"
+  | "care-kit"
+  | "gummy-jar"
+  | "spray"
+  | "habit-band"
+  | "test-kit"
+  | "blush-stick"
+  | "lip-oil"
+  | "skin-tint"
+  | "mascara"
+  | "dropper"
+  | "spf-tube"
+  | "cream-jar"
+  | "detangling-brush"
+  | "rollers"
+  | "bangle"
+  | "charm-bracelet"
+  | "ring"
+  | "necklace"
+  | "studs"
+  | "gift-box";
+
+export type Product = {
+  id: string;
+  /** The maker's name where the store sells other labels (Kite Club's sneakers); else the brand's own. */
+  label?: string;
+  name: string;
+  /** Colour, shade, metal or size line under the name. */
+  variant?: string;
+  /** In the brand's currency, whole units. */
+  price: number;
+  art: ArtKind;
+  /** Colours for the drawing; each kind reads the ones it needs (see components/art/product-art.tsx). */
+  colors: Record<string, string>;
+  /** A word or two printed on packaging drawings (jar labels, tubes). */
+  printed?: string;
+};
+
+export type Brand = {
+  id: BrandId;
+  name: string;
+  vertical: VerticalId;
+  /** The kind of brand it stands for, from the board's "Brand USP calibration" (e.g. "Streetwear"). */
+  archetype: string;
+  /** One line on what it sells and where. */
+  about: string;
+  /** The storefront's address in mock-ups. */
+  domain: string;
+  currency: Currency;
+  /** How the brand speaks, for the brand-voice section. */
+  voice: string;
+  palette: {
+    /** Text and dark surfaces. */
+    ink: string;
+    /** Buttons, links, the user's chat bubbles. */
+    accent: string;
+    /** Highlights and badges. */
+    accent2: string;
+    /** Page ground in mock-ups. */
+    paper: string;
+    /** Product panels, chips. */
+    soft: string;
+  };
+  /** The wordmark's typeface (a next/font variable already on the site) and style. */
+  wordmark: { font: string; weight: number; case?: "upper" | "lower"; tracking?: string; italic?: boolean };
+  /** A 24 × 24 path for the brand's mark. */
+  mark: string;
+  /** Top navigation in storefront mock-ups. */
+  nav: string[];
+  /** The strip above the storefront's navigation. */
+  promo?: string;
+  /** Policies the agent quotes in demos (all fictional). */
+  policies: string[];
+  products: Product[];
+};
+
+/* ------------------------------------------------------------------------------------------------------------------ */
+/* Pages                                                                                                               */
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+/** A rich card the agent sends inside the chat. */
+export type DemoCard =
+  /** A side-by-side fit read: rows of label and value, then the verdict. */
+  | { type: "fit"; title: string; rows: [string, string][]; verdict: string }
+  /** One of the brand's products, with a line on why. */
+  | { type: "product"; product: string; note?: string }
+  /** A short titled list (policy terms, what's included). */
+  | { type: "note"; title: string; lines: string[] };
+
+/** A product page's state at a step. Each step's `page` is merged over the steps before it. */
+export type PdpState = {
+  /** The size under the shopper's pointer. */
+  hover?: string;
+  /** The size selected on the page. */
+  size?: string;
+  /** Crossword's on-page component above the sizes: hidden, asking, or showing the answer. */
+  fit?: "hidden" | "ask" | "done";
+  /** Crossword's chat: closed (just its launcher), or open over the page. */
+  panel?: "closed" | "open";
+  /** The add-to-bag button, highlighted once the size is set. */
+  bag?: "idle" | "ready";
+};
+
+/**
+ * One step of a demo: what the shopper does (taps a chip, writes), what the agent answers, and how the page changes.
+ * `caption` narrates the step in the step-through view.
+ */
+export type DemoStep = {
+  caption: string;
+  /** The chip the shopper taps (in the on-page component or the chat). */
+  tap?: string;
+  /** What the shopper says (a tapped chip sends this, or the chip's own text when it's left out). */
+  shopper?: string;
+  /** The agent's reply (`**bold**` allowed). In the on-page component while the chat is closed. */
+  agent?: string;
+  /** Quick replies under the agent's message. */
+  chips?: string[];
+  card?: DemoCard;
+  page?: PdpState;
+  /** How long autoplay holds the step once it has played, in ms (a default from its text otherwise). */
+  hold?: number;
+};
+
+/** A journey that happens on a product page, with Crossword's on-page component and chat. */
+export type PdpDemo = {
+  kind: "pdp";
+  /** The product on the page (an id from the brand's products). */
+  product: string;
+  sizes: { label: string; options: string[]; soldOut?: string[] };
+  /** Tags beside the price, e.g. "Limited drop". */
+  badges: string[];
+  /** The on-page component: its heading, and its line once the size is set. */
+  inline: { title: string; done: string };
+  /** The chat's first line when the on-page component opens it (what it passes along). */
+  context?: string;
+  /** The chat composer's placeholder. */
+  placeholder: string;
+  /** The delivery line under the add-to-bag button. */
+  note: string;
+  steps: DemoStep[];
+  /** The step a still frame shows where the demo can't play (reduced motion); see posterStep for the default. */
+  poster?: number;
+  /**
+   * The hero's short loop (the issue asks for 10 to 15 seconds): the steps it plays, in order, and its pace against
+   * the step-through's timing (0.75 plays each beat in three quarters of the time). Without it the hero plays every
+   * step at full length.
+   */
+  loop?: { steps: number[]; pace: number };
+};
+
+export type JourneyDemo = PdpDemo;
+
+export type JourneyPage = {
+  slug: string;
+  /** The <title> (under 60 characters, without the site suffix) and meta description (under 160). */
+  seo: { title: string; description: string };
+  /** The headline, as a brand would search for it. */
+  h1: string;
+  /** A 40 to 60 word answer that stands on its own, for readers and answer engines. */
+  answer: string;
+  moment: {
+    /** What sets the journey off, as it happens on the page. */
+    trigger: string;
+    /** The shopper's state of mind, in one line. */
+    state: string;
+    /** The demo step that shows the moment. */
+    step: number;
+  };
+  demo: JourneyDemo;
+  value: { shopper: string[]; brand: string[] };
+  /** How it works, in four steps. */
+  steps: { title: string; body: string }[];
+  agents: {
+    /** The cluster the specialist works in (an id from config/agents). */
+    cluster: string;
+    specialist: string;
+    role: string;
+    /** The agents it hands to or works beside. */
+    partners: { name: string; role: string }[];
+  };
+  /** One shopper question, and the same answer in each of the vertical's three brands' voices. */
+  voices: { ask: string; replies: { brand: BrandId; text: string }[] };
+  /** What the merchant sets up, as in Crossword's journey editor. */
+  setup: {
+    /** Where the journey runs and what starts it (the editor's audience and its triggers). */
+    entry: { where: string; when: string[] };
+    welcome: string;
+    starters: string[];
+    proactive: { when: string; says: string }[];
+    goal: string;
+    handoff: string;
+    /** Where it runs. */
+    platforms: string[];
+    /** What Crossword needs from the brand. */
+    data: string[];
+    /** What the brand controls. */
+    controls: string[];
+  };
+  /** Slugs of three related journeys. */
+  related: string[];
+  faq: { q: string; a: string }[];
+};

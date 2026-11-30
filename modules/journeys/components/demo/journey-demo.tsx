@@ -1,0 +1,209 @@
+"use client";
+
+import { type CSSProperties, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { cn } from "@/lib/cn";
+import { useInViewAndFocused, usePrefersReducedMotion } from "@/modules/shared/motion/motion";
+import { brands } from "../../config/brands";
+import { detail, stepOf } from "../../config/detail";
+import type { BrandId, JourneyDemo as Demo } from "../../lib/types";
+import "./demo.css";
+import { BrowserFrame, DESKTOP, PHONE, PhoneFrame } from "./frames";
+import { PdpPage } from "./pdp";
+import { type Crop, type Phase, posterStep, timeline, viewAt } from "./script";
+import type { Device } from "./widget";
+
+type FrameProps = { demo: Demo; brandId: BrandId; device: Device; index: number; phase?: Phase; className?: string };
+
+/**
+ * One frame of a journey's demo, drawn at its design size (the desktop browser or the phone) and zoomed to fill the
+ * width it's given. The brand's colours go on as --b-* custom properties for the storefront and Crossword's widget.
+ */
+export function DemoFrame({ demo, brandId, device, index, phase = "done", className }: FrameProps) {
+  const brand = brands[brandId];
+  const view = viewAt(demo, index, phase);
+  const size = device === "phone" ? PHONE : DESKTOP;
+  const vars = {
+    "--b-ink": brand.palette.ink,
+    "--b-accent": brand.palette.accent,
+    "--b-accent2": brand.palette.accent2,
+    "--b-paper": brand.palette.paper,
+    "--b-soft": brand.palette.soft,
+  } as CSSProperties;
+  const page = <PdpPage demo={demo} view={view} brand={brand} device={device} />;
+  return (
+    <div className={cn("@container w-full", className)} style={{ aspectRatio: `${size.width} / ${size.height}` }}>
+      <div
+        className="scale-to-container"
+        style={{ ...vars, "--fit-width": `${size.width}px`, "--fit-height": `${size.height}px`, width: size.width, height: size.height } as CSSProperties}
+      >
+        {device === "phone" ? <PhoneFrame>{page}</PhoneFrame> : <BrowserFrame address={`${brand.domain}/products/${demo.product}`}>{page}</BrowserFrame>}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The demo playing on a loop: it starts once it's on screen with the tab in focus, plays its beats, holds the end, and
+ * starts again. `short` plays the demo's hero loop (demo.loop: some of the steps, a little faster) where it has one.
+ * Under the frame, the step's caption and a mark per step, the current one filled. With reduced motion it shows one
+ * still frame, the poster step.
+ */
+export function DemoAutoplay({ demo, brandId, device, short = false, className }: Omit<FrameProps, "index" | "phase"> & { short?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = usePrefersReducedMotion();
+  const playing = useInViewAndFocused(ref) && !reduced;
+  const loop = short ? demo.loop : undefined;
+  const beats = useMemo(() => timeline(demo, loop), [demo, loop]);
+  const endHold = Math.round(2400 * (loop?.pace ?? 1));
+  const [at, setAt] = useState(0);
+  const [round, setRound] = useState(0);
+
+  useEffect(() => {
+    if (!playing) return;
+    const last = at === beats.length - 1;
+    const timer = window.setTimeout(
+      () => {
+        if (last) setRound((n) => n + 1);
+        setAt(last ? 0 : at + 1);
+      },
+      beats[at].ms + (last ? endHold : 0),
+    );
+    return () => window.clearTimeout(timer);
+  }, [playing, at, beats, endHold]);
+
+  const beat = reduced ? { index: demo.poster ?? posterStep(demo), phase: "done" as Phase } : beats[at];
+  const order = loop?.steps ?? demo.steps.map((_, i) => i);
+
+  return (
+    <figure ref={ref} className={cn("flex flex-col gap-4", className)}>
+      <div key={round} className="motion-safe:animate-[jd-in_500ms_ease-out]">
+        <DemoFrame demo={demo} brandId={brandId} device={device} index={beat.index} phase={beat.phase} />
+      </div>
+      <figcaption className="flex flex-col items-center gap-2.5 text-center">
+        {!reduced && (
+          <span aria-hidden className="flex gap-1">
+            {order.map((i) => (
+              <span key={i} className={cn("h-0.5 w-4 transition-colors duration-300", i === beat.index ? "bg-current" : "bg-current/25")} />
+            ))}
+          </span>
+        )}
+        <span className="min-h-10 max-w-[340px] font-sans text-[13.5px] leading-5 text-current/80">{demo.steps[beat.index].caption}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * Part of one frame, enlarged: `crop` is the region in the frame's design pixels (cropFor gives each demo's), drawn
+ * to fill the width it's given. Used for the moment a journey starts.
+ */
+export function DemoCrop({ demo, brandId, device, index, crop, className }: FrameProps & { crop: Crop }) {
+  const size = device === "phone" ? PHONE : DESKTOP;
+  return (
+    <div className={cn("@container relative w-full overflow-hidden", className)} style={{ aspectRatio: `${crop.width} / ${crop.height}` }}>
+      <div
+        className="scale-to-container relative overflow-hidden"
+        style={{ "--fit-width": `${crop.width}px`, "--fit-height": `${crop.height}px`, width: crop.width, height: crop.height } as CSSProperties}
+      >
+        <div className="absolute" style={{ left: -crop.x, top: -crop.y, width: size.width }}>
+          <DemoFrame demo={demo} brandId={brandId} device={device} index={index} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const narrowQuery = "(width < 768px)";
+
+function subscribeNarrow(onChange: () => void) {
+  const query = window.matchMedia(narrowQuery);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+/**
+ * The demo one step at a time, with a desktop and phone switch. Where the frame and the steps fit side by side (the
+ * phone from 1024px, the desktop from 1280px) the steps are listed beside it, the current one marked, each a button;
+ * narrower, the current step's caption sits under the frame instead, so a tap never changes a frame scrolled out of
+ * view. Back and Next under both. Phones start on the phone view.
+ */
+export function DemoStepper({ demo, brandId }: { demo: Demo; brandId: BrandId }) {
+  const labels = detail.sees;
+  const [index, setIndex] = useState(0);
+  // The device the reader picked; until they pick, the phone on narrow screens (desktop while hydrating, as the server draws it).
+  const [picked, setDevice] = useState<Device>();
+  const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(narrowQuery).matches, () => false);
+  const device = picked ?? (narrow ? "phone" : "desktop");
+  const last = demo.steps.length - 1;
+  const phone = device === "phone";
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div role="group" aria-label="Device" className="flex bg-[#fffdf6] p-1 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+          {(["desktop", "phone"] as const).map((d) => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={device === d}
+              onClick={() => setDevice(d)}
+              className={cn("cursor-pointer px-4 py-1.5 font-sans text-[13.5px] transition-colors", device === d ? "bg-ink text-cream" : "text-ink-soft hover:bg-sand")}
+            >
+              {labels[d]}
+            </button>
+          ))}
+        </div>
+        <p className="font-sans text-[13.5px] text-ink-muted tabular-nums" aria-live="polite">
+          {stepOf(index + 1, demo.steps.length)}
+        </p>
+      </div>
+
+      <div className={cn("grid items-start gap-6", phone ? "lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-10" : "xl:grid-cols-[minmax(0,1fr)_340px]")}>
+        <div className={cn("flex flex-col gap-4", phone && "mx-auto w-full max-w-[360px]")}>
+          <DemoFrame demo={demo} brandId={brandId} device={device} index={index} />
+          <p className={cn("flex min-h-10 gap-3 font-sans text-[14.5px] leading-5 text-ink-soft", phone ? "lg:hidden" : "xl:hidden")}>
+            <span className="font-serif text-[20px] leading-5 font-light text-label-olive tabular-nums">{index + 1}</span>
+            {demo.steps[index].caption}
+          </p>
+        </div>
+        <ol className={cn("grid gap-2", phone ? "max-lg:hidden" : "max-xl:hidden")}>
+          {demo.steps.map((s, i) => (
+            <li key={i}>
+              <button
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-current={i === index ? "step" : undefined}
+                className={cn(
+                  "flex h-full w-full cursor-pointer gap-3 px-4 py-3 text-left font-sans text-[14px] leading-5 transition-colors",
+                  i === index ? "bg-ink text-cream" : "bg-[#fffdf6] text-ink-soft shadow-[inset_0_0_0_0.5px_var(--color-engraved)] hover:bg-sand",
+                )}
+              >
+                <span className={cn("font-serif text-[20px] leading-5 font-light tabular-nums", i === index ? "text-gold" : "text-label-olive")}>{i + 1}</span>
+                <span>{s.caption}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="flex justify-center gap-3">
+        <button
+          type="button"
+          disabled={index === 0}
+          onClick={() => setIndex((i) => Math.max(0, i - 1))}
+          className="cursor-pointer bg-[#fffdf6] px-5 py-2.5 font-sans text-[14px] text-ink-soft shadow-[inset_0_0_0_0.5px_var(--color-engraved)] hover:bg-sand disabled:cursor-default disabled:opacity-40"
+        >
+          {labels.back}
+        </button>
+        <button
+          type="button"
+          disabled={index === last}
+          onClick={() => setIndex((i) => Math.min(last, i + 1))}
+          className="cursor-pointer bg-maroon px-5 py-2.5 font-sans text-[14px] text-cream hover:bg-wine disabled:cursor-default disabled:opacity-40"
+        >
+          {labels.next}
+        </button>
+      </div>
+    </div>
+  );
+}

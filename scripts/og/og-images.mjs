@@ -4,7 +4,7 @@
 //   node scripts/og/og-images.mjs        (needs Playwright with Chromium; run from the repo root)
 //
 // Change a page's words in PAGES below and run it again. Blog posts use their own social or cover image, or else
-// the journal's (public/og/journal.png).
+// the journal's (public/og/journal.png). Journey pages get one each, from their headlines (JOURNEYS below).
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -30,7 +30,23 @@ const PAGES = [
   { dir: "app/(marketing)/pricing", eyebrow: "Pricing", initial: "S", rest: "tart free. Scale when you’re ready" },
   { dir: "app/(marketing)/blog", eyebrow: "The journal", initial: "N", rest: "otes on conversational commerce and AI shopping" },
   { dir: "app/(marketing)/privacy", eyebrow: "Legal", initial: "P", rest: "rivacy policy" },
+  { dir: "app/(product)/journeys", eyebrow: "Shopper journeys", initial: "E", rest: "very shopper journey, mapped" },
 ];
+
+// Journey pages (/journeys/<slug>) each share their own headline, drawn to public/og/journeys/<slug>.png (the page's
+// metadata points there). The headlines are read from the pages' own files, so a new journey page gets its image on
+// the next run.
+const journeyDir = path.join(root, "modules/journeys/config/pages");
+const JOURNEYS = fs
+  .readdirSync(journeyDir)
+  .filter((f) => f.endsWith(".ts") && f !== "index.ts")
+  .map((f) => {
+    const src = fs.readFileSync(path.join(journeyDir, f), "utf8");
+    const slug = /\bslug:\s*"([^"]+)"/.exec(src)?.[1];
+    const h1 = /\bh1:\s*"([^"]+)"/.exec(src)?.[1];
+    if (!slug || !h1) throw new Error(`No slug or h1 in ${f}`);
+    return { slug, eyebrow: "Shopper journeys", initial: h1[0], rest: h1.slice(1) };
+  });
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
@@ -74,6 +90,14 @@ ${p.sub ? `<div class="sub">${esc(p.sub)}</div>` : ""}<div class="url">crossword
       fs.copyFileSync(out, path.join(root, "public/og/journal.png"));
       console.log("wrote public/og/journal.png");
     }
+  }
+  fs.mkdirSync(path.join(root, "public/og/journeys"), { recursive: true });
+  for (const j of JOURNEYS) {
+    await page.setContent(html(j));
+    await page.evaluate(() => document.fonts.ready);
+    const out = path.join(root, "public/og/journeys", `${j.slug}.png`);
+    await page.screenshot({ path: out });
+    console.log("wrote", path.relative(root, out));
   }
   await browser.close();
 }

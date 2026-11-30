@@ -1,0 +1,324 @@
+import { Fragment } from "react";
+import { cn } from "@/lib/cn";
+import { findProduct, formatPrice } from "../../config/brands";
+import type { Brand, DemoCard, PdpDemo } from "../../lib/types";
+import { BrandMark } from "../art/brand-mark";
+import { ProductArt } from "../art/product-art";
+import { boldParts, type DemoView } from "./script";
+
+/**
+ * Crossword as the shopper sees it, in the brand's colours (set as --b-* on the demo's root): the on-page component
+ * and the chat. Drawn at fixed sizes inside the demo's frame, which scales as a whole.
+ */
+
+export type Device = "desktop" | "phone";
+
+/** The pointer (desktop) or a fingertip (phone) on whatever is being tapped or hovered. */
+export function Pointer({ device, pressing = false }: { device: Device; pressing?: boolean }) {
+  if (device === "phone") {
+    return (
+      <span aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 z-10 size-9 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/15 ring-2 ring-white/70 motion-safe:animate-[jd-press_700ms_ease-out]" />
+    );
+  }
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 20 24"
+      className={cn("pointer-events-none absolute top-[55%] left-[60%] z-10 h-[22px] w-[18px] drop-shadow-[0_2px_2px_rgba(0,0,0,0.3)]", pressing && "motion-safe:animate-[jd-click_700ms_ease-out]")}
+    >
+      <path d="M2 1.5v18l4.6-4.4 3 6.6 3-1.4-3-6.4h6.4Z" fill="#141414" stroke="#fff" strokeWidth={1.4} strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Text({ text }: { text: string }) {
+  return (
+    <>
+      {boldParts(text).map((p, i) =>
+        p.bold ? (
+          <strong key={i} className="font-semibold">
+            {p.text}
+          </strong>
+        ) : (
+          <Fragment key={i}>{p.text}</Fragment>
+        ),
+      )}
+    </>
+  );
+}
+
+function Chip({ label, device, tapping, picked, onPage }: { label: string; device: Device; tapping: boolean; picked?: boolean; onPage?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "relative rounded-full px-3 py-[6px] text-[12.5px] leading-4 font-medium whitespace-nowrap transition-colors duration-300",
+        picked ? "bg-(--b-ink) text-white" : tapping ? "bg-(--b-soft) text-(--b-ink)" : "bg-white text-(--b-ink)",
+        !picked &&
+          (onPage
+            ? "shadow-[0_0_0_1px_color-mix(in_srgb,var(--b-ink)_14%,transparent)]"
+            : "shadow-[0_0_0_1px_color-mix(in_srgb,var(--b-accent)_70%,transparent)]"),
+      )}
+    >
+      {label}
+      {tapping && <Pointer device={device} pressing />}
+    </span>
+  );
+}
+
+function Sparkle({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className={className} fill="currentColor">
+      <path d="M8 1.5c.4 2.9 1.6 4.1 4.5 4.5-2.9.4-4.1 1.6-4.5 4.5C7.6 7.6 6.4 6.4 3.5 6 6.4 5.6 7.6 4.4 8 1.5Zm4.2 7.6c.2 1.4.8 2 2.3 2.2-1.5.2-2.1.8-2.3 2.2-.2-1.4-.8-2-2.2-2.2 1.4-.2 2-.8 2.2-2.2Z" />
+    </svg>
+  );
+}
+
+function Dots() {
+  return (
+    <span className="flex items-center gap-1 py-1" aria-label="Typing">
+      {[0, 150, 300].map((d) => (
+        <span key={d} className="size-[6px] rounded-full bg-(--b-ink)/40 motion-safe:animate-[jd-dot_1s_ease-in-out_infinite]" style={{ animationDelay: `${d}ms` }} />
+      ))}
+    </span>
+  );
+}
+
+/** Crossword's on-page component, set above the sizes: a fit note with chips, then the answer once the size is set. */
+export function InlineFit({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  const { fit } = view.page;
+  return (
+    <div className={cn("grid transition-[grid-template-rows,opacity,margin] duration-500 ease-out", fit === "hidden" ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100", fit !== "hidden" && (device === "phone" ? "mt-3" : "mt-3.5"))}>
+      <div className="overflow-hidden">
+        {fit === "done" ? (
+          <div className="flex items-center gap-2.5 rounded-[14px] bg-[color-mix(in_srgb,var(--b-accent2)_26%,white)] px-3.5 py-3">
+            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-(--b-ink) text-white">
+              <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2}>
+                <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <p className="text-[13px] leading-[18px] text-(--b-ink)">
+              <Text text={demo.inline.done} />
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-[14px] bg-(--b-soft) p-3.5">
+            <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
+              <Sparkle className="size-3.5 text-(--b-accent)" />
+              {demo.inline.title}
+            </p>
+            {view.inline.thinking ? (
+              <div className="mt-2 flex flex-col gap-1.5">
+                <span className="h-3 w-[92%] rounded-full bg-white/70 motion-safe:animate-pulse" />
+                <span className="h-3 w-[64%] rounded-full bg-white/70 motion-safe:animate-pulse" />
+              </div>
+            ) : (
+              view.inline.text && (
+                <p className="mt-1.5 text-[13.5px] leading-[19px] text-(--b-ink)">
+                  <Text text={view.inline.text} />
+                </p>
+              )
+            )}
+            {view.inline.chips && (
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {view.inline.chips.map((c) => (
+                  <Chip key={c} label={c} device={device} onPage tapping={view.tapping === c} picked={view.inline.picked === c} />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Card({ card, brand }: { card: DemoCard; brand: Brand }) {
+  if (card.type === "fit") {
+    return (
+      <div className="w-[92%] self-start overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)]">
+        <p className="bg-(--b-soft) px-3.5 py-2 text-[10.5px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">{card.title}</p>
+        <dl className="flex flex-col px-3.5 py-1">
+          {card.rows.map(([label, value]) => (
+            <div key={label} className="flex items-baseline justify-between gap-3 border-b border-black/[0.06] py-[7px] last:border-0">
+              <dt className="text-[12.5px] text-(--b-ink)/60">{label}</dt>
+              <dd className="text-right text-[13px] font-semibold text-(--b-ink)">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="flex items-center gap-2 bg-[color-mix(in_srgb,var(--b-accent2)_26%,white)] px-3.5 py-2.5 text-[13px] font-semibold text-(--b-ink)">
+          <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2}>
+            <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {card.verdict}
+        </p>
+      </div>
+    );
+  }
+  if (card.type === "product") {
+    const { product } = findProduct(card.product);
+    return (
+      <div className="flex w-[92%] items-center gap-3 self-start rounded-[14px] bg-white p-2.5 shadow-[0_0_0_1px_rgba(0,0,0,0.06)]">
+        <span className="grid h-[54px] w-[64px] shrink-0 place-items-center rounded-[10px] bg-(--b-soft)">
+          <ProductArt product={product} className="w-[60px]" />
+        </span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-[13px] font-semibold text-(--b-ink)">{product.name}</span>
+          <span className="text-[12px] text-(--b-ink)/60">{formatPrice(product.price, brand.currency)}</span>
+          {card.note && <span className="text-[12px] text-(--b-ink)/80">{card.note}</span>}
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="w-[92%] self-start rounded-[14px] bg-white px-3.5 py-3 shadow-[0_0_0_1px_rgba(0,0,0,0.06)]">
+      <p className="text-[10.5px] font-semibold tracking-[0.12em] text-(--b-ink)/70 uppercase">{card.title}</p>
+      <ul className="mt-1.5 flex flex-col gap-1">
+        {card.lines.map((l) => (
+          <li key={l} className="flex gap-2 text-[12.5px] leading-[17px] text-(--b-ink)">
+            <span className="mt-[6px] size-1 shrink-0 rounded-full bg-(--b-accent)" />
+            {l}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The chat's conversation: the context line, the messages (newest at the foot), chips and the typing dots. */
+function Conversation({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col justify-end gap-2.5 overflow-hidden bg-(--b-paper) px-3.5 pt-6 pb-3 *:shrink-0">
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-8 bg-linear-to-b from-(--b-paper) to-transparent" />
+      {demo.context && view.chat.entries.length > 0 && (
+        <p className="mx-auto mb-1 rounded-full bg-white/80 px-3 py-1 text-[11px] text-(--b-ink)/55 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">{demo.context}</p>
+      )}
+      {view.chat.entries.map((e) =>
+        e.from === "shopper" ? (
+          <p key={e.key} className="max-w-[80%] self-end rounded-[16px] rounded-br-[5px] bg-(--b-ink) px-3.5 py-2 text-[13.5px] leading-[19px] text-white motion-safe:animate-[jd-in_350ms_ease-out]">
+            {e.text}
+          </p>
+        ) : (
+          <Fragment key={e.key}>
+            {e.text && (
+              <p className="max-w-[88%] self-start rounded-[16px] rounded-bl-[5px] bg-white px-3.5 py-2.5 text-[13.5px] leading-[19.5px] text-(--b-ink) shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_1px_2px_rgba(0,0,0,0.04)] motion-safe:animate-[jd-in_350ms_ease-out]">
+                <Text text={e.text} />
+              </p>
+            )}
+            {e.card && <Card card={e.card} brand={brand} />}
+          </Fragment>
+        ),
+      )}
+      {view.chat.thinking && (
+        <span className="self-start rounded-[16px] rounded-bl-[5px] bg-white px-3.5 py-2 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
+          <Dots />
+        </span>
+      )}
+      {view.chat.chips && !view.chat.thinking && (
+        <div className="flex flex-wrap justify-end gap-1.5 motion-safe:animate-[jd-in_350ms_ease-out]">
+          {view.chat.chips.map((c) => (
+            <Chip key={c} label={c} device={device} tapping={view.tapping === c} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChatHeader({ brand, sub, onPhone }: { brand: Brand; sub: string; onPhone?: boolean }) {
+  return (
+    <div className={cn("flex shrink-0 items-center gap-3 bg-(--b-ink) px-4", onPhone ? "h-[60px] rounded-t-[22px]" : "h-[58px]")}>
+      <BrandMark brand={brand} size={32} />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[14.5px] leading-[18px] font-semibold text-white" style={{ fontFamily: brand.wordmark.font }}>
+          {brand.name}
+        </span>
+        <span className="flex items-center gap-1.5 text-[11px] leading-[14px] text-white/65">
+          <span className="size-1.5 rounded-full bg-(--b-accent2)" />
+          {sub}
+        </span>
+      </span>
+      <svg viewBox="0 0 16 16" className="size-4 text-white/70" fill="none" stroke="currentColor" strokeWidth={1.8}>
+        <path d="m4 4 8 8m0-8-8 8" strokeLinecap="round" />
+      </svg>
+    </div>
+  );
+}
+
+function Composer({ placeholder, onPhone }: { placeholder: string; onPhone?: boolean }) {
+  return (
+    <div className={cn("shrink-0 bg-white", onPhone && "pb-4")}>
+      <div className="flex h-[50px] items-center gap-2 border-t border-black/[0.07] px-3.5">
+        <span className="flex-1 truncate text-[13px] text-(--b-ink)/45">{placeholder}</span>
+        <span className="grid size-8 place-items-center rounded-full bg-(--b-accent) text-white">
+          <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth={1.9}>
+            <path d="M8 13V3.5M4 7l4-4 4 4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      </div>
+      <p className="pb-2 text-center text-[10px] leading-3 text-(--b-ink)/40">
+        Powered by <span className="font-semibold text-(--b-ink)/55">Crossword</span>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * The chat over the page: on desktop a 360 × 472 panel at the lower right (just its launcher while closed); on the
+ * phone a sheet over the lower three quarters of the screen, the page dimmed behind it.
+ */
+export function ChatPanel({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
+  const open = view.page.panel === "open";
+  const sub = "Replies in seconds, day or night";
+  if (device === "phone") {
+    return (
+      <>
+        <div className={cn("absolute inset-0 z-20 bg-black/35 transition-opacity duration-500", open ? "opacity-100" : "pointer-events-none opacity-0")} />
+        <div
+          className={cn(
+            "absolute inset-x-0 bottom-0 z-30 flex h-[560px] flex-col overflow-hidden rounded-t-[22px] shadow-[0_-10px_40px_rgba(0,0,0,0.25)] transition-transform duration-500 ease-out",
+            open ? "translate-y-0" : "translate-y-full",
+          )}
+        >
+          <ChatHeader brand={brand} sub={sub} onPhone />
+          <Conversation demo={demo} view={view} brand={brand} device={device} />
+          <Composer placeholder={demo.placeholder} onPhone />
+        </div>
+        {/* On the phone the launcher would sit on the sizes and the button, so it shows only once the chat has closed. */}
+        <Launcher brand={brand} hidden={open || view.page.fit !== "done"} device={device} />
+      </>
+    );
+  }
+  return (
+    <>
+      <div
+        className={cn(
+          "absolute right-5 bottom-5 z-30 flex h-[472px] w-[360px] origin-bottom-right flex-col overflow-hidden rounded-[18px] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_24px_50px_-10px_rgba(0,0,0,0.35)] transition-[opacity,scale] duration-500 ease-out",
+          open ? "scale-100 opacity-100" : "pointer-events-none scale-90 opacity-0",
+        )}
+      >
+        <ChatHeader brand={brand} sub={sub} />
+        <Conversation demo={demo} view={view} brand={brand} device={device} />
+        <Composer placeholder={demo.placeholder} />
+      </div>
+      <Launcher brand={brand} hidden={open} device={device} />
+    </>
+  );
+}
+
+function Launcher({ brand, hidden, device }: { brand: Brand; hidden: boolean; device: Device }) {
+  return (
+    <span
+      className={cn(
+        "absolute z-20 grid place-items-center rounded-full bg-(--b-ink) shadow-[0_8px_20px_-4px_rgba(0,0,0,0.4)] transition-[opacity,scale] duration-300",
+        device === "phone" ? "right-4 bottom-7 size-[52px]" : "right-4 bottom-4 size-12",
+        hidden ? "scale-75 opacity-0" : "scale-100 opacity-100",
+      )}
+    >
+      <svg viewBox="0 0 24 24" className="size-6 text-white" fill="none" stroke="currentColor" strokeWidth={1.8}>
+        <path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12Z" strokeLinejoin="round" />
+      </svg>
+      <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full bg-(--b-accent) ring-2 ring-white" />
+      <span className="sr-only">{brand.name} chat</span>
+    </span>
+  );
+}
