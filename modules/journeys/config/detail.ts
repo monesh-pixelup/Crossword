@@ -23,6 +23,8 @@ export const detail = {
     transcript: "Read it as text",
     you: "Shopper",
     page: "On the page",
+    /** After the store's name, for its messages in WhatsApp. */
+    onWhatsApp: "on WhatsApp",
     choices: "Choices offered",
   },
   value: { eyebrow: "Value", title: "What each side gets", shopper: "For the shopper", brand: "For the brand" },

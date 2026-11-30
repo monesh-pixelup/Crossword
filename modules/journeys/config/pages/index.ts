@@ -3,6 +3,7 @@ import { apparelAuthenticityProof } from "./apparel-authenticity-proof";
 import { apparelCompareTwoSneakers } from "./apparel-compare-two-sneakers";
 import { apparelFinalSaleExplained } from "./apparel-final-sale-explained";
 import { apparelSizeFitAdvisor } from "./apparel-size-fit-advisor";
+import { apparelSoldOutSizeWaitlist } from "./apparel-sold-out-size-waitlist";
 import { pageSlugs } from "./slugs";
 
 // Each page is written and checked on its own, then added here and to slugs.ts.
@@ -11,6 +12,7 @@ const written: JourneyPage[] = [
   apparelCompareTwoSneakers,
   apparelAuthenticityProof,
   apparelFinalSaleExplained,
+  apparelSoldOutSizeWaitlist,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

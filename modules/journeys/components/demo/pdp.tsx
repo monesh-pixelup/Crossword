@@ -39,13 +39,16 @@ const icons = {
 };
 
 function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
-  const { hover, size } = view.page;
+  const { hover, size, bag } = view.page;
   return (
     <div className={cn("grid gap-2", device === "phone" ? "grid-cols-7 gap-1.5" : "grid-cols-7")}>
       {demo.sizes.options.map((s) => {
         const selected = size === s;
-        const soldOut = demo.sizes.soldOut?.includes(s);
+        // A sold-out size the shopper picks stays struck through while the button offers the waitlist. Set any other
+        // way (a pair held for them), the size is theirs.
+        const soldOut = demo.sizes.soldOut?.includes(s) && (!selected || bag === "waitlist");
         const hovered = !selected && hover === s;
+        const tapping = isTapping(view, s, "page");
         return (
           <span
             key={s}
@@ -53,15 +56,17 @@ function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: 
               "relative grid place-items-center rounded-[10px] font-medium transition-[background-color,color,box-shadow] duration-300",
               device === "phone" ? "h-10 text-[13px]" : "h-[42px] text-[14px]",
               selected
-                ? "bg-(--b-ink) text-white"
+                ? soldOut
+                  ? "bg-white text-(--b-ink)/60 line-through shadow-[0_0_0_1.5px_var(--b-ink)]"
+                  : "bg-(--b-ink) text-white"
                 : hovered
                   ? "bg-white text-(--b-ink) shadow-[0_0_0_1.5px_var(--b-ink)]"
                   : "bg-white text-(--b-ink) shadow-[0_0_0_1px_rgba(0,0,0,0.12)]",
-              soldOut && "text-(--b-ink)/35 line-through",
+              soldOut && !selected && "text-(--b-ink)/35 line-through",
             )}
           >
             {s}
-            {hovered && <Pointer device={device} />}
+            {(hovered || tapping) && <Pointer device={device} pressing={tapping} />}
           </span>
         );
       })}
@@ -69,17 +74,39 @@ function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: 
   );
 }
 
-function AddToBag({ view, device }: { view: DemoView; device: Device }) {
-  const ready = view.page.bag === "ready";
+/** WhatsApp's mark: the speech bubble with a handset, for the waitlist button. */
+export function WhatsAppGlyph({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={className}>
+      <path d="M12 3.1a8.9 8.9 0 0 0-7.7 13.4L3.1 20.9l4.5-1.2A8.9 8.9 0 1 0 12 3.1Z" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinejoin="round" />
+      <path
+        d="M9.2 7.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3l-1.7-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.5c.1-.2 0-.4 0-.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+/** The add-to-bag button: dark, the brand's accent once the size is set, or WhatsApp green while it offers the waitlist. */
+function AddToBag({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  const { bag, size } = view.page;
+  const waitlist = bag === "waitlist" ? demo.waitlist : undefined;
+  const ready = bag === "ready";
   return (
     <span
       className={cn(
-        "grid place-items-center rounded-[12px] text-[15px] font-semibold text-white transition-colors duration-300",
+        "relative flex items-center justify-center gap-2 rounded-[12px] text-[15px] font-semibold transition-colors duration-300",
         device === "phone" ? "h-12" : "h-[50px]",
-        ready ? "bg-(--b-accent) motion-safe:animate-[jd-ready_1.6s_ease-in-out_infinite]" : "bg-(--b-ink)",
+        waitlist
+          ? "bg-[#25d366] text-[#0b141a]"
+          : ready
+            ? "bg-(--b-accent) text-white motion-safe:animate-[jd-ready_1.6s_ease-in-out_infinite]"
+            : "bg-(--b-ink) text-white",
       )}
     >
-      {ready && view.page.size ? `Add to bag · ${view.page.size}` : "Add to bag"}
+      {waitlist && <WhatsAppGlyph className="size-[19px]" />}
+      {waitlist ?? (ready && size ? `Add to bag · ${size}` : "Add to bag")}
+      {waitlist && isTapping(view, waitlist, "page") && <Pointer device={device} pressing />}
     </span>
   );
 }
@@ -178,7 +205,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
           </p>
           <Sizes demo={demo} view={view} device="desktop" />
           <div className="mt-3.5">
-            <AddToBag view={view} device="desktop" />
+            <AddToBag demo={demo} view={view} device="desktop" />
           </div>
           <p className="mt-2.5 flex items-center gap-2 text-[12.5px] text-(--b-ink)/60">
             <Icon d={icons.truck} className="size-4" />
@@ -198,7 +225,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
   return (
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
       <div className="relative z-10 bg-white">
-        <StatusBar />
+        <StatusBar time={view.clock} />
         <nav className="flex h-12 items-center justify-between border-b border-black/[0.06] px-4">
           <Icon d={icons.menu} />
           <span className="flex items-center gap-2">
@@ -245,7 +272,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             </p>
             <Sizes demo={demo} view={view} device="phone" />
             <div className="mt-3">
-              <AddToBag view={view} device="phone" />
+              <AddToBag demo={demo} view={view} device="phone" />
             </div>
             <p className="mt-2.5 flex items-center gap-2 text-[11.5px] text-(--b-ink)/60">
               <Icon d={icons.truck} className="size-4" />

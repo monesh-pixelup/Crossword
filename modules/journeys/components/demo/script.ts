@@ -10,63 +10,102 @@ const phaseOrder: Record<Phase, number> = { tap: 0, shopper: 1, thinking: 2, age
 
 export type ChatEntry = { key: string; from: "shopper" | "agent"; text?: string; card?: DemoCard };
 
+/**
+ * A line in the WhatsApp chat, with the time it was sent: a date line, the shopper's message (quoting the store's
+ * message when they tapped one of its buttons), or the store's message with its buttons under it.
+ */
+export type WaEntry =
+  | { key: string; from: "day"; day: string }
+  | { key: string; from: "shopper"; text: string; time: string; quote?: string }
+  | { key: string; from: "agent"; text?: string; card?: DemoCard; chips?: string[]; link?: string; time: string };
+
+/** Where the shopper is: on the store's page, in its chat over the page, or in WhatsApp. */
+export type Surface = "page" | "chat" | "whatsapp";
+
 export type DemoView = {
   page: Required<PdpState>;
   /** The on-page component while it asks: the agent's line, its chips and the one the shopper picked. */
   inline: { text?: string; chips?: string[]; picked?: string; thinking: boolean };
   chat: { entries: ChatEntry[]; chips?: string[]; thinking: boolean };
-  /** The chip (or badge) being tapped right now, and where: on the page, or in the chat once it's open (auto play only). */
-  tapping?: { label: string; in: "page" | "chat" };
+  /** The WhatsApp chat: its lines, and whether the store is typing. */
+  wa: { entries: WaEntry[]; typing: boolean };
+  /** The phone's clock, where the demo keeps time (its WhatsApp messages carry times): "6:42". */
+  clock?: string;
+  /** What is being tapped right now (a chip, badge, size or button), and where the shopper is (auto play only). */
+  tapping?: { label: string; in: Surface };
 };
 
-/** Whether `label` is being tapped right now, on the page or in the chat. */
-export const isTapping = (view: DemoView, label: string, where: "page" | "chat") => view.tapping?.label === label && view.tapping.in === where;
+/** Whether `label` is being tapped right now, on the page, in the chat or in WhatsApp. */
+export const isTapping = (view: DemoView, label: string, where: Surface) => view.tapping?.label === label && view.tapping.in === where;
 
-const startPage: Required<PdpState> = { product: "", hover: "", size: "", fit: "hidden", panel: "closed", bag: "idle" };
+const startPage: Required<PdpState> = { screen: "site", product: "", hover: "", size: "", fit: "hidden", panel: "closed", bag: "idle" };
+
+export const surfaceOf = (page: Required<PdpState>): Surface => (page.screen === "whatsapp" ? "whatsapp" : page.panel !== "closed" ? "chat" : "page");
 
 const acts = (s: DemoStep) => Boolean(s.tap || s.shopper);
 
-/** What the shopper says at a step: their message, or the chip they tap. A tap on a badge on the page says nothing. */
+/** A line without its `**bold**` marks. */
+export const plain = (text: string) => text.replace(/\*\*/g, "");
+
+/**
+ * What the shopper says at a step: their message, or the chip they tap. Any other tap (a badge, a size, the waitlist
+ * button, a link) says nothing.
+ */
 export function said(demo: JourneyDemo, step: DemoStep) {
-  if (step.shopper || !step.tap) return step.shopper;
-  const onBadge = (demo.inline.badge && step.tap === demo.inline.title) || demo.badges.includes(step.tap);
-  return onBadge ? undefined : step.tap;
+  const { shopper, tap } = step;
+  if (shopper || !tap) return shopper;
+  return demo.steps.some((s) => s.chips?.includes(tap)) ? tap : undefined;
+}
+
+/** The store's message whose button the shopper tapped, as WhatsApp quotes it in their reply. */
+function quoted(entries: WaEntry[], tap?: string) {
+  const from = tap ? entries.findLast((e) => e.from === "agent" && e.chips?.includes(tap)) : undefined;
+  return from?.from === "agent" && from.text ? plain(from.text) : undefined;
 }
 
 /** What the demo shows at `index`, in `phase` of that step (every earlier step is done). */
 export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"): DemoView {
   let page = { ...startPage };
-  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false } };
+  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false }, wa: { entries: [], typing: false } };
+  let time = "";
 
   demo.steps.slice(0, index + 1).forEach((step, j) => {
     const current = j === index;
     const reached = (p: Phase) => !current || phaseOrder[phase] >= phaseOrder[p];
 
-    // A tap lands in the chat if it was already open before this step, else on the page.
-    const tapIn = page.panel !== "closed" ? "chat" : "page";
+    // A tap lands where the shopper is before this step: in WhatsApp, in the chat if it's open, else on the page.
+    const tapIn = surfaceOf(page);
     if (current && phase === "tap" && step.tap) view.tapping = { label: step.tap, in: tapIn };
 
     // The page changes when the shopper acts (a tap opens the chat, say), or at once on a step where they don't.
     if (!reached(acts(step) ? "shopper" : "tap")) return;
     page = { ...page, ...step.page };
-    const inChat = page.panel !== "closed";
+    // Where the step's messages land: a tap can take the shopper somewhere new (the waitlist button opens WhatsApp).
+    const where = surfaceOf(page);
+    if (step.time) time = step.time;
+    if (where === "whatsapp" && step.day) view.wa.entries.push({ key: `${j}d`, from: "day", day: step.day });
 
     if (acts(step) && reached("shopper")) {
       // A chip tapped in the on-page component stays marked there, even when the tap opens the chat.
       if (step.tap && tapIn === "page" && view.inline.chips?.includes(step.tap)) view.inline.picked = step.tap;
-      if (inChat) {
-        view.chat.entries.push({ key: `${j}s`, from: "shopper", text: step.shopper ?? step.tap });
+      const words = said(demo, step);
+      if (words && where === "chat") {
+        view.chat.entries.push({ key: `${j}s`, from: "shopper", text: words });
         view.chat.chips = undefined;
       }
+      if (words && where === "whatsapp") view.wa.entries.push({ key: `${j}s`, from: "shopper", text: words, time, quote: quoted(view.wa.entries, step.tap) });
     }
 
     if (step.agent || step.card) {
       if (current && phase === "thinking") {
-        if (inChat) view.chat.thinking = true;
+        if (where === "whatsapp") view.wa.typing = true;
+        else if (where === "chat") view.chat.thinking = true;
         else view.inline.thinking = true;
       }
       if (reached("agent")) {
-        if (inChat) {
+        if (where === "whatsapp") {
+          view.wa.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card, chips: step.chips, link: step.link, time });
+        } else if (where === "chat") {
           view.chat.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card });
           view.chat.chips = step.chips;
         } else {
@@ -77,6 +116,9 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
   });
 
   view.page = page;
+  // Before the first message with a time, the clock already reads that time.
+  const now = time || demo.steps.find((s) => s.time)?.time;
+  if (now) view.clock = now.replace(/\s?[AP]M$/, "");
   return view;
 }
 
@@ -121,7 +163,7 @@ export const runtime = (beats: Beat[]) => beats.reduce((sum, b) => sum + b.ms, 0
 
 /** Long enough to read: about 60ms a word, between 1.5 and 4.5 seconds; 1.8s for a step with nothing to read. */
 function holdFor(step: DemoStep) {
-  const words = [step.agent, ...(step.chips ?? []), cardWords(step.card)]
+  const words = [step.agent, ...(step.chips ?? []), step.link, cardWords(step.card)]
     .join(" ")
     .split(/\s+/)
     .filter(Boolean).length;
@@ -138,16 +180,21 @@ function cardWords(card?: DemoCard) {
 /** The product a frame's page shows: the one the shopper moved to, or the demo's own. */
 export const shownProduct = (demo: JourneyDemo, view: DemoView) => view.page.product || demo.product;
 
-/** The still frame for a demo that can't play: the last step with the chat open and a card, or the last step. */
+/** The still frame for a demo that can't play: the last step with a card in the chat or WhatsApp, or the last step. */
 export function posterStep(demo: JourneyDemo) {
   let poster = demo.steps.length - 1;
   demo.steps.forEach((s, i) => {
-    if (s.card && viewAt(demo, i).page.panel !== "closed") poster = i;
+    if (s.card && surfaceOf(viewAt(demo, i).page) !== "page") poster = i;
   });
   return poster;
 }
 
+/** A size ("UK 9") never breaks across lines: a no-break space joins the size system to the number. */
+export const keepSizes = (text: string) => text.replace(/\b(UK|US|EU) (?=\d)/g, "$1\u00a0");
+
 /** `**bold**` runs in a line, as parts to render. */
 export function boldParts(text: string) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part) => (part.startsWith("**") ? { bold: true, text: part.slice(2, -2) } : { bold: false, text: part }));
+  return keepSizes(text)
+    .split(/(\*\*[^*]+\*\*)/g)
+    .map((part) => (part.startsWith("**") ? { bold: true, text: part.slice(2, -2) } : { bold: false, text: part }));
 }

@@ -4,7 +4,7 @@ import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, DemoCard, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
-import { boldParts, type DemoView, isTapping } from "./script";
+import { boldParts, type DemoView, isTapping, keepSizes } from "./script";
 
 /**
  * Crossword as the shopper sees it, in the brand's colours (set as --b-* on the demo's root): the on-page component
@@ -292,7 +292,7 @@ function Conversation({ demo, view, brand, device }: { demo: PdpDemo; view: Demo
       {view.chat.entries.map((e) =>
         e.from === "shopper" ? (
           <p key={e.key} className="max-w-[80%] self-end rounded-[16px] rounded-br-[5px] bg-(--b-ink) px-3.5 py-2 text-[13.5px] leading-[19px] text-white motion-safe:animate-[jd-in_350ms_ease-out]">
-            {e.text}
+            {e.text && keepSizes(e.text)}
           </p>
         ) : (
           <Fragment key={e.key}>

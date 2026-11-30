@@ -160,8 +160,13 @@ export type DemoCard =
   /** Two products side by side (ids from the brand's products), a row per point of difference with each one's value. */
   | { type: "compare"; products: [string, string]; rows: { label: string; values: [string, string] }[] };
 
-/** A product page's state at a step. Each step's `page` is merged over the steps before it. */
+/** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
+  /**
+   * The screen in front of the shopper: the store's site (the default), or WhatsApp, the store's chat in the app on a
+   * phone and in WhatsApp Web on a desktop.
+   */
+  screen?: "site" | "whatsapp";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
   product?: string;
   /** The size under the shopper's pointer. */
@@ -172,8 +177,8 @@ export type PdpState = {
   fit?: "hidden" | "badge" | "ask" | "done";
   /** Crossword's chat: closed (just its launcher), open over the page, or wide (on desktop) for a side-by-side card. */
   panel?: "closed" | "open" | "wide";
-  /** The add-to-bag button, highlighted once the size is set. */
-  bag?: "idle" | "ready";
+  /** The add-to-bag button: idle, highlighted once the size is set, or the demo's waitlist button (a sold-out size picked). */
+  bag?: "idle" | "ready" | "waitlist";
 };
 
 /**
@@ -182,7 +187,10 @@ export type PdpState = {
  */
 export type DemoStep = {
   caption: string;
-  /** The chip the shopper taps (in the on-page component or the chat), or a badge on the page: the component's own (its title), or one beside the price. */
+  /**
+   * What the shopper taps: a chip (in the on-page component, the chat or WhatsApp), or something on the page: a badge
+   * (the component's own, by its title, or one beside the price), a size, the waitlist button, or a WhatsApp link.
+   */
   tap?: string;
   /** What the shopper says (a tapped chip sends this, or the chip's own text when it's left out). */
   shopper?: string;
@@ -190,10 +198,19 @@ export type DemoStep = {
   agent?: string;
   /** Quick replies under the agent's message. */
   chips?: string[];
+  /** In WhatsApp, a button under the agent's message that opens a link (a "Buy now" back to the store, say). */
+  link?: string;
   card?: DemoCard;
   page?: PdpState;
   /** How long autoplay holds the step once it has played, in ms (a default from its text otherwise). */
   hold?: number;
+  /**
+   * In WhatsApp, the day this step's messages are sent (a weekday, "Tuesday"): a date line above them, which reads
+   * "Today" while it is the latest day in the chat.
+   */
+  day?: string;
+  /** In WhatsApp, the time on this step's messages ("6:42 PM"); a step without one keeps the time before it. */
+  time?: string;
 };
 
 /** A journey that happens on a product page, with Crossword's on-page component and chat. */
@@ -215,6 +232,8 @@ export type PdpDemo = {
   placeholder: string;
   /** The delivery line under the add-to-bag button. */
   note: string;
+  /** The add-to-bag button's words while it offers a waitlist for a sold-out size (`bag: "waitlist"`). */
+  waitlist?: string;
   steps: DemoStep[];
   /** The step a still frame shows where the demo can't play (reduced motion); see posterStep for the default. */
   poster?: number;

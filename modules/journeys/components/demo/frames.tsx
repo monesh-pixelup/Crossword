@@ -41,19 +41,19 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
     <div className="relative h-[764px] w-[384px] rounded-[54px] bg-[#16130f] p-3 shadow-[0_0_0_1.5px_#3a342c,0_30px_60px_-16px_rgba(20,12,4,0.45)]">
       <div className="relative h-[740px] w-[360px] overflow-hidden rounded-[43px] bg-white">
         {children}
-        {/* The island over the status bar. */}
-        <span className="absolute top-[11px] left-1/2 h-[26px] w-[96px] -translate-x-1/2 rounded-full bg-[#16130f]" />
+        {/* The island over the status bar, above whatever the screen draws there. */}
+        <span className="absolute top-[11px] left-1/2 z-50 h-[26px] w-[96px] -translate-x-1/2 rounded-full bg-[#16130f]" />
       </div>
     </div>
   );
 }
 
-/** The phone's status bar: the time on the left, signal and battery on the right. */
-export function StatusBar({ tone = "dark" }: { tone?: "dark" | "light" }) {
+/** The phone's status bar: the time on the left (9:41 unless the demo keeps its own), signal and battery on the right. */
+export function StatusBar({ tone = "dark", time = "9:41" }: { tone?: "dark" | "light"; time?: string }) {
   const color = tone === "dark" ? "#141414" : "#ffffff";
   return (
     <div className="flex h-[46px] items-center justify-between px-7 pt-1 font-sans text-[14px] font-semibold" style={{ color }}>
-      <span>9:41</span>
+      <span>{time}</span>
       <span className="flex items-center gap-1.5">
         <svg viewBox="0 0 18 12" className="h-[11px] w-[17px]" fill={color}>
           <rect x="0" y="8" width="3" height="4" rx="1" />

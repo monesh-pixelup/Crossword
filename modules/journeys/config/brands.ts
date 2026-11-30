@@ -68,6 +68,15 @@ export const brands: Record<BrandId, Brand> = {
         colors: { upper: "#f6f1e6", overlay: "#1d2547", accent: "#f39a1e", sole: "#f4eee2", laces: "#fbf8f1", outsole: "#f39a1e" },
       },
       {
+        id: "rimside-aero-1-low-saffron",
+        label: "Rimside",
+        name: "Aero 1 Low",
+        variant: "Saffron / Midnight",
+        price: 11499,
+        art: "sneaker-court",
+        colors: { upper: "#f6f1e6", overlay: "#1d2547", sole: "#f39a1e", laces: "#fbf8f1", accent: "#f39a1e" },
+      },
+      {
         id: "velo-nine-9k-nightfall",
         label: "Velo Nine × Kite Club",
         name: "9K Cloud Nightfall",
