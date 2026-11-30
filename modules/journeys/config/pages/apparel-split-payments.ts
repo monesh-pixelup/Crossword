@@ -32,7 +32,7 @@ export const apparelSplitPayments: JourneyPage = {
       label: "Select size (UK)",
       options: ["6", "7", "8", "9", "10", "11", "12"],
     },
-    badges: ["Best seller"],
+    badges: ["Bestseller"],
     inline: {
       title: "Pay over time",
       at: "pay",

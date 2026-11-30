@@ -81,3 +81,20 @@
     transform: none;
   }
 }
+
+/* The page dimming under the checkout's message. */
+@keyframes jd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A sheet rising from the foot of the phone's screen. */
+@keyframes jd-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}

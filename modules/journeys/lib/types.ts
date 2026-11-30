@@ -202,6 +202,11 @@ export type PdpState = {
   added?: string[];
   /** On the checkout, the payment option picked, by its label ("" for none yet). */
   pay?: string;
+  /**
+   * On the checkout, the payment after the shopper taps Pay: none yet, waiting for them to approve it in their UPI app,
+   * or failed. Waiting and failed show the checkout's message over the payment step (a sheet on the phone).
+   */
+  payment?: "none" | "waiting" | "failed";
   /** On the checkout, the order placed: its confirmation takes the payment step's place. */
   placed?: boolean;
 };
@@ -243,10 +248,11 @@ export type DemoStep = {
 
 /**
  * Where the on-page component sits: under the product's name, above the sizes, under the add-to-bag button, below
- * the fold, in a section of its own that the page scrolls down to, in the bag drawer, under what's in the bag, or on
- * the checkout's payment step, under one of the payment options (`inline.option`) or above them.
+ * the fold, in a section of its own that the page scrolls down to, in the bag drawer, under what's in the bag, on
+ * the checkout's payment step, under one of the payment options (`inline.option`) or above them, or in the message the
+ * checkout shows when a payment fails (`page.payment: "failed"`).
  */
-export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay";
+export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed";
 
 /** A payment option's icon on the checkout. */
 export type PayIcon = "upi" | "card" | "bank" | "cash" | "later";

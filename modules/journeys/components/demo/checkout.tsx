@@ -6,7 +6,7 @@ import { BrandMark, Wordmark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { BagLine, Icon } from "./pdp";
-import { type DemoView, isTapping, shownProduct } from "./script";
+import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
 import { ChatPanel, type Device, InlineFit, Pointer } from "./widget";
 
 type Checkout = NonNullable<PdpDemo["checkout"]>;
@@ -16,8 +16,9 @@ type Props = { demo: PdpDemo; checkout: Checkout; view: DemoView; brand: Brand }
  * The store's checkout at its payment step, with Crossword on it: desktop (1000 × 600, the delivery address and the
  * payment options beside the order summary) or phone (360 × 740, the summary folded into a bar and the Pay button fixed
  * at the foot). The options come from the demo's `checkout`: the one the shopper picks (`page.pay`) is marked, one the
- * order can't use is greyed, and Crossword's note opens under the option it's about. Once the shopper pays
- * (`page.placed`), the order's confirmation takes the payment step's place.
+ * order can't use is greyed, and Crossword's note opens under the option it's about. Once the shopper taps Pay, a
+ * message over the page waits for the payment and says if it fails (`page.payment`), with Crossword's note in it for a
+ * demo whose note sits there; once the shopper pays (`page.placed`), the order's confirmation takes the payment step's place.
  */
 export function CheckoutPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { checkout } = demo;
@@ -41,6 +42,8 @@ const icons = {
   lock: "M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5M5.5 10.5h13v10h-13ZM12 14.5V17",
   back: "M15 5l-7 7 7 7",
   down: "m6 9 6 6 6-6",
+  alert: "M12 7.5v5.5M12 16.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
+  close: "M6.5 6.5l11 11M17.5 6.5l-11 11",
 };
 
 function Tick({ className }: { className?: string }) {
@@ -172,14 +175,15 @@ function Options({ demo, checkout, view, device }: Omit<Props, "brand"> & { devi
   );
 }
 
-/** The Pay button, with the order's total: dark until an option is picked, then the brand's accent, ringed. */
+/** The Pay button, with the order's total: dark until an option is picked, then the brand's accent, ringed until tapped. */
 function PayButton({ view, label, device }: { view: DemoView; label: string; device: Device }) {
   const ready = view.page.pay !== "";
+  const tapped = view.page.payment !== "none";
   return (
     <span
       className={cn(
         "relative flex h-12 items-center justify-center gap-2 rounded-[12px] text-[15px] font-semibold text-white transition-colors duration-300",
-        ready ? "bg-(--b-accent) motion-safe:animate-[jd-ready_1.6s_ease-in-out_infinite]" : "bg-(--b-ink)",
+        ready ? cn("bg-(--b-accent)", !tapped && "motion-safe:animate-[jd-ready_1.6s_ease-in-out_infinite]") : "bg-(--b-ink)",
       )}
     >
       <Icon d={icons.lock} className="size-4" />
@@ -244,6 +248,53 @@ function Summary({ demo, checkout, view, brand }: Props) {
   );
 }
 
+/**
+ * What the checkout says once the shopper taps Pay: that it's waiting for them to approve the payment (in their UPI
+ * app, for UPI), then, if the payment fails, what went wrong, with Crossword's note under it (`inline.at: "failed"`).
+ */
+function PaymentStatus({ demo, checkout, view, brand, device }: Props & { device: Device }) {
+  const { payment } = view.page;
+  const failed = payment === "failed";
+  const option = checkout.options.find((o) => o.label === view.page.pay);
+  const upi = option?.icon === "upi";
+  const amount = formatPrice(dueToday(checkout, view) ?? orderOf(demo, view).total, brand.currency);
+  const phone = device === "phone";
+  return (
+    // Keyed by the state, so the failure eases in over the wait instead of swapping in place.
+    <div key={payment} className="flex flex-col items-center text-center motion-safe:animate-[jd-in_400ms_ease-out]">
+      <span
+        className={cn(
+          "relative grid size-12 place-items-center rounded-full",
+          failed ? "bg-[color-mix(in_srgb,var(--b-accent)_16%,white)] text-(--b-accent)" : "bg-(--b-soft) text-(--b-ink)",
+        )}
+      >
+        <Icon d={failed ? icons.alert : payIcons[option?.icon ?? "card"]} className="size-6" />
+        {!failed && <span className="absolute -inset-1 rounded-full border-2 border-[rgb(0_0_0/0.08)] border-t-(--b-ink) motion-safe:animate-spin" />}
+      </span>
+      <p className={cn("mt-4 font-semibold tracking-[-0.01em]", phone ? "text-[19px] leading-6" : "text-[21px] leading-[26px]")} style={{ fontFamily: brand.wordmark.font }}>
+        {failed ? "Payment didn’t go through" : "Approve the payment"}
+      </p>
+      <p className={cn("mt-1 text-(--b-ink)/65", phone ? "text-[13px] leading-[18px]" : "text-[13.5px] leading-[19px]")}>
+        {failed
+          ? upi
+            ? `Your UPI payment of ${amount} timed out.`
+            : `Your payment of ${amount} didn’t complete.`
+          : upi
+            ? `A request for ${amount} is waiting in your UPI app.`
+            : `Finishing your payment of ${amount}.`}
+      </p>
+      {failed && (
+        <div className="w-full text-left">
+          <InlineFit demo={demo} view={view} device={device} at="failed" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The page dims while the checkout's message is up (rgb, since Tailwind mixes black/40 in oklab, a hair outside sRGB). */
+const dim = "absolute inset-0 z-[25] bg-[rgb(20_18_40/0.4)] motion-safe:animate-[jd-fade_300ms_ease-out]";
+
 function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
   const { total } = orderOf(demo, view);
   const { placed } = view.page;
@@ -294,6 +345,15 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
         <Summary demo={demo} checkout={checkout} view={view} brand={brand} />
       </div>
 
+      {view.page.payment !== "none" && (
+        <div className={cn(dim, "grid place-items-center")}>
+          <div className="relative w-[460px] rounded-[20px] bg-white px-7 pt-7 pb-6 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)]">
+            <Icon d={icons.close} className="absolute top-4 right-4 size-[18px] text-(--b-ink)/40" />
+            <PaymentStatus demo={demo} checkout={checkout} view={view} brand={brand} device="desktop" />
+          </div>
+        </div>
+      )}
+
       <ChatPanel demo={demo} view={view} brand={brand} device="desktop" />
     </div>
   );
@@ -335,8 +395,8 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
             </div>
           </div>
         ) : (
-          // Once the note opens, the page scrolls a little, so the options, the note and the Pay button all show.
-          <div className={cn("transition-transform duration-700 ease-in-out", fit !== "hidden" && "-translate-y-[60px]")}>
+          // Once a note on the payment step opens, the page scrolls a little, so the options, the note and the Pay button all show.
+          <div className={cn("transition-transform duration-700 ease-in-out", fit !== "hidden" && inlineSpot(demo) === "pay" && "-translate-y-[60px]")}>
             <div className="flex h-[52px] items-center gap-3 border-b border-black/[0.06] bg-white px-4">
               <span className="grid h-9 w-11 shrink-0 place-items-center rounded-[8px] bg-(--b-soft) p-1">
                 <ProductArt product={product} fit className="size-full" />
@@ -369,6 +429,17 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
           <PayButton view={view} label={label} device="phone" />
         )}
       </div>
+
+      {/* The checkout's message rises as a sheet over the page, its handle at the top. */}
+      {view.page.payment !== "none" && (
+        <>
+          <div className={dim} />
+          <div className="absolute inset-x-0 bottom-0 z-[26] rounded-t-[22px] bg-white px-5 pt-2.5 pb-9 shadow-[0_-10px_40px_rgba(0,0,0,0.25)] motion-safe:animate-[jd-up_450ms_ease-out]">
+            <span className="mx-auto mb-5 block h-1 w-9 rounded-full bg-[rgb(0_0_0/0.15)]" />
+            <PaymentStatus demo={demo} checkout={checkout} view={view} brand={brand} device="phone" />
+          </div>
+        </>
+      )}
 
       <ChatPanel demo={demo} view={view} brand={brand} device="phone" raised />
       <span className="absolute bottom-2 left-1/2 z-40 h-[5px] w-[120px] -translate-x-1/2 rounded-full bg-black/80" />

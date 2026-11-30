@@ -44,7 +44,7 @@ export const apparelCareTipsAndDrops: JourneyPage = {
       {
         caption: "On Monday evening, a shopper in Chennai gets the 9K Cloud Nightfall, a limited collab. Kite Club confirms the delivery on WhatsApp.",
         // No-break spaces keep times and the shoe's name whole in the messages.
-        agent: "Delivered at **6:05 PM**. Enjoy your **9K Cloud Nightfall**!",
+        agent: "Delivered at **6:05\u00a0PM**. Enjoy your **9K\u00a0Cloud Nightfall**!",
         page: { screen: "whatsapp" },
         day: "Monday",
         time: "6:05 PM",
@@ -78,11 +78,11 @@ export const apparelCareTipsAndDrops: JourneyPage = {
       {
         caption: "They tap Upcoming drops, and see what lands in the next two weeks, with a link to the drop calendar.",
         tap: "Upcoming drops",
-        agent: "Three drops in the next two weeks, each at **10 AM**:",
+        agent: "Three drops in the next two weeks, each at **10\u00a0AM**:",
         card: {
           type: "note",
           title: "Coming to Kite Club",
-          lines: ["Saturday: 9K Cloud in two new colors", "Next Thursday: Kite Club Studio overshirts", "Next Saturday: Northpaw Ridge XT in Ember"],
+          lines: ["Saturday: 9K\u00a0Cloud in two new colors", "Next Thursday: Kite Club Studio overshirts", "Next Saturday: Northpaw Ridge XT in Ember"],
         },
         link: "See drop calendar",
         time: "6:21 PM",
