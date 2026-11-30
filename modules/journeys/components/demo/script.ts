@@ -19,7 +19,7 @@ export type DemoView = {
   tapping?: string;
 };
 
-const startPage: Required<PdpState> = { hover: "", size: "", fit: "hidden", panel: "closed", bag: "idle" };
+const startPage: Required<PdpState> = { product: "", hover: "", size: "", fit: "hidden", panel: "closed", bag: "idle" };
 
 const acts = (s: DemoStep) => Boolean(s.tap || s.shopper);
 
@@ -37,7 +37,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
     // The page changes when the shopper acts (a tap opens the chat, say), or at once on a step where they don't.
     if (!reached(acts(step) ? "shopper" : "tap")) return;
     page = { ...page, ...step.page };
-    const inChat = page.panel === "open";
+    const inChat = page.panel !== "closed";
 
     if (acts(step) && reached("shopper")) {
       // A chip tapped in the on-page component stays marked there, even when the tap opens the chat.
@@ -109,18 +109,28 @@ export const runtime = (beats: Beat[]) => beats.reduce((sum, b) => sum + b.ms, 0
 
 /** Long enough to read: about 60ms a word, between 1.5 and 4.5 seconds; 1.8s for a step with nothing to read. */
 function holdFor(step: DemoStep) {
-  const words = [step.agent, ...(step.chips ?? []), step.card?.type === "fit" ? step.card.rows.flat().join(" ") : ""]
+  const words = [step.agent, ...(step.chips ?? []), cardWords(step.card)]
     .join(" ")
     .split(/\s+/)
     .filter(Boolean).length;
   return words ? Math.min(4500, Math.max(1500, 900 + words * 60)) : 1800;
 }
 
+/** A card's words, for how long its step holds: a compare card is read row by row, so it counts in full. */
+function cardWords(card?: DemoCard) {
+  if (card?.type === "fit") return card.rows.flat().join(" ");
+  if (card?.type === "compare") return card.rows.map((r) => [r.label, ...r.values].join(" ")).join(" ");
+  return "";
+}
+
+/** The product a frame's page shows: the one the shopper moved to, or the demo's own. */
+export const shownProduct = (demo: JourneyDemo, view: DemoView) => view.page.product || demo.product;
+
 /** The still frame for a demo that can't play: the last step with the chat open and a card, or the last step. */
 export function posterStep(demo: JourneyDemo) {
   let poster = demo.steps.length - 1;
   demo.steps.forEach((s, i) => {
-    if (s.card && viewAt(demo, i).page.panel === "open") poster = i;
+    if (s.card && viewAt(demo, i).page.panel !== "closed") poster = i;
   });
   return poster;
 }

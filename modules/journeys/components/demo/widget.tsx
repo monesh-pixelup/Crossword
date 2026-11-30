@@ -154,6 +154,40 @@ function Card({ card, brand }: { card: DemoCard; brand: Brand }) {
       </div>
     );
   }
+  if (card.type === "compare") {
+    const items = card.products.map((id) => findProduct(id).product);
+    // A small table: the two pairs as column heads, then a row per point, its label in the first column.
+    const cols = "grid grid-cols-[88px_minmax(0,1fr)_minmax(0,1fr)]";
+    return (
+      <div className="w-full self-start overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)]">
+        <div className={cn(cols, "bg-(--b-soft)")}>
+          <span />
+          {items.map((p) => (
+            <div key={p.id} className="flex flex-col items-center px-2 pt-1 pb-2 text-center">
+              {/* The drawing's frame has room above the shoe; the thumbnail crops it away. */}
+              <span className="relative h-[50px] w-[112px] overflow-hidden">
+                <ProductArt product={p} className="absolute -top-[17px] left-0 w-[112px]" />
+              </span>
+              <span className="text-[12.5px] leading-4 font-semibold text-(--b-ink)">{p.name}</span>
+              <span className="text-[11.5px] leading-4 text-(--b-ink)/60">{formatPrice(p.price, brand.currency)}</span>
+            </div>
+          ))}
+        </div>
+        <dl>
+          {card.rows.map((r) => (
+            <div key={r.label} className={cn(cols, "border-t border-black/[0.06]")}>
+              <dt className="px-3 py-2 text-[11.5px] leading-4 font-medium text-(--b-ink)/55">{r.label}</dt>
+              {r.values.map((v, i) => (
+                <dd key={i} className="px-2 py-2 text-[12.5px] leading-4 text-(--b-ink)">
+                  {v}
+                </dd>
+              ))}
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+  }
   if (card.type === "product") {
     const { product } = findProduct(card.product);
     return (
@@ -263,11 +297,13 @@ function Composer({ placeholder, onPhone }: { placeholder: string; onPhone?: boo
 }
 
 /**
- * The chat over the page: on desktop a 360 × 472 panel at the lower right (just its launcher while closed); on the
- * phone a sheet over the lower three quarters of the screen, the page dimmed behind it.
+ * The chat over the page: on desktop a 360 × 472 panel at the lower right (just its launcher while closed), widening
+ * to 560 × 520 for a side-by-side card; on the phone a sheet over the lower three quarters of the screen, the page
+ * dimmed behind it.
  */
 export function ChatPanel({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
-  const open = view.page.panel === "open";
+  const open = view.page.panel !== "closed";
+  const wide = view.page.panel === "wide";
   const sub = "Replies in seconds, day or night";
   if (device === "phone") {
     return (
@@ -292,7 +328,8 @@ export function ChatPanel({ demo, view, brand, device }: { demo: PdpDemo; view: 
     <>
       <div
         className={cn(
-          "absolute right-5 bottom-5 z-30 flex h-[472px] w-[360px] origin-bottom-right flex-col overflow-hidden rounded-[18px] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_24px_50px_-10px_rgba(0,0,0,0.35)] transition-[opacity,scale] duration-500 ease-out",
+          "absolute right-5 bottom-5 z-30 flex origin-bottom-right flex-col overflow-hidden rounded-[18px] shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_24px_50px_-10px_rgba(0,0,0,0.35)] transition-[opacity,scale,width,height] duration-500 ease-out",
+          wide ? "h-[520px] w-[560px]" : "h-[472px] w-[360px]",
           open ? "scale-100 opacity-100" : "pointer-events-none scale-90 opacity-0",
         )}
       >

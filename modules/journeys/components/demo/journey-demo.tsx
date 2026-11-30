@@ -9,7 +9,7 @@ import type { BrandId, JourneyDemo as Demo } from "../../lib/types";
 import "./demo.css";
 import { BrowserFrame, DESKTOP, PHONE, PhoneFrame } from "./frames";
 import { PdpPage } from "./pdp";
-import { type Crop, type Phase, posterStep, timeline, viewAt } from "./script";
+import { type Crop, type Phase, posterStep, shownProduct, timeline, viewAt } from "./script";
 import type { Device } from "./widget";
 
 type FrameProps = { demo: Demo; brandId: BrandId; device: Device; index: number; phase?: Phase; className?: string };
@@ -36,7 +36,7 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
         className="scale-to-container"
         style={{ ...vars, "--fit-width": `${size.width}px`, "--fit-height": `${size.height}px`, width: size.width, height: size.height } as CSSProperties}
       >
-        {device === "phone" ? <PhoneFrame>{page}</PhoneFrame> : <BrowserFrame address={`${brand.domain}/products/${demo.product}`}>{page}</BrowserFrame>}
+        {device === "phone" ? <PhoneFrame>{page}</PhoneFrame> : <BrowserFrame address={`${brand.domain}/products/${shownProduct(demo, view)}`}>{page}</BrowserFrame>}
       </div>
     </div>
   );

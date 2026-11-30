@@ -3,4 +3,4 @@
  * to give every other /journeys/<slug> a real 404, so it stays apart from the pages' content; index.ts stops the build
  * if it doesn't name exactly the pages registered there.
  */
-export const pageSlugs: readonly string[] = ["apparel-size-fit-advisor"];
+export const pageSlugs: readonly string[] = ["apparel-size-fit-advisor", "apparel-compare-two-sneakers"];

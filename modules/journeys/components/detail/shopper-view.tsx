@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import { Rails } from "@/modules/marketing/components/rails";
+import { findProduct } from "../../config/brands";
 import { detail } from "../../config/detail";
 import type { Brand, DemoCard, JourneyDemo } from "../../lib/types";
 import { DemoStepper } from "../demo/journey-demo";
@@ -40,8 +41,35 @@ function CardText({ card }: { card: DemoCard }) {
           <p className="font-sans text-[14px] font-semibold text-ink">{card.verdict}</p>
         </div>
       );
-    case "product":
-      return <p className="font-sans text-[14px] text-ink-soft">{card.note ?? card.product}</p>;
+    case "product": {
+      const { product } = findProduct(card.product);
+      return (
+        <p className="font-sans text-[14px] text-ink-soft">
+          <span className="font-semibold text-ink">{product.name}</span>
+          {card.note && `: ${card.note}`}
+        </p>
+      );
+    }
+    case "compare": {
+      const names = card.products.map((id) => findProduct(id).product.name);
+      return (
+        <div className="flex flex-col gap-1.5 bg-cream px-4 py-3 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+          <p className="font-sans text-[13px] font-semibold text-ink">
+            {names[0]} or {names[1]}
+          </p>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 font-sans text-[14px] leading-5">
+            {card.rows.map((r) => (
+              <Fragment key={r.label}>
+                <dt className="text-ink-muted">{r.label}</dt>
+                <dd className="text-ink-soft">
+                  {names[0]}: {r.values[0]}. {names[1]}: {r.values[1]}.
+                </dd>
+              </Fragment>
+            ))}
+          </dl>
+        </div>
+      );
+    }
     case "note":
       return (
         <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
@@ -72,7 +100,7 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
       </summary>
       <ol className="flex flex-col px-7 pb-3 max-md:px-5">
         {demo.steps.map((step, i) => {
-          const inChat = viewAt(demo, i).page.panel === "open";
+          const inChat = viewAt(demo, i).page.panel !== "closed";
           const said = step.shopper ?? step.tap;
           return (
             <li key={i} className="grid gap-x-6 gap-y-3 border-t-[0.5px] border-line py-5 md:grid-cols-[40px_minmax(0,1fr)]">

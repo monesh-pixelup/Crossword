@@ -4,7 +4,7 @@ import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandMark, Wordmark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
-import type { DemoView } from "./script";
+import { type DemoView, shownProduct } from "./script";
 import { ChatPanel, type Device, InlineFit, Pointer } from "./widget";
 
 /**
@@ -12,7 +12,7 @@ import { ChatPanel, type Device, InlineFit, Pointer } from "./widget";
  * (360 × 740, scrolling to the sizes once the on-page component appears). The state comes from the demo's script.
  */
 export function PdpPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
-  const { product } = findProduct(demo.product);
+  const { product } = findProduct(shownProduct(demo, view));
   return device === "phone" ? (
     <PdpPhone demo={demo} view={view} brand={brand} product={product} />
   ) : (

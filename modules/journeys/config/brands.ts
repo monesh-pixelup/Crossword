@@ -50,6 +50,15 @@ export const brands: Record<BrandId, Brand> = {
         colors: { upper: "#fbfaf6", overlay: "#ebe7de", sole: "#f4f1ea", laces: "#ffffff", accent: "#d7d1c3" },
       },
       {
+        id: "rimside-aero-1-low",
+        label: "Rimside",
+        name: "Aero 1 Low",
+        variant: "Sail / Varsity Red",
+        price: 11499,
+        art: "sneaker-court",
+        colors: { upper: "#f5efe2", overlay: "#b4262f", sole: "#f2ede3", laces: "#fbf8f1", accent: "#1f1f22" },
+      },
+      {
         id: "northpaw-ridge-xt",
         label: "Northpaw",
         name: "Ridge XT",

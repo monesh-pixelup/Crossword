@@ -155,18 +155,22 @@ export type DemoCard =
   /** One of the brand's products, with a line on why. */
   | { type: "product"; product: string; note?: string }
   /** A short titled list (policy terms, what's included). */
-  | { type: "note"; title: string; lines: string[] };
+  | { type: "note"; title: string; lines: string[] }
+  /** Two products side by side (ids from the brand's products), a row per point of difference with each one's value. */
+  | { type: "compare"; products: [string, string]; rows: { label: string; values: [string, string] }[] };
 
 /** A product page's state at a step. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
+  /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
+  product?: string;
   /** The size under the shopper's pointer. */
   hover?: string;
   /** The size selected on the page. */
   size?: string;
   /** Crossword's on-page component above the sizes: hidden, asking, or showing the answer. */
   fit?: "hidden" | "ask" | "done";
-  /** Crossword's chat: closed (just its launcher), or open over the page. */
-  panel?: "closed" | "open";
+  /** Crossword's chat: closed (just its launcher), open over the page, or wide (on desktop) for a side-by-side card. */
+  panel?: "closed" | "open" | "wide";
   /** The add-to-bag button, highlighted once the size is set. */
   bag?: "idle" | "ready";
 };
@@ -194,7 +198,7 @@ export type DemoStep = {
 /** A journey that happens on a product page, with Crossword's on-page component and chat. */
 export type PdpDemo = {
   kind: "pdp";
-  /** The product on the page (an id from the brand's products). */
+  /** The product on the page at the start (an id from the brand's products). */
   product: string;
   sizes: { label: string; options: string[]; soldOut?: string[] };
   /** Tags beside the price, e.g. "Limited drop". */
