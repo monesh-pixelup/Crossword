@@ -101,14 +101,16 @@ function Done({ text }: { text: string }) {
   );
 }
 
-/** What the on-page component says while it asks: its line (or a pulse while it thinks), then its chips. */
-function Asking({ view, device }: { view: DemoView; device: Device }) {
+/** What the on-page component says while it asks: its line (or a pulse while it thinks), then its chips; `children` between. */
+function Asking({ view, device, children }: { view: DemoView; device: Device; children?: ReactNode }) {
   return (
     <>
       {view.inline.thinking ? (
+        // rgb rather than white/70: Tailwind mixes white/70 in oklab, a hair outside sRGB, and headless Chromium drew that
+        // as cyan while the bars pulsed.
         <div className="mt-2 flex flex-col gap-1.5">
-          <span className="h-3 w-[92%] rounded-full bg-white/70 motion-safe:animate-pulse" />
-          <span className="h-3 w-[64%] rounded-full bg-white/70 motion-safe:animate-pulse" />
+          <span className="h-3 w-[92%] rounded-full bg-[rgb(255_255_255/0.7)] motion-safe:animate-pulse" />
+          <span className="h-3 w-[64%] rounded-full bg-[rgb(255_255_255/0.7)] motion-safe:animate-pulse" />
         </div>
       ) : (
         view.inline.text && (
@@ -117,6 +119,7 @@ function Asking({ view, device }: { view: DemoView; device: Device }) {
           </p>
         )
       )}
+      {children}
       {view.inline.chips && (
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {view.inline.chips.map((c) => (
@@ -261,6 +264,57 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Crossword in the bag drawer (a demo whose component sits `at: "cart"`): the agent's note, the add-ons it offers, each
+ * with its price and an Add button (the one it suggests ringed), and its chips; then the closing line once the shopper
+ * has added one.
+ */
+export function BagOffer({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
+  const { fit, added } = view.page;
+  if (inlineSpot(demo) !== "cart") return null;
+  const addons = (demo.inline.addons ?? []).map((id) => findProduct(id).product);
+  return (
+    <Reveal shown={fit !== "hidden"} gap="mt-3.5">
+      {fit === "done" && demo.inline.done ? (
+        <Done text={demo.inline.done} />
+      ) : (
+        <div className="rounded-[14px] bg-(--b-soft) p-3.5">
+          <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
+            <Sparkle className="size-3.5 text-(--b-accent)" />
+            {demo.inline.title}
+          </p>
+          <Asking view={view} device={device}>
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {addons.map((p, i) => {
+                const inBag = added.includes(p.id);
+                return (
+                  <div
+                    key={p.id}
+                    className={cn(
+                      "flex min-w-0 flex-col rounded-[12px] bg-white p-2",
+                      i === 0 ? "shadow-[0_0_0_1.5px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.06)]",
+                    )}
+                  >
+                    <ProductArt product={p} fit className="h-[50px] w-full" />
+                    <span className="mt-1.5 line-clamp-2 min-h-7 text-[11.5px] leading-[14px] font-semibold text-(--b-ink)">{p.name}</span>
+                    <span className="mt-1.5 flex items-center justify-between gap-1">
+                      <span className="text-[11.5px] text-(--b-ink)/65">{formatPrice(p.price, brand.currency)}</span>
+                      <span className={cn("relative rounded-full px-2 py-[3px] text-[11px] leading-[13px] font-semibold", inBag ? "bg-(--b-ink) text-white" : "bg-(--b-soft) text-(--b-ink)")}>
+                        {inBag ? "Added" : "Add"}
+                        {isTapping(view, p.name, "page") && <Pointer device={device} pressing />}
+                      </span>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </Asking>
+        </div>
+      )}
+    </Reveal>
   );
 }
 

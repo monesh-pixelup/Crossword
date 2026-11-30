@@ -26,6 +26,8 @@ export const detail = {
     /** After the store's name, for its messages in WhatsApp. */
     onWhatsApp: "on WhatsApp",
     choices: "Choices offered",
+    /** Products an on-page component offers to add to the bag, each with its price. */
+    addons: "Add-ons offered",
   },
   value: { eyebrow: "Value", title: "What each side gets", shopper: "For the shopper", brand: "For the brand" },
   how: {

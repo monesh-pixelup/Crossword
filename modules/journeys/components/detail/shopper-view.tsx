@@ -117,6 +117,9 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   const labels = detail.sees;
   // The step where the on-page component shows its last words (inline.done), so they're read where the page shows them.
   const finish = demo.inline.done ? demo.steps.findIndex((s) => s.page?.fit === "done") : -1;
+  // The step where it first offers add-ons, each with its price.
+  const offer = demo.inline.addons ? demo.steps.findIndex((s) => s.page?.fit === "ask") : -1;
+  const addons = (demo.inline.addons ?? []).map((id) => findProduct(id).product);
   return (
     <details className="group bg-[#fffdf6] shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-7 py-5 font-serif text-[21px] leading-6 tracking-[-0.03em] text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon max-md:px-5 [&::-webkit-details-marker]:hidden">
@@ -151,6 +154,14 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                   </p>
                 )}
                 {step.card && <CardText card={step.card} brand={brand} />}
+                {i === offer && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.addons}</Label>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">
+                      {addons.map((p) => `${p.name}, ${formatPrice(p.price, brand.currency)}`).join(" · ")}
+                    </span>
+                  </p>
+                )}
                 {choices.length > 0 && (
                   <p className="flex flex-col gap-1">
                     <Label>{labels.choices}</Label>

@@ -5,7 +5,7 @@ import { BrandMark, Wordmark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
-import { ChatPanel, type Device, InlineFit, LookSection, Pointer } from "./widget";
+import { BagOffer, ChatPanel, type Device, InlineFit, LookSection, Pointer } from "./widget";
 
 /**
  * The brand's product page with Crossword on it: desktop (1000 × 600, gallery beside the details) or phone
@@ -35,6 +35,7 @@ const icons = {
   heart: "M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z",
   bag: "M5 8h14l-1.2 12H6.2L5 8Zm4 0V6.5a3 3 0 0 1 6 0V8",
   menu: "M4 7h16M4 12h16M4 17h16",
+  close: "m6 6 12 12M18 6 6 18",
   truck: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
 };
 
@@ -106,7 +107,7 @@ function AddToBag({ demo, view, device }: { demo: PdpDemo; view: DemoView; devic
     >
       {waitlist && <WhatsAppGlyph className="size-[19px]" />}
       {waitlist ?? (ready && size ? `Add to bag · ${size}` : "Add to bag")}
-      {waitlist && isTapping(view, waitlist, "page") && <Pointer device={device} pressing />}
+      {isTapping(view, waitlist ?? "Add to bag", "page") && <Pointer device={device} pressing />}
     </span>
   );
 }
@@ -147,6 +148,82 @@ function MoreDetails({ device }: { device: Device }) {
         </p>
       ))}
     </div>
+  );
+}
+
+/** A line in the bag: the product's picture, maker, name and details, and its price. New lines rise into place. */
+function BagLine({ product, details, brand, fresh }: { product: Props["product"]; details: string[]; brand: Brand; fresh?: boolean }) {
+  return (
+    <div className={cn("flex items-center gap-3.5 border-b border-black/[0.07] py-3", fresh && "motion-safe:animate-[jd-in_400ms_ease-out]")}>
+      <span className="grid h-[58px] w-[72px] shrink-0 place-items-center rounded-[11px] bg-(--b-soft) p-1.5">
+        <ProductArt product={product} fit className="size-full" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        {product.label && <span className="text-[10px] leading-[14px] font-semibold tracking-[0.12em] text-(--b-ink)/50 uppercase">{product.label}</span>}
+        <span className="truncate text-[14px] leading-[18px] font-semibold">{product.name}</span>
+        {details.map((d) => (
+          <span key={d} className="truncate text-[12px] leading-4 text-(--b-ink)/60">
+            {d}
+          </span>
+        ))}
+      </span>
+      <span className="self-start pt-3.5 text-[13.5px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
+    </div>
+  );
+}
+
+/**
+ * The bag, opened as a drawer: the page's shoe in the chosen size, then anything added, Crossword's note under them (a
+ * demo whose component sits `at: "cart"`), and the subtotal and checkout button at its foot. On desktop it slides in
+ * from the right over the dimmed page; on the phone it takes the whole screen under the status bar. Drawn only in a
+ * demo that opens it.
+ */
+function BagDrawer({ demo, view, brand, product, device }: Props & { device: Device }) {
+  const { cart, added, items, size } = view.page;
+  if (!demo.steps.some((s) => s.page?.cart === "open")) return null;
+  const open = cart === "open";
+  const phone = device === "phone";
+  const extras = added.map((id) => findProduct(id).product);
+  const total = extras.reduce((sum, p) => sum + p.price, product.price);
+  // "Select size (UK)" gives "UK 8".
+  const system = demo.sizes.label.match(/\(([^)]+)\)/)?.[1];
+  return (
+    <>
+      {!phone && <div className={cn("absolute inset-0 z-[24] bg-black/30 transition-opacity duration-500", open ? "opacity-100" : "pointer-events-none opacity-0")} />}
+      <div
+        className={cn(
+          "absolute right-0 bottom-0 z-[25] flex flex-col bg-white transition-transform duration-500 ease-out",
+          phone ? "top-[46px] left-0" : "top-0 w-[400px]",
+          open ? "translate-x-0" : "translate-x-full",
+          open && !phone && "shadow-[-20px_0_50px_-20px_rgba(0,0,0,0.35)]",
+        )}
+      >
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-black/[0.07] px-5">
+          <span className="text-[17px] font-semibold" style={{ fontFamily: brand.wordmark.font }}>
+            Your bag <span className="font-normal text-(--b-ink)/50">({items})</span>
+          </span>
+          <Icon d={icons.close} className="size-[18px] text-(--b-ink)/70" />
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5">
+          <BagLine product={product} details={[product.variant ?? "", `${system ? `${system} ` : "Size "}${size} · Qty 1`].filter(Boolean)} brand={brand} />
+          {extras.map((p) => (
+            <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} brand={brand} fresh />
+          ))}
+          <BagOffer demo={demo} view={view} brand={brand} device={device} />
+        </div>
+        <div className={cn("shrink-0 border-t border-black/[0.07] px-5 pt-3.5", phone ? "pb-7" : "pb-5")}>
+          <p className="flex items-baseline justify-between">
+            <span className="text-[14px] font-semibold">Subtotal</span>
+            <span className="text-[16px] font-semibold">{formatPrice(total, brand.currency)}</span>
+          </p>
+          <p className="mt-0.5 text-[12px] text-(--b-ink)/55">{demo.note}</p>
+          <span className="relative mt-3 flex h-12 items-center justify-center rounded-[12px] bg-(--b-ink) text-[15px] font-semibold text-white">
+            Checkout
+            {isTapping(view, "Checkout", "page") && <Pointer device={device} pressing />}
+          </span>
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -263,6 +340,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
         </div>
       </div>
 
+      <BagDrawer demo={demo} view={view} brand={brand} product={product} device="desktop" />
       <ChatPanel demo={demo} view={view} brand={brand} device="desktop" />
     </div>
   );
@@ -341,6 +419,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
         </div>
       </div>
 
+      <BagDrawer demo={demo} view={view} brand={brand} product={product} device="phone" />
       <ChatPanel demo={demo} view={view} brand={brand} device="phone" />
       <span className="absolute bottom-2 left-1/2 z-40 h-[5px] w-[120px] -translate-x-1/2 rounded-full bg-black/80" />
     </div>

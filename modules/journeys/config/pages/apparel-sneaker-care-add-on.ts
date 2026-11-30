@@ -1,0 +1,198 @@
+import type { JourneyPage } from "../../lib/types";
+
+/**
+ * Apparel BOFU-02, the care kit in the bag (the board's "Sneaker Maintenance & Care Advisor", AGENT-CARE-UPSELL): a
+ * shopper adds a nubuck pair to the bag, and a note under it suggests the care kit made for nubuck, answers how to
+ * clean it and adds the kit in one tap. Shown on Kite Club with the Rimside Aero 1 High in Desert Clay nubuck and Kite
+ * Club's own care range; every brand, shoe, product and price is made up. The board's three add-ons and their prices
+ * (wipes ₹1,299, suede kit ₹1,899, water and stain spray ₹1,999), its "No thanks, just the shoes", the material
+ * detection, the care tip and the same-box shipping are kept. The board's welcome line asks for a pin code, which
+ * belongs to the delivery journey (BOFU-01), so the note opens with the material instead.
+ */
+export const apparelSneakerCareAddOn: JourneyPage = {
+  slug: "apparel-sneaker-care-add-on",
+  seo: {
+    title: "Sneaker care add-ons in the bag, matched to the material",
+    description:
+      "When a suede, nubuck or canvas pair goes in the bag, Crossword suggests the care kit that suits it, answers how to clean it and adds it in one tap.",
+  },
+  h1: "Offer the right care kit with every suede or nubuck pair",
+  answer:
+    "When a shopper adds a suede, nubuck or light canvas pair to the bag, Crossword suggests the care product that suits it, right under the pair. It answers how to clean it in two lines, and one tap adds the kit to ship in the same box.",
+  moment: {
+    trigger: "A shopper in Pune adds the Rimside Aero 1 High in Desert Clay nubuck, a ₹17,999 high-top, to the bag.",
+    state: "Loves the colour, but has heard nubuck marks easily.",
+    step: 1,
+  },
+  demo: {
+    kind: "pdp",
+    product: "rimside-aero-1-high-clay",
+    sizes: {
+      label: "Select size (UK)",
+      options: ["6", "7", "8", "9", "10", "11", "12"],
+      soldOut: ["12"],
+    },
+    badges: ["New colour"],
+    inline: {
+      title: "Care for nubuck",
+      at: "cart",
+      addons: ["kite-suede-care-kit", "kite-quick-wipes", "kite-stain-spray"],
+      done: "The **care kit** is in your bag. It ships in the same box as your pair, at no extra delivery charge.",
+    },
+    placeholder: "Ask about care, sizes or delivery",
+    note: "Free express delivery in 2 to 4 days",
+    // The hero's loop: the size picked, the bag with the note, the care question, the kit added.
+    loop: { steps: [0, 1, 2, 3], pace: 0.8 },
+    steps: [
+      {
+        caption: "A shopper in Pune opens the Rimside Aero 1 High in Desert Clay nubuck, a ₹17,999 high-top, and picks UK 8.",
+        page: { size: "8", bag: "ready", items: 0 },
+        time: "11:20 AM",
+        hold: 1200,
+      },
+      {
+        caption: "They add it to the bag. The bag opens with the pair, and under it a note from the care advisor with three care products.",
+        tap: "Add to bag",
+        agent: "That’s **nubuck**, which marks easily in rain and dust. This kit cleans it without soaking: a brush, an eraser and a foam cleaner.",
+        chips: ["How do I clean it?", "No thanks, just the shoes"],
+        page: { cart: "open", items: 1, fit: "ask" },
+      },
+      {
+        caption: "They ask how to clean it. The advisor answers in two lines, from the store’s care guide.",
+        tap: "How do I clean it?",
+        agent: "Brush it dry, then rub marks out with the eraser. Never soak nubuck: water stiffens it and leaves rings. The kit has both tools.",
+        chips: ["No thanks, just the shoes"],
+      },
+      {
+        caption: "They add the kit. It joins the pair in the bag, to ship in the same box, and they go on to checkout.",
+        tap: "Suede & Nubuck Kit",
+        page: { added: ["kite-suede-care-kit"], items: 2, fit: "done" },
+        hold: 3200,
+      },
+    ],
+  },
+  value: {
+    shopper: [
+      "The care product that suits their pair, named before they pay.",
+      "How to clean it, in two lines, without leaving the bag.",
+      "The kit in the same box as the pair.",
+    ],
+    brand: [
+      "Care products sold with the pairs that need them.",
+      "Fewer pairs spoiled by the wrong cleaner.",
+      "Your care guides put to use at the moment a shopper buys.",
+    ],
+  },
+  steps: [
+    {
+      title: "It reads the bag",
+      body: "When a pair goes in the bag, Crossword checks what it’s made of: suede, nubuck, leather or canvas.",
+    },
+    {
+      title: "It picks the right care",
+      body: "The care advisor suggests the product made for that material, from the care range you sell, with the others beside it.",
+    },
+    {
+      title: "It answers care questions",
+      body: "How to clean the pair and what to avoid, from your care guides, in a line or two.",
+    },
+    {
+      title: "It adds the kit in one tap",
+      body: "The kit joins the pair in the bag and ships in the same box. At checkout, the checkout agent takes the order.",
+    },
+  ],
+  agents: {
+    cluster: "checkout",
+    specialist: "Care advisor",
+    role: "Suggests the care product that suits each pair in the bag, and answers how to clean it.",
+    partners: [
+      {
+        name: "Checkout agent",
+        role: "Takes the order with the pair and the care kit together.",
+      },
+      {
+        name: "Delivery concierge",
+        role: "Answers when the order will arrive, by pin code, from the same bag.",
+      },
+    ],
+  },
+  voices: {
+    ask: "How do I keep these clean?",
+    replies: [
+      {
+        brand: "kite-club",
+        text: "Brush them dry and rub marks out with the eraser. Never soak nubuck. Our care kit has both tools, and it ships with your pair.",
+      },
+      {
+        brand: "velvet-monsoon",
+        text: "Brush the leather softly after each wear, and keep it in its dust bag, away from damp. May we add our leather care set to your order, in the same box?",
+      },
+      {
+        brand: "kestrel-run",
+        text: "Knock the mud off after each run, wipe the mesh with a damp cloth and let them air dry, never on a heater. Want our quick wipes in the box?",
+      },
+    ],
+  },
+  setup: {
+    entry: {
+      where: "The bag, under the pairs in it",
+      when: ["A suede, nubuck or light canvas pair goes in the bag", "Asks how to clean a pair"],
+    },
+    welcome: "That’s nubuck, which marks easily in rain and dust. This kit cleans it without soaking: a brush, an eraser and a foam cleaner.",
+    starters: ["How do I clean it?", "No thanks, just the shoes"],
+    proactive: [
+      {
+        when: "The shopper asks how to clean the pair",
+        says: "Brush it dry, then rub marks out with the eraser. Never soak nubuck: water stiffens it and leaves rings. The kit has both tools.",
+      },
+      {
+        when: "The shopper adds the kit",
+        says: "The care kit is in your bag. It ships in the same box as your pair, at no extra delivery charge.",
+      },
+    ],
+    goal: "The shopper adds a care product that suits the pair.",
+    handoff: "When the shopper goes to checkout, the checkout agent takes the order with the pair and the kit. Questions about when it will arrive go to the delivery concierge.",
+    platforms: ["A note in the bag on your site, on desktop and phone"],
+    data: ["What each product is made of", "Your care range, with prices and live stock", "Your care guides for each material"],
+    controls: [
+      "Which materials get a suggestion, and which product each one gets",
+      "How many care products the note shows",
+      "Its tone, and the words it uses and avoids",
+    ],
+  },
+  related: ["apparel-delivery-date-by-pin-code", "apparel-care-tips-and-drops", "apparel-complete-the-look"],
+  faq: [
+    {
+      q: "Will it suggest care products on every order?",
+      a: "No. The note shows only when the bag holds a pair that needs care, such as suede, nubuck or light canvas, and you choose which materials count.",
+    },
+    {
+      q: "How does it know what a pair is made of?",
+      a: "From your catalog: the material in each product’s details. Where a product lists none, the note doesn’t show.",
+    },
+    {
+      q: "Which products can it suggest?",
+      a: "Only care products you sell and have in stock. You choose which product goes with each material, and which one it suggests first.",
+    },
+    {
+      q: "Can shoppers ask how to clean their pair?",
+      a: "Yes. The care advisor answers from your care guides, so its advice matches the products you sell.",
+    },
+    {
+      q: "Does the kit cost extra to ship?",
+      a: "It goes in the same box as the pair, as part of one order, so your usual delivery rules apply to the whole order.",
+    },
+    {
+      q: "What if the shopper says no?",
+      a: "The note closes and stays closed for that bag. Nothing goes in the bag unless the shopper taps Add.",
+    },
+    {
+      q: "Does it work for more than sneakers?",
+      a: "Yes. Any product that needs care can carry a suggestion, from leather bags to silk and wool.",
+    },
+    {
+      q: "How much work is setup for my team?",
+      a: "With Managed Launch, Crossword’s team connects your catalog and care range, writes the care notes with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+    },
+  ],
+};

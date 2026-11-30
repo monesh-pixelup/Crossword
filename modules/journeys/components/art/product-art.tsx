@@ -36,6 +36,8 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   trousers: [116, 6, 168, 256],
   socks: [68, 22, 266, 200],
   "care-kit": [96, 18, 252, 220],
+  wipes: [76, 52, 248, 172],
+  "stain-spray": [128, 14, 144, 222],
 };
 
 function hash(text: string) {
@@ -81,6 +83,25 @@ function Sheen({ id, from = 0.38, to = 0.08 }: { id: string; from?: number; to?:
       <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
       <stop offset="1" stopColor="#000" stopOpacity={to} />
     </linearGradient>
+  );
+}
+
+/**
+ * Suede's nap: fine noise, darker and lighter flecks, laid over a shape (the children are drawn through it). Keeps a
+ * suede or nubuck upper from reading as smooth leather.
+ */
+function Nap({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <>
+      <filter id={`${id}-nap`} x="0" y="0" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves={1} seed={4} result="noise" />
+        <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.3 -0.11" result="flecks" />
+        <feComposite in="flecks" in2="SourceGraphic" operator="in" />
+      </filter>
+      <g fill="#000" filter={`url(#${id}-nap)`}>
+        {children}
+      </g>
+    </>
   );
 }
 
@@ -211,16 +232,20 @@ const sneakers = {
     );
   },
 
-  /** A basketball high-top: toe cap, eyestay and heel counter over a pale upper, a padded collar, a stitched cupsole. */
-  "sneaker-high": (c: Colors, id: string) => {
+  /**
+   * A basketball high-top: toe cap, eyestay and heel counter over a pale upper, a padded collar, a stitched cupsole. In
+   * suede or nubuck (`finish`), the upper is matte, with a nap.
+   */
+  "sneaker-high": (c: Colors, id: string, product: Product) => {
     const upper =
       "M46 184C38 170 46 156 66 150C94 143 118 132 138 118C160 102 180 82 200 62C212 50 226 40 242 36L252 35C272 40 296 42 318 38C330 35 340 33 348 35C354 44 356 60 356 82C356 104 362 124 365 148C367 164 368 174 366 184Z";
     const sole =
       "M34 190C34 182 40 178 50 178L354 177C364 177 370 182 370 190L370 202C370 209 364 213 354 213L54 213C42 213 34 207 34 196Z";
+    const suede = product.finish === "suede";
     return (
       <>
         <defs>
-          <Sheen id={`${id}-sh`} from={0.5} to={0.1} />
+          <Sheen id={`${id}-sh`} from={suede ? 0.24 : 0.5} to={0.1} />
           <Sheen id={`${id}-so`} from={0.4} to={0.12} />
         </defs>
         <Ground id={id} />
@@ -241,6 +266,11 @@ const sneakers = {
         <path d="M254 45C272 48 294 49 316 45C330 42 342 39 350 39" stroke="rgba(255,255,255,0.55)" strokeWidth={1.6} fill="none" />
         <path d="M318 184C324 156 330 128 340 104C346 98 354 96 358 100C362 124 366 156 366 184Z" fill={c.overlay} />
         <path d="M344 37C346 24 356 20 362 26C366 32 362 44 356 50" stroke={c.overlay} strokeWidth={5} fill="none" strokeLinecap="round" />
+        {suede && (
+          <Nap id={id}>
+            <path d={upper} />
+          </Nap>
+        )}
         <path d={upper} fill={`url(#${id}-sh)`} />
         <Laces points={[[150, 121], [167, 106], [184, 91], [200, 76], [216, 62], [231, 50]]} color={c.laces} />
         {/* Cupsole: stitch line, and the outsole's colour along its foot. */}
@@ -488,6 +518,71 @@ const kits = {
           <path d="M14 8C60 6 110 7 150 10M18 17C70 15 120 16 156 19" stroke="rgba(0,0,0,0.12)" strokeWidth={1.2} fill="none" />
           <path d={brush} fill={`url(#${id}-sh)`} />
         </g>
+      </>
+    );
+  },
+
+  /** A soft pack of shoe wipes standing on its long edge: crimped seals at each end, a resealable flap, the brand's print. */
+  wipes: (c: Colors, id: string, product: Product) => {
+    const pack = "M96 88C96 80 101 76 109 76L291 76C299 76 304 80 304 88L306 198C306 206 301 210 293 210L107 210C99 210 94 206 94 198Z";
+    const flap = "M146 92C146 87 150 84 155 84L245 84C250 84 254 87 254 92L254 120C254 125 250 128 245 128L155 128C150 128 146 125 146 120Z";
+    return (
+      <>
+        <defs>
+          <Sheen id={`${id}-sh`} from={0.42} to={0.16} />
+        </defs>
+        <Ground id={id} cx={200} cy={214} rx={104} />
+        <path d={pack} fill={c.pack} />
+        {/* Crimped seals at the two ends. */}
+        {[100, 104, 108, 292, 296, 300].map((x) => (
+          <path key={x} d={`M${x} 82L${x} 204`} stroke="rgba(0,0,0,0.1)" strokeWidth={1.2} />
+        ))}
+        <path d={flap} fill={c.flap} />
+        <path d="M186 126L214 126L211 134C210 136 209 137 207 137L193 137C191 137 190 136 189 134Z" fill={c.flap} />
+        <path d="M156 90L244 90" stroke="rgba(255,255,255,0.25)" strokeWidth={1.5} strokeLinecap="round" />
+        {product.printed && (
+          <text x={200} y={170} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={22} letterSpacing={3} fill={c.print}>
+            {product.printed}
+          </text>
+        )}
+        <path d="M164 184L236 184" stroke={c.print} strokeOpacity={0.7} strokeWidth={2.4} strokeLinecap="round" />
+        <path d="M176 192L224 192" stroke={c.print} strokeOpacity={0.5} strokeWidth={2.4} strokeLinecap="round" />
+        <path d={pack} fill={`url(#${id}-sh)`} />
+      </>
+    );
+  },
+
+  /** A can of water and stain spray: a cap over a metal rim, the can with its label band and a water drop. */
+  "stain-spray": (c: Colors, id: string, product: Product) => {
+    const cap = "M170 62L170 30C170 24 175 20 181 20L219 20C225 20 230 24 230 30L230 62Z";
+    const can = "M166 68L234 68L234 206C234 211 230 215 225 215L175 215C170 215 166 211 166 206Z";
+    return (
+      <>
+        <defs>
+          <linearGradient id={`${id}-cyl`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity={0.14} />
+            <stop offset="0.28" stopColor="#fff" stopOpacity={0.32} />
+            <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.24} />
+          </linearGradient>
+        </defs>
+        <Ground id={id} cx={200} cy={218} rx={52} />
+        <path d={cap} fill={c.cap} />
+        <path d="M206 30L222 30L222 40L206 40Z" fill="rgba(0,0,0,0.18)" />
+        <path d={cap} fill={`url(#${id}-cyl)`} />
+        <path d={can} fill={c.can} />
+        <path d="M166 106L234 106L234 180L166 180Z" fill={c.label} />
+        <path d="M200 118C200 118 191 129 191 136C191 141.5 195 145.5 200 145.5C205 145.5 209 141.5 209 136C209 129 200 118 200 118Z" fill="#fff" fillOpacity={0.92} />
+        {product.printed && (
+          <text x={200} y={167} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={12} letterSpacing={1.5} fill="#fff">
+            {product.printed}
+          </text>
+        )}
+        <path d={can} fill={`url(#${id}-cyl)`} />
+        {/* Metal rims: where the cap meets the can, and at its foot. */}
+        <rect x={164} y={62} width={72} height={7} rx={3.5} fill="#d5d0c6" />
+        <rect x={164} y={62} width={72} height={7} rx={3.5} fill={`url(#${id}-cyl)`} />
+        <rect x={167} y={209} width={66} height={6} rx={3} fill="#d5d0c6" />
       </>
     );
   },
