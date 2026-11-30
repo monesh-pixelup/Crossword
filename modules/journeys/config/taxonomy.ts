@@ -30,7 +30,7 @@ export const verticals: { id: VerticalId; label: string; short: string; blurb: s
 
 /** The customer lifecycle stages, in order. The board's TOFU, MOFU and BOFU map to the first three. */
 export const stages: { id: StageId; label: string; blurb: string }[] = [
-  { id: "discovery", label: "Discovery", blurb: "The first visit: from an ad, a search, a video or no clue at all." },
+  { id: "discovery", label: "Discovery", blurb: "The first visit: from an ad, or with no clue at all." },
   { id: "consideration", label: "Consideration & comparison", blurb: "Questions about fit, proof and choice on product and collection pages." },
   { id: "checkout", label: "Cart & checkout", blurb: "Doubts about delivery, payment and policies, and carts left behind." },
   { id: "post-purchase", label: "Post-purchase", blurb: "Tracking, returns, setup and care once the order is placed." },
