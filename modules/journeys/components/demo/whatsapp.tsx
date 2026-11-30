@@ -354,14 +354,29 @@ function WaPhone({ view, brand }: { view: DemoView; brand: Brand }) {
   );
 }
 
-/** The other chats in the shopper's list: made-up friends and groups, there so the list looks like anyone's. */
+/**
+ * The other chats in the shopper's list: made-up friends and groups, there so the list looks like anyone's. `ago` is
+ * how many days before today each one last wrote.
+ */
 const others = [
-  { name: "Meera", last: "Sending you the tickets now", when: "Yesterday" },
-  { name: "Flat 4B", group: true, last: "Ishaan: Paid the electricity bill", when: "Yesterday", unread: 2 },
-  { name: "Mom", last: "Call me when you’re free", when: "Monday" },
-  { name: "Sunday cricket", group: true, last: "Arjun: Same time this week?", when: "Sunday" },
-  { name: "Kabir", last: "Haha, fair", when: "Saturday" },
+  { name: "Meera", last: "Sending you the tickets now", ago: 1 },
+  { name: "Flat 4B", group: true, last: "Ishaan: Paid the electricity bill", ago: 1, unread: 2 },
+  { name: "Mom", last: "Call me when you’re free", ago: 2 },
+  { name: "Sunday cricket", group: true, last: "Arjun: Same time this week?", ago: 3 },
+  { name: "Kabir", last: "Haha, fair", ago: 4 },
 ];
+
+const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/**
+ * When a chat last wrote, as the list shows it: "Yesterday", else the weekday, counted back from today (the chat's
+ * latest date line). A demo whose date line names no weekday counts back from a Wednesday.
+ */
+function lastWrote(ago: number, today?: string) {
+  if (ago === 1) return "Yesterday";
+  const day = weekdays.indexOf(today ?? "");
+  return weekdays[((day < 0 ? 3 : day) - ago + 7) % 7];
+}
 
 function Row({ picture, name, last, when, unread, selected, typing }: { picture: ReactNode; name: ReactNode; last: ReactNode; when: string; unread?: number; selected?: boolean; typing?: boolean }) {
   return (
@@ -412,6 +427,7 @@ function StoreRow({ view, brand }: { view: DemoView; brand: Brand }) {
 }
 
 function WaWeb({ view, brand }: { view: DemoView; brand: Brand }) {
+  const today = view.wa.entries.findLast((e): e is Extract<WaEntry, { from: "day" }> => e.from === "day")?.day;
   return (
     <div className="flex h-[600px] w-[1000px] bg-[#f0f2f5] text-[#111b21]" style={systemFont}>
       {/* The rail: chats (open), status, channels and communities; settings and the shopper's own picture below. */}
@@ -456,7 +472,7 @@ function WaWeb({ view, brand }: { view: DemoView; brand: Brand }) {
         <div className="min-h-0 flex-1 overflow-hidden">
           <StoreRow view={view} brand={brand} />
           {others.map((o) => (
-            <Row key={o.name} picture={<Blank group={o.group} size={49} />} name={o.name} last={o.last} when={o.when} unread={o.unread} />
+            <Row key={o.name} picture={<Blank group={o.group} size={49} />} name={o.name} last={o.last} when={lastWrote(o.ago, today)} unread={o.unread} />
           ))}
         </div>
       </section>

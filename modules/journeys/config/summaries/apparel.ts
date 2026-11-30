@@ -350,7 +350,7 @@ export const apparel: JourneySummary[] = [
     brand: "kite-club",
     title: "Care tips and the drop calendar",
     problem: "A happy customer wants to keep the new pair looking new.",
-    does: "Two days after delivery, a WhatsApp card shares care tips for the pair’s material and an invitation to the drop calendar.",
+    does: "48 hours after delivery, a WhatsApp message offers care tips for the pair’s materials and shows the drops coming in the next two weeks.",
     trigger: "48 hours after delivery.",
     goal: "A customer who comes back for the next drop.",
     channels: ["whatsapp"],

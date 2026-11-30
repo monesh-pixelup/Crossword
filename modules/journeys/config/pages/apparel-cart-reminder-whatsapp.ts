@@ -55,7 +55,7 @@ export const apparelCartReminderWhatsapp: JourneyPage = {
         card: { type: "product", product: "rimside-aero-1-low-saffron", note: "UK 9, in your bag" },
         chips: ["Confirm my size", "Complete my order", "Talk to the store team"],
         page: { screen: "whatsapp", cart: "closed" },
-        day: "Today",
+        day: "Sunday",
         time: "8:05 PM",
       },
       {
