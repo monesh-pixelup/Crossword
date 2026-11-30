@@ -1,12 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { StampButton } from "@/components/ui/stamp-button";
 import { cn } from "@/lib/cn";
-import caretDown from "../assets/caret-down.svg";
 import { ctaLinks, primaryNav } from "../config/navigation";
+import { MenuArrow } from "./menu-arrow";
 
 const navText = "font-serif text-base leading-[22px] tracking-[-0.48px] whitespace-nowrap";
 
@@ -108,16 +107,16 @@ export function MobileMenu({ tone = "dark", onOpenChange }: { tone?: "dark" | "l
         )}
       >
         <nav aria-label="Primary">
-          <ul className="flex flex-col items-start gap-5">
+          <ul className="flex flex-col items-stretch gap-5">
             {primaryNav.map((item, i) => (
               <li key={item.label} {...stagger(open, i)}>
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={cn("flex items-center gap-1 transition-colors", navText, linkTone)}
+                  className={cn("flex items-center justify-between gap-3 transition-colors", navText, linkTone)}
                 >
                   {item.label}
-                  {item.hasMenu && <Image src={caretDown} alt="" className={cn("size-3.5", light && "opacity-80 invert")} />}
+                  {!item.hasMenu && <MenuArrow className="opacity-50" />}
                 </Link>
                 {item.children && (
                   <ul className={cn("mt-3 flex flex-col gap-3 border-l-[0.5px] pl-4", light ? "border-white/15" : "border-engraved")}>
@@ -126,9 +125,10 @@ export function MobileMenu({ tone = "dark", onOpenChange }: { tone?: "dark" | "l
                         <Link
                           href={child.href}
                           onClick={() => setOpen(false)}
-                          className={cn("transition-colors", navText, light ? "text-cream/60 hover:text-cream" : "text-black/60 hover:text-maroon")}
+                          className={cn("flex items-center justify-between gap-3 transition-colors", navText, light ? "text-cream/60 hover:text-cream" : "text-black/60 hover:text-maroon")}
                         >
                           {child.label}
+                          <MenuArrow className="opacity-50" />
                         </Link>
                       </li>
                     ))}

@@ -23,6 +23,7 @@ import museLight from "../assets/nav/glyphs/light-muse.svg";
 import perplexityLight from "../assets/nav/glyphs/light-perplexity.svg";
 import featureCardBlank from "@/modules/shared/assets/nav/card-dark-blank.webp";
 import { ctaLinks, type NavItem, type NavLink, type PlatformLink, platformMenu, primaryNav } from "../config/navigation";
+import { MenuArrow } from "./menu-arrow";
 import { MobileMenu } from "./mobile-menu";
 
 /**
@@ -193,15 +194,6 @@ function AiChip({ glyph, light }: { glyph: Glyph; light: boolean }) {
         {glyph.name}
       </span>
     </span>
-  );
-}
-
-/** Figma's 13 × 10 ArrowRight (a 1.25px stroke), in the colour of the text it sits beside. */
-function MenuArrow({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden viewBox="0.625 0.625 13 10" fill="none" className={cn("h-[10px] w-[13px] shrink-0 overflow-visible", className)}>
-      <path d="M.625 5.625h13m-5 5 5-5-5-5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 
