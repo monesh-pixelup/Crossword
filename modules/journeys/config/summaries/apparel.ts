@@ -266,10 +266,10 @@ export const apparel: JourneySummary[] = [
     brand: "kite-club",
     title: "Cash on delivery, explained",
     problem: "A shopper looks for cash on delivery and finds the order is over the limit.",
-    does: "The chat explains the cash-on-delivery limit and offers safe prepaid options such as UPI.",
-    trigger: "The shopper switches between payment options, looking for cash on delivery.",
+    does: "A note under the cash-on-delivery option explains the limit, says what covers a prepaid order, and selects UPI in one tap.",
+    trigger: "The shopper taps cash on delivery on a limited drop or an order over the limit.",
     goal: "The shopper pays another way instead of leaving.",
-    channels: ["website-chat"],
+    channels: ["on-page", "website-chat"],
     agent: "Payment policy advisor",
   },
   {

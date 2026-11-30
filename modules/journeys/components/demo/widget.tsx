@@ -143,8 +143,8 @@ function Reveal({ shown, gap, children }: { shown: boolean; gap: string; childre
 /**
  * Crossword's on-page component. A note with chips, then the closing line once the shopper has their answer; or, for
  * a demo whose component is a badge, a badge that opens into the same note when the shopper taps it. The product page
- * offers three spots (under the name, above the sizes, under the add-to-bag button); each demo's component draws in
- * its own and the others draw nothing.
+ * offers three spots (under the name, above the sizes, under the add-to-bag button) and the checkout one (`pay`);
+ * each demo's component draws in its own and the others draw nothing.
  */
 export function InlineFit({ demo, view, device, at }: { demo: PdpDemo; view: DemoView; device: Device; at: InlineSpot }) {
   const { fit } = view.page;
@@ -621,9 +621,9 @@ function Composer({ placeholder, onPhone }: { placeholder: string; onPhone?: boo
 /**
  * The chat over the page: on desktop a 360 × 472 panel at the lower right (just its launcher while closed), widening
  * to 560 × 520 for a side-by-side card; on the phone a sheet over the lower three quarters of the screen, the page
- * dimmed behind it.
+ * dimmed behind it. `raised` lifts the phone's launcher over a bar fixed at the foot of the screen (the checkout's).
  */
-export function ChatPanel({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
+export function ChatPanel({ demo, view, brand, device, raised }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device; raised?: boolean }) {
   const open = view.page.panel !== "closed";
   const wide = view.page.panel === "wide";
   const sub = "Replies in seconds, day or night";
@@ -642,7 +642,7 @@ export function ChatPanel({ demo, view, brand, device }: { demo: PdpDemo; view: 
           <Composer placeholder={demo.placeholder} onPhone />
         </div>
         {/* On the phone the launcher would sit on the sizes and the button, so it shows only once the chat has closed. */}
-        <Launcher brand={brand} hidden={open || view.page.fit !== "done"} device={device} />
+        <Launcher brand={brand} hidden={open || view.page.fit !== "done"} device={device} raised={raised} />
       </>
     );
   }
@@ -664,12 +664,12 @@ export function ChatPanel({ demo, view, brand, device }: { demo: PdpDemo; view: 
   );
 }
 
-function Launcher({ brand, hidden, device }: { brand: Brand; hidden: boolean; device: Device }) {
+function Launcher({ brand, hidden, device, raised }: { brand: Brand; hidden: boolean; device: Device; raised?: boolean }) {
   return (
     <span
       className={cn(
         "absolute z-20 grid place-items-center rounded-full bg-(--b-ink) shadow-[0_8px_20px_-4px_rgba(0,0,0,0.4)] transition-[opacity,scale] duration-300",
-        device === "phone" ? "right-4 bottom-7 size-[52px]" : "right-4 bottom-4 size-12",
+        device === "phone" ? cn("right-4 size-[52px]", raised ? "bottom-[100px]" : "bottom-7") : "right-4 bottom-4 size-12",
         hidden ? "scale-75 opacity-0" : "scale-100 opacity-100",
       )}
     >

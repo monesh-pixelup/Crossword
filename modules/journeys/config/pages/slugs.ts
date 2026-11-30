@@ -18,4 +18,5 @@ export const pageSlugs: readonly string[] = [
   "apparel-order-tracking",
   "apparel-size-exchange",
   "apparel-care-tips-and-drops",
+  "apparel-cash-on-delivery",
 ];

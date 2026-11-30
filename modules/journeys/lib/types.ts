@@ -178,10 +178,10 @@ export type DemoCard =
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
   /**
-   * The screen in front of the shopper: the store's site (the default), or WhatsApp, the store's chat in the app on a
-   * phone and in WhatsApp Web on a desktop.
+   * The screen in front of the shopper: the store's site (the default), the store's checkout at its payment step (a
+   * demo with `checkout`), or WhatsApp, the store's chat in the app on a phone and in WhatsApp Web on a desktop.
    */
-  screen?: "site" | "whatsapp";
+  screen?: "site" | "checkout" | "whatsapp";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
   product?: string;
   /** The size under the shopper's pointer. */
@@ -200,6 +200,10 @@ export type PdpState = {
   cart?: "closed" | "open";
   /** What the shopper has put in the bag besides the page's shoe (ids from the brand's products); a step gives the whole list. */
   added?: string[];
+  /** On the checkout, the payment option picked, by its label ("" for none yet). */
+  pay?: string;
+  /** On the checkout, the order placed: its confirmation takes the payment step's place. */
+  placed?: boolean;
 };
 
 /**
@@ -239,9 +243,13 @@ export type DemoStep = {
 
 /**
  * Where the on-page component sits: under the product's name, above the sizes, under the add-to-bag button, below
- * the fold, in a section of its own that the page scrolls down to, or in the bag drawer, under what's in the bag.
+ * the fold, in a section of its own that the page scrolls down to, in the bag drawer, under what's in the bag, or on
+ * the checkout's payment step, under one of the payment options (`inline.option`) or above them.
  */
-export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart";
+export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay";
+
+/** A payment option's icon on the checkout. */
+export type PayIcon = "upi" | "card" | "bank" | "cash" | "later";
 
 /** A journey that happens on a product page, with Crossword's on-page component and chat. */
 export type PdpDemo = {
@@ -277,6 +285,18 @@ export type PdpDemo = {
      * types in it, and its `tap` is the button.
      */
     pin?: { placeholder: string; button: string };
+    /** On the checkout (`at: "pay"`), the payment option the component opens under, by its label; above the options without one. */
+    option?: string;
+  };
+  /**
+   * The store's checkout, at its payment step, for a demo that goes there (`page.screen: "checkout"`): the delivery
+   * address, already filled in; the payment options in order, each with a line under it and its icon (`off` when the
+   * order can't use it); and the order number and lines its confirmation shows once the shopper pays.
+   */
+  checkout?: {
+    address: string;
+    options: { label: string; note: string; icon: PayIcon; off?: boolean }[];
+    placed: { order: string; lines: string[] };
   };
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;

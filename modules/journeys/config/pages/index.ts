@@ -2,6 +2,7 @@ import type { JourneyPage } from "../../lib/types";
 import { apparelAuthenticityProof } from "./apparel-authenticity-proof";
 import { apparelCareTipsAndDrops } from "./apparel-care-tips-and-drops";
 import { apparelCartReminderWhatsapp } from "./apparel-cart-reminder-whatsapp";
+import { apparelCashOnDelivery } from "./apparel-cash-on-delivery";
 import { apparelCompareTwoSneakers } from "./apparel-compare-two-sneakers";
 import { apparelCompleteTheLook } from "./apparel-complete-the-look";
 import { apparelDeliveryDateByPinCode } from "./apparel-delivery-date-by-pin-code";
@@ -31,6 +32,7 @@ const written: JourneyPage[] = [
   apparelOrderTracking,
   apparelSizeExchange,
   apparelCareTipsAndDrops,
+  apparelCashOnDelivery,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

@@ -1,0 +1,361 @@
+import { Fragment } from "react";
+import { cn } from "@/lib/cn";
+import { findProduct, formatPrice } from "../../config/brands";
+import type { Brand, PayIcon, PdpDemo } from "../../lib/types";
+import { BrandMark, Wordmark } from "../art/brand-mark";
+import { ProductArt } from "../art/product-art";
+import { StatusBar } from "./frames";
+import { BagLine, Icon } from "./pdp";
+import { type DemoView, isTapping, shownProduct } from "./script";
+import { ChatPanel, type Device, InlineFit, Pointer } from "./widget";
+
+type Checkout = NonNullable<PdpDemo["checkout"]>;
+type Props = { demo: PdpDemo; checkout: Checkout; view: DemoView; brand: Brand };
+
+/**
+ * The store's checkout at its payment step, with Crossword on it: desktop (1000 × 600, the delivery address and the
+ * payment options beside the order summary) or phone (360 × 740, the summary folded into a bar and the Pay button fixed
+ * at the foot). The options come from the demo's `checkout`: the one the shopper picks (`page.pay`) is marked, one the
+ * order can't use is greyed, and Crossword's note opens under the option it's about. Once the shopper pays
+ * (`page.placed`), the order's confirmation takes the payment step's place.
+ */
+export function CheckoutPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
+  const { checkout } = demo;
+  if (!checkout) return null;
+  return device === "phone" ? (
+    <CheckoutPhone demo={demo} checkout={checkout} view={view} brand={brand} />
+  ) : (
+    <CheckoutDesktop demo={demo} checkout={checkout} view={view} brand={brand} />
+  );
+}
+
+const payIcons: Record<PayIcon, string> = {
+  upi: "M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3Zm3 15h2",
+  card: "M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5ZM3 9.5h18M6.5 15h4",
+  bank: "M3 9.5 12 4l9 5.5M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3.5 20h17",
+  cash: "M3 7h18v10H3ZM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6 10v.01M18 14v.01",
+  later: "M4 6.5h16v13H4ZM4 10.5h16M8.5 4v4M15.5 4v4",
+};
+
+const icons = {
+  lock: "M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5M5.5 10.5h13v10h-13ZM12 14.5V17",
+  back: "M15 5l-7 7 7 7",
+  down: "m6 9 6 6 6-6",
+};
+
+function Tick({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth={2}>
+      <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/** What the shopper pays for: the page's shoe in the chosen size ("UK 9"), anything added to the bag, and the total. */
+function orderOf(demo: PdpDemo, view: DemoView) {
+  const { product } = findProduct(shownProduct(demo, view));
+  const extras = view.page.added.map((id) => findProduct(id).product);
+  const total = extras.reduce((sum, p) => sum + p.price, product.price);
+  // "Select size (UK)" gives "UK 9".
+  const system = demo.sizes.label.match(/\(([^)]+)\)/)?.[1];
+  return { product, extras, total, size: `${system ? `${system} ` : "Size "}${view.page.size}` };
+}
+
+/** The checkout's steps in the header, the ones done ticked: the bag, the delivery address, then payment. */
+function Trail({ placed }: { placed: boolean }) {
+  return (
+    <span className="flex shrink-0 items-center gap-2.5 text-[12.5px]">
+      {["Bag", "Delivery", "Payment"].map((s, i) => {
+        const done = i < 2 || placed;
+        return (
+          <Fragment key={s}>
+            {i > 0 && <span className="h-px w-6 bg-black/15" />}
+            <span className={cn("flex items-center gap-1.5", done ? "text-(--b-ink)/60" : "font-semibold text-(--b-ink)")}>
+              <span
+                className={cn(
+                  "grid size-[18px] place-items-center rounded-full text-[10px] font-semibold",
+                  done ? "bg-(--b-ink) text-white" : "text-(--b-ink) shadow-[inset_0_0_0_1.5px_var(--b-ink)]",
+                )}
+              >
+                {done ? <Tick className="size-3" /> : i + 1}
+              </span>
+              {s}
+            </span>
+          </Fragment>
+        );
+      })}
+    </span>
+  );
+}
+
+/** The address the order goes to, filled in at the step before. */
+function Delivery({ address, device }: { address: string; device: Device }) {
+  const phone = device === "phone";
+  return (
+    <div className={cn("flex h-12 items-center gap-3 rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05)]", phone ? "px-3.5" : "px-4")}>
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_40%,white)]">
+        <Tick className="size-3.5" />
+      </span>
+      <span className={cn("min-w-0 flex-1 truncate", phone ? "text-[12.5px]" : "text-[13.5px]")}>
+        <span className="font-semibold">Deliver to </span>
+        <span className="text-(--b-ink)/65">{address}</span>
+      </span>
+      <span className={cn("shrink-0 text-(--b-ink)/65 underline underline-offset-2", phone ? "text-[12px]" : "text-[12.5px]")}>Change</span>
+    </div>
+  );
+}
+
+function Radio({ picked, off }: { picked: boolean; off?: boolean }) {
+  return (
+    <span
+      className={cn(
+        "size-[18px] shrink-0 rounded-full bg-white transition-shadow duration-300",
+        picked ? "shadow-[inset_0_0_0_5.5px_var(--b-ink)]" : off ? "shadow-[inset_0_0_0_1.5px_rgba(0,0,0,0.12)]" : "shadow-[inset_0_0_0_1.5px_rgba(0,0,0,0.32)]",
+      )}
+    />
+  );
+}
+
+/**
+ * The payment options, each with its icon and the line under its name: the one picked marked, one the order can't use
+ * greyed. Crossword's note opens under the option it's about (`inline.option`), or above the list without one.
+ */
+function Options({ demo, checkout, view, device }: Omit<Props, "brand"> & { device: Device }) {
+  const at = demo.inline.option;
+  return (
+    <>
+      {!at && <InlineFit demo={demo} view={view} device={device} at="pay" />}
+      <div className="mt-3 overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.1)]">
+        {checkout.options.map((o, i) => {
+          const picked = view.page.pay === o.label;
+          return (
+            <Fragment key={o.label}>
+              <div
+                className={cn(
+                  "relative flex h-11 items-center gap-3 px-3.5 transition-colors duration-300",
+                  i > 0 && "border-t border-black/[0.07]",
+                  picked && "bg-[color-mix(in_srgb,var(--b-soft)_55%,white)]",
+                )}
+              >
+                <Radio picked={picked} off={o.off} />
+                <span
+                  className={cn(
+                    "grid size-[30px] shrink-0 place-items-center rounded-[9px]",
+                    o.off ? "bg-[rgb(0_0_0/0.04)] text-(--b-ink)/35" : "bg-(--b-soft) text-(--b-ink)",
+                  )}
+                >
+                  <Icon d={payIcons[o.icon]} className="size-[17px]" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className={cn("text-[13.5px] leading-[17px] font-semibold", o.off && "text-(--b-ink)/45")}>{o.label}</span>
+                  <span className={cn("truncate text-[11.5px] leading-[15px]", o.off ? "text-(--b-ink)/45" : "text-(--b-ink)/55")}>{o.note}</span>
+                </span>
+                {isTapping(view, o.label, "page") && <Pointer device={device} pressing />}
+              </div>
+              {/* The note opens inside the list, under its option, as a picked option's details would. */}
+              {o.label === at && (
+                <div className={cn("px-3 transition-[padding] duration-500", view.page.fit !== "hidden" && "pb-3")}>
+                  <InlineFit demo={demo} view={view} device={device} at="pay" />
+                </div>
+              )}
+            </Fragment>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+/** The Pay button, with the order's total: dark until an option is picked, then the brand's accent, ringed. */
+function PayButton({ view, label, device }: { view: DemoView; label: string; device: Device }) {
+  const ready = view.page.pay !== "";
+  return (
+    <span
+      className={cn(
+        "relative flex h-12 items-center justify-center gap-2 rounded-[12px] text-[15px] font-semibold text-white transition-colors duration-300",
+        ready ? "bg-(--b-accent) motion-safe:animate-[jd-ready_1.6s_ease-in-out_infinite]" : "bg-(--b-ink)",
+      )}
+    >
+      <Icon d={icons.lock} className="size-4" />
+      {label}
+      {isTapping(view, label, "page") && <Pointer device={device} pressing />}
+    </span>
+  );
+}
+
+function ConfirmationLines({ lines }: { lines: string[] }) {
+  return (
+    <ul className="flex flex-col gap-2.5">
+      {lines.map((l) => (
+        <li key={l} className="flex items-center gap-2.5 text-left text-[13.5px] leading-[18px]">
+          <span className="grid size-5 shrink-0 place-items-center rounded-full bg-(--b-soft)">
+            <Tick className="size-3" />
+          </span>
+          {l}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The order summary beside the payment step: each line in the bag, the subtotal, free delivery and the total. */
+function Summary({ demo, view, brand }: Omit<Props, "checkout">) {
+  const { product, extras, total, size } = orderOf(demo, view);
+  const row = "flex items-baseline justify-between";
+  return (
+    <aside className="flex w-[336px] shrink-0 flex-col self-start rounded-[16px] bg-white px-5 pt-4 pb-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
+      <p className="text-[15px] leading-5 font-semibold">Order summary</p>
+      <BagLine product={product} details={[product.variant ?? "", `${size} · Qty 1`].filter(Boolean)} brand={brand} tag={demo.badges[0]} />
+      {extras.map((p) => (
+        <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} brand={brand} />
+      ))}
+      <dl className="mt-3 flex flex-col gap-1.5 text-[13px]">
+        <div className={row}>
+          <dt className="text-(--b-ink)/65">Subtotal</dt>
+          <dd>{formatPrice(total, brand.currency)}</dd>
+        </div>
+        <div className={row}>
+          <dt className="text-(--b-ink)/65">Delivery</dt>
+          <dd className="font-semibold">Free</dd>
+        </div>
+      </dl>
+      <p className={cn(row, "mt-3 border-t border-black/[0.07] pt-3")}>
+        <span className="text-[14.5px] font-semibold">Total</span>
+        <span className="text-[19px] font-semibold">{formatPrice(total, brand.currency)}</span>
+      </p>
+      {brand.currency === "INR" && <p className="text-right text-[11.5px] text-(--b-ink)/50">Incl. of all taxes</p>}
+    </aside>
+  );
+}
+
+function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
+  const { total } = orderOf(demo, view);
+  const { placed } = view.page;
+  const label = `Pay ${formatPrice(total, brand.currency)}`;
+  return (
+    <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
+      <header className="flex h-14 shrink-0 items-center gap-6 border-b border-black/[0.06] bg-white px-8">
+        <span className="flex flex-1 items-center gap-2.5">
+          <BrandMark brand={brand} size={26} />
+          <Wordmark brand={brand} size={19} />
+        </span>
+        <Trail placed={placed} />
+        <span className="flex flex-1 items-center justify-end gap-1.5 text-[12.5px] font-medium text-(--b-ink)/65">
+          <Icon d={icons.lock} className="size-4" />
+          Secure checkout
+        </span>
+      </header>
+
+      <div className="flex min-h-0 flex-1 gap-7 px-8 pt-4">
+        <div className="flex w-[572px] shrink-0 flex-col gap-2.5">
+          {placed ? (
+            <div className="flex flex-col rounded-[16px] bg-white px-7 py-6 shadow-[0_0_0_1px_rgba(0,0,0,0.05)] motion-safe:animate-[jd-in_400ms_ease-out]">
+              <span className="grid size-12 place-items-center rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_40%,white)]">
+                <Tick className="size-6" />
+              </span>
+              <p className="mt-4 text-[26px] leading-8 font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
+                Order placed
+              </p>
+              <p className="mt-1 text-[14px] text-(--b-ink)/60">Order {checkout.placed.order}</p>
+              <div className="mt-5 border-t border-black/[0.07] pt-5">
+                <ConfirmationLines lines={checkout.placed.lines} />
+              </div>
+              <span className="mt-6 self-start rounded-[12px] px-5 py-3 text-[14px] font-semibold shadow-[inset_0_0_0_1.5px_var(--b-ink)]">Continue shopping</span>
+            </div>
+          ) : (
+            <>
+              <Delivery address={checkout.address} device="desktop" />
+              <div className="rounded-[16px] bg-white px-5 pt-3.5 pb-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
+                <p className="text-[15px] leading-5 font-semibold">Payment</p>
+                <Options demo={demo} checkout={checkout} view={view} device="desktop" />
+                <div className="mt-3.5">
+                  <PayButton view={view} label={label} device="desktop" />
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+        <Summary demo={demo} view={view} brand={brand} />
+      </div>
+
+      <ChatPanel demo={demo} view={view} brand={brand} device="desktop" />
+    </div>
+  );
+}
+
+function CheckoutPhone({ demo, checkout, view, brand }: Props) {
+  const { product, extras, total, size } = orderOf(demo, view);
+  const { placed, fit } = view.page;
+  const label = `Pay ${formatPrice(total, brand.currency)}`;
+  return (
+    <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
+      <div className="relative z-10 bg-white">
+        <StatusBar time={view.clock} />
+        <nav className="flex h-12 items-center justify-between border-b border-black/[0.06] px-4">
+          <Icon d={icons.back} />
+          <span className="flex items-center gap-2">
+            <BrandMark brand={brand} size={22} />
+            <Wordmark brand={brand} size={16} />
+          </span>
+          <Icon d={icons.lock} className="size-[18px] text-(--b-ink)/70" />
+        </nav>
+      </div>
+
+      <div className="absolute inset-x-0 top-[94px] bottom-0 overflow-hidden bg-(--b-paper)">
+        {placed ? (
+          <div className="flex flex-col items-center px-4 pt-8 text-center motion-safe:animate-[jd-in_400ms_ease-out]">
+            <span className="grid size-14 place-items-center rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_40%,white)]">
+              <Tick className="size-7" />
+            </span>
+            <p className="mt-4 text-[24px] leading-[30px] font-semibold" style={{ fontFamily: brand.wordmark.font }}>
+              Order placed
+            </p>
+            <p className="mt-1 text-[13.5px] text-(--b-ink)/60">Order {checkout.placed.order}</p>
+            <div className="mt-5 w-full rounded-[14px] bg-white px-4 pb-4 text-left shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
+              <BagLine product={product} details={[product.variant ?? "", `${size} · Qty 1`].filter(Boolean)} brand={brand} />
+              <div className="pt-3.5">
+                <ConfirmationLines lines={checkout.placed.lines} />
+              </div>
+            </div>
+          </div>
+        ) : (
+          // Once the note opens, the page scrolls a little, so the options, the note and the Pay button all show.
+          <div className={cn("transition-transform duration-700 ease-in-out", fit !== "hidden" && "-translate-y-[60px]")}>
+            <div className="flex h-[52px] items-center gap-3 border-b border-black/[0.06] bg-white px-4">
+              <span className="grid h-9 w-11 shrink-0 place-items-center rounded-[8px] bg-(--b-soft) p-1">
+                <ProductArt product={product} fit className="size-full" />
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[13px] leading-4 font-semibold">Order summary</span>
+                <span className="truncate text-[11.5px] leading-4 text-(--b-ink)/55">
+                  {extras.length ? `${extras.length + 1} items` : `${product.name} · ${size}`}
+                </span>
+              </span>
+              <span className="text-[15px] font-semibold">{formatPrice(total, brand.currency)}</span>
+              <Icon d={icons.down} className="size-4 text-(--b-ink)/60" />
+            </div>
+            <div className="flex flex-col gap-2.5 px-4 pt-3">
+              <Delivery address={checkout.address} device="phone" />
+              <div className="rounded-[14px] bg-white px-3.5 pt-3 pb-3.5 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
+                <p className="text-[14.5px] leading-5 font-semibold">Payment</p>
+                <Options demo={demo} checkout={checkout} view={view} device="phone" />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* The Pay button stays at the foot of the screen; once the order is placed, the way back to the shop. */}
+      <div className="absolute inset-x-0 bottom-0 z-[5] border-t border-black/[0.07] bg-white px-4 pt-3 pb-7">
+        {placed ? (
+          <span className="flex h-12 items-center justify-center rounded-[12px] text-[15px] font-semibold shadow-[inset_0_0_0_1.5px_var(--b-ink)]">Continue shopping</span>
+        ) : (
+          <PayButton view={view} label={label} device="phone" />
+        )}
+      </div>
+
+      <ChatPanel demo={demo} view={view} brand={brand} device="phone" raised />
+      <span className="absolute bottom-2 left-1/2 z-40 h-[5px] w-[120px] -translate-x-1/2 rounded-full bg-black/80" />
+    </div>
+  );
+}

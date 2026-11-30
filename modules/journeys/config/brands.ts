@@ -27,7 +27,7 @@ export const brands: Record<BrandId, Brand> = {
       "Limited drops and collaborations are final sale: no refunds. A size exchange is possible if the new size is in stock.",
       "Other styles: size exchange or store credit within 7 days of delivery.",
       "Free express delivery over ₹2,999, in 2 to 4 business days to most pin codes.",
-      "UPI, cards, net banking, and cash on delivery up to ₹10,000.",
+      "UPI, cards and net banking on every order. Cash on delivery up to ₹15,000, except on limited drops and collaborations.",
       "Every pair comes from the brand or its authorized distributor.",
     ],
     products: [

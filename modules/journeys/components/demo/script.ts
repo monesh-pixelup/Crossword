@@ -53,6 +53,8 @@ const startPage: Required<PdpState> = {
   items: 1,
   cart: "closed",
   added: [],
+  pay: "",
+  placed: false,
 };
 
 /** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
@@ -150,7 +152,8 @@ export type Crop = { x: number; y: number; width: number; height: number };
 /**
  * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
  * buying column (the name and price, the sizes and the button), the styling section when the page has scrolled down
- * to it, the bag drawer when it's open, the chat's messages when the chat is open, or the conversation in WhatsApp.
+ * to it, the bag drawer when it's open, the chat's messages when the chat is open, the conversation in WhatsApp, or
+ * the payment options on the checkout.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -160,6 +163,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (surfaceOf(page) === "chat") return { x: 500, y: 224, width: 490, height: 324 };
       // In WhatsApp Web, the conversation beside the chat list, down to just above its composer.
       if (surfaceOf(page) === "whatsapp") return { x: 394, y: 108, width: 606, height: 468 };
+      // On the checkout, the payment options with the note among them, down to the Pay button.
+      if (page.screen === "checkout") return { x: 16, y: 162, width: 604, height: 470 };
       // The bag drawer: the pair in the bag, and the note under it down to its products.
       if (page.cart === "open") return { x: 600, y: 98, width: 400, height: 336 };
       // Scrolled down to the styling section: its heading, the note and the first look.

@@ -7,6 +7,7 @@ import { brands } from "../../config/brands";
 import { detail, stepOf } from "../../config/detail";
 import type { BrandId, JourneyDemo as Demo } from "../../lib/types";
 import "./demo.css";
+import { CheckoutPage } from "./checkout";
 import { BrowserFrame, DESKTOP, PHONE, PhoneFrame } from "./frames";
 import { PdpPage } from "./pdp";
 import { type Crop, type Phase, posterStep, shownProduct, timeline, viewAt } from "./script";
@@ -30,14 +31,20 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
     "--b-paper": brand.palette.paper,
     "--b-soft": brand.palette.soft,
   } as CSSProperties;
-  const onWhatsApp = view.page.screen === "whatsapp";
-  // Switching to WhatsApp (or back to the store) is a new screen, so it comes in as one.
+  const { screen: on } = view.page;
+  // Switching to WhatsApp or the checkout (or back to the product page) is a new screen, so it comes in as one.
   const screen = (
-    <div key={view.page.screen} className="motion-safe:animate-[jd-in_400ms_ease-out]">
-      {onWhatsApp ? <WhatsAppScreen view={view} brand={brand} device={device} /> : <PdpPage demo={demo} view={view} brand={brand} device={device} />}
+    <div key={on} className="motion-safe:animate-[jd-in_400ms_ease-out]">
+      {on === "whatsapp" ? (
+        <WhatsAppScreen view={view} brand={brand} device={device} />
+      ) : on === "checkout" ? (
+        <CheckoutPage demo={demo} view={view} brand={brand} device={device} />
+      ) : (
+        <PdpPage demo={demo} view={view} brand={brand} device={device} />
+      )}
     </div>
   );
-  const address = onWhatsApp ? "web.whatsapp.com" : `${brand.domain}/products/${shownProduct(demo, view)}`;
+  const address = on === "whatsapp" ? "web.whatsapp.com" : on === "checkout" ? `${brand.domain}/checkout` : `${brand.domain}/products/${shownProduct(demo, view)}`;
   return (
     <div className={cn("@container w-full", className)} style={{ aspectRatio: `${size.width} / ${size.height}` }}>
       <div

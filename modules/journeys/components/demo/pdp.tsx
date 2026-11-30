@@ -22,7 +22,7 @@ export function PdpPage({ demo, view, brand, device }: { demo: PdpDemo; view: De
 
 type Props = { demo: PdpDemo; view: DemoView; brand: Brand; product: ReturnType<typeof findProduct>["product"] };
 
-function Icon({ d, className }: { d: string; className?: string }) {
+export function Icon({ d, className }: { d: string; className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" className={cn("size-5", className)} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
       <path d={d} />
@@ -151,8 +151,11 @@ function MoreDetails({ device }: { device: Device }) {
   );
 }
 
-/** A line in the bag: the product's picture, maker, name and details, and its price. New lines rise into place. */
-function BagLine({ product, details, brand, fresh }: { product: Props["product"]; details: string[]; brand: Brand; fresh?: boolean }) {
+/**
+ * A line in the bag (and the checkout's order summary): the product's picture, maker, name and details, a tag such as
+ * "Limited drop" under them, and its price. New lines rise into place.
+ */
+export function BagLine({ product, details, brand, tag, fresh }: { product: Props["product"]; details: string[]; brand: Brand; tag?: string; fresh?: boolean }) {
   return (
     <div className={cn("flex items-center gap-3.5 border-b border-black/[0.07] py-3", fresh && "motion-safe:animate-[jd-in_400ms_ease-out]")}>
       <span className="grid h-[58px] w-[72px] shrink-0 place-items-center rounded-[11px] bg-(--b-soft) p-1.5">
@@ -166,6 +169,9 @@ function BagLine({ product, details, brand, fresh }: { product: Props["product"]
             {d}
           </span>
         ))}
+        {tag && (
+          <span className="mt-1 self-start rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_30%,white)] px-2 py-px text-[10.5px] leading-4 font-semibold">{tag}</span>
+        )}
       </span>
       <span className="self-start pt-3.5 text-[13.5px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
     </div>
