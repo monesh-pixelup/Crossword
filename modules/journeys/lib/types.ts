@@ -209,9 +209,15 @@ export type DemoStep = {
    * "Today" while it is the latest day in the chat.
    */
   day?: string;
-  /** In WhatsApp, the time on this step's messages ("6:42 PM"); a step without one keeps the time before it. */
+  /**
+   * The time of day at this step ("6:42 PM"), on its WhatsApp messages and the phone's clock; a step without one keeps
+   * the time before it, and the steps before the first time already show it.
+   */
   time?: string;
 };
+
+/** Where the on-page component sits: under the product's name, above the sizes, or under the add-to-bag button. */
+export type InlineSpot = "name" | "sizes" | "bag";
 
 /** A journey that happens on a product page, with Crossword's on-page component and chat. */
 export type PdpDemo = {
@@ -222,10 +228,11 @@ export type PdpDemo = {
   /** Tags beside the price, e.g. "Limited drop". */
   badges: string[];
   /**
-   * The on-page component: its heading, and its line once the size is set. It sits above the sizes; with `badge`, under
-   * the product's name instead, as a badge (the heading) that opens into the component when the shopper taps it.
+   * The on-page component: its heading, and its closing line. It sits above the sizes; with `badge`, it is a badge (the
+   * heading, with `icon`) that opens into the component when the shopper taps it, under the product's name unless `at`
+   * puts it elsewhere ("bag": under the add-to-bag button).
    */
-  inline: { title: string; done?: string; badge?: boolean };
+  inline: { title: string; done?: string; badge?: boolean; at?: InlineSpot; icon?: "shield" | "pin" };
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */

@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
-import type { Brand, DemoCard, PdpDemo } from "../../lib/types";
+import type { Brand, DemoCard, InlineSpot, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { boldParts, type DemoView, isTapping, keepSizes } from "./script";
@@ -135,16 +135,19 @@ function Reveal({ shown, gap, children }: { shown: boolean; gap: string; childre
   );
 }
 
+/** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
+export const inlineSpot = (demo: PdpDemo): InlineSpot => demo.inline.at ?? (demo.inline.badge ? "name" : "sizes");
+
 /**
- * Crossword's on-page component. Above the sizes (`at="sizes"`): a note with chips, then the answer once the size is
- * set. Under the product's name (`at="name"`, for a demo whose component is a badge): a badge that opens into the
- * same note when the shopper taps it. Each demo has one, drawn where its kind belongs; the other spot draws nothing.
+ * Crossword's on-page component. A note with chips, then the closing line once the shopper has their answer; or, for
+ * a demo whose component is a badge, a badge that opens into the same note when the shopper taps it. The product page
+ * offers three spots (under the name, above the sizes, under the add-to-bag button); each demo's component draws in
+ * its own and the others draw nothing.
  */
-export function InlineFit({ demo, view, device, at }: { demo: PdpDemo; view: DemoView; device: Device; at: "name" | "sizes" }) {
+export function InlineFit({ demo, view, device, at }: { demo: PdpDemo; view: DemoView; device: Device; at: InlineSpot }) {
   const { fit } = view.page;
-  const badge = Boolean(demo.inline.badge);
-  if (badge !== (at === "name")) return null;
-  if (badge) return <InlineBadge demo={demo} view={view} device={device} />;
+  if (inlineSpot(demo) !== at) return null;
+  if (demo.inline.badge) return <InlineBadge demo={demo} view={view} device={device} />;
   return (
     <Reveal shown={fit !== "hidden"} gap={device === "phone" ? "mt-3" : "mt-3.5"}>
       {fit === "done" && demo.inline.done ? (
@@ -162,18 +165,25 @@ export function InlineFit({ demo, view, device, at }: { demo: PdpDemo; view: Dem
   );
 }
 
-/** The badge under the product's name: closed, open (asking, on the soft panel), or closed with the closing line. */
+const badgeIcons = {
+  shield: ["M8 1.8 13 3.6v4c0 3-2.1 5.3-5 6.6-2.9-1.3-5-3.6-5-6.6v-4Z", "m5.8 8 1.6 1.6 2.9-3.1"],
+  pin: ["M8 14.4s-4.6-4-4.6-7.6a4.6 4.6 0 0 1 9.2 0c0 3.6-4.6 7.6-4.6 7.6Z", "M8 8.6a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z"],
+};
+
+/** The badge (under the name, or wherever its `at` puts it): closed, open (asking, on the soft panel), or closed with the closing line. */
 function InlineBadge({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   const { fit } = view.page;
   const open = fit === "ask";
+  const underBag = inlineSpot(demo) === "bag";
   return (
-    <Reveal shown={fit !== "hidden"} gap={device === "phone" ? "mt-2" : "mt-2.5"}>
+    <Reveal shown={fit !== "hidden"} gap={underBag ? "mt-3" : device === "phone" ? "mt-2" : "mt-2.5"}>
       <div className={cn("rounded-[14px] transition-[background-color,padding] duration-500 ease-out", open ? "bg-(--b-soft) p-3.5" : "bg-transparent p-0")}>
         <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white py-[5px] pr-2.5 pl-[5px] text-[12.5px] leading-4 font-semibold text-(--b-ink) shadow-[0_0_0_1px_color-mix(in_srgb,var(--b-ink)_14%,transparent)]">
           <span className="grid size-[18px] place-items-center rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_45%,white)]">
             <svg aria-hidden viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M8 1.8 13 3.6v4c0 3-2.1 5.3-5 6.6-2.9-1.3-5-3.6-5-6.6v-4Z" />
-              <path d="m5.8 8 1.6 1.6 2.9-3.1" />
+              {badgeIcons[demo.inline.icon ?? "shield"].map((d) => (
+                <path key={d} d={d} />
+              ))}
             </svg>
           </span>
           {demo.inline.title}

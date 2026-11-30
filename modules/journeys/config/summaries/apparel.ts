@@ -294,10 +294,10 @@ export const apparel: JourneySummary[] = [
     brand: "kite-club",
     title: "Hold a pair at the store for four hours",
     problem: "A shopper near a flagship wants a sure pair today, without waiting for delivery.",
-    does: "Crossword reserves the pair at the store for four hours and sends a pass with the address and directions by SMS.",
+    does: "Crossword reserves the pair at the store for four hours and sends a pass with the address and directions on WhatsApp.",
     trigger: "A shopper ready to buy, within 15 km of a flagship.",
     goal: "A sure sale at the store the same day.",
-    channels: ["website-chat", "sms", "in-store"],
+    channels: ["website-chat", "whatsapp", "in-store"],
     agent: "Store reservations specialist",
   },
   {

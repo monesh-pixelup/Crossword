@@ -5,11 +5,11 @@ import { BrandMark, Wordmark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { type DemoView, isTapping, shownProduct } from "./script";
-import { ChatPanel, type Device, InlineFit, Pointer } from "./widget";
+import { ChatPanel, type Device, InlineFit, inlineSpot, Pointer } from "./widget";
 
 /**
  * The brand's product page with Crossword on it: desktop (1000 × 600, gallery beside the details) or phone
- * (360 × 740, scrolling to the sizes once the on-page component appears). The state comes from the demo's script.
+ * (360 × 740, scrolling to the sizes once the on-page component opens). The state comes from the demo's script.
  */
 export function PdpPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { product } = findProduct(shownProduct(demo, view));
@@ -207,6 +207,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
           <div className="mt-3.5">
             <AddToBag demo={demo} view={view} device="desktop" />
           </div>
+          <InlineFit demo={demo} view={view} device="desktop" at="bag" />
           <p className="mt-2.5 flex items-center gap-2 text-[12.5px] text-(--b-ink)/60">
             <Icon d={icons.truck} className="size-4" />
             {demo.note}
@@ -219,9 +220,13 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
   );
 }
 
+// How far the phone's page scrolls: once the on-page component opens, so the sizes, the component and the button are in
+// view. A closed badge needs less: none above the sizes, and just enough under the button to show it with the shoe.
+const phoneScroll = { none: "translate-y-0", badge: "-translate-y-[64px]", open: "-translate-y-[232px]" };
+
 function PdpPhone({ demo, view, brand, product }: Props) {
-  // Once the on-page component shows, the page scrolls so the sizes, the component and the button are in view.
-  const scrolled = view.page.fit !== "hidden";
+  const { fit } = view.page;
+  const scroll = fit === "hidden" ? "none" : fit !== "badge" ? "open" : inlineSpot(demo) === "bag" ? "badge" : "none";
   return (
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
       <div className="relative z-10 bg-white">
@@ -240,7 +245,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
       </div>
 
       <div className="absolute inset-x-0 top-[94px] bottom-0 overflow-hidden bg-(--b-paper)">
-        <div className={cn("transition-transform duration-700 ease-in-out", scrolled ? "-translate-y-[232px]" : "translate-y-0")}>
+        <div className={cn("transition-transform duration-700 ease-in-out", phoneScroll[scroll])}>
           {brand.promo && <p className="grid h-7 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>}
           <div className="relative h-[268px] bg-(--b-soft)">
             <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold">{demo.badges[0]}</span>
@@ -274,6 +279,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             <div className="mt-3">
               <AddToBag demo={demo} view={view} device="phone" />
             </div>
+            <InlineFit demo={demo} view={view} device="phone" at="bag" />
             <p className="mt-2.5 flex items-center gap-2 text-[11.5px] text-(--b-ink)/60">
               <Icon d={icons.truck} className="size-4" />
               {demo.note}

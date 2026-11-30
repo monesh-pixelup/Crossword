@@ -1,0 +1,223 @@
+import type { JourneyPage } from "../../lib/types";
+
+/**
+ * Apparel MOFU-04, try it on at the nearest store (the board's "Flagship Boutique Concierge & Counter Reserve",
+ * AGENT-OMNI-01): a shopper in a city with a store sees the pair is in stock there, and holds their size for a
+ * four-hour try-on. Shown on Kite Club with the Velo Nine 9K Cloud; every brand, shoe, store, pass and time is made up.
+ * The hold ends this journey; sending the pass to WhatsApp, the reminder and the extension belong to the four-hour hold
+ * (OMNI-01). The shopper gives no number here, so the hold carries a pass number for the counter. Holding two sizes for
+ * a shopper between sizes is ours, from the board's note on shoppers who switch between two.
+ */
+export const apparelReserveInStore: JourneyPage = {
+  slug: "apparel-reserve-in-store",
+  seo: {
+    title: "Reserve a pair to try on in store, from the product page",
+    description:
+      "When a shopper near one of your stores opens a product page, Crossword shows the pair is in stock there and holds their size for a four-hour try-on.",
+  },
+  h1: "Let shoppers try the pair on at your nearest store",
+  answer:
+    "When a shopper near one of your stores opens a product page, Crossword shows that the pair is in stock there. Three taps hold their size for four hours, or two sizes when they are between them, and they pay at the store for the pair they keep.",
+  moment: {
+    trigger: "A shopper in Mumbai opens the Velo Nine 9K Cloud, a ₹15,999 runner. Kite Club’s Bandra store has the pair in stock.",
+    state: "Likes the pair, but wants to feel the cushioning and try the size before paying that much online.",
+    step: 0,
+  },
+  demo: {
+    kind: "pdp",
+    product: "velo-nine-9k",
+    sizes: {
+      label: "Select size (UK)",
+      options: ["6", "7", "8", "9", "10", "11", "12"],
+      soldOut: ["12"],
+    },
+    badges: ["Bestseller"],
+    inline: {
+      title: "In stock at Kite Club Bandra",
+      badge: true,
+      at: "bag",
+      icon: "pin",
+      done: "**UK 9 and UK 10** are held at Bandra until 6:30 PM. Show pass KC4821 at the counter.",
+    },
+    context: "Try on in store · 9K Cloud",
+    placeholder: "Ask about fit, delivery or stores",
+    note: "Free express delivery in 2 to 4 days",
+    // The hero's loop: the badge opened, the size question, both sizes held.
+    loop: { steps: [1, 2, 3], pace: 0.8 },
+    steps: [
+      {
+        caption: "A shopper in Mumbai opens the Velo Nine 9K Cloud. Under the add-to-bag button, a badge says the pair is in stock at the Bandra store.",
+        page: { fit: "badge" },
+        time: "2:30 PM",
+        hold: 2200,
+      },
+      {
+        caption: "They tap the badge. It opens to offer a try-on, with the questions shoppers ask most.",
+        tap: "In stock at Kite Club Bandra",
+        agent: "Want to feel the cushioning first? This pair is on the floor at our **Bandra** store, and we can hold your size for **4 hours**.",
+        chips: ["Hold my size for 4 hours", "Address and hours", "Check another store"],
+        page: { fit: "ask" },
+      },
+      {
+        caption: "They ask for a hold. The chat opens, and the store concierge asks which size.",
+        tap: "Hold my size for 4 hours",
+        agent: "Happy to. Which size should we hold? If you’re between two, we can hold both, and you pay only for the pair you keep.",
+        chips: ["UK 9", "Between 9 and 10"],
+        page: { panel: "open" },
+      },
+      {
+        caption: "They’re between sizes, so the concierge holds both.",
+        tap: "Between 9 and 10",
+        shopper: "I’m between 9 and 10",
+        agent: "Done. **UK 9 and UK 10** are on hold at Kite Club Bandra until **6:30 PM** today.",
+        card: {
+          type: "note",
+          title: "Your hold",
+          lines: ["9K Cloud in Rain Cloud, UK 9 and UK 10", "Kite Club Bandra, until 6:30 PM today", "Pass KC4821, to show at the counter", "Pay at the store for the pair you keep"],
+        },
+        chips: ["Address and hours", "Send the pass to WhatsApp"],
+        hold: 4000,
+      },
+      {
+        caption: "They ask where the store is, and get the address and hours.",
+        tap: "Address and hours",
+        agent: "We’re on **Hill Road, Bandra West**, open 11 AM to 9 PM every day. Show pass **KC4821** at the counter and both pairs will be ready.",
+      },
+      {
+        caption: "The chat steps aside with both sizes on hold. Crossword sends the hold to the store, and the team sets the pairs aside.",
+        page: { panel: "closed", fit: "done" },
+        hold: 3000,
+      },
+    ],
+  },
+  value: {
+    shopper: [
+      "Proof the pair is in stock nearby, on the product page.",
+      "A four-hour hold on their size, or on two sizes when they are between them.",
+      "One payment at the store, for the pair they keep.",
+    ],
+    brand: [
+      "Same-day store visits from shoppers who came to browse online.",
+      "Fewer wrong-size orders sent out and sent back.",
+      "Store teams who know which pairs to set aside, in which sizes, before the shopper walks in.",
+    ],
+  },
+  steps: [
+    {
+      title: "It sees a shopper near a store",
+      body: "Crossword matches the visitor’s city to your stores and checks the pair’s stock there, size by size.",
+    },
+    {
+      title: "It offers the try-on",
+      body: "A badge under the add-to-bag button says the pair is in stock at the nearest store. A tap opens it, with the questions shoppers ask most.",
+    },
+    {
+      title: "It holds the size",
+      body: "The store concierge asks which size to hold, and holds two when the shopper is between sizes. The pairs come out of the store’s stock for four hours.",
+    },
+    {
+      title: "It hands over to the store",
+      body: "Crossword sends the hold to the store, and the team sets the pairs aside. If the store runs out, the checkout agent offers delivery instead.",
+    },
+  ],
+  agents: {
+    cluster: "drops",
+    specialist: "Store concierge",
+    role: "Tells shoppers near a store what is in stock there, and holds their size for a try-on.",
+    partners: [
+      {
+        name: "Reservations specialist",
+        role: "Sends the pass to the shopper’s WhatsApp when they ask, reminds them before the hold ends and can extend it.",
+      },
+      {
+        name: "Checkout agent",
+        role: "Takes the order for delivery instead when the store has run out.",
+      },
+    ],
+  },
+  voices: {
+    ask: "Can I try these on before I buy?",
+    replies: [
+      {
+        brand: "kite-club",
+        text: "For sure. Our Bandra store has them on the floor. We can hold your size for 4 hours, or two sizes if you’re between them.",
+      },
+      {
+        brand: "velvet-monsoon",
+        text: "Of course. Our boutique near you has this pair, and we would be glad to keep your size aside for four hours, or two sizes if you are between them.",
+      },
+      {
+        brand: "kestrel-run",
+        text: "Yes. The nearest store has them on the shelf. We’ll hold your size for 4 hours, two sizes if you’re between them. Jog a lap in them before you decide.",
+      },
+    ],
+  },
+  setup: {
+    entry: {
+      where: "Product pages, for visitors in a city with one of your stores",
+      when: ["Opens a product page that a nearby store has in stock", "Asks about trying a pair on"],
+    },
+    welcome: "Want to feel the cushioning first? This pair is on the floor at our Bandra store, and we can hold your size for 4 hours.",
+    starters: ["Hold my size for 4 hours", "Address and hours", "Check another store"],
+    proactive: [
+      {
+        when: "The shopper asks for a hold",
+        says: "Happy to. Which size should we hold? If you’re between two, we can hold both, and you pay only for the pair you keep.",
+      },
+      {
+        when: "The hold is placed",
+        says: "Done. UK 9 and UK 10 are on hold at Kite Club Bandra until 6:30 PM today.",
+      },
+      {
+        when: "The store has run out of their size",
+        says: "Bandra is out of UK 9 today. We can deliver a pair in 2 to 4 days instead. Shall I set that up?",
+      },
+    ],
+    goal: "The shopper visits the store the same day and buys the pair.",
+    handoff: "Crossword sends the hold to the store. The reservations specialist sends the pass to WhatsApp when the shopper asks, and looks after the hold. If the store runs out, the checkout agent takes the order for delivery.",
+    platforms: ["A badge under the add-to-bag button", "Crossword’s chat on your site"],
+    data: [
+      "Your stores, with addresses and opening hours",
+      "Live stock by size in each store",
+      "The city each visit comes from",
+      "Where each store’s team should get its holds",
+    ],
+    controls: [
+      "Which stores and products offer a try-on",
+      "How long a hold lasts, and how many sizes one shopper can hold",
+      "The badge’s words",
+      "Its tone, and the words it uses and avoids",
+    ],
+  },
+  related: ["apparel-four-hour-store-hold", "apparel-size-fit-advisor", "apparel-store-events-and-cafe"],
+  faq: [
+    {
+      q: "How does it know which store is nearest?",
+      a: "From the city the visit comes from, matched to your list of stores. It only offers a try-on where a store has the pair, and the shopper can pick another store in the chat.",
+    },
+    {
+      q: "Does the shopper pay to hold a pair?",
+      a: "No. They pay at the store, for the pair they keep.",
+    },
+    {
+      q: "What happens when the four hours run out?",
+      a: "The pairs go back on the shelf for other shoppers. If the shopper sent the pass to WhatsApp, the reservations specialist reminds them an hour before and can extend the hold.",
+    },
+    {
+      q: "How does the store team find out?",
+      a: "Crossword sends each hold to the store as it’s placed, with the pass number, the pair and the sizes, so the team can set them aside at the counter.",
+    },
+    {
+      q: "Can the shopper keep the pass on their phone?",
+      a: "Yes. Tapping “Send the pass to WhatsApp” opens WhatsApp with a message written. Once they send it, the reservations specialist replies with the pass, and the store has their number for the reminder.",
+    },
+    {
+      q: "What if the store sells out of the shopper’s size?",
+      a: "The badge shows only while the store has the pair. If the shopper’s size has gone, the concierge offers delivery or another store.",
+    },
+    {
+      q: "How much work is setup for my team?",
+      a: "With Managed Launch, Crossword’s team connects your store stock and addresses, builds the journey, tests it, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+    },
+  ],
+};
