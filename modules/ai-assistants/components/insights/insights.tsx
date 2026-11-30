@@ -51,7 +51,7 @@ export function Insights({
       copyWidth={477.244}
       swashTracking={swashTracking}
       copy={<p>{copy}</p>}
-      mobilePanel={mobileScene ? <AiaScenePanel slug={mobileScene} fill transform replayAfter={replayAfter} /> : undefined}
+      mobilePanel={mobileScene ? <AiaScenePanel slug={mobileScene} fill replayAfter={replayAfter} /> : undefined}
     >
       {/* Fills the content width (past its drawn 1280px on wide screens); a transform, so it shrinks cleanly on phones. */}
       {scene && <AiaScenePanel slug={scene} fill transform replayAfter={replayAfter} />}

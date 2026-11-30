@@ -3035,8 +3035,8 @@
 
 /* 01–06: 40 → 24. */
 .pa-motion.pam .pap.pap-motion { border-radius: 24px; }
-/* The last card at the bottom, 16px in: bottom corners 24 − 16 = 8. */
-.pa-motion.pam .pap-motion .pap-thread > :last-child :is(.pap-merchant, .pap-pick, .pal-approve), .pa-motion.pam .pap-motion .pap-thread > :last-child:is(.pap-merchant, .pap-pick, .pal-approve) { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+/* Site: the source squared the last card's bottom corners to 8px (24 − 16), which left its bottom unlike its top and
+   flipped back once a later turn arrived; the cards keep one radius all round. */
 
 
 /* 00 and 07: the landscape page window, 12 → 24 (bleed frames:

@@ -3563,12 +3563,20 @@ function LineStagger({ text, play }) {
   const rootRef = useRef(null);
   const measuredWidth = useRef(null);
   const [lines, setLines] = useState(null);
+  // Site: every reset also bumps `measure`, so the words are always measured again. A reset that lands in the same
+  // batch as a measurement (the mount's [text] effect below) left `lines` null with nothing to re-run the measuring
+  // effect, and the text stayed hidden (the Take control Summary).
+  const [measure, setMeasure] = useState(0);
+  const remeasure = () => {
+    setLines(null);
+    setMeasure((m) => m + 1);
+  };
   const words = text.split(/\s+/).filter(Boolean);
-  useEffect(() => setLines(null), [text]);
+  useEffect(() => remeasure(), [text]);
   useEffect(() => {
     var _a;
     let live = true;
-    (_a = document.fonts) == null ? void 0 : _a.ready.then(() => live && setLines(null));
+    (_a = document.fonts) == null ? void 0 : _a.ready.then(() => live && remeasure());
     return () => {
       live = false;
     };
@@ -3588,12 +3596,12 @@ function LineStagger({ text, play }) {
     });
     measuredWidth.current = root.clientWidth;
     setLines(grouped.map((g) => g.join(" ")));
-  }, [lines]);
+  }, [lines, measure]);
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const observer = new ResizeObserver(() => {
-      if (measuredWidth.current !== null && root.clientWidth !== measuredWidth.current) setLines(null);
+      if (measuredWidth.current !== null && root.clientWidth !== measuredWidth.current) remeasure();
     });
     observer.observe(root);
     return () => observer.disconnect();

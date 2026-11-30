@@ -113,7 +113,7 @@ export function Promotions({
                           </div>
                           {/* Below 768px: the compact window in its 353 × 440 mobile-web frame, on its compact purple backdrop. */}
                           <div className="absolute inset-0 md:hidden">
-                            <AiaScenePanel slug={scene} mobile fill transform />
+                            <AiaScenePanel slug={scene} mobile fill />
                           </div>
                         </>
                       );

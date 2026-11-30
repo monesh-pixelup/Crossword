@@ -72,7 +72,7 @@ export function AssistantCampaigns({
         {/* Phones: the phone layout at its 353:440 shape (the wide one hidden, so only one plays). */}
         {mobileScene && (
           <div className="relative aspect-[353/440] w-full overflow-clip md:hidden">
-            <AiaScenePanel slug={mobileScene} fill transform replayAfter={replayAfter} />
+            <AiaScenePanel slug={mobileScene} fill replayAfter={replayAfter} />
           </div>
         )}
       </div>

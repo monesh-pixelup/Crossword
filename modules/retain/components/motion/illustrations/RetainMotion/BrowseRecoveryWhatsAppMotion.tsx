@@ -92,15 +92,12 @@ export function BrowseRecoveryWhatsAppMotion() {
                 <span className={typing ? undefined : "is-off"}>typing…</span>
               </p>
             </div>
+            {/* Site: a horizontal "more" (three dots) in place of the video and call buttons. */}
             <span className="ill-wa2__action" aria-hidden="true">
-              <svg viewBox="0 0 26 18" width="26" height="18">
-                <rect x="1" y="2" width="16" height="14" rx="3.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                <path d="m18.5 7 5.2-3.2c.5-.3 1.1 0 1.1.6v9.2c0 .6-.6.9-1.1.6L18.5 11Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span className="ill-wa2__action" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="20" height="20">
-                <path d="M5.2 1.8 7.6 5c.4.5.3 1.2-.1 1.6L6 8.1c1.1 2.4 3.4 4.8 5.9 5.9l1.5-1.5c.4-.4 1.1-.5 1.6-.1l3.2 2.4c.6.4.7 1.2.2 1.8l-1.3 1.6c-.6.7-1.6 1-2.5.7C8.4 17.3 2.7 11.6 1.1 5.4c-.2-.9 0-1.9.7-2.5L3.4 1.6c.6-.5 1.4-.4 1.8.2Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
+              <svg viewBox="0 0 24 24" width="24" height="24">
+                <circle cx="5" cy="12" r="2" fill="currentColor" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" />
+                <circle cx="19" cy="12" r="2" fill="currentColor" />
               </svg>
             </span>
           </header>

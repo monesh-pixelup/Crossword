@@ -346,6 +346,12 @@
   height: auto;
 }
 
+/* Site: no FaceTime button in the iMessage header. Hidden in place (not removed), so the contact stays centred
+   between the back button and its empty slot. */
+.rtn-motion .sbl .ill-retain-im .ill-im-shell__video {
+  visibility: hidden;
+}
+
 .rtn-motion .sbl .ill-retain-im .ill-im-shell__spacer {
   display: none;
 }

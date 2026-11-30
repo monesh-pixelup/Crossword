@@ -1743,6 +1743,11 @@ function cubicBezier(p1x, p1y, p2x, p2y) {
   return (x) => sampleY(solveT(x));
 }
 const drawerEase = cubicBezier(0.32, 0.72, 0, 1);
+// Site: Safari rounds a scroller's scrollTop inside CSS `zoom` (the phone frames' .85) down to the positions it can
+// draw, so a write can read back a pixel or two short (97 → 96, 96.06 → 95). Each frame here only ever moves the
+// scroller on in the scroll's direction, never back, so a fresh scroll no longer starts with a dip; and
+// useFollowLatest's 2px tolerance stops it chasing a position Safari can't land on. Together these stop the
+// thread bobbing up and down as text arrives on iPhone.
 function animateScrollTo(el, to, durationMs = 320) {
   const from = el.scrollTop;
   const delta = to - from;
@@ -1753,7 +1758,9 @@ function animateScrollTo(el, to, durationMs = 320) {
   const step = (now) => {
     if (cancelled) return;
     const t = Math.min(1, (now - start) / durationMs);
-    el.scrollTop = from + delta * drawerEase(t);
+    const next = from + delta * drawerEase(t);
+    const at = el.scrollTop;
+    if (delta > 0 ? next >= at + 1 : next <= at - 1) el.scrollTop = next;
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -2016,7 +2023,7 @@ function useFollowLatest(scrollerRef, {
       target = Math.min(target, Math.max(0, scroller.scrollHeight - scroller.clientHeight));
       const cut = turns.some((turn) => turn.top < target - 1 && turn.bottom > target + 1);
       if (scroller.parentElement) scroller.parentElement.dataset.scrolled = String(cut);
-      if (Math.abs(target - scroller.scrollTop) < 1) return;
+      if (Math.abs(target - scroller.scrollTop) < 2) return;
       cancelScroll == null ? void 0 : cancelScroll();
       if (reducedMotion) scroller.scrollTop = target;
       else cancelScroll = animateScrollTo(scroller, target);
