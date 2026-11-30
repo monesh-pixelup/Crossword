@@ -4,7 +4,7 @@ import { findProduct } from "../../config/brands";
 import { detail } from "../../config/detail";
 import type { Brand, DemoCard, JourneyDemo } from "../../lib/types";
 import { DemoStepper } from "../demo/journey-demo";
-import { boldParts, viewAt } from "../demo/script";
+import { boldParts, said, viewAt } from "../demo/script";
 import { Label, SectionHead } from "./section-head";
 
 /** A line with its `**bold**` runs set in bold. */
@@ -101,17 +101,16 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
       <ol className="flex flex-col px-7 pb-3 max-md:px-5">
         {demo.steps.map((step, i) => {
           const inChat = viewAt(demo, i).page.panel !== "closed";
-          // A tap on the on-page badge (its title) is told by the caption; the shopper says nothing.
-          const said = step.shopper ?? (step.tap === demo.inline.title ? undefined : step.tap);
+          const says = said(demo, step);
           return (
             <li key={i} className="grid gap-x-6 gap-y-3 border-t-[0.5px] border-line py-5 md:grid-cols-[40px_minmax(0,1fr)]">
               <span className="font-serif text-[22px] leading-6 font-light text-label-olive tabular-nums">{i + 1}</span>
               <div className="flex flex-col gap-3">
                 <p className="font-sans text-[14px] leading-5 text-ink-muted italic">{step.caption}</p>
-                {said && (
+                {says && (
                   <p className="flex flex-col gap-1">
                     <Label>{labels.you}</Label>
-                    <span className="font-sans text-[15.5px] leading-6 text-ink-soft">{said}</span>
+                    <span className="font-sans text-[15.5px] leading-6 text-ink-soft">{says}</span>
                   </p>
                 )}
                 {step.agent && (

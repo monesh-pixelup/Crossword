@@ -182,7 +182,7 @@ export type PdpState = {
  */
 export type DemoStep = {
   caption: string;
-  /** The chip the shopper taps (in the on-page component or the chat), or the component's badge (its title). */
+  /** The chip the shopper taps (in the on-page component or the chat), or a badge on the page: the component's own (its title), or one beside the price. */
   tap?: string;
   /** What the shopper says (a tapped chip sends this, or the chip's own text when it's left out). */
   shopper?: string;

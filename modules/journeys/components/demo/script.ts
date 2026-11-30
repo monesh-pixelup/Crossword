@@ -26,6 +26,13 @@ const startPage: Required<PdpState> = { product: "", hover: "", size: "", fit: "
 
 const acts = (s: DemoStep) => Boolean(s.tap || s.shopper);
 
+/** What the shopper says at a step: their message, or the chip they tap. A tap on a badge on the page says nothing. */
+export function said(demo: JourneyDemo, step: DemoStep) {
+  if (step.shopper || !step.tap) return step.shopper;
+  const onBadge = (demo.inline.badge && step.tap === demo.inline.title) || demo.badges.includes(step.tap);
+  return onBadge ? undefined : step.tap;
+}
+
 /** What the demo shows at `index`, in `phase` of that step (every earlier step is done). */
 export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"): DemoView {
   let page = { ...startPage };

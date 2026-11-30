@@ -68,6 +68,15 @@ export const brands: Record<BrandId, Brand> = {
         colors: { upper: "#f6f1e6", overlay: "#1d2547", accent: "#f39a1e", sole: "#f4eee2", laces: "#fbf8f1", outsole: "#f39a1e" },
       },
       {
+        id: "velo-nine-9k-nightfall",
+        label: "Velo Nine × Kite Club",
+        name: "9K Cloud Nightfall",
+        variant: "Midnight / Kite Orange",
+        price: 17499,
+        art: "sneaker-runner",
+        colors: { upper: "#2a2f5c", overlay: "#171a38", sole: "#f1ece2", laces: "#ff5a1f", accent: "#ff5a1f" },
+      },
+      {
         id: "northpaw-ridge-xt",
         label: "Northpaw",
         name: "Ridge XT",

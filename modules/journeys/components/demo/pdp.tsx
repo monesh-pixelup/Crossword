@@ -4,7 +4,7 @@ import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandMark, Wordmark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
-import { type DemoView, shownProduct } from "./script";
+import { type DemoView, isTapping, shownProduct } from "./script";
 import { ChatPanel, type Device, InlineFit, Pointer } from "./widget";
 
 /**
@@ -84,18 +84,20 @@ function AddToBag({ view, device }: { view: DemoView; device: Device }) {
   );
 }
 
-function Badges({ demo }: { demo: PdpDemo }) {
+/** The tags beside the price; the shopper can tap one (a final-sale label, say). */
+function Badges({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {demo.badges.map((b, i) => (
         <span
           key={b}
           className={cn(
-            "rounded-full px-2.5 py-[3px] text-[11.5px] leading-4 font-semibold",
+            "relative rounded-full px-2.5 py-[3px] text-[11.5px] leading-4 font-semibold",
             i === 0 ? "bg-[color-mix(in_srgb,var(--b-accent2)_30%,white)] text-(--b-ink)" : "text-(--b-ink)/75 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.15)]",
           )}
         >
           {b}
+          {isTapping(view, b, "page") && <Pointer device={device} pressing />}
         </span>
       ))}
     </div>
@@ -167,7 +169,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
               <span className="text-[22px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
               {brand.currency === "INR" && <span className="text-[12px] text-(--b-ink)/50">Incl. of all taxes</span>}
             </p>
-            <Badges demo={demo} />
+            <Badges demo={demo} view={view} device="desktop" />
           </div>
           <InlineFit demo={demo} view={view} device="desktop" at="sizes" />
           <p className="mt-5 mb-2.5 flex items-center justify-between text-[13px]">
@@ -234,7 +236,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
               {brand.currency === "INR" && <span className="text-[11px] text-(--b-ink)/50">Incl. of all taxes</span>}
             </p>
             <div className="mt-2">
-              <Badges demo={demo} />
+              <Badges demo={demo} view={view} device="phone" />
             </div>
             <InlineFit demo={demo} view={view} device="phone" at="sizes" />
             <p className="mt-4 mb-2 flex items-center justify-between text-[12.5px]">
