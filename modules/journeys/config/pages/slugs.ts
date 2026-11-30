@@ -13,4 +13,5 @@ export const pageSlugs: readonly string[] = [
   "apparel-four-hour-store-hold",
   "apparel-complete-the-look",
   "apparel-sneaker-care-add-on",
+  "apparel-delivery-date-by-pin-code",
 ];

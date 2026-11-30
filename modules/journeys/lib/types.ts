@@ -156,7 +156,7 @@ export type Brand = {
 
 /** A rich card the agent sends inside the chat. */
 export type DemoCard =
-  /** A side-by-side fit read: rows of label and value, then the verdict. */
+  /** Rows of label and value, then the verdict: a side-by-side fit read, or a delivery estimate. */
   | { type: "fit"; title: string; rows: [string, string][]; verdict: string }
   /** One of the brand's products, with a line on why. */
   | { type: "product"; product: string; note?: string }
@@ -250,7 +250,8 @@ export type PdpDemo = {
    * heading, with `icon`) that opens into the component when the shopper taps it, under the product's name unless `at`
    * puts it elsewhere ("bag": under the add-to-bag button). Below the fold (`at: "below"`), it is a styling section:
    * the heading, the agent's note with its chips, and `looks`, each laid flat with the page's shoe. In the bag drawer
-   * (`at: "cart"`), it is the note with its chips and `addons`, each with an Add button.
+   * (`at: "cart"`), it is the note with its chips, and `addons` (each with an Add button) or a `pin` code field; an
+   * answer's card shows in it too.
    */
   inline: {
     title: string;
@@ -265,6 +266,11 @@ export type PdpDemo = {
      * button. A step taps one by its product's name; the first is the one the agent suggests.
      */
     addons?: string[];
+    /**
+     * A pin code field in the component in the bag, with its button. A step's `shopper` words are what the shopper
+     * types in it, and its `tap` is the button.
+     */
+    pin?: { placeholder: string; button: string };
   };
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;

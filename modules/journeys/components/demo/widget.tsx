@@ -287,34 +287,64 @@ export function BagOffer({ demo, view, brand, device }: { demo: PdpDemo; view: D
             {demo.inline.title}
           </p>
           <Asking view={view} device={device}>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              {addons.map((p, i) => {
-                const inBag = added.includes(p.id);
-                return (
-                  <div
-                    key={p.id}
-                    className={cn(
-                      "flex min-w-0 flex-col rounded-[12px] bg-white p-2",
-                      i === 0 ? "shadow-[0_0_0_1.5px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.06)]",
-                    )}
-                  >
-                    <ProductArt product={p} fit className="h-[50px] w-full" />
-                    <span className="mt-1.5 line-clamp-2 min-h-7 text-[11.5px] leading-[14px] font-semibold text-(--b-ink)">{p.name}</span>
-                    <span className="mt-1.5 flex items-center justify-between gap-1">
-                      <span className="text-[11.5px] text-(--b-ink)/65">{formatPrice(p.price, brand.currency)}</span>
-                      <span className={cn("relative rounded-full px-2 py-[3px] text-[11px] leading-[13px] font-semibold", inBag ? "bg-(--b-ink) text-white" : "bg-(--b-soft) text-(--b-ink)")}>
-                        {inBag ? "Added" : "Add"}
-                        {isTapping(view, p.name, "page") && <Pointer device={device} pressing />}
+            {/* Once the pin code is checked, the answer's card (which names it) takes the field's place. */}
+            {demo.inline.pin && !view.inline.card && <PinField pin={demo.inline.pin} view={view} device={device} />}
+            {view.inline.card && (
+              <div className="mt-2.5 flex flex-col [&>div]:w-full">
+                <Card card={view.inline.card} brand={brand} />
+              </div>
+            )}
+            {addons.length > 0 && (
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {addons.map((p, i) => {
+                  const inBag = added.includes(p.id);
+                  return (
+                    <div
+                      key={p.id}
+                      className={cn(
+                        "flex min-w-0 flex-col rounded-[12px] bg-white p-2",
+                        i === 0 ? "shadow-[0_0_0_1.5px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.06)]",
+                      )}
+                    >
+                      <ProductArt product={p} fit className="h-[50px] w-full" />
+                      <span className="mt-1.5 line-clamp-2 min-h-7 text-[11.5px] leading-[14px] font-semibold text-(--b-ink)">{p.name}</span>
+                      <span className="mt-1.5 flex items-center justify-between gap-1">
+                        <span className="text-[11.5px] text-(--b-ink)/65">{formatPrice(p.price, brand.currency)}</span>
+                        <span className={cn("relative rounded-full px-2 py-[3px] text-[11px] leading-[13px] font-semibold", inBag ? "bg-(--b-ink) text-white" : "bg-(--b-soft) text-(--b-ink)")}>
+                          {inBag ? "Added" : "Add"}
+                          {isTapping(view, p.name, "page") && <Pointer device={device} pressing />}
+                        </span>
                       </span>
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </Asking>
         </div>
       )}
     </Reveal>
+  );
+}
+
+/** The pin code field in the bag's note, and its button: the placeholder, or the pin code the shopper typed. */
+function PinField({ pin, view, device }: { pin: NonNullable<PdpDemo["inline"]["pin"]>; view: DemoView; device: Device }) {
+  const { typed } = view.inline;
+  return (
+    <div className="mt-3 flex gap-2">
+      <span className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-[10px] bg-white px-3 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]">
+        <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0 text-(--b-ink)/55" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+          {badgeIcons.pin.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </svg>
+        <span className={cn("truncate", typed ? "text-[14px] font-semibold tracking-[0.12em] text-(--b-ink)" : "text-[13px] text-(--b-ink)/50")}>{typed ?? pin.placeholder}</span>
+      </span>
+      <span className="relative flex h-10 shrink-0 items-center rounded-[10px] bg-(--b-ink) px-4 text-[13.5px] font-semibold text-white">
+        {pin.button}
+        {isTapping(view, pin.button, "page") && <Pointer device={device} pressing />}
+      </span>
+    </div>
   );
 }
 

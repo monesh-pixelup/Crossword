@@ -25,8 +25,11 @@ export type Surface = "page" | "chat" | "whatsapp";
 
 export type DemoView = {
   page: Required<PdpState>;
-  /** The on-page component while it asks: the agent's line, its chips and the one the shopper picked. */
-  inline: { text?: string; chips?: string[]; picked?: string; thinking: boolean };
+  /**
+   * The on-page component while it asks: the agent's line and card, its chips, the one the shopper picked, and what
+   * they typed in its field.
+   */
+  inline: { text?: string; card?: DemoCard; chips?: string[]; picked?: string; typed?: string; thinking: boolean };
   chat: { entries: ChatEntry[]; chips?: string[]; thinking: boolean };
   /** The WhatsApp chat: its lines, and whether the store is typing. */
   wa: { entries: WaEntry[]; typing: boolean };
@@ -91,6 +94,8 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
     // A tap lands where the shopper is before this step: in WhatsApp, in the chat if it's open, else on the page.
     const tapIn = surfaceOf(page);
     if (current && phase === "tap" && step.tap) view.tapping = { label: step.tap, in: tapIn };
+    // Words for the on-page component's field (a pin code) are in it as the shopper taps its button.
+    if (step.shopper && tapIn === "page" && demo.inline.pin) view.inline.typed = step.shopper;
 
     // The page changes when the shopper acts (a tap opens the chat, say), or at once on a step where they don't.
     if (!reached(acts(step) ? "shopper" : "tap")) return;
@@ -124,7 +129,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
           view.chat.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card });
           view.chat.chips = step.chips;
         } else {
-          view.inline = { text: step.agent, chips: step.chips, thinking: false };
+          view.inline = { text: step.agent, card: step.card, chips: step.chips, typed: view.inline.typed, thinking: false };
         }
       }
     }
