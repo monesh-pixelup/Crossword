@@ -101,7 +101,8 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
       <ol className="flex flex-col px-7 pb-3 max-md:px-5">
         {demo.steps.map((step, i) => {
           const inChat = viewAt(demo, i).page.panel !== "closed";
-          const said = step.shopper ?? step.tap;
+          // A tap on the on-page badge (its title) is told by the caption; the shopper says nothing.
+          const said = step.shopper ?? (step.tap === demo.inline.title ? undefined : step.tap);
           return (
             <li key={i} className="grid gap-x-6 gap-y-3 border-t-[0.5px] border-line py-5 md:grid-cols-[40px_minmax(0,1fr)]">
               <span className="font-serif text-[22px] leading-6 font-light text-label-olive tabular-nums">{i + 1}</span>

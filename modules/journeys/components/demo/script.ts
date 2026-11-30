@@ -15,9 +15,12 @@ export type DemoView = {
   /** The on-page component while it asks: the agent's line, its chips and the one the shopper picked. */
   inline: { text?: string; chips?: string[]; picked?: string; thinking: boolean };
   chat: { entries: ChatEntry[]; chips?: string[]; thinking: boolean };
-  /** The chip being tapped right now (auto play only). */
-  tapping?: string;
+  /** The chip (or badge) being tapped right now, and where: on the page, or in the chat once it's open (auto play only). */
+  tapping?: { label: string; in: "page" | "chat" };
 };
+
+/** Whether `label` is being tapped right now, on the page or in the chat. */
+export const isTapping = (view: DemoView, label: string, where: "page" | "chat") => view.tapping?.label === label && view.tapping.in === where;
 
 const startPage: Required<PdpState> = { product: "", hover: "", size: "", fit: "hidden", panel: "closed", bag: "idle" };
 
@@ -32,7 +35,9 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
     const current = j === index;
     const reached = (p: Phase) => !current || phaseOrder[phase] >= phaseOrder[p];
 
-    if (current && phase === "tap" && step.tap) view.tapping = step.tap;
+    // A tap lands in the chat if it was already open before this step, else on the page.
+    const tapIn = page.panel !== "closed" ? "chat" : "page";
+    if (current && phase === "tap" && step.tap) view.tapping = { label: step.tap, in: tapIn };
 
     // The page changes when the shopper acts (a tap opens the chat, say), or at once on a step where they don't.
     if (!reached(acts(step) ? "shopper" : "tap")) return;
@@ -41,7 +46,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
 
     if (acts(step) && reached("shopper")) {
       // A chip tapped in the on-page component stays marked there, even when the tap opens the chat.
-      if (step.tap && view.inline.chips?.includes(step.tap)) view.inline.picked = step.tap;
+      if (step.tap && tapIn === "page" && view.inline.chips?.includes(step.tap)) view.inline.picked = step.tap;
       if (inChat) {
         view.chat.entries.push({ key: `${j}s`, from: "shopper", text: step.shopper ?? step.tap });
         view.chat.chips = undefined;

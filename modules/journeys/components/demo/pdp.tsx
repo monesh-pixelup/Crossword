@@ -161,6 +161,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
             {product.name}
           </p>
           {product.variant && <p className="mt-0.5 text-[14px] text-(--b-ink)/60">{product.variant}</p>}
+          <InlineFit demo={demo} view={view} device="desktop" at="name" />
           <div className="mt-3 flex items-center justify-between gap-3">
             <p className="flex items-baseline gap-2">
               <span className="text-[22px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
@@ -168,12 +169,12 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
             </p>
             <Badges demo={demo} />
           </div>
+          <InlineFit demo={demo} view={view} device="desktop" at="sizes" />
           <p className="mt-5 mb-2.5 flex items-center justify-between text-[13px]">
             <span className="font-semibold">{demo.sizes.label}</span>
             <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>
           </p>
           <Sizes demo={demo} view={view} device="desktop" />
-          <InlineFit demo={demo} view={view} device="desktop" />
           <div className="mt-3.5">
             <AddToBag view={view} device="desktop" />
           </div>
@@ -227,6 +228,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
               {product.name}
             </p>
             {product.variant && <p className="text-[13px] text-(--b-ink)/60">{product.variant}</p>}
+            <InlineFit demo={demo} view={view} device="phone" at="name" />
             <p className="mt-2 flex items-baseline gap-2">
               <span className="text-[19px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
               {brand.currency === "INR" && <span className="text-[11px] text-(--b-ink)/50">Incl. of all taxes</span>}
@@ -234,12 +236,12 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             <div className="mt-2">
               <Badges demo={demo} />
             </div>
+            <InlineFit demo={demo} view={view} device="phone" at="sizes" />
             <p className="mt-4 mb-2 flex items-center justify-between text-[12.5px]">
               <span className="font-semibold">{demo.sizes.label}</span>
               <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>
             </p>
             <Sizes demo={demo} view={view} device="phone" />
-            <InlineFit demo={demo} view={view} device="phone" />
             <div className="mt-3">
               <AddToBag view={view} device="phone" />
             </div>

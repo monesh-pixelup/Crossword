@@ -1,10 +1,10 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, DemoCard, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
-import { boldParts, type DemoView } from "./script";
+import { boldParts, type DemoView, isTapping } from "./script";
 
 /**
  * Crossword as the shopper sees it, in the brand's colours (set as --b-* on the demo's root): the on-page component
@@ -83,52 +83,115 @@ function Dots() {
   );
 }
 
-/** Crossword's on-page component, set above the sizes: a fit note with chips, then the answer once the size is set. */
-export function InlineFit({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
-  const { fit } = view.page;
+/** The on-page component's closing line, once the shopper has their answer and the size is set. */
+function Done({ text }: { text: string }) {
   return (
-    <div className={cn("grid transition-[grid-template-rows,opacity,margin] duration-500 ease-out", fit === "hidden" ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100", fit !== "hidden" && (device === "phone" ? "mt-3" : "mt-3.5"))}>
-      <div className="overflow-hidden">
-        {fit === "done" ? (
-          <div className="flex items-center gap-2.5 rounded-[14px] bg-[color-mix(in_srgb,var(--b-accent2)_26%,white)] px-3.5 py-3">
-            <span className="grid size-6 shrink-0 place-items-center rounded-full bg-(--b-ink) text-white">
-              <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2}>
-                <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <p className="text-[13px] leading-[18px] text-(--b-ink)">
-              <Text text={demo.inline.done} />
-            </p>
-          </div>
-        ) : (
-          <div className="rounded-[14px] bg-(--b-soft) p-3.5">
-            <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
-              <Sparkle className="size-3.5 text-(--b-accent)" />
-              {demo.inline.title}
-            </p>
-            {view.inline.thinking ? (
-              <div className="mt-2 flex flex-col gap-1.5">
-                <span className="h-3 w-[92%] rounded-full bg-white/70 motion-safe:animate-pulse" />
-                <span className="h-3 w-[64%] rounded-full bg-white/70 motion-safe:animate-pulse" />
-              </div>
-            ) : (
-              view.inline.text && (
-                <p className="mt-1.5 text-[13.5px] leading-[19px] text-(--b-ink)">
-                  <Text text={view.inline.text} />
-                </p>
-              )
-            )}
-            {view.inline.chips && (
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {view.inline.chips.map((c) => (
-                  <Chip key={c} label={c} device={device} onPage tapping={view.tapping === c} picked={view.inline.picked === c} />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+    <div className="flex items-center gap-2.5 rounded-[14px] bg-[color-mix(in_srgb,var(--b-accent2)_26%,white)] px-3.5 py-3">
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-(--b-ink) text-white">
+        <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2}>
+          <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <p className="text-[13px] leading-[18px] text-(--b-ink)">
+        <Text text={text} />
+      </p>
     </div>
+  );
+}
+
+/** What the on-page component says while it asks: its line (or a pulse while it thinks), then its chips. */
+function Asking({ view, device }: { view: DemoView; device: Device }) {
+  return (
+    <>
+      {view.inline.thinking ? (
+        <div className="mt-2 flex flex-col gap-1.5">
+          <span className="h-3 w-[92%] rounded-full bg-white/70 motion-safe:animate-pulse" />
+          <span className="h-3 w-[64%] rounded-full bg-white/70 motion-safe:animate-pulse" />
+        </div>
+      ) : (
+        view.inline.text && (
+          <p className="mt-1.5 text-[13.5px] leading-[19px] text-(--b-ink)">
+            <Text text={view.inline.text} />
+          </p>
+        )
+      )}
+      {view.inline.chips && (
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {view.inline.chips.map((c) => (
+            <Chip key={c} label={c} device={device} onPage tapping={isTapping(view, c, "page")} picked={view.inline.picked === c} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Shows its children once `shown`, growing into place (and shrinking away) instead of popping. */
+function Reveal({ shown, gap, children }: { shown: boolean; gap: string; children: ReactNode }) {
+  return (
+    <div className={cn("grid transition-[grid-template-rows,opacity,margin] duration-500 ease-out", shown ? cn("grid-rows-[1fr] opacity-100", gap) : "grid-rows-[0fr] opacity-0")}>
+      <div className="overflow-hidden">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Crossword's on-page component. Above the sizes (`at="sizes"`): a note with chips, then the answer once the size is
+ * set. Under the product's name (`at="name"`, for a demo whose component is a badge): a badge that opens into the
+ * same note when the shopper taps it. Each demo has one, drawn where its kind belongs; the other spot draws nothing.
+ */
+export function InlineFit({ demo, view, device, at }: { demo: PdpDemo; view: DemoView; device: Device; at: "name" | "sizes" }) {
+  const { fit } = view.page;
+  const badge = Boolean(demo.inline.badge);
+  if (badge !== (at === "name")) return null;
+  if (badge) return <InlineBadge demo={demo} view={view} device={device} />;
+  return (
+    <Reveal shown={fit !== "hidden"} gap={device === "phone" ? "mt-3" : "mt-3.5"}>
+      {fit === "done" && demo.inline.done ? (
+        <Done text={demo.inline.done} />
+      ) : (
+        <div className="rounded-[14px] bg-(--b-soft) p-3.5">
+          <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
+            <Sparkle className="size-3.5 text-(--b-accent)" />
+            {demo.inline.title}
+          </p>
+          <Asking view={view} device={device} />
+        </div>
+      )}
+    </Reveal>
+  );
+}
+
+/** The badge under the product's name: closed, open (asking, on the soft panel), or closed with the closing line. */
+function InlineBadge({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  const { fit } = view.page;
+  const open = fit === "ask";
+  return (
+    <Reveal shown={fit !== "hidden"} gap={device === "phone" ? "mt-2" : "mt-2.5"}>
+      <div className={cn("rounded-[14px] transition-[background-color,padding] duration-500 ease-out", open ? "bg-(--b-soft) p-3.5" : "bg-transparent p-0")}>
+        <span className="relative inline-flex items-center gap-1.5 rounded-full bg-white py-[5px] pr-2.5 pl-[5px] text-[12.5px] leading-4 font-semibold text-(--b-ink) shadow-[0_0_0_1px_color-mix(in_srgb,var(--b-ink)_14%,transparent)]">
+          <span className="grid size-[18px] place-items-center rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_45%,white)]">
+            <svg aria-hidden viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 1.8 13 3.6v4c0 3-2.1 5.3-5 6.6-2.9-1.3-5-3.6-5-6.6v-4Z" />
+              <path d="m5.8 8 1.6 1.6 2.9-3.1" />
+            </svg>
+          </span>
+          {demo.inline.title}
+          <svg aria-hidden viewBox="0 0 16 16" className={cn("size-3.5 text-(--b-ink)/60 transition-transform duration-300", open && "rotate-180")} fill="none" stroke="currentColor" strokeWidth={1.8}>
+            <path d="m4 6 4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {isTapping(view, demo.inline.title, "page") && <Pointer device={device} pressing />}
+        </span>
+        <Reveal shown={open} gap="mt-0">
+          <Asking view={view} device={device} />
+        </Reveal>
+      </div>
+      {fit === "done" && demo.inline.done && (
+        <div className="mt-2">
+          <Done text={demo.inline.done} />
+        </div>
+      )}
+    </Reveal>
   );
 }
 
@@ -250,7 +313,7 @@ function Conversation({ demo, view, brand, device }: { demo: PdpDemo; view: Demo
       {view.chat.chips && !view.chat.thinking && (
         <div className="flex flex-wrap justify-end gap-1.5 motion-safe:animate-[jd-in_350ms_ease-out]">
           {view.chat.chips.map((c) => (
-            <Chip key={c} label={c} device={device} tapping={view.tapping === c} />
+            <Chip key={c} label={c} device={device} tapping={isTapping(view, c, "chat")} />
           ))}
         </div>
       )}

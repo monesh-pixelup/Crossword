@@ -178,6 +178,47 @@ const sneakers = {
     );
   },
 
+  /** A basketball high-top: toe cap, eyestay and heel counter over a pale upper, a padded collar, a stitched cupsole. */
+  "sneaker-high": (c: Colors, id: string) => {
+    const upper =
+      "M46 184C38 170 46 156 66 150C94 143 118 132 138 118C160 102 180 82 200 62C212 50 226 40 242 36L252 35C272 40 296 42 318 38C330 35 340 33 348 35C354 44 356 60 356 82C356 104 362 124 365 148C367 164 368 174 366 184Z";
+    const sole =
+      "M34 190C34 182 40 178 50 178L354 177C364 177 370 182 370 190L370 202C370 209 364 213 354 213L54 213C42 213 34 207 34 196Z";
+    return (
+      <>
+        <defs>
+          <Sheen id={`${id}-sh`} from={0.5} to={0.1} />
+          <Sheen id={`${id}-so`} from={0.4} to={0.12} />
+        </defs>
+        <Ground id={id} />
+        {/* Tongue above the collar, with its tag. */}
+        <path d="M232 40C228 22 240 10 256 12C268 14 272 26 266 40Z" fill={c.upper} stroke="rgba(0,0,0,0.1)" />
+        <path d="M240 24L262 24L261 31L241 31Z" fill={c.overlay} />
+        <path d={upper} fill={c.upper} stroke="rgba(0,0,0,0.08)" />
+        <path d="M252 35C272 40 296 42 318 38C330 35 340 33 348 35C338 38 326 41 316 44C294 49 270 47 256 41Z" fill="rgba(0,0,0,0.2)" />
+        {/* Toe cap and perforations. */}
+        <path d="M46 184C38 170 46 156 66 150C82 146 96 142 108 137C115 152 115 170 109 184Z" fill={c.overlay} />
+        {[0, 1, 2].map((row) =>
+          [0, 1, 2].map((col) => <circle key={`${row}-${col}`} cx={124 + col * 10 + row * 4} cy={156 + row * 7 - col * 3} r={1.3} fill="rgba(0,0,0,0.2)" />),
+        )}
+        {/* Eyestay, quarter seam, padded collar, heel counter and pull tab. */}
+        <path d="M124 130C148 118 170 98 190 76C204 60 220 46 238 38L250 36L252 48C236 52 222 64 210 78C190 102 166 124 140 140C135 143 130 145 126 146Z" fill={c.overlay} />
+        <path d="M150 184C176 150 214 112 262 84" stroke="rgba(0,0,0,0.12)" strokeWidth={1.4} fill="none" />
+        <path d="M252 44C270 47 292 48 316 44C330 41 342 38 350 38C354 48 356 64 356 86C336 84 314 84 292 80C276 77 262 70 252 62Z" fill={c.accent} />
+        <path d="M254 45C272 48 294 49 316 45C330 42 342 39 350 39" stroke="rgba(255,255,255,0.55)" strokeWidth={1.6} fill="none" />
+        <path d="M318 184C324 156 330 128 340 104C346 98 354 96 358 100C362 124 366 156 366 184Z" fill={c.overlay} />
+        <path d="M344 37C346 24 356 20 362 26C366 32 362 44 356 50" stroke={c.overlay} strokeWidth={5} fill="none" strokeLinecap="round" />
+        <path d={upper} fill={`url(#${id}-sh)`} />
+        <Laces points={[[150, 121], [167, 106], [184, 91], [200, 76], [216, 62], [231, 50]]} color={c.laces} />
+        {/* Cupsole: stitch line, and the outsole's colour along its foot. */}
+        <path d={sole} fill={c.sole} stroke="rgba(0,0,0,0.1)" />
+        <path d="M36 204L369 204L369 205C368 210 362 213 354 213L54 213C44 213 38 210 36 204Z" fill={c.outsole ?? c.accent} />
+        <path d={sole} fill={`url(#${id}-so)`} />
+        <path d="M44 188L362 187" stroke="rgba(0,0,0,0.18)" strokeWidth={1.1} strokeDasharray="3 3.5" />
+      </>
+    );
+  },
+
   /** A road runner: mesh upper, reflective band, thick rocker foam. */
   "sneaker-runner": (c: Colors, id: string) => {
     const upper =

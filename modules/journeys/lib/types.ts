@@ -66,6 +66,7 @@ export type ArtKind =
   | "sneaker-court"
   | "sneaker-trail"
   | "sneaker-runner"
+  | "sneaker-high"
   | "tee"
   | "cargo"
   | "socks"
@@ -167,8 +168,8 @@ export type PdpState = {
   hover?: string;
   /** The size selected on the page. */
   size?: string;
-  /** Crossword's on-page component above the sizes: hidden, asking, or showing the answer. */
-  fit?: "hidden" | "ask" | "done";
+  /** Crossword's on-page component: hidden, a closed badge (for a component that is one), asking, or showing the answer. */
+  fit?: "hidden" | "badge" | "ask" | "done";
   /** Crossword's chat: closed (just its launcher), open over the page, or wide (on desktop) for a side-by-side card. */
   panel?: "closed" | "open" | "wide";
   /** The add-to-bag button, highlighted once the size is set. */
@@ -181,7 +182,7 @@ export type PdpState = {
  */
 export type DemoStep = {
   caption: string;
-  /** The chip the shopper taps (in the on-page component or the chat). */
+  /** The chip the shopper taps (in the on-page component or the chat), or the component's badge (its title). */
   tap?: string;
   /** What the shopper says (a tapped chip sends this, or the chip's own text when it's left out). */
   shopper?: string;
@@ -203,8 +204,11 @@ export type PdpDemo = {
   sizes: { label: string; options: string[]; soldOut?: string[] };
   /** Tags beside the price, e.g. "Limited drop". */
   badges: string[];
-  /** The on-page component: its heading, and its line once the size is set. */
-  inline: { title: string; done: string };
+  /**
+   * The on-page component: its heading, and its line once the size is set. It sits above the sizes; with `badge`, under
+   * the product's name instead, as a badge (the heading) that opens into the component when the shopper taps it.
+   */
+  inline: { title: string; done?: string; badge?: boolean };
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */
