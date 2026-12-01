@@ -351,6 +351,44 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
     );
   }
 
+  if (card.type === "slots") {
+    // The kit's card: its title and line, then the times two by two, each a button with the time over who the visit is
+    // with. The one picked is ringed in the brand's colour, with a tick, as a picked look is.
+    return (
+      <div className={kit}>
+        <div className="flex flex-col px-[14px] pt-3 pb-2.5">
+          <span className={cn(body, "font-medium")}>{card.title}</span>
+          <span className={small}>{card.line}</span>
+        </div>
+        <div className="grid grid-cols-2 gap-1.5 px-2.5 pb-2.5">
+          {card.slots.map((slot) => {
+            const on = picked === slot.time;
+            return (
+              <span
+                key={slot.time}
+                className={cn(
+                  "relative flex min-w-0 flex-col rounded-[10px] px-3 py-2 transition-[background-color,box-shadow] duration-300",
+                  on ? "bg-[color-mix(in_srgb,var(--b-ink)_6%,white)] shadow-[inset_0_0_0_1.5px_var(--b-ink)]" : "shadow-[inset_0_0_0_1px_#ebebeb]",
+                )}
+              >
+                <span className={cn(body, "font-medium")}>{slot.time}</span>
+                <span className={cn(small, "truncate")}>{slot.who}</span>
+                {on && (
+                  <span className="absolute top-2 right-2 grid size-[18px] place-items-center rounded-full bg-(--b-ink) text-white motion-safe:animate-[jd-pop_450ms_ease-out]">
+                    <svg aria-hidden viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.4}>
+                      <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                )}
+                {tapping(slot.time)}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
   if (card.type === "label") {
     // The label as the bottle prints it, in the kit's card: the Supplement Facts panel, the other ingredients under it.
     return (

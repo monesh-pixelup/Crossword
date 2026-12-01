@@ -215,6 +215,11 @@ export type DemoCard =
    */
   | { type: "clip"; title: string; line: string; spot: "hair" | "face" | "mouth"; at: string; length: string }
   /**
+   * Times to book a visit: the card's title and a line under it, then a button per time, two by two, with who the visit
+   * is with. The shopper taps a time by its words (`time`), and the one picked is ringed, with a tick.
+   */
+  | { type: "slots"; title: string; line: string; slots: { time: string; who: string }[] }
+  /**
    * A product's label in the chat, as the bottle prints it, for the shopper to show a doctor or pharmacist: the FDA's
    * Supplement Facts panel, with the other ingredients under it.
    */
@@ -592,13 +597,14 @@ export type PdpDemo = {
     habits?: { title: string; tiles: { name: string; line: string; spot: "hair" | "face" | "mouth" }[]; note: string };
     /**
      * A clinic's program, for a page about care that doctors lead: its doctors under their title, each with their
-     * initials in a circle, their name and what they practice, and a line under them; then what the program includes,
-     * a row each with a line under it, and the prices under them, the first in bold. The doctors (`page.proof` naming
-     * their title) or the row Crossword points to (`page.proof`, by its label) is ringed.
+     * initials in a circle, their name and what they practice, and a line under them; then what the program includes, a
+     * row each with a line under it, and the prices under them, the first in bold. With `steps`, the rows are the
+     * patient's next steps: a row that's `done` has a tick in a filled circle, the others their number. The doctors
+     * (`page.proof` naming their title) or the row Crossword points to (`page.proof`, by its label) is ringed.
      */
     clinic?: {
       doctors: { title: string; list: { name: string; line: string }[]; note: string };
-      included: { title: string; rows: { label: string; line: string }[]; prices: string[] };
+      included: { title: string; rows: { label: string; line: string; done?: boolean }[]; prices: string[]; steps?: boolean };
     };
   };
   /**

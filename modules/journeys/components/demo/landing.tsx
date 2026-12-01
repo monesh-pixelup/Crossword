@@ -306,6 +306,19 @@ function Tick({ className }: { className: string }) {
   );
 }
 
+/** A step in a patient's next steps: a tick in a filled circle once it's done, else its number in a ring. */
+function StepMark({ n, done }: { n: number; done?: boolean }) {
+  return done ? (
+    <span className="mt-px grid size-4 shrink-0 place-items-center rounded-full bg-(--b-accent) text-white">
+      <Tick className="size-2.5" />
+    </span>
+  ) : (
+    <span className="mt-px grid size-4 shrink-0 place-items-center rounded-full text-[10px] leading-none font-semibold text-(--b-accent) shadow-[inset_0_0_0_1.25px_var(--b-accent)]">
+      {n}
+    </span>
+  );
+}
+
 /**
  * What a serving holds (`landing.formula`): its title and a tag on the format, then a row per extract (its strength as a
  * ratio on a disc, its name, the part of the mushroom it comes from, and how much a serving holds), then the line that
@@ -527,9 +540,9 @@ function initials(name: string) {
 
 /**
  * A clinic's program (`landing.clinic`): its doctors, each with their initials in a circle, their name and what they
- * practice, in a box with a line under it; then what's included, a row each with a tick and a line, and the prices
- * under them. The doctors' box, or the row Crossword points to (`page.proof`), is ringed. Desktop sets the two side by
- * side; the phone stacks them, the doctors first.
+ * practice, in a box with a line under it; then what's included, a row each with a tick and a line (or, for a patient's
+ * next steps, a numbered row each, ticked once done), and the prices under them. The doctors' box, or the row Crossword
+ * points to (`page.proof`), is ringed. Desktop sets the two side by side; the phone stacks them, the doctors first.
  */
 function Clinic({ clinic, view, phone }: { clinic: NonNullable<Landing["clinic"]>; view: DemoView; phone?: boolean }) {
   const { doctors, included } = clinic;
@@ -559,8 +572,15 @@ function Clinic({ clinic, view, phone }: { clinic: NonNullable<Landing["clinic"]
       </section>
       <section className="min-w-0">
         <p className="text-[16px] leading-[22px] font-semibold">{included.title}</p>
-        <div className={cn("mt-2.5 grid gap-0.5 rounded-[14px] bg-white p-1.5 shadow-[0_0_0_1px_rgba(0,0,0,0.06)]", !phone && "grid-cols-2")}>
-          {included.rows.map((row) => (
+        {/* Next steps run down each column on desktop, so the later ones sit on the right, clear of the open chat. */}
+        <div
+          className={cn(
+            "mt-2.5 grid gap-0.5 rounded-[14px] bg-white p-1.5 shadow-[0_0_0_1px_rgba(0,0,0,0.06)]",
+            !phone && "grid-cols-2",
+            !phone && included.steps && "grid-flow-col grid-rows-2",
+          )}
+        >
+          {included.rows.map((row, i) => (
             <div
               key={row.label}
               className={cn(
@@ -568,7 +588,7 @@ function Clinic({ clinic, view, phone }: { clinic: NonNullable<Landing["clinic"]
                 view.page.proof === row.label && "bg-[color-mix(in_srgb,var(--b-ink)_6%,white)] shadow-[inset_0_0_0_1.5px_var(--b-ink)]",
               )}
             >
-              <Tick className="mt-[2px] size-3.5 shrink-0 text-(--b-accent)" />
+              {included.steps ? <StepMark n={i + 1} done={row.done} /> : <Tick className="mt-[2px] size-3.5 shrink-0 text-(--b-accent)" />}
               <span className="flex min-w-0 flex-col">
                 <span className="text-[13px] leading-[18px] font-semibold">{row.label}</span>
                 <span className="text-[12px] leading-4 text-(--b-ink)/60">{row.line}</span>

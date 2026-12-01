@@ -193,6 +193,20 @@ function CardText({ card }: { card: DemoCard }) {
           <p>{card.line}</p>
         </div>
       );
+    case "slots":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          <p>{card.line}</p>
+          <ul className="flex flex-col gap-1">
+            {card.slots.map((t) => (
+              <li key={t.time}>
+                {t.time}, {t.who}
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
     case "routine": {
       const total = routineTotal(card);
       return (

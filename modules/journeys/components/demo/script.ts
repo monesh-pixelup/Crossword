@@ -305,9 +305,10 @@ function holdFor(step: DemoStep) {
 /**
  * A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its
  * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict; looks to
- * pick from by their names and lines; picks by their title and names; a quiz by its heading, options and button; a
- * plan for the day by its heading, its rows and button; a lab's report by its heading, its rows and button; a label by
- * its serving, its ingredients and the other ingredients; a video by its title and line.
+ * pick from by their names and lines; picks by their title and names; a quiz by its heading, options and button; a plan
+ * for the day by its heading, its rows and button; a lab's report by its heading, its rows and button; a label by its
+ * serving, its ingredients and the other ingredients; a video by its title and line; times to book by its title, line
+ * and each time with who it's with.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -321,6 +322,7 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "routine") return [card.title, ...card.rows.map((r) => [r.time, routineName(r), r.line].join(" ")), card.button].join(" ");
   if (card?.type === "report") return [card.title, card.batch, card.lab, ...card.rows.flat(), card.button].join(" ");
   if (card?.type === "clip") return [card.title, card.line].join(" ");
+  if (card?.type === "slots") return [card.title, card.line, ...card.slots.map((t) => `${t.time} ${t.who}`)].join(" ");
   if (card?.type === "label") return [card.facts.serving, ...card.facts.ingredients.map((g) => `${g.name} ${g.part} ${g.amount}`), card.facts.other].join(" ");
   return "";
 }
