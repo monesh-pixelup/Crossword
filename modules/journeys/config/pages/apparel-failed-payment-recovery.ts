@@ -4,13 +4,13 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel BOFU-04, a failed card payment rescued (the board's "Payment Recovery & Cart Locker Specialist",
  * AGENT-CHK-RECOVERY): minutes after a drop opens, a shopper in Denver's Park Hill pays by card and their bank declines
  * it, and a note in the checkout's failure message says their size is held for 10 minutes and that any pending charge
- * drops off. They ask for the link by text or WhatsApp and pay from there. Shown on Kite Club with the Rimside Aero 1
+ * drops off. They ask for the link by text or WhatsApp and pay from there. Shown on Stillblock with the Rimside Aero 1
  * High OG; every brand, shoe and order is made up. The board's failure message, its 10-minute hold, its three chips,
  * the two worries its welcome line answers (the money and the size), its tip to switch to another way to pay, and its
  * message with a link to pay are kept. Its UPI timeout becomes a card the bank declines, as US shoppers mostly pay by
- * card, and the UPI apps it names are left out; its WhatsApp message plays beside a text (iMessage), as on every Kite
- * Club page that messages shoppers, and holds the pair for the same 10 minutes as the note, not 15; and its "fresh,
- * direct payment gateway" is dropped.
+ * card, and the UPI apps it names are left out; its WhatsApp message plays beside a text (iMessage), as on every
+ * Stillblock page that messages shoppers, and holds the pair for the same 10 minutes as the note, not 15; and its
+ * "fresh, direct payment gateway" is dropped.
  */
 export const apparelFailedPaymentRecovery: JourneyPage = {
   slug: "apparel-failed-payment-recovery",
@@ -48,7 +48,7 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
         { label: "Apple Pay", note: "With Face ID or Touch ID", icon: "wallet" },
         { label: "PayPal", note: "Log in to your account", icon: "account" },
       ],
-      placed: { order: "KC-20588", lines: ["Paid $196.47 with Apple Pay", "Receipt sent to your email", "Tracking by text within 24 hours"] },
+      placed: { order: "SB-20588", lines: ["Paid $196.47 with Apple Pay", "Receipt sent to your email", "Tracking by text within 24 hours"] },
     },
     context: "Payment help · Aero 1 High OG",
     placeholder: "Ask about payment or delivery",
@@ -158,15 +158,15 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
     ask: "My payment failed. Did I lose the pair?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Nope! Your US 10 is held for 10 minutes, and if a charge shows on your card, it drops off on its own. Want the link by text?",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Not at all. We are holding your piece for ten minutes, and any pending charge on your card will drop off on its own. You may try again, or pay with Apple Pay.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "No. Your US 10 is held for 10 minutes. Any pending charge drops off by itself. Retry the card, or switch to Apple Pay.",
       },
     ],

@@ -1,7 +1,7 @@
 import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, PdpDemo } from "../../lib/types";
-import { BrandMark, Wordmark } from "../art/brand-mark";
+import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
@@ -491,10 +491,7 @@ export function DesktopHeader({ demo, view, brand, active }: { demo: PdpDemo; vi
         brand.promo && <p className="grid h-[26px] shrink-0 place-items-center bg-(--b-ink) text-[11.5px] tracking-[0.02em] text-white/90">{brand.promo}</p>
       )}
       <nav className="flex h-14 shrink-0 items-center justify-between border-b border-black/[0.06] bg-white px-8">
-        <span className="flex items-center gap-2.5">
-          <BrandMark brand={brand} size={26} />
-          <Wordmark brand={brand} size={19} />
-        </span>
+        <BrandLockup brand={brand} size={19} />
         <span className="flex gap-7 text-[13.5px] font-medium text-(--b-ink)/75">
           {brand.nav.map((n) => (
             <span key={n} className={cn(n === active && "font-semibold text-(--b-ink)")}>
@@ -519,10 +516,7 @@ export function PhoneHeader({ demo, view, brand }: { demo: PdpDemo; view: DemoVi
       <StatusBar time={view.clock} />
       <nav className="flex h-12 items-center justify-between border-b border-black/[0.06] px-4">
         <Icon d={icons.menu} />
-        <span className="flex items-center gap-2">
-          <BrandMark brand={brand} size={22} />
-          <Wordmark brand={brand} size={16} />
-        </span>
+        <BrandLockup brand={brand} size={16} />
         <BagIcon demo={demo} view={view} />
       </nav>
     </div>

@@ -3,11 +3,11 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness TOFU-02, a landing page that keeps the ad's promise (the board's "Paid Social Campaign Inbound", its
  * "Campaign Promise Continuity & Proof Engine", run by its Campaign Continuity Specialist, AGENT-CAMP-WELLNESS): on a
- * Wednesday morning, a shopper in Denver's Mayfair, on their second coffee, taps Shop now on Sunspore's Instagram story
+ * Wednesday morning, a shopper in Denver's Mayfair, on their second coffee, taps Shop now on Daygrove's Instagram story
  * for the Energy Gummies ("Energy, no jitters"). Crossword opens a page built from the ad, in its colors and words,
  * with what two gummies hold, the strength of each extract and the batch's lab results, and a note that asks what
  * they'd like to check. They tap Caffeine or sugar?; the note answers with the numbers and rings the lab's caffeine
- * test, which found none. They subscribe and pay with Apple Pay. Shown on Sunspore, a Denver brand; every brand,
+ * test, which found none. They subscribe and pay with Apple Pay. Shown on Daygrove, a Denver brand; every brand,
  * product, ad, lab result and order is made up.
  *
  * The board's trigger (a visit from a Meta ad), its page in the ad's colors, its three chips, its extract strengths
@@ -31,13 +31,13 @@ export const wellnessAdMatchedLandingPage: JourneyPage = {
   answer:
     "When a shopper taps one of your Meta or Instagram ads, Crossword reads its campaign tags and opens a page that matches it: the same colors, words and product, with each extract’s strength and the batch’s lab results. A note answers on caffeine, sugar and timing, and points to the proof on the page.",
   moment: {
-    trigger: "On a Wednesday morning, a shopper in Denver’s Mayfair, on their second coffee, taps Shop now on Sunspore’s Instagram story, which promises energy with no jitters.",
+    trigger: "On a Wednesday morning, a shopper in Denver’s Mayfair, on their second coffee, taps Shop now on Daygrove’s Instagram story, which promises energy with no jitters.",
     state: "Tired of coffee jitters, and wary of supplement ads that promise too much.",
     step: 1,
   },
   demo: {
     kind: "pdp",
-    product: "sunspore-energy-gummies",
+    product: "daygrove-energy-gummies",
     plans: {
       label: "Buy once or subscribe",
       pick: "Subscribe and save 15%",
@@ -53,7 +53,7 @@ export const wellnessAdMatchedLandingPage: JourneyPage = {
     },
     landing: {
       ad: {
-        handle: "sunspore",
+        handle: "daygrove",
         kicker: "Cordyceps + lion’s mane",
         // The no-break space keeps "no jitters" together, so the title breaks after "Energy,".
         title: "Energy, no\u00a0jitters",
@@ -92,7 +92,7 @@ export const wellnessAdMatchedLandingPage: JourneyPage = {
         { label: "Apple Pay", note: "With Face ID or Touch ID", icon: "wallet" },
         { label: "PayPal", note: "Log in to your account", icon: "account" },
       ],
-      placed: { order: "SP-31207", lines: ["Paid $36.49 with Apple Pay", "Next jar in 30 days. Skip or cancel any time.", "Ships in 2 to 4 business days"] },
+      placed: { order: "DG-31207", lines: ["Paid $36.49 with Apple Pay", "Next jar in 30 days. Skip or cancel any time.", "Ships in 2 to 4 business days"] },
     },
     context: "Energy, no jitters · Energy Gummies",
     placeholder: "Ask about caffeine, sugar or lab tests",
@@ -103,14 +103,14 @@ export const wellnessAdMatchedLandingPage: JourneyPage = {
     poster: 2,
     steps: [
       {
-        caption: "On a Wednesday morning, a shopper in Denver’s Mayfair, on their second coffee, sees Sunspore’s Instagram story promising energy with no jitters.",
+        caption: "On a Wednesday morning, a shopper in Denver’s Mayfair, on their second coffee, sees Daygrove’s Instagram story promising energy with no jitters.",
         page: { screen: "ad", items: 0 },
         time: "7:48 AM",
         hold: 2200,
       },
       {
         caption:
-          "They tap Shop now. Sunspore’s site opens on a page built from the ad: its colors, its words and the same jar, with what’s in it and the lab results below. A note asks what they’d like to check.",
+          "They tap Shop now. Daygrove’s site opens on a page built from the ad: its colors, its words and the same jar, with what’s in it and the lab results below. A note asks what they’d like to check.",
         tap: "Shop now",
         agent: "Saw us on Instagram? These are the **Energy Gummies** from the ad. What would you like to check first?",
         chips: ["How fast does it work?", "Caffeine or sugar?", "Lab results"],
@@ -187,15 +187,15 @@ export const wellnessAdMatchedLandingPage: JourneyPage = {
     ask: "Is this the one from the ad?",
     replies: [
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "Same jar! The Energy Gummies from our story: cordyceps and lion’s mane, with no caffeine. This batch’s lab results are just below.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "Yes, that’s the band from our ad. It buzzes gently when your hand moves toward a habit, so you notice in time. Want to see how it works?",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "Yes, that’s the program from our ad. A licensed clinician reviews your health history and lab results before anything is prescribed.",
       },
     ],
@@ -214,11 +214,11 @@ export const wellnessAdMatchedLandingPage: JourneyPage = {
       },
       {
         when: "The shopper taps How fast does it work?",
-        says: "There’s no caffeine, so there’s no jolt like coffee’s. Sunspore suggests two with breakfast for four weeks, then see how your mornings feel.",
+        says: "There’s no caffeine, so there’s no jolt like coffee’s. Daygrove suggests two with breakfast for four weeks, then see how your mornings feel.",
       },
       {
         when: "The shopper rests on the buy button for 15 seconds",
-        says: "What to expect: two gummies with breakfast, and a jar lasts 30 days. Sunspore suggests four weeks before you decide, and you can skip or cancel a subscription any time.",
+        says: "What to expect: two gummies with breakfast, and a jar lasts 30 days. Daygrove suggests four weeks before you decide, and you can skip or cancel a subscription any time.",
       },
     ],
     goal: "The shopper goes from the ad to checkout, with each claim checked on the way.",

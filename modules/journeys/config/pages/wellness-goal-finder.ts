@@ -3,12 +3,12 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness TOFU-01, a first visit to the home page (the board's "Cold Homepage Arrival & Holistic Wellness Triage", its
  * "Wellness Goal Explorer & Remedy Matcher", run by its Holistic Wellness Advisor, AGENT-WELLNESS-01): on a Tuesday
- * afternoon, a visitor in Denver's Bonnie Brae types sunspore.co after a friend mentioned it, with no campaign tag and
+ * afternoon, a visitor in Denver's Bonnie Brae types daygrove.co after a friend mentioned it, with no campaign tag and
  * no past visits. The hero leads with goals and the lab that tests every batch, and a message over the chat button
  * offers to help them start. They tap Find my routine, then Energy and focus; the guide asks when they need a lift, on
  * a card where they tick slow mornings and midday focus dips, then asks spray or gummies. They pick spray, and it shows
  * the two caffeine-free sprays in stock, with the line to check with a doctor first. They open the Focus Spray, whose
- * page has a note from the ingredient and lab specialist on how to take it. Shown on Sunspore, a Denver brand; every
+ * page has a note from the ingredient and lab specialist on how to take it. Shown on Daygrove, a Denver brand; every
  * brand, product and person is made up.
  *
  * The board's trigger (a direct visit with no campaign tag and no past session), its hero headline ("Targeted Wellness
@@ -16,7 +16,7 @@ import type { JourneyPage } from "../../lib/types";
  * on the left, where Storybook puts it), its welcome, its four goals, its multi-select question, its spray-or-gummies
  * question, its carousel of formulas in stock in the chat, its statutory line and both hand-offs are kept. Its
  * 12-second wait and its hand-off to the safety agent are in the setup (the hand-off in How it works too), not the
- * demo, which shows only the chip. SuperMush and its products become Sunspore's; its service-first branch (routing to
+ * demo, which shows only the chip. SuperMush and its products become Daygrove's; its service-first branch (routing to
  * clinicians) doesn't apply to a brand with none, so the safety guardrail suggests a doctor instead.
  */
 export const wellnessGoalFinder: JourneyPage = {
@@ -30,13 +30,13 @@ export const wellnessGoalFinder: JourneyPage = {
   answer:
     "When a first-time visitor lands on your home page, a message over the chat button asks what they want help with. Crossword then asks when they need it and whether they’d rather have a spray or a gummy, and shows the formulas in stock that fit, each with the safety line it needs.",
   moment: {
-    trigger: "On a Tuesday afternoon, a visitor in Denver’s Bonnie Brae types sunspore.co after a friend mentioned it. It’s their first visit.",
+    trigger: "On a Tuesday afternoon, a visitor in Denver’s Bonnie Brae types daygrove.co after a friend mentioned it. It’s their first visit.",
     state: "Curious, but lost among mushroom names they’ve never heard of.",
     step: 0,
   },
   demo: {
     kind: "pdp",
-    product: "sunspore-focus-spray",
+    product: "daygrove-focus-spray",
     plans: {
       label: "Buy once or subscribe",
       pick: "Subscribe and save 15%",
@@ -53,15 +53,15 @@ export const wellnessGoalFinder: JourneyPage = {
           kicker: "Tested by an outside lab",
           title: "Real science for your goal",
           line: "Gummies and sprays for energy, focus, calm and sleep.",
-          product: "sunspore-focus-gummies",
+          product: "daygrove-focus-gummies",
           cta: "Find my routine",
         },
-        { kicker: "Best seller", title: "Sleep Gummies", line: "Reishi and chamomile, $34", product: "sunspore-sleep-gummies" },
-        { kicker: "Subscribe and save", title: "15% off every refill", line: "Skip or cancel any time", product: "sunspore-energy-spray" },
+        { kicker: "Best seller", title: "Sleep Gummies", line: "Reishi and chamomile, $34", product: "daygrove-sleep-gummies" },
+        { kicker: "Subscribe and save", title: "15% off every refill", line: "Skip or cancel any time", product: "daygrove-energy-spray" },
       ],
       row: {
         title: "Best sellers",
-        products: ["sunspore-calm-gummies", "sunspore-focus-spray", "sunspore-sleep-gummies", "sunspore-energy-spray", "sunspore-immune-gummies"],
+        products: ["daygrove-calm-gummies", "daygrove-focus-spray", "daygrove-sleep-gummies", "daygrove-energy-spray", "daygrove-immune-gummies"],
       },
     },
     nudge: { text: "Hi!\nNot sure where to start? Tell me your goal, and I’ll show you what fits.", ctas: ["Find my routine", "Shop best sellers"] },
@@ -72,7 +72,7 @@ export const wellnessGoalFinder: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Tuesday afternoon, a visitor in Denver’s Bonnie Brae types sunspore.co after a friend mentioned it. It’s their first visit. The hero leads with goals and the lab that tests every batch, and a message over the chat button offers to help them start.",
+          "On a Tuesday afternoon, a visitor in Denver’s Bonnie Brae types daygrove.co after a friend mentioned it. It’s their first visit. The hero leads with goals and the lab that tests every batch, and a message over the chat button offers to help them start.",
         page: { screen: "home", items: 0 },
         time: "2:40 PM",
         hold: 2800,
@@ -80,7 +80,7 @@ export const wellnessGoalFinder: JourneyPage = {
       {
         caption: "They tap Find my routine. The chat opens with a welcome and four goals to choose from.",
         tap: "Find my routine",
-        agent: "Welcome to Sunspore! Our gummies and sprays use mushroom extracts, and an outside lab tests every batch. What would you like help with?",
+        agent: "Welcome to Daygrove! Our gummies and sprays use mushroom extracts, and an outside lab tests every batch. What would you like help with?",
         chips: ["Energy and focus", "Sleep and calm", "Immune and gut", "Build a daily routine"],
         page: { panel: "open" },
       },
@@ -110,8 +110,8 @@ export const wellnessGoalFinder: JourneyPage = {
         card: {
           type: "styles",
           options: [
-            { name: "Spray", product: "sunspore-focus-spray", line: "Two sprays under the tongue" },
-            { name: "Gummies", product: "sunspore-focus-gummies", line: "One fruit gummy a day" },
+            { name: "Spray", product: "daygrove-focus-spray", line: "Two sprays under the tongue" },
+            { name: "Gummies", product: "daygrove-focus-gummies", line: "One fruit gummy a day" },
           ],
         },
       },
@@ -122,7 +122,7 @@ export const wellnessGoalFinder: JourneyPage = {
         shopper: "Spray",
         agent:
           "The **Energy Spray** for slow mornings, the **Focus Spray** for midday dips, both in stock. Pregnant, nursing or on medication? Check with your doctor first.",
-        card: { type: "picks", title: "Energy and focus · Sprays · In stock", products: ["sunspore-energy-spray", "sunspore-focus-spray"] },
+        card: { type: "picks", title: "Energy and focus · Sprays · In stock", products: ["daygrove-energy-spray", "daygrove-focus-spray"] },
         chips: ["See the lab reports", "I take medication"],
       },
       {
@@ -184,15 +184,15 @@ export const wellnessGoalFinder: JourneyPage = {
     ask: "I’m new here. Where should I start?",
     replies: [
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "Start with your goal, like energy or sleep. Two quick questions, and I’ll show you the gummies or sprays that fit, all tested by an outside lab.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "Start with the habit you’d like help with, like hair pulling or nail biting. I’ll show you how the band notices it and what coaching adds. No judgment, and no rush.",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "Tell me what you’d like help with, and I’ll explain how the program and the lab test work. A licensed clinician decides what’s right for you, once your results are back.",
       },
     ],
@@ -202,7 +202,7 @@ export const wellnessGoalFinder: JourneyPage = {
       where: "Your home page, for first-time visitors",
       when: ["Lands on the home page for the first time, and not from one of your ads", "Taps the message over the chat button, or the hero’s button"],
     },
-    welcome: "Welcome to Sunspore! Our gummies and sprays use mushroom extracts, and an outside lab tests every batch. What would you like help with?",
+    welcome: "Welcome to Daygrove! Our gummies and sprays use mushroom extracts, and an outside lab tests every batch. What would you like help with?",
     starters: ["Energy and focus", "Sleep and calm", "Immune and gut", "Build a daily routine"],
     proactive: [
       {

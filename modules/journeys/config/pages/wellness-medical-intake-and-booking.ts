@@ -3,12 +3,12 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-07, the labs and the first visit after the assessment (the board's "Clinical Biomarker Intake & Doctor
  * Telehealth Scheduling", its "Clinical Diagnostics Coordinator & Doctor Concierge", AGENT-INTAKE-01): on a Tuesday
- * evening, a school bus driver in Denver's Hampden finishes Calderwood Health's two-minute assessment. The page shows
+ * evening, a school bus driver in Denver's Hampden finishes Wrenfold Health's two-minute assessment. The page shows
  * their next steps, and a note on it offers to set up the labs and the first visit. Asked what the labs check, it names
  * them and says how to take the sample, and rings the labs on the page. Asked what happens if they're not eligible, it
  * says a doctor decides, and that the $99 for the labs comes back if they show the program isn't right. Then the chat
  * offers video visits for after the results, and they pick Monday at 11:30 AM, between their morning and afternoon
- * routes, with Dr. Ingrid Lund. The visit is held, and the $99 for the labs comes next. Shown on Calderwood Health;
+ * routes, with Dr. Ingrid Lund. The visit is held, and the $99 for the labs comes next. Shown on Wrenfold Health;
  * every brand, product and person is made up.
  *
  * Kept from the board: the trigger (the assessment done, the scheduling step next), its four chips, what the labs check
@@ -16,11 +16,11 @@ import type { JourneyPage } from "../../lib/types";
  * doctor, the doctors, the privacy line, booking a visit, and the hand-off to the deposit. The "Telehealth Intake
  * Dashboard" becomes the program's page with the patient's next steps, and the "Calendar Booking Component" a card of
  * visit times in the chat. The welcome's "you may be an appropriate candidate" goes: the chat never says who can start.
- * The phlebotomist's visit becomes the lab kit Calderwood already sends (TOFU-06), so the patient picks a time for the
+ * The phlebotomist's visit becomes the lab kit Wrenfold already sends (TOFU-06), so the patient picks a time for the
  * doctor, not for a blood draw; "pin-code" and "major Indian metros" go, as on every page set in Denver. The "40+ marker
  * comprehensive metabolic panel" becomes the tests by name, since nothing here backs the count, and "an exact metabolic
  * roadmap" goes. "Your program payment is 100% refunded immediately" becomes the $99 for the labs, refunded in full if
- * they show the program isn't right, as Calderwood's page says. The table's "structured medical intake (BMI, blood
+ * they show the program isn't right, as Wrenfold's page says. The table's "structured medical intake (BMI, blood
  * glucose, cardiac history)" is the two-minute assessment the patient has just finished.
  */
 export const wellnessMedicalIntakeAndBooking: JourneyPage = {
@@ -34,28 +34,28 @@ export const wellnessMedicalIntakeAndBooking: JourneyPage = {
   answer:
     "When a patient finishes the assessment, Crossword offers to set up their labs and first visit. It says what the labs check and how to take them, and that the $99 comes back if they show the program isn’t right. Then it books a video visit with a doctor for after the results. A doctor decides whether they can start.",
   moment: {
-    trigger: "On a Tuesday evening in Denver’s Hampden, a school bus driver finishes Calderwood Health’s two-minute assessment.",
+    trigger: "On a Tuesday evening in Denver’s Hampden, a school bus driver finishes Wrenfold Health’s two-minute assessment.",
     state: "Ready to start, and wants it done properly. Wondering what the labs are for, what happens if they can’t start, and how to fit a visit around their routes.",
     step: 1,
   },
   demo: {
     kind: "pdp",
-    product: "calderwood-lab-kit",
+    product: "wrenfold-lab-kit",
     badges: ["Refunded if it’s not for you"],
     inline: {
       title: "Labs and your visit",
       at: "landing",
     },
     landing: {
-      // Calderwood's own page after the assessment: no ad brought the patient here, so the hero's words are the page's.
+      // Wrenfold's own page after the assessment: no ad brought the patient here, so the hero's words are the page's.
       ad: {
-        handle: "calderwoodhealth",
+        handle: "wrenfoldhealth",
         kicker: "Your assessment is in",
         title: "Your labs come first",
         line: "A doctor reads it, then sees you by video once your results are in.",
         cta: "Set up my labs",
       },
-      palette: { ink: "#12224d", accent: "#2f5bd3", accent2: "#ff7b62", paper: "#f2f6ff", soft: "#dde7ff" },
+      palette: { ink: "#0f3d4a", accent: "#167a8b", accent2: "#f2b94b", paper: "#f3f8f8", soft: "#dcecee" },
       path: "start",
       clinic: {
         doctors: {
@@ -80,7 +80,7 @@ export const wellnessMedicalIntakeAndBooking: JourneyPage = {
         },
       },
     },
-    context: "Labs and your visit · Calderwood Health",
+    context: "Labs and your visit · Wrenfold Health",
     placeholder: "Ask about your labs or your visit",
     note: "Lab kits ship in 1 to 2 business days",
     // The hero's loop: the answer on the labs, the answer on eligibility, then the visit times in the chat.
@@ -90,7 +90,7 @@ export const wellnessMedicalIntakeAndBooking: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Tuesday evening in Denver’s Hampden, a school bus driver finishes Calderwood Health’s two-minute assessment. The page shows their next steps: labs at home, then a video visit with a doctor.",
+          "On a Tuesday evening in Denver’s Hampden, a school bus driver finishes Wrenfold Health’s two-minute assessment. The page shows their next steps: labs at home, then a video visit with a doctor.",
         page: { screen: "landing", items: 0 },
         time: "8:04 PM",
         hold: 2600,
@@ -208,15 +208,15 @@ export const wellnessMedicalIntakeAndBooking: JourneyPage = {
     ask: "Can I talk to a person?",
     replies: [
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "Yes. Your doctor, by video, at every visit. Between visits, your care team answers your messages here.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "Yes. With Band + Coaching, you get three calls with a coach who has lived with these habits too.",
       },
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "Of course! Ask here, by text or on WhatsApp, and someone on our team will answer.",
       },
     ],

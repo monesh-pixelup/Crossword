@@ -4,7 +4,7 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel POST-01, where is my order (the board's "Order Tracking Specialist", AGENT-WISMO-01): a shopper in Denver's
  * Uptown asks the chat on the site where their order is, gives the order number and sees each step from the carrier's
  * live updates; when the driver can't get into their building that afternoon, a message lets them leave instructions,
- * and the pair arrives. Shown on Kite Club with the Velo Nine 9K Cloud; every brand, shoe, order number and tracking
+ * and the pair arrives. Shown on Stillblock with the Velo Nine 9K Cloud; every brand, shoe, order number and tracking
  * number is made up. The board's lookup by order number or phone number, its tracker card, the failed delivery (a
  * courier's failed call on the board, a locked building here), the two ways to fix it (new instructions or the team)
  * and the handoff after 48 hours are kept. The board names a real courier and shows its tracking number; the page names
@@ -22,7 +22,7 @@ export const apparelOrderTracking: JourneyPage = {
   answer:
     "When a shopper asks where an order is, in your site’s chat, by text or on WhatsApp, Crossword finds it from the order number and reads your carrier’s live updates. It shows each step from packed to delivered. If the driver can’t deliver, it sends the shopper a way to fix it.",
   moment: {
-    trigger: "On a Wednesday morning, a shopper in Denver’s Uptown opens the chat on Kite Club’s site and asks where their order is.",
+    trigger: "On a Wednesday morning, a shopper in Denver’s Uptown opens the chat on Stillblock’s site and asks where their order is.",
     state: "Ordered the $160 9K Cloud on Monday and hasn’t had an update since.",
     step: 1,
   },
@@ -45,12 +45,12 @@ export const apparelOrderTracking: JourneyPage = {
     // The words that change when the messages come by WhatsApp (see forApp): the choices there are buttons.
     whatsapp: {
       steps: {
-        3: { caption: "At 2:20 PM, the carrier logs that its driver couldn’t get into the building. Kite Club messages the shopper on WhatsApp." },
+        3: { caption: "At 2:20 PM, the carrier logs that its driver couldn’t get into the building. Stillblock messages the shopper on WhatsApp." },
       },
     },
     steps: [
       {
-        caption: "A shopper in Denver’s Uptown ordered the Velo Nine 9K Cloud on Monday. On Wednesday morning, with no update since, they open Kite Club’s site.",
+        caption: "A shopper in Denver’s Uptown ordered the Velo Nine 9K Cloud on Monday. On Wednesday morning, with no update since, they open Stillblock’s site.",
         page: { items: 0 },
         time: "10:40 AM",
         hold: 1800,
@@ -64,12 +64,12 @@ export const apparelOrderTracking: JourneyPage = {
       },
       {
         caption: "They type the order number. The specialist finds the order and reads the carrier’s live updates.",
-        shopper: "KC-20418",
+        shopper: "SB-20418",
         // The card names the order, the pair and the size, so the words don’t. No-break spaces keep names and times whole.
         agent: "Found it. Your **9K\u00a0Cloud** left our Denver warehouse yesterday and is out for delivery today.",
         card: {
           type: "track",
-          title: "Order KC-20418",
+          title: "Order SB-20418",
           product: "velo-nine-9k",
           note: "US 10",
           steps: [
@@ -86,7 +86,7 @@ export const apparelOrderTracking: JourneyPage = {
         hold: 3800,
       },
       {
-        caption: "At 2:20 PM, the carrier logs that its driver couldn’t get into the building. Kite Club texts the shopper.",
+        caption: "At 2:20 PM, the carrier logs that its driver couldn’t get into the building. Stillblock texts the shopper.",
         agent: "The driver came by at **2:15\u00a0PM** but couldn’t get into your building. Your **9K\u00a0Cloud** is still out for delivery today. Want to leave instructions for the driver? Just reply here.",
         page: { screen: "messages" },
         day: "Wednesday",
@@ -99,7 +99,7 @@ export const apparelOrderTracking: JourneyPage = {
         time: "2:22 PM",
       },
       {
-        caption: "At 5:42 PM the pair arrives, and Kite Club confirms where it was left.",
+        caption: "At 5:42 PM the pair arrives, and Stillblock confirms where it was left.",
         agent: "Delivered at **5:42\u00a0PM** and left with the front desk. Enjoy the **9K\u00a0Cloud**!",
         time: "5:42 PM",
         hold: 3000,
@@ -155,15 +155,15 @@ export const apparelOrderTracking: JourneyPage = {
     ask: "Where’s my order?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "It’s out for delivery! Your 9K Cloud is with the driver and due before 7 PM today. Want the tracking link?",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Your order is out for delivery and should reach you before 7 PM today. May I send you the carrier’s tracking link?",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Out for delivery, due before 7 PM today. Tracking number 84920194 if you want to follow it live.",
       },
     ],

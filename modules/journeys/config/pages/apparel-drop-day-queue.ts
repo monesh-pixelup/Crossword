@@ -2,15 +2,16 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel TOFU-06, a drop day's line (the board's "Hype Drop Day & Raffle Queue Concierge", AGENT-DROP-01): at 8 PM on
- * a Friday the Aero 1 High OG drops, and a shopper in Denver's Berkeley joins Kite Club's line with 2,418 people ahead.
- * A banner shows their place, the wait and that each place is checked for bots; a note gives the drop's rules, warns
- * that drops are final sale and asks for their size while they wait. At their turn the banner counts down a 5-minute
- * hold, and they buy in US 10 with Apple Pay. It is the same drop as the failed payment page (BOFU-04). Shown on Kite
- * Club; every brand, shoe and order is made up. The board's banner with the place in line and the fair-line badge, its
- * welcome, its three chips, its final-sale warning in the line, its countdown at the shopper's turn with its one-tab
- * rule, its table's one pair each and 5-minute hold, and its hand-off to payment recovery are kept. Its "no post-drop
- * exchanges" becomes Kite Club's own rule (a size swap only if the new size is in stock), as on the final sale page
- * (MOFU-08); its alert for when the pairs run out, and its raffle, are in the setup and the questions, not the demo.
+ * a Friday the Aero 1 High OG drops, and a shopper in Denver's Berkeley joins Stillblock's line with 2,418 people
+ * ahead. A banner shows their place, the wait and that each place is checked for bots; a note gives the drop's rules,
+ * warns that drops are final sale and asks for their size while they wait. At their turn the banner counts down a
+ * 5-minute hold, and they buy in US 10 with Apple Pay. It is the same drop as the failed payment page (BOFU-04). Shown
+ * on Stillblock; every brand, shoe and order is made up. The board's banner with the place in line and the fair-line
+ * badge, its welcome, its three chips, its final-sale warning in the line, its countdown at the shopper's turn with its
+ * one-tab rule, its table's one pair each and 5-minute hold, and its hand-off to payment recovery are kept. Its "no
+ * post-drop exchanges" becomes Stillblock's own rule (a size swap only if the new size is in stock), as on the final
+ * sale page (MOFU-08); its alert for when the pairs run out, and its raffle, are in the setup and the questions, not
+ * the demo.
  */
 export const apparelDropDayQueue: JourneyPage = {
   slug: "apparel-drop-day-queue",
@@ -23,7 +24,7 @@ export const apparelDropDayQueue: JourneyPage = {
   answer:
     "When a shopper joins the line for a limited drop, Crossword puts a banner on the page with their place, the wait and a sign that the line is checked for bots. A note explains the rules (one pair each, 5 minutes to pay) and gets their size and payment ready for their turn.",
   moment: {
-    trigger: "At 8:00 PM on a Friday, the Aero 1 High OG drops, and a shopper in Denver’s Berkeley joins Kite Club’s line with 2,418 people ahead.",
+    trigger: "At 8:00 PM on a Friday, the Aero 1 High OG drops, and a shopper in Denver’s Berkeley joins Stillblock’s line with 2,418 people ahead.",
     state: "Afraid that bots will take the pairs, or that a slow payment will cost them theirs.",
     step: 0,
   },
@@ -44,7 +45,7 @@ export const apparelDropDayQueue: JourneyPage = {
         { label: "Apple Pay", note: "With Face ID or Touch ID", icon: "wallet" },
         { label: "PayPal", note: "Log in to your account", icon: "account" },
       ],
-      placed: { order: "KC-20581", lines: ["Paid $196.47 with Apple Pay", "Receipt sent to your email", "Tracking by text within 24 hours"] },
+      placed: { order: "SB-20581", lines: ["Paid $196.47 with Apple Pay", "Receipt sent to your email", "Tracking by text within 24 hours"] },
     },
     context: "Drop day · Aero 1 High OG",
     placeholder: "Ask about the drop",
@@ -56,7 +57,7 @@ export const apparelDropDayQueue: JourneyPage = {
     steps: [
       {
         caption:
-          "At 8:00 PM on a Friday, the Aero 1 High OG drops. A shopper in Denver’s Berkeley joins Kite Club’s line with 2,418 people ahead, and a note opens above the sizes.",
+          "At 8:00 PM on a Friday, the Aero 1 High OG drops. A shopper in Denver’s Berkeley joins Stillblock’s line with 2,418 people ahead, and a note opens above the sizes.",
         agent: "You’re in line for tonight’s drop, and your place is saved. While you wait, here’s how to check out fast.",
         chips: ["Drop rules", "Get payment ready", "Final sale terms"],
         page: { queue: 2418, fit: "ask", items: 0 },
@@ -152,15 +153,15 @@ export const apparelDropDayQueue: JourneyPage = {
     ask: "Will a bot get it before I can pay?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Not in this line: every place is checked for bots, and it’s one pair each. When it’s your turn, your size is held for 5 minutes, so pick it now.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "There are 60 silk wrap dresses in this print, and each person may buy one. Every place in the line is checked, so no bot can hold one. When your turn comes, we keep your dress aside for five minutes while you pay.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "The marathon edition has 400 pairs, 1 per runner, and every place in line is checked for bots. You get 5 minutes to pay when you’re up. Set your size now and checkout takes about 20 seconds.",
       },
     ],

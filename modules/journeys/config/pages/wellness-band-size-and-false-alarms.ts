@@ -3,23 +3,23 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-06, the band's size and false alarms (the board's "Hardware Sizing, Calibration & False-Positive
  * Prevention", its "Hardware Fit, Calibration & False-Positive Specialist", AGENT-HARDWARE-01): on a Wednesday evening,
- * a bookkeeper in Denver's Speer who picks at their skin while they work reads the Kindhand Band's page, switching
+ * a bookkeeper in Denver's Speer who picks at their skin while they work reads the Softcue Band's page, switching
  * between its two wrist sizes. After 25 seconds on them, a note above the sizes offers to help with the size and to say
  * when the band buzzes. In the chat, they measure their wrist with a strip of paper: 6.5 inches, which is S/M. Asked
  * whether it will buzz while they type, it says the band buzzes for the movement they teach it at setup, shows the buzz
  * in a short video, and says what to do if it buzzes when it shouldn't. Asked whether they need one band or two, it
- * suggests one, on the hand they pick with. They add one band in S/M: $149, which ships free. Shown on Kindhand; every
+ * suggests one, on the hand they pick with. They add one band in S/M: $149, which ships free. Shown on Softcue; every
  * brand, product and person is made up.
  *
  * Kept from the board: the trigger (25 seconds on the strap sizes), its three questions, measuring with a strip of
  * paper, the video of the buzz, and the hand-offs to coaching and to FSA and HSA money. The "Interactive Wrist Sizing
  * Tool" becomes a note above the sizes, with the sizing in the chat, where the video plays too. The board's sizes are
- * another maker's ("Small fits wrists 5.5 to 6.7 inches"), so Kindhand has its own: S/M fits 5.5 to 6.9 inches, L/XL
+ * another maker's ("Small fits wrists 5.5 to 6.7 inches"), so Softcue has its own: S/M fits 5.5 to 6.9 inches, L/XL
  * 6.9 to 8.5; "ideal for children, teens" goes. "That is the #1 question our community asks!" and "not a basic
  * pedometer" go, and so does the claim that the band filters out "typing, eating, or drinking": it buzzes for the
  * movement it learns, and a move close to that one can set it off, which the chat says, with what to do then. The
  * "customized 3D spatial danger zone" becomes the movement you teach it. The "clinical behavioral advice" and the
- * "2-bracelet bundle" that "ensures you never miss a subconscious movement" go: Kindhand has no bundle, so a second
+ * "2-bracelet bundle" that "ensures you never miss a subconscious movement" go: Softcue has no bundle, so a second
  * band is another $149, and no band notices every movement. The board's welcome ("Sizing and accuracy are everything")
  * gives way to a shorter one. Mine alone: how to wear the band (a finger's width above the wrist bone, snug).
  */
@@ -34,20 +34,20 @@ export const wellnessBandSizeAndFalseAlarms: JourneyPage = {
   answer:
     "When a shopper lingers on the band’s wrist sizes, Crossword helps them measure with a strip of paper and gives their size. Asked if it will buzz while they type, it says the band buzzes for the movement they teach it, that a similar move can set it off, and what to do then, and shows the buzz in a short video.",
   moment: {
-    trigger: "On a Wednesday evening, a bookkeeper in Denver’s Speer switches between the Kindhand Band’s two wrist sizes for 25 seconds.",
+    trigger: "On a Wednesday evening, a bookkeeper in Denver’s Speer switches between the Softcue Band’s two wrist sizes for 25 seconds.",
     state: "Picks at their skin while they work, and types all day. Worried about the wrong size, and about a band that buzzes at every keystroke.",
     step: 1,
   },
   demo: {
     kind: "pdp",
-    product: "kindhand-band",
+    product: "softcue-band",
     sizes: { label: "Wrist size", options: ["S/M", "L/XL"] },
     badges: ["45-day trial"],
     inline: {
       title: "Size and setup",
       done: "**S/M** for your 6.5-inch wrist.",
     },
-    context: "Size and setup · Kindhand Band",
+    context: "Size and setup · Softcue Band",
     placeholder: "Ask about size or setup",
     note: "Ships free in 2 to 4 business days",
     // The hero's loop: from the note above the sizes, how to measure, the size, then the answer on typing with its video.
@@ -56,7 +56,7 @@ export const wellnessBandSizeAndFalseAlarms: JourneyPage = {
     poster: 4,
     steps: [
       {
-        caption: "On a Wednesday evening, a bookkeeper in Denver’s Speer reads the Kindhand Band’s page, switching between its two wrist sizes.",
+        caption: "On a Wednesday evening, a bookkeeper in Denver’s Speer reads the Softcue Band’s page, switching between its two wrist sizes.",
         page: { hover: "L/XL", items: 0 },
         time: "7:20 PM",
         hold: 2200,
@@ -181,15 +181,15 @@ export const wellnessBandSizeAndFalseAlarms: JourneyPage = {
     ask: "What if it doesn’t suit me?",
     replies: [
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "You have 45 days with the band. If it doesn’t suit you, send it back. And if it buzzes when you don’t want it to, we can help you teach it again first.",
       },
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "No problem! You can skip or cancel your subscription any time, in chat, by text or on WhatsApp.",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "Tell your doctor at your next visit. They can change your plan, or stop it with you.",
       },
     ],

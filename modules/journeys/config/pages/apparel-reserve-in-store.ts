@@ -2,8 +2,8 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel MOFU-04, try it on at the nearest store (the board's "Flagship Boutique Concierge & Counter Reserve",
- * AGENT-OMNI-01): a shopper in Denver's Baker, near Kite Club's South Broadway store, sees the pair is in stock there,
- * and holds their size for a four-hour try-on. Shown on Kite Club with the Velo Nine 9K Cloud; every brand, shoe,
+ * AGENT-OMNI-01): a shopper in Denver's Baker, near Stillblock's South Broadway store, sees the pair is in stock there,
+ * and holds their size for a four-hour try-on. Shown on Stillblock with the Velo Nine 9K Cloud; every brand, shoe,
  * store, pass and time is made up. The hold ends this journey; sending the pass by text (iMessage) or WhatsApp, the
  * reminder and the extension belong to the four-hour hold (OMNI-01). The shopper gives no number here, so the hold
  * carries a pass number for the counter. Holding two sizes for a shopper between sizes is ours, from the board's note
@@ -20,7 +20,7 @@ export const apparelReserveInStore: JourneyPage = {
   answer:
     "When a shopper near one of your stores opens a product page, Crossword shows that the pair is in stock there. Three taps hold their size for four hours, or two sizes when they are between them, and they pay at the store for the pair they keep.",
   moment: {
-    trigger: "A shopper in Denver’s Baker opens the Velo Nine 9K Cloud, a $160 runner. Kite Club’s South Broadway store has the pair in stock.",
+    trigger: "A shopper in Denver’s Baker opens the Velo Nine 9K Cloud, a $160 runner. Stillblock’s South Broadway store has the pair in stock.",
     state: "Likes the pair, but wants to feel the cushioning and try the size before paying that much online.",
     step: 0,
   },
@@ -34,7 +34,7 @@ export const apparelReserveInStore: JourneyPage = {
     },
     badges: ["Bestseller"],
     inline: {
-      title: "In stock at Kite Club South Broadway",
+      title: "In stock at Stillblock South Broadway",
       badge: true,
       at: "bag",
       icon: "pin",
@@ -54,7 +54,7 @@ export const apparelReserveInStore: JourneyPage = {
       },
       {
         caption: "They tap the badge. It opens to offer a try-on, with the questions shoppers ask most.",
-        tap: "In stock at Kite Club South Broadway",
+        tap: "In stock at Stillblock South Broadway",
         agent: "Want to feel the cushioning first? This pair is on the floor at our **South Broadway** store, and we can hold your size for **4 hours**.",
         chips: ["Hold my size for 4 hours", "Address and hours", "Check another store"],
         page: { fit: "ask" },
@@ -70,12 +70,12 @@ export const apparelReserveInStore: JourneyPage = {
         caption: "They’re between sizes, so the concierge holds both.",
         tap: "Between 9 and 10",
         shopper: "I’m between 9 and 10",
-        agent: "Done. **US 10 and US 11** are on hold at Kite Club South Broadway until **6:30 PM** today.",
+        agent: "Done. **US 10 and US 11** are on hold at Stillblock South Broadway until **6:30 PM** today.",
         card: {
           type: "pass",
           title: "Store pass",
           code: "KC4821",
-          lines: ["9K Cloud in Rain Cloud, US 10 and US 11", "Kite Club South Broadway, until 6:30\u00a0PM today", "Pay at the store for the pair you keep"],
+          lines: ["9K Cloud in Rain Cloud, US 10 and US 11", "Stillblock South Broadway, until 6:30\u00a0PM today", "Pay at the store for the pair you keep"],
         },
         chips: ["Address and hours", "Text me the pass"],
         hold: 4000,
@@ -141,15 +141,15 @@ export const apparelReserveInStore: JourneyPage = {
     ask: "Can I try these on before I buy?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "For sure. Our South Broadway store has them on the floor. We can hold your size for 4 hours, or two sizes if you’re between them.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Of course. Our Larimer Square atelier has this pair, and we would be glad to keep your size aside for four hours, or two sizes if you are between them.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Yes. Our Boulder store has them on the shelf. We’ll hold your size for 4 hours, two sizes if you’re between them. Jog a lap in them before you decide.",
       },
     ],
@@ -168,7 +168,7 @@ export const apparelReserveInStore: JourneyPage = {
       },
       {
         when: "The hold is placed",
-        says: "Done. US 10 and US 11 are on hold at Kite Club South Broadway until 6:30 PM today.",
+        says: "Done. US 10 and US 11 are on hold at Stillblock South Broadway until 6:30 PM today.",
       },
       {
         when: "The store has run out of their size",

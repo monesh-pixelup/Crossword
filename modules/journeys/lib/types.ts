@@ -15,18 +15,18 @@ export type StageId = "discovery" | "consideration" | "checkout" | "post-purchas
 export type ChannelId = "website-chat" | "on-page" | "landing-page" | "whatsapp" | "texts" | "email" | "in-store";
 
 export type BrandId =
-  | "kite-club"
-  | "velvet-monsoon"
-  | "kestrel-run"
-  | "sunspore"
-  | "kindhand"
-  | "calderwood"
-  | "blushbird"
-  | "formula-fern"
-  | "knotwise"
-  | "lucky-loop"
-  | "moonthread"
-  | "halden";
+  | "stillblock"
+  | "sera-vale"
+  | "mileward"
+  | "daygrove"
+  | "softcue"
+  | "wrenfold"
+  | "melloa"
+  | "doseline"
+  | "swayloom"
+  | "keepside"
+  | "orewild"
+  | "arvell";
 
 /** What the hub lists for every journey: enough to find it and see what it does. */
 export type JourneySummary = {
@@ -95,7 +95,7 @@ export type ArtKind =
 
 export type Product = {
   id: string;
-  /** The maker's name where the store sells other labels (Kite Club's sneakers); else the brand's own. */
+  /** The maker's name where the store sells other labels (Stillblock's sneakers); else the brand's own. */
   label?: string;
   name: string;
   /** Colour, shade, metal or size line under the name. */
@@ -135,17 +135,37 @@ export type Brand = {
     /** Product panels, chips. */
     soft: string;
   };
-  /** The wordmark's typeface (a next/font variable already on the site) and style. */
+  /**
+   * The typeface its pages set headings in (a next/font variable already on the site), and how the name is drawn where
+   * the brand has no logo of its own.
+   */
   wordmark: { font: string; weight: number; case?: "upper" | "lower"; tracking?: string; italic?: boolean };
-  /** A 24 × 24 path for the brand's mark. */
+  /** A 24 × 24 path for the brand's mark, drawn where the brand has no logo of its own. */
   mark: string;
+  /**
+   * The brand's own logo and icon, from the brand pack Anant sent on 1 Dec 2026, cut to size in
+   * public/journeys/brands/<id>/ (logo.webp, logo-white.webp, icon.webp; logo-ink.webp where the logo is light).
+   */
+  logo?: {
+    /** The trimmed logo's width over its height. */
+    ratio: number;
+    /**
+     * Its height over the size the name would be set in, so logos of different shapes read at the same size: about 1.15
+     * for one line of capitals, 2 for a logo with its mark stacked over the name.
+     */
+    scale: number;
+    /** The tile or circle the icon sits on in avatars. */
+    ground: string;
+    /** The logo is light, so light grounds take logo-ink.webp, recoloured to the ink. */
+    light?: boolean;
+  };
   /** Top navigation in storefront mock-ups. */
   nav: string[];
   /** The strip above the storefront's navigation. */
   promo?: string;
   /** Policies the agent quotes in demos (all fictional). */
   policies: string[];
-  /** The sales tax its checkout adds to the order, as a fraction (Kite Club, in Denver: 0.0915). */
+  /** The sales tax its checkout adds to the order, as a fraction (Stillblock, in Denver: 0.0915). */
   tax?: number;
   products: Product[];
 };

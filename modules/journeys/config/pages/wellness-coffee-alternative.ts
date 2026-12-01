@@ -4,11 +4,11 @@ import type { JourneyPage } from "../../lib/types";
  * Wellness TOFU-04, energy without the coffee crash (the board's "Caffeine-Free Energy & Jitter-Free Search", its
  * "Clean Energy & Coffee-Alternative Specialist", run by its Botanical Energy Specialist, AGENT-ENERGY-01): on a Monday
  * afternoon in Denver's Montclair, someone halfway through a third coffee searches for a coffee alternative without
- * jitters and taps Sunspore's search ad. The page it opens sets the Energy Spray beside a cup of coffee and a can of
+ * jitters and taps Daygrove's search ad. The page it opens sets the Energy Spray beside a cup of coffee and a can of
  * energy drink. A note picks up the search and asks how much coffee they drink; it answers with the caffeine figures and
  * rings the row that shows what's left at bedtime, then says plainly how cordyceps differs from caffeine. Asked for a
  * plan, the chat keeps their morning cups and swaps the 2 PM one for two sprays, with the doctor line, and they put a
- * bottle in the bag. Shown on Sunspore, a Denver brand; every brand, product and person is made up.
+ * bottle in the bag. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
  *
  * The board's trigger (a search for a coffee alternative), its comparison outside the chat window (here against a cup
  * of coffee, since the shopper drinks cups, rather than espresso), its question on the daily caffeine habit, its four
@@ -34,13 +34,13 @@ export const wellnessCoffeeAlternative: JourneyPage = {
     "When a coffee drinker taps your search ad for a coffee alternative, Crossword opens a page that sets your product beside coffee and energy drinks, with the caffeine in each and what’s left at bedtime. A note asks about their habit and points to the row that answers it, and the plan swaps a single cup, with the doctor line.",
   moment: {
     trigger:
-      "On a Monday afternoon in Denver’s Montclair, someone halfway through a third coffee, hands a little shaky, searches for a coffee alternative without jitters and taps Sunspore’s ad at the top of the results.",
+      "On a Monday afternoon in Denver’s Montclair, someone halfway through a third coffee, hands a little shaky, searches for a coffee alternative without jitters and taps Daygrove’s ad at the top of the results.",
     state: "Jittery, a little tired of coffee, and not ready to give it up.",
     step: 2,
   },
   demo: {
     kind: "pdp",
-    product: "sunspore-energy-spray",
+    product: "daygrove-energy-spray",
     badges: ["No caffeine"],
     inline: {
       title: "Coffee, compared",
@@ -49,7 +49,7 @@ export const wellnessCoffeeAlternative: JourneyPage = {
     landing: {
       // The search ad's words; a search ad has no picture or button, so the handle and button go unused.
       ad: {
-        handle: "sunspore",
+        handle: "daygrove",
         kicker: "Cordyceps + rhodiola",
         title: "Skip the third cup",
         line: "No caffeine. Two sprays under the tongue, with a taste of vanilla and orange blossom.",
@@ -84,7 +84,7 @@ export const wellnessCoffeeAlternative: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Monday afternoon in Denver’s Montclair, someone halfway through a third coffee searches for a coffee alternative without jitters and taps Sunspore’s ad. The page it opens sets the Energy Spray beside coffee and energy drinks.",
+          "On a Monday afternoon in Denver’s Montclair, someone halfway through a third coffee searches for a coffee alternative without jitters and taps Daygrove’s ad. The page it opens sets the Energy Spray beside coffee and energy drinks.",
         page: { screen: "landing", items: 0 },
         time: "2:11 PM",
         hold: 2600,
@@ -126,7 +126,7 @@ export const wellnessCoffeeAlternative: JourneyPage = {
           rows: [
             { time: "8 AM", habit: "First coffee", icon: "coffee", line: "As usual" },
             { time: "11 AM", habit: "Second coffee", icon: "coffee", line: "Your last cup of the day" },
-            { time: "2 PM", product: "sunspore-energy-spray", line: "Two sprays under the tongue, in place of the third cup" },
+            { time: "2 PM", product: "daygrove-energy-spray", line: "Two sprays under the tongue, in place of the third cup" },
           ],
           button: "Add the Energy Spray",
         },
@@ -192,15 +192,15 @@ export const wellnessCoffeeAlternative: JourneyPage = {
     ask: "Can I still have my morning coffee?",
     replies: [
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "Yes. The Energy Spray has no caffeine, so keep your morning cups and swap the afternoon one, the one most likely to cost you sleep.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "Yes. The band buzzes only when your hand moves toward a habit, whatever’s in the other one.",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "Usually, yes. Your clinician goes over what you eat and drink at your first visit, coffee included, and tells you if anything should change.",
       },
     ],

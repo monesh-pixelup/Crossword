@@ -3,11 +3,11 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-04, spray or gummies (the board's "Delivery Format Dilemma (Mouth Spray vs. Gummies)", its
  * "Bioavailability & Delivery Format Advisor", AGENT-FORMAT-01): on a Monday evening, a dental hygienist in Denver's
- * Cory-Merrill flips between Sunspore's Energy Gummies and Energy Spray. A note above the ways to buy offers to set the
+ * Cory-Merrill flips between Daygrove's Energy Gummies and Energy Spray. A note above the ways to buy offers to set the
  * two side by side, and the chat shows both in one card: the cordyceps in a serving, what else is in each, the sugar
- * and the taste. Asked whether the spray works faster, it says Sunspore hasn't measured that and knows of no study that
+ * and the taste. Asked whether the spray works faster, it says Daygrove hasn't measured that and knows of no study that
  * shows it. Asked which is easier on teeth, it names the spray, with what it gives up, and the hygienist buys one
- * bottle to try. Shown on Sunspore, a Denver brand; every brand, product and person is made up.
+ * bottle to try. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
  *
  * Kept from the board: the trigger (moving between the two product pages), the side-by-side, its questions on speed,
  * taste and taking both forms, and the hand-off once the shopper picks. The "modal sliding over the PDP" becomes a note
@@ -32,13 +32,13 @@ export const wellnessSprayOrGummies: JourneyPage = {
   answer:
     "When a shopper flips between the spray and the gummies, Crossword offers to set them side by side: what’s in a serving of each, the sugar and the taste. Asked which works faster, it says the brand hasn’t measured that and knows of no study that has. Then it adds the one they pick to the bag.",
   moment: {
-    trigger: "On a Monday evening, a dental hygienist in Denver’s Cory-Merrill keeps flipping between Sunspore’s Energy Spray and Energy Gummies.",
+    trigger: "On a Monday evening, a dental hygienist in Denver’s Cory-Merrill keeps flipping between Daygrove’s Energy Spray and Energy Gummies.",
     state: "Tells patients all day to go easy on sugar. Has heard that sprays work faster under the tongue, and wants to know if it’s true.",
     step: 2,
   },
   demo: {
     kind: "pdp",
-    product: "sunspore-energy-gummies",
+    product: "daygrove-energy-gummies",
     plans: {
       label: "Buy once or subscribe",
       pick: "One-time purchase",
@@ -58,14 +58,14 @@ export const wellnessSprayOrGummies: JourneyPage = {
     poster: 3,
     steps: [
       {
-        caption: "On a Monday evening, a dental hygienist in Denver’s Cory-Merrill reads about Sunspore’s Energy Gummies.",
+        caption: "On a Monday evening, a dental hygienist in Denver’s Cory-Merrill reads about Daygrove’s Energy Gummies.",
         page: { items: 0 },
         time: "7:40 PM",
         hold: 2000,
       },
       {
         caption: "They open the Energy Spray, then flip back to the gummies and back again.",
-        page: { product: "sunspore-energy-spray" },
+        page: { product: "daygrove-energy-spray" },
         hold: 1800,
       },
       {
@@ -82,7 +82,7 @@ export const wellnessSprayOrGummies: JourneyPage = {
         // A serving of each, from the two labels (MOFU-03's spray, MOFU-02's gummies).
         card: {
           type: "compare",
-          products: ["sunspore-energy-spray", "sunspore-energy-gummies"],
+          products: ["daygrove-energy-spray", "daygrove-energy-gummies"],
           rows: [
             { label: "Cordyceps", values: ["100 mg", "500 mg"] },
             { label: "Also in it", values: ["Rhodiola", "Lion’s mane"] },
@@ -96,7 +96,7 @@ export const wellnessSprayOrGummies: JourneyPage = {
         hold: 5000,
       },
       {
-        caption: "They tap Which is faster? Sunspore hasn’t measured that, and the chat says so.",
+        caption: "They tap Which is faster? Daygrove hasn’t measured that, and the chat says so.",
         tap: "Which is faster?",
         agent:
           "We haven’t measured that for either one. Some medicines do get into the blood faster from under the tongue, but we know of no study that shows it for mushroom extracts, so we don’t claim it.",
@@ -169,15 +169,15 @@ export const wellnessSprayOrGummies: JourneyPage = {
     ask: "Which one should I start with?",
     replies: [
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "Depends on your day! The spray has no sugar and fits in a pocket. The gummies hold more cordyceps and taste of orange. We won’t say one works faster: we know of no study that shows it.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "Whichever feels right for you. The band on its own lets you go at your own pace. Band + Coaching adds a 12-part course and three calls with a coach who has lived with the habit too.",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "Your doctor decides that with you at your first visit, after your labs: which FDA-approved medicine, in which form, and why.",
       },
     ],

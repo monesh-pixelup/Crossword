@@ -3,8 +3,8 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel OMNI-01, hold a pair at the store for four hours (the board's "In-Store Reservation & Concierge Specialist",
  * AGENT-STORE-HOLD): a shopper in Denver's Jefferson Park who needs a pair sooner than delivery allows gets it held at
- * Kite Club's LoHi store nearby, has the pass sent to their phone, and extends the hold from the reminder an hour
- * before it ends. Shown on Kite Club with the Northpaw Ridge XT; every brand, shoe, store, pass and time is made up.
+ * Stillblock's LoHi store nearby, has the pass sent to their phone, and extends the hold from the reminder an hour
+ * before it ends. Shown on Stillblock with the Northpaw Ridge XT; every brand, shoe, store, pass and time is made up.
  * The board's card sends the pass on WhatsApp and its table says "Store SMS"; this page sends it by text (iMessage) or
  * on WhatsApp, with a switch on the demo. The shopper sends the first message, as on the waitlist page, so no phone
  * number is typed or shown; the reminder's choices are buttons in WhatsApp, and in a text a numbered list, answered
@@ -73,12 +73,12 @@ export const apparelFourHourStoreHold: JourneyPage = {
       {
         caption: "They ask for the hold. The reservations specialist holds the pair and shows the pass in the chat.",
         tap: "Hold US 10 for 4 hours",
-        agent: "Done. **US 10** is on hold at Kite Club LoHi until **5:40 PM** today. Show this pass at the counter.",
+        agent: "Done. **US 10** is on hold at Stillblock LoHi until **5:40 PM** today. Show this pass at the counter.",
         card: {
           type: "pass",
           title: "Store pass",
           code: "KC7316",
-          lines: ["Ridge XT in Moss / Signal Orange, US 10", "Kite Club LoHi, until 5:40 PM today", "Pay at the store when you collect"],
+          lines: ["Ridge XT in Moss / Signal Orange, US 10", "Stillblock LoHi, until 5:40 PM today", "Pay at the store when you collect"],
         },
         chips: ["Text me the pass", "Directions"],
         hold: 3600,
@@ -87,21 +87,21 @@ export const apparelFourHourStoreHold: JourneyPage = {
         caption: "They tap Text me the pass. Messages opens with the text written; they send it, and the pass comes back.",
         tap: "Text me the pass",
         shopper: "Send my store pass: KC7316",
-        agent: "Here’s your pass. Show it at the counter at **Kite Club LoHi**, 15th & Central, and your pair will be ready.",
+        agent: "Here’s your pass. Show it at the counter at **Stillblock LoHi**, 15th & Central, and your pair will be ready.",
         card: {
           type: "pass",
           title: "Store pass",
           code: "KC7316",
           lines: ["Ridge XT, US 10", "Until 5:40 PM today"],
         },
-        link: { title: "Kite Club LoHi, 15th & Central", site: "maps.apple.com", map: true, button: "Directions" },
+        link: { title: "Stillblock LoHi, 15th & Central", site: "maps.apple.com", map: true, button: "Directions" },
         page: { screen: "messages" },
         day: "Wednesday",
         time: "1:42 PM",
         hold: 3200,
       },
       {
-        caption: "At 4:40 PM, an hour before the hold ends, Kite Club checks in.",
+        caption: "At 4:40 PM, an hour before the hold ends, Stillblock checks in.",
         agent: "Your hold at LoHi ends in 1 hour, at **5:40 PM**. Running late? I can keep your pair for 2 more hours.",
         chips: ["Keep it until 7:40 PM", "Cancel my hold"],
         time: "4:40 PM",
@@ -164,15 +164,15 @@ export const apparelFourHourStoreHold: JourneyPage = {
     ask: "Can I pick these up today instead?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Yep. Our LoHi store has your size. I can hold it for 4 hours and text you the pass.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Certainly. Our Larimer Square atelier has your size, and we would be happy to set it aside for four hours. We will text you the pass.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Yes. Our Boulder store has your size. We’ll hold it for 4 hours and text you the pass. Need longer? Just ask.",
       },
     ],
@@ -187,7 +187,7 @@ export const apparelFourHourStoreHold: JourneyPage = {
     proactive: [
       {
         when: "The hold is placed",
-        says: "Done. US 10 is on hold at Kite Club LoHi until 5:40 PM today. Show this pass at the counter.",
+        says: "Done. US 10 is on hold at Stillblock LoHi until 5:40 PM today. Show this pass at the counter.",
       },
       {
         when: "An hour before the hold ends",

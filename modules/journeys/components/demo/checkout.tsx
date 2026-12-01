@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, PayIcon, PdpDemo } from "../../lib/types";
-import { BrandMark, Wordmark } from "../art/brand-mark";
+import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { BagLine, Icon, QueueBanner } from "./pdp";
@@ -326,9 +326,8 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
       {holding(demo, view) && <QueueBanner demo={demo} view={view} device="desktop" />}
       <header className="flex h-14 shrink-0 items-center gap-6 border-b border-black/[0.06] bg-white px-8">
-        <span className="flex flex-1 items-center gap-2.5">
-          <BrandMark brand={brand} size={26} />
-          <Wordmark brand={brand} size={19} />
+        <span className="flex flex-1 items-center">
+          <BrandLockup brand={brand} size={19} />
         </span>
         <Trail placed={placed} pickup={checkout.pickup} />
         <span className="flex flex-1 items-center justify-end gap-1.5 text-[12.5px] font-medium text-(--b-ink)/65">
@@ -393,10 +392,7 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
         <StatusBar time={view.clock} />
         <nav className="flex h-12 items-center justify-between border-b border-black/[0.06] px-4">
           <Icon d={icons.back} />
-          <span className="flex items-center gap-2">
-            <BrandMark brand={brand} size={22} />
-            <Wordmark brand={brand} size={16} />
-          </span>
+          <BrandLockup brand={brand} size={16} />
           <Icon d={icons.lock} className="size-[18px] text-(--b-ink)/70" />
         </nav>
         {holding(demo, view) && <QueueBanner demo={demo} view={view} device="phone" />}

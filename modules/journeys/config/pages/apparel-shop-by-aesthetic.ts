@@ -2,14 +2,14 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel TOFU-05, a search for a look (the board's "Aesthetic Translator & Intent Clarifier", AGENT-STYLIST-01): a
- * shopper in Denver's Golden Triangle searches for "gorpcore sneakers Denver" and lands on Kite Club's page for that
+ * shopper in Denver's Golden Triangle searches for "gorpcore sneakers Denver" and lands on Stillblock's page for that
  * look, which Crossword built for the search: a band on what the look means and the three shapes it comes in, then the
  * pairs, with a note beside them. The note's budget chip filters the page and splits the look two ways; a question on
- * how they'll wear the pair puts two waterproof pairs first; the fit specialist sets them side by side. Shown on Kite
- * Club, a made-up store; the Ridge Lite, Ridge Storm, Tarn Scree and 7K Cloud are made up for this page. The board's
- * moodboard banner and silhouette cards, its welcome (made Kite Club's own), its chips, its split of the look into two
- * directions, its question on how the pair will be worn and its hand-off to the fit specialist are kept. Its real
- * brands and shoes (Salomon, Asics, New Balance, Roa and their models) become made-up ones, "Gore-Tex" becomes
+ * how they'll wear the pair puts two waterproof pairs first; the fit specialist sets them side by side. Shown on
+ * Stillblock, a made-up store; the Ridge Lite, Ridge Storm, Tarn Scree and 7K Cloud are made up for this page. The
+ * board's moodboard banner and silhouette cards, its welcome (made Stillblock's own), its chips, its split of the look
+ * into two directions, its question on how the pair will be worn and its hand-off to the fit specialist are kept. Its
+ * real brands and shoes (Salomon, Asics, New Balance, Roa and their models) become made-up ones, "Gore-Tex" becomes
  * "waterproof", its line on Instagram resellers becomes a plain promise of the brands' own prices, and its split-pay
  * hand-off for pairs over $200 is in the setup, not the demo. Its monsoon becomes Denver's snow.
  */
@@ -24,7 +24,7 @@ export const apparelShopByAesthetic: JourneyPage = {
   answer:
     "When a shopper searches for a look, like gorpcore sneakers, Crossword turns your collection into a page for that look. A band says what the look means and shows the shapes it comes in. A note asks about budget and how they’ll wear the pair, then puts the pairs that fit first.",
   moment: {
-    trigger: "On a snowy evening, a shopper in Denver’s Golden Triangle searches for ‘gorpcore sneakers Denver’ and lands on Kite Club.",
+    trigger: "On a snowy evening, a shopper in Denver’s Golden Triangle searches for ‘gorpcore sneakers Denver’ and lands on Stillblock.",
     state: "Knows the look they want, but not which shoes have it.",
     step: 0,
   },
@@ -80,7 +80,7 @@ export const apparelShopByAesthetic: JourneyPage = {
     loop: { steps: [1, 2, 3], pace: 0.9 },
     steps: [
       {
-        caption: "On a snowy evening, a shopper in Denver’s Golden Triangle searches for ‘gorpcore sneakers Denver’. Kite Club’s page for the look opens, with a note beside its first pairs.",
+        caption: "On a snowy evening, a shopper in Denver’s Golden Triangle searches for ‘gorpcore sneakers Denver’. Stillblock’s page for the look opens, with a note beside its first pairs.",
         agent: "Here for the trail look? These are the best trail and tech runners we stock, all at the brands’ own prices.",
         chips: ["Under $125", "Waterproof", "All-day comfort"],
         page: { screen: "collection", fit: "ask" },
@@ -174,15 +174,15 @@ export const apparelShopByAesthetic: JourneyPage = {
     ask: "I know the look I want, but not what it’s called here. Where do I start?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Name the look, like gorpcore or terrace, and I’ll show you the pairs that have it, from trail runners to hikers. One or two questions after that, and you’ll have a short list.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Describe it in your own words: the color, the weave or the occasion. I will bring you the pieces that match, and we can narrow them by drape and budget after.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Tell me where you run, road or trail, and how far in a week. I’ll name the three shoes built for that, and how each feels at mile 10.",
       },
     ],

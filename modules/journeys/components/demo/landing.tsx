@@ -87,7 +87,7 @@ function Story({ demo, landing, view, brand, device }: Props & { device: Device 
         <span className="block h-full w-[42%] bg-white" />
       </span>
       <div className="absolute inset-x-3 top-[16px] flex items-center gap-2">
-        <BrandMark brand={brand} size={phone ? 32 : 30} className="rounded-full shadow-[0_0_0_1.5px_rgba(255,255,255,0.9)]" />
+        <BrandMark brand={brand} size={phone ? 32 : 30} round className="shadow-[0_0_0_1.5px_rgba(255,255,255,0.9)]" />
         <span className="flex flex-col">
           <span className="text-[13px] leading-4 font-semibold">{ad.handle}</span>
           <span className="text-[11px] leading-[14px] text-white/75">Sponsored</span>

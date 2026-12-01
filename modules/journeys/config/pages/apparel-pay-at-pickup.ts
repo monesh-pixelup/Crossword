@@ -2,14 +2,14 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel BOFU-05, paying at pickup explained (the board's "Payment Policy Advisor", AGENT-PAY-ADVISOR, on cash on
- * delivery): a shopper in Denver's Sunnyside, collecting at Kite Club's LoHi store, taps pay at pickup on a limited drop
- * over $150, and a note under the option says why it's off. The chat answers whether paying first is safe and why drops
- * are prepaid, then selects Apple Pay, and the shopper pays. Shown on Kite Club with the 9K Cloud Nightfall, the collab
- * from the final-sale page (MOFU-08); every brand, shoe and policy is made up. The board's cash on delivery becomes pay
- * at pickup, which US shoppers meet far more often, and its UPI becomes Apple Pay. Its limit (limited drops and large
- * orders), its note under the option, its three chips, the reason and the move to another way to pay are kept. Its
- * welcome line (a failed payment) belongs to BOFU-04, so the note opens with the limit instead; its "Tier-Zero retail
- * partner" becomes the store's own rule that every pair comes from the brand or its distributor.
+ * delivery): a shopper in Denver's Sunnyside, collecting at Stillblock's LoHi store, taps pay at pickup on a limited
+ * drop over $150, and a note under the option says why it's off. The chat answers whether paying first is safe and why
+ * drops are prepaid, then selects Apple Pay, and the shopper pays. Shown on Stillblock with the 9K Cloud Nightfall, the
+ * collab from the final-sale page (MOFU-08); every brand, shoe and policy is made up. The board's cash on delivery
+ * becomes pay at pickup, which US shoppers meet far more often, and its UPI becomes Apple Pay. Its limit (limited drops
+ * and large orders), its note under the option, its three chips, the reason and the move to another way to pay are
+ * kept. Its welcome line (a failed payment) belongs to BOFU-04, so the note opens with the limit instead; its
+ * "Tier-Zero retail partner" becomes the store's own rule that every pair comes from the brand or its distributor.
  */
 export const apparelPayAtPickup: JourneyPage = {
   slug: "apparel-pay-at-pickup",
@@ -42,7 +42,7 @@ export const apparelPayAtPickup: JourneyPage = {
       done: "Paying with **Apple Pay**. Tap Pay, then confirm **$191.01** with Face ID or Touch ID.",
     },
     checkout: {
-      address: "Kite Club LoHi, 15th & Central",
+      address: "Stillblock LoHi, 15th & Central",
       pickup: true,
       options: [
         { label: "Card", note: "Credit or debit", icon: "card" },
@@ -50,7 +50,7 @@ export const apparelPayAtPickup: JourneyPage = {
         { label: "PayPal", note: "Log in to your account", icon: "account" },
         { label: "Pay at pickup", note: "Not available for this order", icon: "store", off: true },
       ],
-      placed: { order: "KC-20537", lines: ["Paid $191.01 with Apple Pay", "Receipt sent to your email", "A text when it’s ready at LoHi"] },
+      placed: { order: "SB-20537", lines: ["Paid $191.01 with Apple Pay", "Receipt sent to your email", "A text when it’s ready at LoHi"] },
     },
     context: "Pay at pickup · 9K Cloud Nightfall",
     placeholder: "Ask about payment or pickup",
@@ -162,15 +162,15 @@ export const apparelPayAtPickup: JourneyPage = {
     ask: "Why can’t I pay at pickup?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Drops and orders over $150 are prepaid, so bots can’t hold pairs they never pay for. Apple Pay takes a few seconds, and we’ll text you when it’s ready.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Orders above $150 are paid online, so that we never set a piece aside at the atelier for someone who may not come for it. You may pay by card, Apple Pay or PayPal, and the receipt reaches you at once.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Pay at pickup stops at $150, and your cart is $175. Apple Pay takes under a minute, and we’ll text you when it’s ready at our Boulder store.",
       },
     ],

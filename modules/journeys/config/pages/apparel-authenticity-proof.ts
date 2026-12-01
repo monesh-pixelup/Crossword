@@ -3,7 +3,7 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel MOFU-03, the authenticity badge (the board's "Provenance & Trust Specialist", AGENT-TRUST-01): a first-time
  * visitor lingers on an expensive pair, and a badge under the product name shows where the stock comes from. Shown
- * on Kite Club with a Rimside high-top; every brand, shoe, warranty and price is made up.
+ * on Stillblock with a Rimside high-top; every brand, shoe, warranty and price is made up.
  */
 export const apparelAuthenticityProof: JourneyPage = {
   slug: "apparel-authenticity-proof",
@@ -144,15 +144,15 @@ export const apparelAuthenticityProof: JourneyPage = {
     ask: "How do I know this pair isn’t fake?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "It comes straight from Rimside, sealed in its box with factory tags and an itemized receipt. Plus 6 months of Rimside warranty. Fakes don’t come with that.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Each pair comes to us directly from Rimside and reaches you sealed in its original box, with the factory tags, a receipt in your name and the maker’s six-month warranty.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Straight from Rimside, sealed at the factory. Check the tags, the size label inside the tongue and your receipt. You also get Rimside’s 6-month defect warranty, which no reseller can give.",
       },
     ],

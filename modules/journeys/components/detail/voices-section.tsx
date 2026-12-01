@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { cn } from "@/lib/cn";
 import { Rails } from "@/modules/marketing/components/rails";
 import { brands } from "../../config/brands";
 import { detail } from "../../config/detail";
@@ -8,7 +9,7 @@ import { SectionHead } from "./section-head";
 
 /**
  * One answer, three voices: the shopper's question put to the vertical's three brands, each card drawn in that
- * brand's chat (its colours, mark and wordmark, the question in its accent, the answer on white), with the voice its
+ * brand's chat (its colours and logo, the question in its accent, the answer on white), with the voice its
  * brand agent is given underneath.
  */
 export function VoicesSection({ voices, accent }: { voices: JourneyPage["voices"]; accent: string }) {
@@ -28,10 +29,12 @@ export function VoicesSection({ voices, accent }: { voices: JourneyPage["voices"
                 style={vars}
                 className="flex flex-col overflow-hidden rounded-[20px] bg-(--v-paper) font-dm-sans shadow-[0_0_0_0.5px_rgba(0,0,0,0.12)] max-lg:w-[min(84%,400px)] max-lg:shrink-0 max-lg:snap-start max-lg:scroll-ml-(--page-pad)"
               >
-                <div className="flex items-center gap-3 bg-(--v-ink) px-5 py-4 text-white">
-                  <BrandMark brand={brand} size={32} />
-                  <span className="flex min-w-0 flex-col">
-                    <Wordmark brand={brand} size={16} color="#fff" />
+                {/* As tall as the tallest logo (a mark stacked over the name), so the three chats start level. */}
+                <div className="flex min-h-[88px] items-center gap-3 bg-(--v-ink) px-5 py-4 text-white">
+                  {/* A brand's own logo carries its mark. */}
+                  {!brand.logo && <BrandMark brand={brand} size={32} />}
+                  <span className={cn("flex min-w-0 flex-col items-start", brand.logo && "gap-1.5")}>
+                    <Wordmark brand={brand} size={16} onDark />
                     <span className="text-[12px] leading-4 text-white/60">{brand.archetype}</span>
                   </span>
                 </div>

@@ -2,15 +2,15 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel TOFU-04, a viewer from a video review (the board's "Exact SKU & Provenance Verifier", AGENT-VERIFY-01): a
- * viewer in Denver's Highland taps the link under Kite Club TV’s unboxing of the 9K Cloud and lands on its page. A
+ * viewer in Denver's Highland taps the link under Stillblock TV’s unboxing of the 9K Cloud and lands on its page. A
  * banner names the video, and a note under the pair’s name says this is the pair from it. After 15 seconds on the
  * photos, the note points out what the video showed; then the chat sets the video’s frame beside the store’s photo,
- * sizes the pair against one the viewer owns, gives a delivery day for their ZIP code and, since they live near a Kite
- * Club store, offers a try-on there first. Shown on Kite Club; every brand, shoe, channel and video is made up. The
- * board’s banner, welcome, three chips, the 15-second photo trigger, the fit line against another pair, the hub check
- * by pin code (here the warehouse, by ZIP code), the store hold offer and the hand-offs to the store hold and checkout
- * are kept. Its real store, channel, shoes and sole (VegNonVeg, vegnonvegtv, the New Balance 9060, Nike Dunks, ABZORB)
- * become made-up ones; its half size up becomes a whole size, since the 9K Cloud’s page sells whole sizes; its
+ * sizes the pair against one the viewer owns, gives a delivery day for their ZIP code and, since they live near a
+ * Stillblock store, offers a try-on there first. Shown on Stillblock; every brand, shoe, channel and video is made up.
+ * The board’s banner, welcome, three chips, the 15-second photo trigger, the fit line against another pair, the hub
+ * check by pin code (here the warehouse, by ZIP code), the store hold offer and the hand-offs to the store hold and
+ * checkout are kept. Its real store, channel, shoes and sole (VegNonVeg, vegnonvegtv, the New Balance 9060, Nike Dunks,
+ * ABZORB) become made-up ones; its half size up becomes a whole size, since the 9K Cloud’s page sells whole sizes; its
  * reservation SMS becomes a pass by text (iMessage) or WhatsApp, as on the store hold page (OMNI-01); and its taps to
  * see reviews are chips the viewer doesn’t tap.
  */
@@ -25,7 +25,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
   answer:
     "When a viewer taps the link under one of your videos, Crossword puts a banner on the pair’s page naming the video, and a note confirms it’s the same pair. It sets the video’s frame beside your photo, sizes the pair against one they own, and gives a delivery day for their ZIP code.",
   moment: {
-    trigger: "On a Tuesday lunch break, a viewer in Denver’s Highland taps the link under Kite Club TV’s unboxing of the 9K Cloud.",
+    trigger: "On a Tuesday lunch break, a viewer in Denver’s Highland taps the link under Stillblock TV’s unboxing of the 9K Cloud.",
     state: "Wants the pair from the video, but needs to know it’s the same one, genuine, and how soon it can come.",
     step: 0,
   },
@@ -42,8 +42,8 @@ export const apparelVideoReviewToProduct: JourneyPage = {
       at: "name",
       done: "The pair from the video, in **US 9**, is in your bag. It reaches 80211 **tomorrow**.",
     },
-    video: { channel: "Kite Club TV", length: "11:32" },
-    context: "Kite Club TV unboxing · 9K Cloud · Rain Cloud",
+    video: { channel: "Stillblock TV", length: "11:32" },
+    context: "Stillblock TV unboxing · 9K Cloud · Rain Cloud",
     placeholder: "Ask about the pair from the video",
     note: "Free shipping over $75, in 2 to 4 business days",
     // The still frame where the demo can't play: the frame from the video beside the store's photo.
@@ -53,7 +53,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Tuesday lunch break, a viewer in Denver’s Highland taps the link under Kite Club TV’s unboxing of the 9K Cloud. The pair’s page opens with a banner naming the video, and a note under the name.",
+          "On a Tuesday lunch break, a viewer in Denver’s Highland taps the link under Stillblock TV’s unboxing of the 9K Cloud. The pair’s page opens with a banner naming the video, and a note under the name.",
         agent: "Looking for the 9K Cloud from the unboxing? You’re in the right place: genuine pairs, straight from Velo Nine.",
         chips: ["Check the fit", "Materials and box", "Delivery to my ZIP code"],
         page: { fit: "ask", items: 0 },
@@ -72,7 +72,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
         card: {
           type: "match",
           product: "velo-nine-9k",
-          channel: "Kite Club TV",
+          channel: "Stillblock TV",
           at: "4:12",
           rows: [
             ["Style code", "V9K-RC"],
@@ -85,7 +85,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
         page: { panel: "open" },
       },
       {
-        caption: "They ask about fit, naming a pair they own. The chat answers from Kite Club’s fit notes and selects US 9 on the page.",
+        caption: "They ask about fit, naming a pair they own. The chat answers from Stillblock’s fit notes and selects US 9 on the page.",
         tap: "Check the fit",
         shopper: "I wear US 9 in the Court Low ’07. Same here?",
         agent: "Yes, take **US 9**. The 9K has a broad, cushioned base, so it fits like your Court Low. If your feet are wide, go up to US 10. I’ve selected **US 9** for you.",
@@ -110,7 +110,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
         hold: 3400,
       },
       {
-        caption: "Their ZIP code is near Kite Club’s LoHi store. The chat offers to hold the pair there for 4 hours, so the viewer can try it on first.",
+        caption: "Their ZIP code is near Stillblock’s LoHi store. The chat offers to hold the pair there for 4 hours, so the viewer can try it on first.",
         agent: "Or try them on first: **US 9** is on the shelf at our **LoHi** store, a mile from you. I can hold the pair for **4 hours**.",
         chips: ["Hold US 9 at LoHi", "Add US 9 to bag"],
         time: "1:08 PM",
@@ -172,15 +172,15 @@ export const apparelVideoReviewToProduct: JourneyPage = {
     ask: "Is this the same pair I saw in the video?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Same pair: style code V9K-RC, Rain Cloud, in Velo Nine’s box with the tags on. Want me to check your size or a delivery day?",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "It is the same dress as in the video, cut from the same bolt of silk. I can show you the seams up close, and how it falls when worn.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Same shoe as the review: this year’s version, with the same 8 mm drop and outsole. Tell me what you run in now, and I’ll match your size.",
       },
     ],

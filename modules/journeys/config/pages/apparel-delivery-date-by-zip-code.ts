@@ -4,8 +4,8 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel BOFU-01, the delivery date in the bag (the board's "Logistics & Fulfillment Concierge", AGENT-LOGISTICS-01):
  * a shopper in Denver's Wash Park who needs a pair by Saturday stops in the bag without checking out; a note asks for
  * their ZIP code, checks the warehouses and the carrier's times, and gives a delivery day with the time left to order
- * for it. Shown on Kite Club with the Rimside Aero 1 Low; every brand, shoe and price is made up. The board's pin code
- * field (a ZIP code here) and its two chips, the pause that sets it off, the hub check (Kite Club's warehouses), the
+ * for it. Shown on Stillblock with the Rimside Aero 1 Low; every brand, shoe and price is made up. The board's pin code
+ * field (a ZIP code here) and its two chips, the pause that sets it off, the hub check (Stillblock's warehouses), the
  * 2 PM same-day cut-off and the handoff to checkout are kept. The board names two real couriers; the page names none.
  * Its welcome line and its message after the pause are one line here, since the note shows only after the pause.
  */
@@ -132,15 +132,15 @@ export const apparelDeliveryDateByZipCode: JourneyPage = {
     ask: "When will these get to me?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Pop your ZIP code in and I’ll check. Order before 2 PM and most of Denver has them the next day.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "May I have your ZIP code? I’ll confirm the day your order arrives, and the time to place it by, before you check out.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Give me your ZIP code and I’ll give you the exact day, and the order-by time to hit it. No guessing before race day.",
       },
     ],

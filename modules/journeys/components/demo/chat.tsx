@@ -1,6 +1,7 @@
 import { type CSSProperties, Fragment } from "react";
 import { cn } from "@/lib/cn";
 import type { Brand, PdpDemo } from "../../lib/types";
+import { BrandMark } from "../art/brand-mark";
 import { Card } from "./cards";
 import { type Device, Pointer, Text } from "./parts";
 import { type DemoView, isTapping, keepSizes, launcher } from "./script";
@@ -50,8 +51,12 @@ function CrosswordMark({ className }: { className?: string }) {
   );
 }
 
-/** The store's logo, as the widget shows it: the brand's mark in white on its colour, in a circle. */
+/**
+ * The store's logo in a circle, as the widget shows it: the brand's own icon on its ground, else its mark in white on
+ * its colour.
+ */
 function Logo({ brand, size, mark }: { brand: Brand; size: number; mark: number }) {
+  if (brand.logo) return <BrandMark brand={brand} size={size} round />;
   return (
     <span aria-hidden className="grid shrink-0 place-items-center rounded-full bg-(--b-ink) text-white" style={{ width: size, height: size }}>
       <svg viewBox="0 0 24 24" width={mark} height={mark} fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">

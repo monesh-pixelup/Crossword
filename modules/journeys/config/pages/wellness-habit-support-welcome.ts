@@ -4,12 +4,12 @@ import type { JourneyPage } from "../../lib/types";
  * Wellness TOFU-05, a judgment-free welcome for hair pulling and skin picking (the board's "Compulsive Behavior &
  * Stigma-Free Landing", its "BFRB Awareness & Empathy Concierge", run by its Behavioral Awareness Specialist,
  * AGENT-BFRB-01): on a Tuesday night in Denver's University Park, someone reading a support forum for hair pulling taps
- * a link another member shared. It opens Kindhand's page for these habits, with a tile for each that shows the band at
+ * a link another member shared. It opens Softcue's page for these habits, with a tile for each that shows the band at
  * work. A note welcomes them without asking why they came and names the habits plainly. They tap Hair pulling: the note
  * says pulling often happens without noticing, and the band on the hair tile buzzes. Asked how it knows, it says the
  * band learns the movement at setup and senses motion only. Asked whether it will make them stop, the chat says no band
- * can promise that, points to habit reversal training and Kindhand's peer coaches, and shows what the app logs. They go
- * on to the band's page. Shown on Kindhand; every brand, product and person is made up.
+ * can promise that, points to habit reversal training and Softcue's peer coaches, and shows what the app logs. They go
+ * on to the band's page. Shown on Softcue; every brand, product and person is made up.
  *
  * The board's trigger (a support forum or a search), its page with a preview of the band, its four chips, its answer on
  * hair pulling, its app journal (where, when, who with), its honest note that the band is no cure and its hand-offs to
@@ -34,13 +34,13 @@ export const wellnessHabitSupportWelcome: JourneyPage = {
     "When someone who pulls their hair, picks their skin or bites their nails arrives from a support forum, Crossword welcomes them without asking why they came and names the habit plainly. It shows how your band notices the movement, says honestly that no band can promise they’ll stop, and points to therapy and your coaches.",
   moment: {
     trigger:
-      "On a Tuesday night in Denver’s University Park, someone reading a support forum for hair pulling taps a link another member shared to Kindhand’s page for these habits.",
+      "On a Tuesday night in Denver’s University Park, someone reading a support forum for hair pulling taps a link another member shared to Softcue’s page for these habits.",
     state: "Tired of hiding it, and wary of anything that promises a cure.",
     step: 2,
   },
   demo: {
     kind: "pdp",
-    product: "kindhand-band",
+    product: "softcue-band",
     sizes: { label: "Wrist size", options: ["S/M", "L/XL"] },
     badges: ["45-day trial"],
     inline: {
@@ -50,14 +50,14 @@ export const wellnessHabitSupportWelcome: JourneyPage = {
     landing: {
       // A link from elsewhere opens the page, so only the words are used: the kicker, the title and the line.
       ad: {
-        handle: "kindhand",
+        handle: "softcue",
         kicker: "Pulling · Picking · Biting",
         title: "Notice it as it starts",
         line: "A soft buzz on your wrist when your hand moves to pull, pick or bite.",
         cta: "See the band",
       },
-      // The brand's own colors: the page is Kindhand's, not an ad's.
-      palette: { ink: "#1b2440", accent: "#149c8e", accent2: "#b7a3ff", paper: "#f5f3ff", soft: "#e3dcff" },
+      // The brand's own colors: the page is Softcue's, not an ad's.
+      palette: { ink: "#33423a", accent: "#4d7c66", accent2: "#f0b48c", paper: "#f6f7f2", soft: "#e2eadf" },
       path: "hair-pulling-skin-picking",
       habits: {
         title: "What the band notices",
@@ -69,7 +69,7 @@ export const wellnessHabitSupportWelcome: JourneyPage = {
         note: "You choose the movements it learns. It senses motion only: no camera, no microphone.",
       },
     },
-    context: "Notice it as it starts · Kindhand Band",
+    context: "Notice it as it starts · Softcue Band",
     placeholder: "Ask about the band or your habit",
     note: "Ships free in 2 to 4 business days",
     // The hero's loop: the welcome, the answer on hair pulling, the answer on how the band knows.
@@ -79,7 +79,7 @@ export const wellnessHabitSupportWelcome: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Tuesday night in Denver’s University Park, someone reading a support forum for hair pulling taps a link another member shared. It opens Kindhand’s page for these habits, with a tile for each.",
+          "On a Tuesday night in Denver’s University Park, someone reading a support forum for hair pulling taps a link another member shared. It opens Softcue’s page for these habits, with a tile for each.",
         page: { screen: "landing", items: 0 },
         time: "9:40 PM",
         hold: 2600,
@@ -182,15 +182,15 @@ export const wellnessHabitSupportWelcome: JourneyPage = {
     ask: "Will this cure it?",
     replies: [
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "No band can cure a habit, and we won’t say it does. It helps you notice the movement, which is where change starts, and our coaches can help with the rest.",
       },
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "No. Our gummies and sprays don’t treat or cure anything. If something worries you, a doctor is the right person to ask.",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "Not cure, no. Weight care is long term, and your clinician explains what the program can do for you, and what happens if you stop.",
       },
     ],

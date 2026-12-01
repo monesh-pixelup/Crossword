@@ -4,11 +4,11 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel POST-03, care tips and the drop calendar (the board's "Sneaker Lifecycle & Community Retention Concierge",
  * AGENT-POSTCARE-01): 48 hours after delivery to a shopper in Denver's Congress Park, a message by text (iMessage) or
  * WhatsApp offers care tips for the pair's suede and mesh, shows the drops coming in the next two weeks with a link to
- * the calendar, then invites the shopper to share the pair on Instagram. Shown on Kite Club with the 9K Cloud
+ * the calendar, then invites the shopper to share the pair on Instagram. Shown on Stillblock with the 9K Cloud
  * Nightfall, the collab from the final-sale page (MOFU-08); every brand, shoe and drop is made up. The board's 48
  * hours, its three buttons (in WhatsApp; a numbered list in texts, which have no buttons), its three tips, the drop
  * list with the calendar link, the Instagram invite and the taste kept for later drop alerts are kept. Its real shoe,
- * care brand, labels and magazine become made-up ones, and its care button opens Kite Club's own kit, as on the care
+ * care brand, labels and magazine become made-up ones, and its care button opens Stillblock's own kit, as on the care
  * add-on page (BOFU-02). The board says dry storage keeps the midsole cushioned; the tip says what a heater does to wet
  * suede instead, for a Denver winter.
  */
@@ -23,7 +23,7 @@ export const apparelCareTipsAndDrops: JourneyPage = {
   answer:
     "Two days after a pair arrives, Crossword sends the shopper care tips for its materials, such as suede and mesh, by text or WhatsApp. A reply brings the drops coming in the next two weeks, or the care products that suit the pair. What the shopper picks shapes the drop alerts they get next.",
   moment: {
-    trigger: "On Wednesday evening, 48 hours after their 9K Cloud Nightfall arrived, a shopper in Denver’s Congress Park gets a message from Kite Club.",
+    trigger: "On Wednesday evening, 48 hours after their 9K Cloud Nightfall arrived, a shopper in Denver’s Congress Park gets a message from Stillblock.",
     state: "Loves the pair, and wants to keep the suede looking new through the snow.",
     step: 1,
   },
@@ -45,15 +45,15 @@ export const apparelCareTipsAndDrops: JourneyPage = {
     // The words that change when the messages come by WhatsApp (see forApp): the choices there are buttons.
     whatsapp: {
       steps: {
-        0: { caption: "On Monday evening, a shopper in Denver’s Congress Park gets the 9K Cloud Nightfall, a limited collab. Kite Club confirms the delivery on WhatsApp." },
-        1: { caption: "48 hours later, Kite Club checks in about the pair’s suede and mesh, with three buttons." },
+        0: { caption: "On Monday evening, a shopper in Denver’s Congress Park gets the 9K Cloud Nightfall, a limited collab. Stillblock confirms the delivery on WhatsApp." },
+        1: { caption: "48 hours later, Stillblock checks in about the pair’s suede and mesh, with three buttons." },
         2: { caption: "They tap See the care tips. The tips come from the store’s care guide, for this pair’s materials." },
         3: { caption: "They tap Upcoming drops, and see what lands in the next two weeks, with a button for the drop calendar." },
       },
     },
     steps: [
       {
-        caption: "On Monday evening, a shopper in Denver’s Congress Park gets the 9K Cloud Nightfall, a limited collab. Kite Club confirms the delivery by text.",
+        caption: "On Monday evening, a shopper in Denver’s Congress Park gets the 9K Cloud Nightfall, a limited collab. Stillblock confirms the delivery by text.",
         // No-break spaces keep times and the shoe's name whole in the messages.
         agent: "Delivered at **6:05\u00a0PM**. Enjoy your **9K\u00a0Cloud Nightfall**!",
         page: { screen: "messages" },
@@ -62,7 +62,7 @@ export const apparelCareTipsAndDrops: JourneyPage = {
         hold: 2200,
       },
       {
-        caption: "48 hours later, Kite Club checks in about the pair’s suede and mesh, with three choices.",
+        caption: "48 hours later, Stillblock checks in about the pair’s suede and mesh, with three choices.",
         agent: "Hope you’re loving your new pair! Want three quick tips to keep the suede and mesh fresh through a Denver winter?",
         chips: ["See the care tips", "Upcoming drops", "Shop care products"],
         day: "Wednesday",
@@ -91,16 +91,16 @@ export const apparelCareTipsAndDrops: JourneyPage = {
         agent: "Three drops in the next two weeks, each at **10\u00a0AM**:",
         card: {
           type: "note",
-          title: "Coming to Kite Club",
-          lines: ["Saturday: 9K\u00a0Cloud in two new colors", "Next Thursday: Kite Club Studio overshirts", "Next Saturday: Northpaw Ridge XT in Ember"],
+          title: "Coming to Stillblock",
+          lines: ["Saturday: 9K\u00a0Cloud in two new colors", "Next Thursday: Stillblock overshirts", "Next Saturday: Northpaw Ridge XT in Ember"],
         },
-        link: { title: "Kite Club drop calendar", button: "See the calendar" },
+        link: { title: "Stillblock drop calendar", button: "See the calendar" },
         time: "6:21 PM",
         hold: 3400,
       },
       {
-        caption: "A minute later, Kite Club invites them to share the pair on Instagram. What they picked goes into their profile, so later drop alerts match their taste.",
-        agent: "Heading out in your new pair? Tag **Kite Club** on Instagram. Our team often shares shoppers’ pairs on the feed.",
+        caption: "A minute later, Stillblock invites them to share the pair on Instagram. What they picked goes into their profile, so later drop alerts match their taste.",
+        agent: "Heading out in your new pair? Tag **Stillblock** on Instagram. Our team often shares shoppers’ pairs on the feed.",
         time: "6:22 PM",
         hold: 3000,
       },
@@ -155,15 +155,15 @@ export const apparelCareTipsAndDrops: JourneyPage = {
     ask: "How do I keep these clean?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Brush the suede with a dry brush and keep water off it. Wipe the mesh with a damp cloth. Want our suede kit for it?",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Brush the suede gently while it is dry, and keep water away from it. A damp cloth will refresh the mesh. Our care kit has all you need for both.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Dry brush on the suede, no water. Damp cloth on the mesh. Dry them at room temperature after a snowy run, never on a heater.",
       },
     ],
@@ -186,7 +186,7 @@ export const apparelCareTipsAndDrops: JourneyPage = {
       },
       {
         when: "After the tips and the drops",
-        says: "Heading out in your new pair? Tag Kite Club on Instagram. Our team often shares shoppers’ pairs on the feed.",
+        says: "Heading out in your new pair? Tag Stillblock on Instagram. Our team often shares shoppers’ pairs on the feed.",
       },
     ],
     goal: "The shopper keeps the pair looking new and comes back for the next drop.",

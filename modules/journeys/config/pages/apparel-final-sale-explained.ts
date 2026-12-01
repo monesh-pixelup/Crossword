@@ -3,8 +3,8 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel MOFU-08, final sale explained (the board's "Policy & Order Clarity Specialist", AGENT-POLICY-01): a shopper
  * taps the final-sale label on a limited drop, and Crossword explains the rule, what is still covered, and checks the
- * size before checkout. Shown on Kite Club with a store collab; every brand, shoe and policy is made up, and the terms
- * follow Kite Club's own (no refunds on drops, a size swap while stock lasts).
+ * size before checkout. Shown on Stillblock with a store collab; every brand, shoe and policy is made up, and the terms
+ * follow Stillblock's own (no refunds on drops, a size swap while stock lasts).
  */
 export const apparelFinalSaleExplained: JourneyPage = {
   slug: "apparel-final-sale-explained",
@@ -143,15 +143,15 @@ export const apparelFinalSaleExplained: JourneyPage = {
     ask: "Why can’t I return this pair?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Drops are final sale so resellers can’t buy in bulk and send back what doesn’t flip. You can still swap sizes while stock lasts, and faulty pairs are on us.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Limited pairs are final sale, so that they reach people who will wear them rather than resell them. You may still exchange the size while stock lasts, and we replace any pair with a fault.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Limited runs are final sale to keep resellers out. Two things still hold: a size swap while stock lasts, and a replacement within 48 hours for any manufacturing fault.",
       },
     ],

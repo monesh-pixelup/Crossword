@@ -4,11 +4,11 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel BOFU-06, the cart reminder by text or WhatsApp (the board's "WhatsApp Lifecycle Cart Concierge",
  * AGENT-WA-RECOVERY): a shopper leaves a pair in the bag after entering a phone number; 45 minutes later, one message,
  * by text (iMessage) or WhatsApp, names the pair and the size, answers the fit question that stopped them, holds the
- * pair and sends a link back to checkout. Shown on Kite Club with the Rimside Aero 1 Low in Saffron / Midnight; every
+ * pair and sends a link back to checkout. Shown on Stillblock with the Rimside Aero 1 Low in Saffron / Midnight; every
  * brand, shoe and price is made up. The board's 45 minutes, its three buttons (confirm the size, complete the order,
  * talk to the store team; in texts, which have no buttons, a numbered list), the fit answer, the 30-minute hold, the
  * checkout link with details filled in and the dispatch line are kept. The board's WhatsApp plays beside texts, as on
- * every Kite Club page that messages shoppers; its "inventory is moving quickly" becomes a count of pairs left, from
+ * every Stillblock page that messages shoppers; its "inventory is moving quickly" becomes a count of pairs left, from
  * live stock; and the shopper says yes to the hold in their own words.
  */
 export const apparelCartReminderText: JourneyPage = {
@@ -47,10 +47,10 @@ export const apparelCartReminderText: JourneyPage = {
     // The words that change when the messages come by WhatsApp (see forApp): the choices there are buttons.
     whatsapp: {
       steps: {
-        1: { caption: "45 minutes later, Kite Club messages them on WhatsApp: the pair, the size and three buttons." },
+        1: { caption: "45 minutes later, Stillblock messages them on WhatsApp: the pair, the size and three buttons." },
         2: { caption: "They tap Confirm my size. The answer comes from the store’s fit notes, with an offer to hold the pair." },
         3: { caption: "They say yes. The pair is held, and a button opens checkout with their details filled in." },
-        4: { caption: "They tap Complete checkout. Kite Club opens with the pair in the bag, and the checkout agent takes it from there." },
+        4: { caption: "They tap Complete checkout. Stillblock opens with the pair in the bag, and the checkout agent takes it from there." },
       },
     },
     steps: [
@@ -61,7 +61,7 @@ export const apparelCartReminderText: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "45 minutes later, Kite Club texts them: the pair, the size and three choices.",
+        caption: "45 minutes later, Stillblock texts them: the pair, the size and three choices.",
         // No-break spaces keep the pair's name whole in the texts.
         agent: "Hi! You left the **Aero\u00a01\u00a0Low** in **US 10** in your bag, and only **4 pairs** are left in that size. Any questions on fit or exchanges before you check out?",
         card: { type: "product", product: "rimside-aero-1-low-saffron", note: "US 10, in your bag" },
@@ -85,7 +85,7 @@ export const apparelCartReminderText: JourneyPage = {
         time: "8:10 PM",
       },
       {
-        caption: "They tap the link. Kite Club opens with the pair in the bag, and the checkout agent takes it from there.",
+        caption: "They tap the link. Stillblock opens with the pair in the bag, and the checkout agent takes it from there.",
         tap: "Your bag: Aero 1 Low, US 10",
         page: { screen: "site", cart: "open", fit: "done" },
         hold: 3000,
@@ -141,15 +141,15 @@ export const apparelCartReminderText: JourneyPage = {
     ask: "Is my bag still there?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "It is: the Aero 1 Low in US 10, and 4 pairs are left. Want me to hold it for 30 minutes while you check out?",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "It is, and I can set your piece aside for 30 minutes. Shall I send a link to complete your order?",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Still there, your size included. Want them held for 30 minutes while you check out? I’ll send the link.",
       },
     ],

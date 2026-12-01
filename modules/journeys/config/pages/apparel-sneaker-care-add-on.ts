@@ -3,11 +3,12 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel BOFU-02, the care kit in the bag (the board's "Sneaker Maintenance & Care Advisor", AGENT-CARE-UPSELL): a
  * shopper in Denver's Lowry adds a nubuck pair to the bag, and a note under it suggests the care kit made for nubuck,
- * answers how to clean it and adds the kit in one tap. Shown on Kite Club with the Rimside Aero 1 High in Desert Clay
- * nubuck and Kite Club's own care range; every brand, shoe, product and price is made up. The board's three add-ons and
- * their prices (wipes ₹1,299, suede kit ₹1,899, water and stain spray ₹1,999; here $12, $24 and $18), its "No thanks,
- * just the shoes", the material detection, the care tip and the same-box shipping are kept. The board's welcome line
- * asks for a pin code, which belongs to the delivery journey (BOFU-01), so the note opens with the material instead.
+ * answers how to clean it and adds the kit in one tap. Shown on Stillblock with the Rimside Aero 1 High in Desert Clay
+ * nubuck and Stillblock's own care range; every brand, shoe, product and price is made up. The board's three add-ons
+ * and their prices (wipes ₹1,299, suede kit ₹1,899, water and stain spray ₹1,999; here $12, $24 and $18), its "No
+ * thanks, just the shoes", the material detection, the care tip and the same-box shipping are kept. The board's welcome
+ * line asks for a pin code, which belongs to the delivery journey (BOFU-01), so the note opens with the material
+ * instead.
  */
 export const apparelSneakerCareAddOn: JourneyPage = {
   slug: "apparel-sneaker-care-add-on",
@@ -36,7 +37,7 @@ export const apparelSneakerCareAddOn: JourneyPage = {
     inline: {
       title: "Care for nubuck",
       at: "cart",
-      addons: ["kite-suede-care-kit", "kite-quick-wipes", "kite-stain-spray"],
+      addons: ["stillblock-suede-care-kit", "stillblock-quick-wipes", "stillblock-stain-spray"],
       done: "The **care kit** is in your bag. It ships in the same box as your pair, at no extra shipping cost.",
     },
     placeholder: "Ask about care, sizes or delivery",
@@ -66,7 +67,7 @@ export const apparelSneakerCareAddOn: JourneyPage = {
       {
         caption: "They add the kit. It joins the pair in the bag, to ship in the same box, and they go on to checkout.",
         tap: "Suede & Nubuck Kit",
-        page: { added: ["kite-suede-care-kit"], items: 2, fit: "done" },
+        page: { added: ["stillblock-suede-care-kit"], items: 2, fit: "done" },
         hold: 3200,
       },
     ],
@@ -120,15 +121,15 @@ export const apparelSneakerCareAddOn: JourneyPage = {
     ask: "How do I keep these clean?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Brush them dry and rub marks out with the eraser. Never soak nubuck. Our care kit has both tools, and it ships with your pair.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Brush the leather softly after each wear, and keep it in its dust bag, away from damp. May we add our leather care set to your order, in the same box?",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Knock the mud off after each run, wipe the mesh with a damp cloth and let them air dry, never on a heater. Want our quick wipes in the box?",
       },
     ],

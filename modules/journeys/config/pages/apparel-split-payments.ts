@@ -5,7 +5,7 @@ import type { JourneyPage } from "../../lib/types";
  * AGENT-CHK-FINANCE): a shopper in Denver's Capitol Hill with a $174.64 order (the $160 9K Cloud with Denver's sales
  * tax) waits on the payment step without picking an option, and a note above the options offers four interest-free
  * payments or monthly payments. The chat shows the plan and the monthly terms, then selects the split plan, and the
- * shopper pays the first part. Shown on Kite Club with the Velo Nine 9K Cloud; every brand, shoe and plan is made up.
+ * shopper pays the first part. Shown on Stillblock with the Velo Nine 9K Cloud; every brand, shoe and plan is made up.
  * The board's note above the options, its three chips and its example (₹15,999 in three payments of ₹5,333, here
  * $174.64 in four of $43.66, as US pay-later plans split it) are kept; its card EMI becomes monthly payments, and its
  * UPI question becomes the one US shoppers ask, whether the plan checks their credit. The real pay-later providers and
@@ -48,7 +48,7 @@ export const apparelSplitPayments: JourneyPage = {
         { label: "Pay in 4", note: "$43.66 today, no interest", icon: "later", due: 43.66 },
         { label: "PayPal", note: "Log in to your account", icon: "account" },
       ],
-      placed: { order: "KC-20561", lines: ["Paid $43.66 today", "$43.66 due every 2 weeks, three more times", "Tracking by text within 24 hours"] },
+      placed: { order: "SB-20561", lines: ["Paid $43.66 today", "$43.66 due every 2 weeks, three more times", "Tracking by text within 24 hours"] },
     },
     context: "Paying over time · 9K Cloud",
     placeholder: "Ask about payment or delivery",
@@ -160,15 +160,15 @@ export const apparelSplitPayments: JourneyPage = {
     ask: "Can I pay for these in parts?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Yep. Pay in 4 means $43.66 today and the same every 2 weeks after, no interest. Or spread it monthly over 6 or 12 months.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Certainly. You may pay in four parts, two weeks apart, with no interest, or spread the amount over six or twelve months.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Yes. Four payments of $43.66, 2 weeks apart, zero interest. Or 12 monthly payments of about $15.",
       },
     ],

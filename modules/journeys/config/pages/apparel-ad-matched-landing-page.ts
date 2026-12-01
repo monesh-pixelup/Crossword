@@ -3,18 +3,18 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel TOFU-02, a landing page that matches the ad (the board's "Campaign-Specific Magic Landing Page", run by its
  * Campaign Continuity Specialist, AGENT-DROP-FASTTRACK): on a Thursday evening a shopper in Denver's LoDo taps Shop now
- * on Kite Club's Instagram story for the Halcyon Terrace 78. Crossword opens a page built from the ad, in its colors
+ * on Stillblock's Instagram story for the Halcyon Terrace 78. Crossword opens a page built from the ad, in its colors
  * and words, with live stock of the three Halcyon terrace models in it and a note that asks their size; a tap on a size
- * answers on stock, fit and where the pair comes from, and the next tap takes them to the checkout. Shown on Kite Club;
- * every brand, shoe, ad and order is made up.
+ * answers on stock, fit and where the pair comes from, and the next tap takes them to the checkout. Shown on
+ * Stillblock; every brand, shoe, ad and order is made up.
  *
  * The board's welcome, its size chips with their stock, its "Are these original?" chip, its four messages (a size in
  * stock, few pairs left, a sold-out size, authenticity), its drawer on phones and its hand-off to checkout with the
  * size filled in are kept. The table row's terrace stock grid (Samba, Gazelle and Spezial) and the card's Air Jordan 1
  * Low become three made-up Halcyon models, with the Terrace 78 as the ad's exact pair; UK sizes become US sizes; the
  * pin-code chip becomes a ZIP code starter; the WhatsApp waitlist becomes a waitlist by text or WhatsApp; the Delhi and
- * Mumbai stores become Kite Club's Denver stores; the expandable trust pill becomes the note's answer to "Are these
- * original?"; and VegNonVeg's authorized-partner line becomes Kite Club's own sourcing. The board's shoe runs true to
+ * Mumbai stores become Stillblock's Denver stores; the expandable trust pill becomes the note's answer to "Are these
+ * original?"; and VegNonVeg's authorized-partner line becomes Stillblock's own sourcing. The board's shoe runs true to
  * size, but the Terrace 78 runs narrow, as on the fit advisor page (MOFU-02), so the note says so.
  */
 export const apparelAdMatchedLandingPage: JourneyPage = {
@@ -28,7 +28,7 @@ export const apparelAdMatchedLandingPage: JourneyPage = {
   answer:
     "When a shopper taps one of your Meta or Instagram ads, Crossword reads its campaign tags and opens a page built to match it: the same colors, words and pair, live stock by size and a short piece on the style. A note asks their size, then answers on fit and authenticity.",
   moment: {
-    trigger: "On a Thursday evening, a shopper in Denver’s LoDo taps Shop now on Kite Club’s Instagram story for the Halcyon Terrace 78.",
+    trigger: "On a Thursday evening, a shopper in Denver’s LoDo taps Shop now on Stillblock’s Instagram story for the Halcyon Terrace 78.",
     state: "Taken with the pair in the ad, and expecting to land right on it.",
     step: 1,
   },
@@ -47,8 +47,8 @@ export const apparelAdMatchedLandingPage: JourneyPage = {
     },
     landing: {
       ad: {
-        handle: "kiteclub",
-        kicker: "Halcyon at Kite Club",
+        handle: "stillblock",
+        kicker: "Halcyon at Stillblock",
         title: "Terrace season",
         line: "The Terrace 78 in Chalk\u00a0/\u00a0Gum: slim, low, on a gum sole.",
         cta: "Shop now",
@@ -78,7 +78,7 @@ export const apparelAdMatchedLandingPage: JourneyPage = {
         { label: "Apple Pay", note: "With Face ID or Touch ID", icon: "wallet" },
         { label: "PayPal", note: "Log in to your account", icon: "account" },
       ],
-      placed: { order: "KC-20596", lines: ["Paid $120.07 with Apple Pay", "Receipt sent to your email", "Ships in 2 to 4 business days"] },
+      placed: { order: "SB-20596", lines: ["Paid $120.07 with Apple Pay", "Receipt sent to your email", "Ships in 2 to 4 business days"] },
     },
     context: "Terrace season · Terrace 78",
     placeholder: "Ask about sizes, stock or delivery",
@@ -89,13 +89,13 @@ export const apparelAdMatchedLandingPage: JourneyPage = {
     poster: 2,
     steps: [
       {
-        caption: "On a Thursday evening, a shopper in Denver’s LoDo watches Kite Club’s Instagram story for the Halcyon Terrace 78.",
+        caption: "On a Thursday evening, a shopper in Denver’s LoDo watches Stillblock’s Instagram story for the Halcyon Terrace 78.",
         page: { screen: "ad" },
         time: "7:41 PM",
         hold: 2200,
       },
       {
-        caption: "They tap Shop now. Kite Club’s site opens on a page built from the ad: its colors, its words and the same pair, with live stock below. A note asks their size.",
+        caption: "They tap Shop now. Stillblock’s site opens on a page built from the ad: its colors, its words and the same pair, with live stock below. A note asks their size.",
         tap: "Shop now",
         agent: "Caught this pair on Instagram? Here’s the exact **Terrace 78** from the ad. Which US size are you after?",
         chips: ["US 8 · 2 left", "US 9 · In stock", "US 10 · 4 left", "US 11 · Sold out", "Are these original?"],
@@ -173,15 +173,15 @@ export const apparelAdMatchedLandingPage: JourneyPage = {
     ask: "Is this the pair from the ad?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Same pair! The Terrace 78 in Chalk / Gum, straight from Halcyon. US 9 is in stock. What size are you after?",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "It is the very pair from our advertisement: the Terrace 78 in chalk and gum, sourced directly from Halcyon. May I check your size?",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Yes. Terrace 78, Chalk / Gum, direct from Halcyon. It runs narrow through the midfoot. Tell me your size and I’ll check stock.",
       },
     ],

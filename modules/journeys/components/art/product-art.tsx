@@ -45,6 +45,15 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "test-kit": [64, 66, 278, 162],
 };
 
+/**
+ * A word printed on a label at most `width` across: at its set size and spacing, or both scaled down until it fits
+ * (Space Grotesk's bold capitals run about 0.64 em).
+ */
+function fitWord(word: string, size: number, tracking: number, width: number) {
+  const k = Math.min(1, width / (word.length * (0.64 * size + tracking)));
+  return { fontSize: Math.round(size * k * 100) / 100, letterSpacing: Math.round(tracking * k * 100) / 100 };
+}
+
 function hash(text: string) {
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
@@ -572,7 +581,7 @@ const kits = {
         <path d={bottle} fill={c.bottle} />
         <path d="M118 112L180 112L180 176L118 176Z" fill={c.label} />
         {product.printed && (
-          <text x={149} y={146} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={15} letterSpacing={1.5} fill="#fff">
+          <text x={149} y={146} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} {...fitWord(product.printed, 15, 1.5, 54)} fill="#fff">
             {product.printed}
           </text>
         )}
@@ -612,7 +621,7 @@ const kits = {
         <path d="M186 126L214 126L211 134C210 136 209 137 207 137L193 137C191 137 190 136 189 134Z" fill={c.flap} />
         <path d="M156 90L244 90" stroke="rgba(255,255,255,0.25)" strokeWidth={1.5} strokeLinecap="round" />
         {product.printed && (
-          <text x={200} y={170} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={22} letterSpacing={3} fill={c.print}>
+          <text x={200} y={170} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} {...fitWord(product.printed, 22, 3, 160)} fill={c.print}>
             {product.printed}
           </text>
         )}
@@ -645,7 +654,7 @@ const kits = {
         <path d="M166 106L234 106L234 180L166 180Z" fill={c.label} />
         <path d="M200 118C200 118 191 129 191 136C191 141.5 195 145.5 200 145.5C205 145.5 209 141.5 209 136C209 129 200 118 200 118Z" fill="#fff" fillOpacity={0.92} />
         {product.printed && (
-          <text x={200} y={167} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={12} letterSpacing={1.5} fill="#fff">
+          <text x={200} y={167} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} {...fitWord(product.printed, 12, 1.5, 58)} fill="#fff">
             {product.printed}
           </text>
         )}
@@ -728,7 +737,7 @@ const wellness = {
         <path d="M122 114L278 114L278 188L122 188Z" fill={c.label} />
         <Mushroom x={200} y={130} color={c.ink} size={0.9} />
         {product.printed && (
-          <text x={200} y={162} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={22} letterSpacing={2.5} fill={c.ink}>
+          <text x={200} y={162} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} {...fitWord(product.printed, 22, 2.5, 136)} fill={c.ink}>
             {product.printed}
           </text>
         )}
@@ -787,7 +796,7 @@ const wellness = {
         <path d="M170 114L238 114L238 188L170 188Z" fill={c.label} />
         <Mushroom x={204} y={130} color={c.ink} size={0.7} />
         {product.printed && (
-          <text x={204} y={158} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={12} letterSpacing={1.4} fill={c.ink}>
+          <text x={204} y={158} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} {...fitWord(product.printed, 12, 1.4, 58)} fill={c.ink}>
             {product.printed}
           </text>
         )}

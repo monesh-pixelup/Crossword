@@ -4,12 +4,12 @@ import type { JourneyPage } from "../../lib/types";
  * Wellness TOFU-03, an honest answer to a symptom search (the board's "Condition / Problem-Aware Search Inbound", its
  * "Problem-Resolution & Scientific Mechanism Advisor", run by its Functional Science Educator, AGENT-SCIENCE-01): on
  * a Thursday afternoon, someone working from home in Denver's Virginia Village searches how to stop afternoon brain
- * fog and opens "Why your brain fogs up after lunch" in Sunspore's journal. Under the part on what helps, Crossword's
+ * fog and opens "Why your brain fogs up after lunch" in Daygrove's journal. Under the part on what helps, Crossword's
  * card shows a chart of how alert most people feel through the day, with a dot at the reader's time, and offers to
  * explain what mushrooms and herbs can and can't do. They ask; in the chart's place the card shows what each
  * ingredient was studied for and what the studies found, and says they're small. They ask for a plan; the routine
  * builder opens the chat with a plan that sets the free fixes beside two sprays, with the doctor line, and they put
- * both in the bag. Shown on Sunspore, a Denver brand; every brand, product, story and person is made up.
+ * both in the bag. Shown on Daygrove, a Denver brand; every brand, product, story and person is made up.
  *
  * The board's trigger (a search about a symptom), its story page with a diagram that changes as Crossword answers,
  * its three chips, its purity point (the fruiting body, not mycelium grown on grain), its morning and midday starter
@@ -35,13 +35,13 @@ export const wellnessSymptomSearch: JourneyPage = {
     "When a visitor lands on one of your journal’s science pieces from a search, Crossword adds a card that explains the symptom with a chart, then what each ingredient was studied for and what the studies found. A plan comes only when they ask: the free fixes beside your products, each product with its safety line.",
   moment: {
     trigger:
-      "On a Thursday afternoon, someone working from home in Denver’s Virginia Village, reading the same email for the third time, searches how to stop afternoon brain fog and opens a piece in Sunspore’s journal.",
+      "On a Thursday afternoon, someone working from home in Denver’s Virginia Village, reading the same email for the third time, searches how to stop afternoon brain fog and opens a piece in Daygrove’s journal.",
     state: "Foggy, a little worried, and tired of pages that sell before they explain.",
     step: 1,
   },
   demo: {
     kind: "pdp",
-    product: "sunspore-energy-spray",
+    product: "daygrove-energy-spray",
     badges: [],
     inline: {
       title: "Plain answers",
@@ -91,7 +91,7 @@ export const wellnessSymptomSearch: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Thursday afternoon, someone working from home in Denver’s Virginia Village searches how to stop afternoon brain fog and opens a piece in Sunspore’s journal.",
+          "On a Thursday afternoon, someone working from home in Denver’s Virginia Village searches how to stop afternoon brain fog and opens a piece in Daygrove’s journal.",
         page: { screen: "article", items: 0 },
         time: "2:41 PM",
         hold: 2400,
@@ -123,10 +123,10 @@ export const wellnessSymptomSearch: JourneyPage = {
           type: "routine",
           title: "Your plan for the slump",
           rows: [
-            { time: "8 AM", product: "sunspore-energy-spray", line: "Two sprays under the tongue, with breakfast" },
+            { time: "8 AM", product: "daygrove-energy-spray", line: "Two sprays under the tongue, with breakfast" },
             { time: "Noon", habit: "Last coffee", icon: "coffee", line: "So it’s mostly gone by bedtime" },
             { time: "12:30 PM", habit: "Lunch, then a walk", icon: "sun", line: "A lighter plate, then ten minutes outside" },
-            { time: "1 PM", product: "sunspore-focus-spray", line: "Two sprays under the tongue" },
+            { time: "1 PM", product: "daygrove-focus-spray", line: "Two sprays under the tongue" },
           ],
           button: "Add both sprays",
         },
@@ -137,7 +137,7 @@ export const wellnessSymptomSearch: JourneyPage = {
       {
         caption: "They tap Add both sprays. The bag opens over the story with the Energy Spray and the Focus Spray: $58, which ships free.",
         tap: "Add both sprays",
-        page: { cart: "open", panel: "closed", items: 2, added: ["sunspore-focus-spray"] },
+        page: { cart: "open", panel: "closed", items: 2, added: ["daygrove-focus-spray"] },
         time: "2:46 PM",
         hold: 2800,
       },
@@ -192,15 +192,15 @@ export const wellnessSymptomSearch: JourneyPage = {
     ask: "Should I see a doctor about this?",
     replies: [
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "If the fog lasts all day, comes back after good nights or came with other changes, yes: low iron, thyroid and sleep problems can all cause it. The after-lunch slump on its own is normal.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "If picking or pulling is hurting your skin or hair, or taking up hours of your day, yes. A doctor or therapist can help, and our band works alongside that.",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "That’s what our clinicians are for. Book a video visit, and a licensed clinician reviews your health history before suggesting anything.",
       },
     ],

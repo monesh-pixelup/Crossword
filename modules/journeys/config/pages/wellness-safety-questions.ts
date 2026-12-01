@@ -3,12 +3,12 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-03, a question about safety (the board's "Statutory Compliance & Contraindication Screening", its
  * "Compliance, Safety & Medical Safety Guardrail", run by its Medical Safety & Compliance Specialist, AGENT-SAFETY-01):
- * on a Thursday afternoon, a retiree in Denver's Bear Valley who takes warfarin reads about Sunspore's Energy Spray and
+ * on a Thursday afternoon, a retiree in Denver's Bear Valley who takes warfarin reads about Daygrove's Energy Spray and
  * taps "Is it safe for me?" over the chat button. A notice unfolds across the chat: what it can share, who decides
  * what's safe, and the FDA's statement. They type that they take warfarin. The safety guardrail names the known
  * caution, that cordyceps may raise the risk of bleeding with it, and asks them not to start until their doctor or
- * pharmacist says it's OK. Asked whether anything Sunspore sells is OK with warfarin, it won't say any is. It shows
- * them the full label, to take to the pharmacist. Shown on Sunspore, a Denver brand; every brand, product and person is
+ * pharmacist says it's OK. Asked whether anything Daygrove sells is OK with warfarin, it won't say any is. It shows
+ * them the full label, to take to the pharmacist. Shown on Daygrove, a Denver brand; every brand, product and person is
  * made up.
  *
  * Kept from the board: the trigger (a health question in the chat), the notice across the chat, the four starters
@@ -20,7 +20,7 @@ import type { JourneyPage } from "../../lib/types";
  * cardiovascular output" and "mild synergistic effects" become what Memorial Sloan Kettering's About Herbs says:
  * cordyceps may raise the risk of bleeding with warfarin (in lab studies it slows clotting). The FDA's statement is set
  * word for word, where the board had changed it ("or local food safety authorities", "any medical condition"). The
- * hand-off to a weight-loss clinic's intake goes, since Sunspore has no clinicians. Mine alone: the question of whether
+ * hand-off to a weight-loss clinic's intake goes, since Daygrove has no clinicians. Mine alone: the question of whether
  * anything else is OK with warfarin, and the label as a card in the chat.
  */
 export const wellnessSafetyQuestions: JourneyPage = {
@@ -34,13 +34,13 @@ export const wellnessSafetyQuestions: JourneyPage = {
   answer:
     "When a shopper asks whether a supplement is safe while pregnant, nursing or on a medicine, Crossword pins a notice across the chat and names what’s known about each ingredient, from published sources. It never says a product is safe for them. It sends them to their doctor or pharmacist, with the full label to show.",
   moment: {
-    trigger: "On a Thursday afternoon, a retiree in Denver’s Bear Valley asks Sunspore’s chat whether the Energy Spray is safe for them.",
+    trigger: "On a Thursday afternoon, a retiree in Denver’s Bear Valley asks Daygrove’s chat whether the Energy Spray is safe for them.",
     state: "Takes warfarin, a blood thinner, and knows it doesn’t mix with everything. Wants more energy in the afternoons.",
     step: 1,
   },
   demo: {
     kind: "pdp",
-    product: "sunspore-energy-spray",
+    product: "daygrove-energy-spray",
     plans: {
       label: "Buy once or subscribe",
       pick: "Subscribe and save 15%",
@@ -52,7 +52,7 @@ export const wellnessSafetyQuestions: JourneyPage = {
     badges: ["No caffeine", "Lab tested"],
     // No on-page component in this journey: the shopper asks in the chat.
     inline: { title: "" },
-    // The FDA's statement, word for word (21 CFR 101.93), as Sunspore prints it for more than one product.
+    // The FDA's statement, word for word (21 CFR 101.93), as Daygrove prints it for more than one product.
     notice: {
       title: "Health questions",
       text: "I can share what’s known about our ingredients. Only your doctor or pharmacist can say what’s safe for you.",
@@ -68,7 +68,7 @@ export const wellnessSafetyQuestions: JourneyPage = {
     poster: 2,
     steps: [
       {
-        caption: "On a Thursday afternoon, a retiree in Denver’s Bear Valley reads about Sunspore’s Energy Spray. They take warfarin, a blood thinner.",
+        caption: "On a Thursday afternoon, a retiree in Denver’s Bear Valley reads about Daygrove’s Energy Spray. They take warfarin, a blood thinner.",
         page: { items: 0 },
         time: "3:10 PM",
         hold: 2400,
@@ -92,7 +92,7 @@ export const wellnessSafetyQuestions: JourneyPage = {
         hold: 3800,
       },
       {
-        caption: "They ask whether anything Sunspore sells is OK with warfarin. The chat won’t say any is, and sends them to their pharmacist.",
+        caption: "They ask whether anything Daygrove sells is OK with warfarin. The chat won’t say any is, and sends them to their pharmacist.",
         tap: "Is anything here OK with warfarin?",
         agent:
           "I can’t tell you that any of them is. Several of our mushrooms may affect clotting, among them reishi, in both the Calm Gummies and the Sleep Gummies. Your pharmacist can check each label against your medicines.",
@@ -171,15 +171,15 @@ export const wellnessSafetyQuestions: JourneyPage = {
     ask: "Is it safe while I’m pregnant?",
     replies: [
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "Not enough is known about cordyceps or rhodiola in pregnancy to say they’re safe, so please ask your OB-GYN or midwife first. Here’s the full label to show them.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "The band has no medicine in it, only a gentle buzz on your wrist. If anything worries you while you’re pregnant, your doctor or midwife is the person to ask.",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "GLP-1 medicines aren’t used in pregnancy. If you’re pregnant, nursing or trying, tell your doctor at your first visit, and they’ll talk through other options.",
       },
     ],

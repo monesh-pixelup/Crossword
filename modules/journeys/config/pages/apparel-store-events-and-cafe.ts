@@ -2,11 +2,11 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel OMNI-02, the stores' café, events and run club (the board's "Culture & Community Concierge",
- * AGENT-COMMUNITY-01): a shopper in Denver's Five Points opens Kite Club's stores page, where a note offers to tell
+ * AGENT-COMMUNITY-01): a shopper in Denver's Five Points opens Stillblock's stores page, where a note offers to tell
  * them about a store, its café and what's on. They ask about RiNo, the store nearest them, then this week's events, and
- * join Sunday's run club by text or WhatsApp, with a reminder on Saturday. Shown on Kite Club, a made-up Denver store
+ * join Sunday's run club by text or WhatsApp, with a reminder on Saturday. Shown on Stillblock, a made-up Denver store
  * with four made-up stores drawn on the page; the shoe on `product` doesn't show. The board's hub page, its welcome
- * (made Kite Club's own), its four chips, its flagship overview (three floors, a garden stage, a terrace café, open 11
+ * (made Stillblock's own), its four chips, its flagship overview (three floors, a garden stage, a terrace café, open 11
  * AM to 9 PM), its runs and weekend music nights, its café menu and the sign-ups saved to the CRM are kept. Its real
  * store and architects are left out, its community tab becomes an ordinary stores page, its "drop your city and phone
  * number" becomes a message to the store, by text or WhatsApp (which gives the number and the shopper's consent at
@@ -23,7 +23,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
   answer:
     "When a shopper opens your stores page, Crossword offers to tell them about each store, its café and what’s on this week. It answers from your own store details and events calendar. When the shopper wants to join a run or a music night, it signs them up by text or WhatsApp and reminds them the evening before.",
   moment: {
-    trigger: "On a Thursday evening, a shopper in Denver’s Five Points opens Kite Club’s stores page.",
+    trigger: "On a Thursday evening, a shopper in Denver’s Five Points opens Stillblock’s stores page.",
     state: "Wants to meet other sneaker fans, and is curious about the RiNo store.",
     step: 1,
   },
@@ -58,12 +58,12 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     whatsapp: {
       steps: {
         4: { caption: "They tap Join Sunday’s run. WhatsApp opens with the message written, and they send it. The store confirms the time and place." },
-        6: { caption: "They tap I’ll be there. Their name is on the list at the front desk, and the sign-up is saved in Kite Club’s CRM." },
+        6: { caption: "They tap I’ll be there. Their name is on the list at the front desk, and the sign-up is saved in Stillblock’s CRM." },
       },
     },
     steps: [
       {
-        caption: "On a Thursday evening, a shopper in Denver’s Five Points opens Kite Club’s stores page.",
+        caption: "On a Thursday evening, a shopper in Denver’s Five Points opens Stillblock’s stores page.",
         page: { screen: "stores" },
         time: "7:40 PM",
         hold: 1800,
@@ -80,7 +80,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
         agent: "RiNo is our biggest store. Here’s what’s there:",
         card: {
           type: "note",
-          title: "Kite Club RiNo, Larimer & 27th",
+          title: "Stillblock RiNo, Larimer & 27th",
           lines: ["Three floors of sneakers and clothes", "A café on the roof terrace", "A garden with a small stage for events", "Open 11 AM to 9 PM, every day"],
         },
         chips: ["What’s on this week", "The café menu"],
@@ -110,13 +110,13 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
       },
       {
         caption: "On Saturday evening the reminder arrives, with a way to say they can’t make it.",
-        agent: "See you tomorrow at **6:30\u00a0AM** at Kite Club RiNo. Bring water, and stay for coffee on the terrace.",
+        agent: "See you tomorrow at **6:30\u00a0AM** at Stillblock RiNo. Bring water, and stay for coffee on the terrace.",
         chips: ["I’ll be there", "I can’t make it"],
         day: "Saturday",
         time: "7:00 PM",
       },
       {
-        caption: "They reply 1. Their name is on the list at the front desk, and the sign-up is saved in Kite Club’s CRM.",
+        caption: "They reply 1. Their name is on the list at the front desk, and the sign-up is saved in Stillblock’s CRM.",
         shopper: "1",
         agent: "Great, you’re on the list. See you on the steps!",
         time: "7:02 PM",
@@ -173,15 +173,15 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     ask: "What’s on at your store this weekend?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Vinyl night on the RiNo roof terrace on Saturday at 7, and the run club on Sunday at 6:30 AM. Want a spot on the run?",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "On Saturday afternoon our Larimer Square atelier holds a session on printing silk scarves by hand. There are twelve places. May I keep one for you?",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Sunday, 6 AM: a 6-mile tempo run on the Boulder Creek Path at 8:30 per mile. Saturday, 7 AM: an easy 3 miles for new runners. Which one?",
       },
     ],

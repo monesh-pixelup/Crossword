@@ -2,7 +2,7 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel MOFU-02, the fit advisor (the board's "Silhouette Fit Specialist", AGENT-FIT-01), the page Anant set out
- * on #32 as the model for the rest. Shown on Kite Club with its sneakers; every brand, shoe and policy is made up.
+ * on #32 as the model for the rest. Shown on Stillblock with its sneakers; every brand, shoe and policy is made up.
  */
 export const apparelSizeFitAdvisor: JourneyPage = {
   slug: "apparel-size-fit-advisor",
@@ -144,15 +144,15 @@ export const apparelSizeFitAdvisor: JourneyPage = {
     ask: "I wear a US 9 in the Court Low ’07. Which size here?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "The Court Low runs roomy, so your 9 there has room to spare. The Terrace 78 is narrow through the midfoot. Go half up: US 9.5.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "The Court Low is cut generously, which is why a US 9 feels easy there. This silhouette sits closer through the midfoot, so I’d suggest a US 9.5 for the same comfort.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Your Court Low 9 has extra volume. This shoe locks the midfoot down for speed, so go half a size up. US 9.5 keeps your toes free on long runs.",
       },
     ],

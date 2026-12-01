@@ -4,12 +4,12 @@ import type { JourneyPage } from "../../lib/types";
  * Wellness TOFU-06, doctor-led weight care, explained (the board's "Medical Weight Loss & Metabolic Plateau", its
  * "Clinical Metabolic Intake & GLP-1 Discovery", run by its Clinical Triage Specialist, AGENT-CLINICAL-01): on a Sunday
  * evening in Denver's Harvey Park, someone who has tried diet after diet searches for doctor-led weight loss and taps
- * Calderwood Health's search ad. The page it opens shows the doctors, what the program includes and the prices. A note
+ * Wrenfold Health's search ad. The page it opens shows the doctors, what the program includes and the prices. A note
  * picks up the search. Asked who the doctors are, it rings them: board-certified in obesity medicine and licensed in
  * Colorado. Asked how GLP-1 medicines work, it explains in the label's terms and rings the row that says the medicine
  * is FDA-approved, from a licensed pharmacy, and only if a doctor prescribes it. Asked whether they're eligible, the
  * chat says a doctor decides, then asks about the conditions the label warns of. They tick none, and it lays out the
- * next steps, starting with a two-minute assessment. Shown on Calderwood Health; every brand, product and person is
+ * next steps, starting with a two-minute assessment. Shown on Wrenfold Health; every brand, product and person is
  * made up.
  *
  * The board's trigger (a search for doctor-led GLP-1 weight loss), its page with the doctors' credentials, the lab
@@ -38,13 +38,13 @@ export const wellnessDoctorLedWeightCare: JourneyPage = {
     "When someone searches for doctor-led weight loss and taps your ad, Crossword opens a page with your doctors, what the program includes and its prices. A note explains GLP-1 medicines in plain words that keep to their label, and gives no medical advice. Asked about eligibility, it says a doctor decides, asks about the conditions the label warns of, then offers a two-minute assessment.",
   moment: {
     trigger:
-      "On a Sunday evening in Denver’s Harvey Park, someone who has tried diet after diet searches for doctor-led weight loss and taps Calderwood Health’s ad.",
+      "On a Sunday evening in Denver’s Harvey Park, someone who has tried diet after diet searches for doctor-led weight loss and taps Wrenfold Health’s ad.",
     state: "Tired of dieting, curious about the new medicines, and wary of fakes.",
     step: 2,
   },
   demo: {
     kind: "pdp",
-    product: "calderwood-lab-kit",
+    product: "wrenfold-lab-kit",
     badges: ["Refunded if it’s not for you"],
     inline: {
       title: "About the program",
@@ -53,13 +53,13 @@ export const wellnessDoctorLedWeightCare: JourneyPage = {
     landing: {
       // The search ad's words; a search ad has no picture or button, so the handle and button go unused.
       ad: {
-        handle: "calderwoodhealth",
+        handle: "wrenfoldhealth",
         kicker: "Medical weight loss",
         title: "Care led by doctors",
         line: "Video visits, labs at home, and medicine only if prescribed.",
         cta: "Learn more",
       },
-      palette: { ink: "#12224d", accent: "#2f5bd3", accent2: "#ff7b62", paper: "#f2f6ff", soft: "#dde7ff" },
+      palette: { ink: "#0f3d4a", accent: "#167a8b", accent2: "#f2b94b", paper: "#f3f8f8", soft: "#dcecee" },
       // The keyword the ad matched, which its link carries; the visitor typed "doctor led weight loss denver".
       path: "care?utm_term=doctor+led+weight+loss",
       clinic: {
@@ -88,7 +88,7 @@ export const wellnessDoctorLedWeightCare: JourneyPage = {
         },
       },
     },
-    context: "Care led by doctors · Calderwood Health",
+    context: "Care led by doctors · Wrenfold Health",
     placeholder: "Ask about the program or the medicines",
     note: "Lab kits ship in 1 to 2 business days",
     // The hero's loop: the note on the page, the answer on the doctors, the answer on the medicines.
@@ -98,7 +98,7 @@ export const wellnessDoctorLedWeightCare: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Sunday evening in Denver’s Harvey Park, someone who has tried diet after diet searches for doctor-led weight loss and taps Calderwood Health’s ad. Its page shows the doctors, what’s included and the prices.",
+          "On a Sunday evening in Denver’s Harvey Park, someone who has tried diet after diet searches for doctor-led weight loss and taps Wrenfold Health’s ad. Its page shows the doctors, what’s included and the prices.",
         page: { screen: "landing", items: 0 },
         time: "7:52 PM",
         hold: 2600,
@@ -158,7 +158,7 @@ export const wellnessDoctorLedWeightCare: JourneyPage = {
         tap: "Continue",
         shopper: "None of these",
         agent:
-          "Thanks. Next is a **two-minute assessment**: your height, weight and health history. A Calderwood doctor reads it, and if the program may fit, you’ll get your lab kit and book a visit.",
+          "Thanks. Next is a **two-minute assessment**: your height, weight and health history. A Wrenfold doctor reads it, and if the program may fit, you’ll get your lab kit and book a visit.",
         card: {
           type: "note",
           title: "What happens next",
@@ -224,15 +224,15 @@ export const wellnessDoctorLedWeightCare: JourneyPage = {
     ask: "Is this safe for me?",
     replies: [
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "That’s for your doctor to decide, after a short assessment and your labs. If anything in your history rules a medicine out, they’ll tell you why, and what else could help.",
       },
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "Our gummies and sprays are supplements, so check with your doctor first if you’re pregnant, nursing or on medication. Every ingredient, and the lab report, is on the page.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "The band only buzzes on your wrist, so most people can wear it. If your skin gets sore under the strap, take it off and tell us.",
       },
     ],

@@ -3,8 +3,8 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel MOFU-07, complete the look (the board's "Streetwear Stylist & Wardrobe Builder", AGENT-STYLE-01): a shopper
  * in Denver's Cheesman Park who has picked a size scrolls past the add-to-bag button to a styling section, opens a look
- * in the chat, sizes the tee and adds it with the shoe. Shown on Kite Club with the Halcyon Terrace 78 in black and
- * Kite Club Studio's own clothes; every brand, shoe, piece and price is made up. The board's chips (relaxed fit, clean
+ * in the chat, sizes the tee and adds it with the shoe. Shown on Stillblock with the Halcyon Terrace 78 in black and
+ * Stillblock's own clothes; every brand, shoe, piece and price is made up. The board's chips (relaxed fit, clean
  * fit, socks and care, match a photo), proportion advice, tee sizing and bundle offer are kept; the board names a
  * parachute pant, shown here as a relaxed cargo.
  */
@@ -37,9 +37,9 @@ export const apparelCompleteTheLook: JourneyPage = {
       at: "below",
       done: "The **Boxy Tee in L** and the **Terrace 78 in US 9** are in your bag.",
       looks: [
-        { name: "The relaxed fit", products: ["kite-boxy-tee", "kite-relaxed-cargo"] },
-        { name: "The clean fit", products: ["kite-everyday-tee", "kite-straight-chino"] },
-        { name: "Socks and suede care", products: ["kite-crew-socks", "kite-suede-care-kit"] },
+        { name: "The relaxed fit", products: ["stillblock-boxy-tee", "stillblock-relaxed-cargo"] },
+        { name: "The clean fit", products: ["stillblock-everyday-tee", "stillblock-straight-chino"] },
+        { name: "Socks and suede care", products: ["stillblock-crew-socks", "stillblock-suede-care-kit"] },
       ],
     },
     placeholder: "Ask about styling, sizes or delivery",
@@ -54,7 +54,7 @@ export const apparelCompleteTheLook: JourneyPage = {
         hold: 1200,
       },
       {
-        caption: "They scroll past the add-to-bag button to Kite Club’s styling section. It shows the shoe in three outfits, with a note from the stylist.",
+        caption: "They scroll past the add-to-bag button to Stillblock’s styling section. It shows the shoe in three outfits, with a note from the stylist.",
         agent: "Nice pick. Want to see how our stylists wear the **Terrace 78** with our own studio pieces?",
         chips: ["The relaxed fit", "The clean fit", "Socks and suede care", "Match a photo"],
         page: { fit: "ask" },
@@ -64,7 +64,7 @@ export const apparelCompleteTheLook: JourneyPage = {
         tap: "The relaxed fit",
         shopper: "Show me the relaxed fit.",
         agent: "To balance a low shoe, we go roomy: the **Boxy Tee** and **Relaxed Cargo**, which falls on the shoe without bunching.",
-        card: { type: "look", title: "The relaxed fit", products: ["halcyon-terrace-78-black", "kite-boxy-tee", "kite-relaxed-cargo"] },
+        card: { type: "look", title: "The relaxed fit", products: ["halcyon-terrace-78-black", "stillblock-boxy-tee", "stillblock-relaxed-cargo"] },
         chips: ["Add the tee", "Add the whole look"],
         page: { panel: "open" },
       },
@@ -145,15 +145,15 @@ export const apparelCompleteTheLook: JourneyPage = {
     ask: "What would you wear these with?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Go roomy up top. Our stylists pair these with the Boxy Tee and our Relaxed Cargo, and the hem sits right on the shoe. Want to see the look?",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "A low shoe sits best under a straight trouser that just touches it. Our stylists would add a linen shirt in a soft tone and let the shoe lead. May I show you the full look?",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "For runs, our split shorts and a mesh tee that dries fast. After, the relaxed jogger, cut to clear the shoe’s collar. Want the full kit?",
       },
     ],

@@ -3,10 +3,10 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel MOFU-06, the waitlist for a sold-out size (the board's "Drop Allocation & Restock Specialist",
  * AGENT-WAITLIST-01): a shopper taps their sold-out size on a release, joins a waitlist with one message, by text or
- * WhatsApp, and hears first when a pair comes back. Shown on Kite Club with the Rimside high-top; every brand, shoe,
+ * WhatsApp, and hears first when a pair comes back. Shown on Stillblock with the Rimside high-top; every brand, shoe,
  * store and time is made up. The board asks for the number in a form; here the shopper sends one message (iMessage or
  * WhatsApp) instead, which gives the store the same number with their consent, and no phone number appears on screen.
- * The board's WhatsApp alert plays beside a text, as on every Kite Club page that messages shoppers; in a text, its
+ * The board's WhatsApp alert plays beside a text, as on every Stillblock page that messages shoppers; in a text, its
  * buttons become a numbered list, since texts have no buttons.
  */
 export const apparelSoldOutSizeWaitlist: JourneyPage = {
@@ -54,7 +54,7 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
         // WhatsApp allows 20 characters on a reply button.
         3: { chips: ["Show me the Low", "Wait for the High"] },
         4: { caption: "They tap Wait for the High, and keep their place in line.", agent: "Got it, your spot is saved. We’ll message you here the moment a pair frees up." },
-        5: { caption: "Two days later, a canceled order frees a pair in US 10. Kite Club messages them on WhatsApp before anyone else." },
+        5: { caption: "Two days later, a canceled order frees a pair in US 10. Stillblock messages them on WhatsApp before anyone else." },
         6: { caption: "They tap See the pair and land on the product page with US 10 held for them. The checkout agent takes over from there." },
       },
     },
@@ -81,7 +81,7 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
         time: "6:42 PM",
       },
       {
-        caption: "While they wait, Kite Club offers the same colors in the low-top, in stock in US 10.",
+        caption: "While they wait, Stillblock offers the same colors in the low-top, in stock in US 10.",
         agent: "While you wait: the **Aero\u00a01\u00a0Low** comes in the same Saffron\u00a0/\u00a0Midnight, and US 10 ships today.",
         card: { type: "product", product: "rimside-aero-1-low-saffron", note: "US 10 in stock" },
         chips: ["Show me the Low", "I’ll wait for the High"],
@@ -93,7 +93,7 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
         agent: "Got it, your spot is saved. We’ll text you the moment a pair frees up.",
       },
       {
-        caption: "Two days later, a canceled order frees a pair in US 10. Kite Club texts them before anyone else.",
+        caption: "Two days later, a canceled order frees a pair in US 10. Stillblock texts them before anyone else.",
         agent: "Good news: a pair of **Aero\u00a01\u00a0High\u00a0OG in US 10** came back from a canceled order. It’s held for you until **11:23 AM**, before it goes back on sale.",
         link: { title: "Rimside Aero 1 High OG", product: "rimside-aero-1-high", button: "See the pair" },
         day: "Thursday",
@@ -157,15 +157,15 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
     ask: "My size is sold out. Will it come back?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Not gone for good. Pairs come back from canceled orders and store holds. Join the waitlist by text and you’re first in line, with 15 minutes to grab yours.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "This pair is not available in your size at the moment, but pairs do return from canceled orders and boutique holds. If you join our waitlist by text, we will write to you first and hold the pair for fifteen minutes.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Sold out in your size for now. Pairs free up from canceled orders and store holds. Join the waitlist by text: one alert, a 15-minute hold, then it goes back on sale.",
       },
     ],

@@ -3,11 +3,11 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-05, morning and evening (the board's "Adaptogen Stacking & Circadian Cadence", its "Circadian Regimen &
  * Adaptogen Stacking Specialist", AGENT-STACK-01): on a Saturday morning, a hairstylist in Denver's Belcaro puts
- * Sunspore's Energy Spray in the bag, then opens the Calm Gummies. A note above the ways to buy offers a day with both,
+ * Daygrove's Energy Spray in the bag, then opens the Calm Gummies. A note above the ways to buy offers a day with both,
  * and the chat shows it from the two labels: two sprays in the morning, two gummies after dinner. Asked whether the two
  * cancel each other out, it says no one has tested them together, and that the spray's cordyceps and rhodiola aren't in
  * the gummies. Asked whether it's safe to take both, it names the known cautions for cordyceps and reishi, and who
- * should ask a doctor first. They take no medicine, and add the gummies: $63, which ships free. Shown on Sunspore, a
+ * should ask a doctor first. They take no medicine, and add the gummies: $63, which ships free. Shown on Daygrove, a
  * Denver brand; every brand, product and person is made up.
  *
  * Kept from the board: the trigger (a morning formula in the bag, then an evening one's page), the day, its question on
@@ -16,9 +16,9 @@ import type { JourneyPage } from "../../lib/types";
  * Component in the chat drawer" has it; its "Midday Focus" goes, since the shopper has two products. The board's
  * welcome repeats MOFU-04's word for word, so this page has its own. "They don't cancel each other out at all!" goes,
  * with its ATP, oxygen, cortisol and GABA: no one has tested the pair, and the chat says so. Ashwagandha goes, as
- * Sunspore sells none. "4 sprays" becomes two, a serving, and "sharp focus and clean stamina", "quiet racing thoughts"
- * and "restorative REM sleep" go: the page promises no feeling. The "Chill Gummies" are Sunspore's Calm Gummies, with
- * the reishi and L-theanine the board gives them. The "Day-to-Night Circadian Set" at 20% off goes: Sunspore has no
+ * Daygrove sells none. "4 sprays" becomes two, a serving, and "sharp focus and clean stamina", "quiet racing thoughts"
+ * and "restorative REM sleep" go: the page promises no feeling. The "Chill Gummies" are Daygrove's Calm Gummies, with
+ * the reishi and L-theanine the board gives them. The "Day-to-Night Circadian Set" at 20% off goes: Daygrove has no
  * bundle price, so the two come to $63, which ships free. Mine alone: the question on safety, with the cautions from
  * MSK's About Herbs and the MSD Manual, and the reason the spray stays early in the day (NCCIH lists trouble sleeping
  * among rhodiola's possible side effects).
@@ -34,13 +34,13 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
   answer:
     "When a shopper with a morning supplement in the bag opens an evening one, Crossword offers a day with both: what to take, and when, from the labels. Asked if the two cancel each other out or are safe together, it says no one has tested the pair, what’s known about each, and who should ask a doctor first.",
   moment: {
-    trigger: "On a Saturday morning, a hairstylist in Denver’s Belcaro puts Sunspore’s Energy Spray in the bag, then opens the Calm Gummies.",
+    trigger: "On a Saturday morning, a hairstylist in Denver’s Belcaro puts Daygrove’s Energy Spray in the bag, then opens the Calm Gummies.",
     state: "On their feet all day, and slow to wind down at night. Wonders if a spray for energy and gummies for calm would cancel each other out.",
     step: 2,
   },
   demo: {
     kind: "pdp",
-    product: "sunspore-calm-gummies",
+    product: "daygrove-calm-gummies",
     plans: {
       label: "Buy once or subscribe",
       pick: "One-time purchase",
@@ -60,15 +60,15 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
     poster: 3,
     steps: [
       {
-        caption: "On a Saturday morning, a hairstylist in Denver’s Belcaro puts Sunspore’s Energy Spray in the bag.",
+        caption: "On a Saturday morning, a hairstylist in Denver’s Belcaro puts Daygrove’s Energy Spray in the bag.",
         tap: "Add to bag",
-        page: { product: "sunspore-energy-spray", items: 1 },
+        page: { product: "daygrove-energy-spray", items: 1 },
         time: "9:15 AM",
         hold: 2200,
       },
       {
         caption: "Then they open the Calm Gummies, thinking of their evenings.",
-        page: { product: "sunspore-calm-gummies" },
+        page: { product: "daygrove-calm-gummies" },
         hold: 1800,
       },
       {
@@ -87,8 +87,8 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
           type: "routine",
           title: "A day with both",
           rows: [
-            { time: "Morning", product: "sunspore-energy-spray", line: "Two sprays under the tongue", bag: true },
-            { time: "Evening", product: "sunspore-calm-gummies", line: "Two gummies, after dinner" },
+            { time: "Morning", product: "daygrove-energy-spray", line: "Two sprays under the tongue", bag: true },
+            { time: "Evening", product: "daygrove-calm-gummies", line: "Two gummies, after dinner" },
           ],
           button: "Add the Calm Gummies",
         },
@@ -117,7 +117,7 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
       {
         caption: "They take no medicine, so they add the gummies. The bag opens with both: $63, which ships free.",
         tap: "Add the Calm Gummies to my bag",
-        page: { cart: "open", panel: "closed", items: 2, added: ["sunspore-energy-spray"] },
+        page: { cart: "open", panel: "closed", items: 2, added: ["daygrove-energy-spray"] },
         hold: 2800,
       },
     ],
@@ -171,15 +171,15 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
     ask: "Can I take these two together?",
     replies: [
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "Happy to help! The spray’s cordyceps and rhodiola aren’t in the gummies, so you won’t double up. No one’s tested the two together, though, so on a blood thinner or diabetes medicine, check with your doctor first.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "You can wear the band alongside therapy, such as habit reversal training. It doesn’t replace it, and your therapist can help you plan what to do when it buzzes.",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "Tell your doctor about every supplement you take. They’ll check each one against your medicine at your first visit.",
       },
     ],

@@ -2,11 +2,11 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel MOFU-01, narrowing a long collection (the board's "Catalog Navigator & Intent Filter", AGENT-PLP-01): a
- * shopper in Denver's Platt Park scrolls Kite Club's sneakers in US 10 past 18 pairs without opening one. A note opens
+ * shopper in Denver's Platt Park scrolls Stillblock's sneakers in US 10 past 18 pairs without opening one. A note opens
  * in the grid, asks what the pair is for, then how it should feel, and sorts the page with three light runners under
- * $100 first. They open the first, and its page opens in US 10. Shown on Kite Club, a made-up store; the three runners
- * are made up for this page. The board's trigger (18 products scrolled past, none opened), its welcome (made Kite
- * Club's own), its four chips, its two questions and its sorted page with three picks first are kept, as is the
+ * $100 first. They open the first, and its page opens in US 10. Shown on Stillblock, a made-up store; the three runners
+ * are made up for this page. The board's trigger (18 products scrolled past, none opened), its welcome (made
+ * Stillblock's own), its four chips, its two questions and its sorted page with three picks first are kept, as is the
  * hand-off to the fit specialist with the shopper's size. Its real shoes (the "New Balance 327" and "Nike Dunk Low" in
  * the second question) become the kinds of shoe they stand for, its "sizes US 8 to US 11" becomes the shopper's own
  * size filter, and its badge in the filter bar and its photo upload are left out.
@@ -22,7 +22,7 @@ export const apparelNarrowTheCollection: JourneyPage = {
   answer:
     "When a shopper scrolls past 18 products without opening one, Crossword opens a note in the grid. It asks what the shoes are for and how they should feel, one tap each. Then it puts the three best matches in the shopper’s size and budget at the top of the page, and keeps the rest below.",
   moment: {
-    trigger: "On a Sunday afternoon, a shopper in Denver’s Platt Park scrolls Kite Club’s sneakers in US 10 past 18 pairs without opening one.",
+    trigger: "On a Sunday afternoon, a shopper in Denver’s Platt Park scrolls Stillblock’s sneakers in US 10 past 18 pairs without opening one.",
     state: "Likes a lot of what they see, and can’t tell the styles apart.",
     step: 1,
   },
@@ -62,7 +62,7 @@ export const apparelNarrowTheCollection: JourneyPage = {
     loop: { steps: [2, 3, 4], pace: 0.95 },
     steps: [
       {
-        caption: "On a Sunday afternoon, a shopper in Denver’s Platt Park scrolls Kite Club’s sneakers in US 10. They pass 18 pairs without opening one.",
+        caption: "On a Sunday afternoon, a shopper in Denver’s Platt Park scrolls Stillblock’s sneakers in US 10. They pass 18 pairs without opening one.",
         page: { screen: "collection" },
         time: "4:12 PM",
         hold: 1800,
@@ -144,15 +144,15 @@ export const apparelNarrowTheCollection: JourneyPage = {
     ask: "There are too many. Can you help me choose?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Sure. Are they for every day, a court classic, a chunky runner or a drop? One more question after that, and I’ll sort the page.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Of course. Is it for a wedding, the office or every day? Tell me, and I’ll bring the right silks to the top.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Happy to. Do you run on roads or trails, and how far in a week? I’ll put the three shoes that suit you first.",
       },
     ],

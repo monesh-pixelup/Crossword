@@ -4,11 +4,11 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel POST-02, a size exchange in the chat (the board's "Returns & Exchange Concierge", AGENT-EXCHANGE-01): a
  * shopper in Denver's Uptown whose pair came a little tight asks the chat for a bigger size; it checks the order
  * against the policy, sets the new size aside, books the pickup and says how to pack the pair, or swap it at a store.
- * Shown on Kite Club with the Velo Nine 9K Cloud from the order tracking page (POST-01), order KC-20418; every brand,
+ * Shown on Stillblock with the Velo Nine 9K Cloud from the order tracking page (POST-01), order SB-20418; every brand,
  * shoe and order is made up. The board's unworn with tags on, the order number, the stock check, the pickup in 24 to 48
  * hours, the new pair shipping once the old one is checked at the warehouse, and the packing steps are kept; its 7 days
- * become 30, as in Kite Club's policy and at most US stores. Its two other branches (a final-sale drop, and store
- * credit when the size has sold out) are in the setup and the FAQ, under Kite Club's policy: drops are never refunded
+ * become 30, as in Stillblock's policy and at most US stores. Its two other branches (a final-sale drop, and store
+ * credit when the size has sold out) are in the setup and the FAQ, under Stillblock's policy: drops are never refunded
  * but can change size while stock lasts, as on the final-sale page (MOFU-08). The board's real courier goes unnamed.
  */
 export const apparelSizeExchange: JourneyPage = {
@@ -22,7 +22,7 @@ export const apparelSizeExchange: JourneyPage = {
   answer:
     "When a shopper needs another size, Crossword checks the order against your exchange policy in the chat. If the new size is in stock, it sets a pair aside, books the pickup and sends packing steps. If the size has sold out, it offers store credit or a refund instead.",
   moment: {
-    trigger: "On a Friday evening, a shopper in Denver’s Uptown asks Kite Club’s chat to swap the 9K Cloud that arrived on Wednesday for a bigger size.",
+    trigger: "On a Friday evening, a shopper in Denver’s Uptown asks Stillblock’s chat to swap the 9K Cloud that arrived on Wednesday for a bigger size.",
     state: "US 10 is a little tight, and they expect the exchange to be a hassle.",
     step: 1,
   },
@@ -44,7 +44,7 @@ export const apparelSizeExchange: JourneyPage = {
     loop: { steps: [2, 3, 4], pace: 0.85 },
     steps: [
       {
-        caption: "On Friday evening, two days after their 9K Cloud arrived, a shopper in Denver’s Uptown finds US 10 a little tight. They open Kite Club’s site to swap it.",
+        caption: "On Friday evening, two days after their 9K Cloud arrived, a shopper in Denver’s Uptown finds US 10 a little tight. They open Stillblock’s site to swap it.",
         page: { items: 0 },
         time: "8:15 PM",
         hold: 1800,
@@ -58,8 +58,8 @@ export const apparelSizeExchange: JourneyPage = {
       },
       {
         caption: "They type the order number. The specialist checks it against the store’s policy and asks for the new size.",
-        shopper: "KC-20418",
-        agent: "Order **KC-20418** can be swapped: it arrived on Wednesday. Which size would you like?",
+        shopper: "SB-20418",
+        agent: "Order **SB-20418** can be swapped: it arrived on Wednesday. Which size would you like?",
         card: { type: "product", product: "velo-nine-9k", note: "US 10, delivered Wednesday" },
         chips: ["US 11", "US 12"],
         time: "8:16 PM",
@@ -70,7 +70,7 @@ export const apparelSizeExchange: JourneyPage = {
         agent: "**US 11** is in stock, and I’ve set a pair aside for you. Here’s your swap:",
         card: {
           type: "fit",
-          title: "Exchange for KC-20418",
+          title: "Exchange for SB-20418",
           rows: [
             ["Send back", "9K Cloud, US 10"],
             ["Get", "9K Cloud, US 11"],
@@ -138,15 +138,15 @@ export const apparelSizeExchange: JourneyPage = {
     ask: "Can I swap these for a bigger size?",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Yes, if they’re unworn and arrived in the last 30 days. US 11 is in stock. Want me to set one aside and book the pickup?",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "Certainly, within thirty days of delivery and unworn. Your next size is available, and I can reserve it and arrange the collection.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Yes: unworn, within 30 days. The next size up is in stock. I’ll hold it and book a pickup for the next 24 to 48 hours.",
       },
     ],
@@ -188,7 +188,7 @@ export const apparelSizeExchange: JourneyPage = {
   faq: [
     {
       q: "Which orders can be swapped?",
-      a: "Only those your policy allows. At Kite Club, that’s unworn pairs with the tags on, within 30 days of delivery. Crossword checks the delivery date and the product’s rules before it offers anything.",
+      a: "Only those your policy allows. At Stillblock, that’s unworn pairs with the tags on, within 30 days of delivery. Crossword checks the delivery date and the product’s rules before it offers anything.",
     },
     {
       q: "What if the new size has sold out?",
@@ -204,7 +204,7 @@ export const apparelSizeExchange: JourneyPage = {
     },
     {
       q: "What about limited drops?",
-      a: "It follows your final-sale rules. At Kite Club, drops are never refunded but can change size while stock lasts, as the product page said at purchase.",
+      a: "It follows your final-sale rules. At Stillblock, drops are never refunded but can change size while stock lasts, as the product page said at purchase.",
     },
     {
       q: "What if the pair has a fault?",

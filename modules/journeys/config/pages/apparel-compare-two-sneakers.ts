@@ -2,7 +2,7 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel MOFU-05, the comparison drawer (the board's "Sneaker Comparison Consultant", AGENT-COMPARE-01): a shopper
- * flips between two product pages and Crossword sets the pairs side by side. Shown on Kite Club with two of its court
+ * flips between two product pages and Crossword sets the pairs side by side. Shown on Stillblock with two of its court
  * sneakers; every brand, shoe and stock count is made up.
  */
 export const apparelCompareTwoSneakers: JourneyPage = {
@@ -157,15 +157,15 @@ export const apparelCompareTwoSneakers: JourneyPage = {
     ask: "Aero 1 Low or Court Low ’07? I have wide feet.",
     replies: [
       {
-        brand: "kite-club",
+        brand: "stillblock",
         text: "Go Court Low ’07. Wider up front, roomy from day one. The Aero 1 hugs your foot till it breaks in. Heads up: one pair left in US 10.",
       },
       {
-        brand: "velvet-monsoon",
+        brand: "sera-vale",
         text: "For a wider foot, I would choose the Court Low ’07. Its forefoot is cut generously, so it is comfortable from the first wear, while the Aero 1 Low fits closely and needs a few wears to soften.",
       },
       {
-        brand: "kestrel-run",
+        brand: "mileward",
         text: "Wide feet: Court Low ’07. More room at the forefoot and firm foam that stays stable all day. The Aero 1’s heel pod is softer, but its narrow toe box will pinch after a few hours.",
       },
     ],

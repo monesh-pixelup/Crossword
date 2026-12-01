@@ -3,13 +3,13 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-02, proof for a skeptic (the board's "Ingredient Sourcing & Bioavailability Deep-Dive", its
  * "Botanical Bioavailability & Lab Validation Specialist", run by its Botanical Extraction & Sourcing Specialist,
- * AGENT-BIOAVAIL-01): on a Sunday evening, a chemistry teacher in Denver's Hilltop reads the label on Sunspore's Energy
+ * AGENT-BIOAVAIL-01): on a Sunday evening, a chemistry teacher in Denver's Hilltop reads the label on Daygrove's Energy
  * Gummies line by line. After 30 seconds on it, a note opens beside the label with three facts (the cordyceps extract's
  * strength, fruiting body only, the batch the lab tested) and offers to explain any line. They ask what fruiting body
  * means and what 10:1 means, and the note's answer rings the cordyceps line on the label; then they open the lab's
- * report for the batch Sunspore is shipping, in the chat. They ask what they came to ask: is there any proof it works?
+ * report for the batch Daygrove is shipping, in the chat. They ask what they came to ask: is there any proof it works?
  * The answer keeps the two apart: the report shows what's in the jar, and the studies on what it does are small, with
- * mixed results. They buy one jar to try. Shown on Sunspore, a Denver brand; every brand, product, lab and person is
+ * mixed results. They buy one jar to try. Shown on Daygrove, a Denver brand; every brand, product, lab and person is
  * made up.
  *
  * The board's trigger (30 seconds over the label), its note beside the label with three facts, its three chips, its
@@ -39,13 +39,13 @@ export const wellnessIngredientProof: JourneyPage = {
   answer:
     "When a shopper reads a supplement’s label for 30 seconds, Crossword opens a note beside it with three facts and offers to explain any line, from the part of the mushroom used to what an extract’s ratio means. In the chat it shows the lab report for the batch you’re shipping. When the shopper asks whether it works, it says what the studies found, small trials and mixed results included.",
   moment: {
-    trigger: "On a Sunday evening, a chemistry teacher in Denver’s Hilltop reads the label on Sunspore’s Energy Gummies line by line.",
+    trigger: "On a Sunday evening, a chemistry teacher in Denver’s Hilltop reads the label on Daygrove’s Energy Gummies line by line.",
     state: "Has bought mushroom gummies before that did nothing, and wants to see what’s really in this jar.",
     step: 1,
   },
   demo: {
     kind: "pdp",
-    product: "sunspore-energy-gummies",
+    product: "daygrove-energy-gummies",
     plans: {
       label: "Buy once or subscribe",
       pick: "One-time purchase",
@@ -97,7 +97,7 @@ export const wellnessIngredientProof: JourneyPage = {
     poster: 4,
     steps: [
       {
-        caption: "On a Sunday evening, a chemistry teacher in Denver’s Hilltop scrolls down to the label on Sunspore’s Energy Gummies and reads it line by line.",
+        caption: "On a Sunday evening, a chemistry teacher in Denver’s Hilltop scrolls down to the label on Daygrove’s Energy Gummies and reads it line by line.",
         page: { items: 0 },
         time: "8:12 PM",
         hold: 2400,
@@ -129,7 +129,7 @@ export const wellnessIngredientProof: JourneyPage = {
         hold: 3400,
       },
       {
-        caption: "They tap See the lab report. The chat shows the report for the batch Sunspore is shipping now, and offers a copy by email.",
+        caption: "They tap See the lab report. The chat shows the report for the batch Daygrove is shipping now, and offers a copy by email.",
         tap: "See the lab report",
         agent: "Here’s the report for the batch we’re shipping now. Want a copy by email?",
         card: {
@@ -217,15 +217,15 @@ export const wellnessIngredientProof: JourneyPage = {
     ask: "Is there any proof it works?",
     replies: [
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "Our lab reports show what’s in each batch. What it does for you is less certain: the studies are small, and we’ll say so. If you try it, give it four weeks.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "The band is built around habit reversal training, a well-studied therapy for these habits. The band helps you notice; it isn’t a treatment on its own.",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "Every medicine we prescribe is FDA-approved, after large trials. Your doctor will go through what those trials found and what’s realistic for you.",
       },
     ],
@@ -244,7 +244,7 @@ export const wellnessIngredientProof: JourneyPage = {
       },
       {
         when: "The shopper taps Who runs the tests?",
-        says: "An outside lab in Colorado, accredited to ISO 17025, the standard for testing labs. Sunspore doesn’t own it, and it tests every batch before it ships.",
+        says: "An outside lab in Colorado, accredited to ISO 17025, the standard for testing labs. Daygrove doesn’t own it, and it tests every batch before it ships.",
       },
       {
         when: "The shopper taps Subscribe and save 15%",

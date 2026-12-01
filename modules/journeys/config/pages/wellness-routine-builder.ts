@@ -4,13 +4,13 @@ import type { JourneyPage } from "../../lib/types";
  * Wellness MOFU-01, a routine built from four quick questions (the board's "Interactive Consultative Diagnostic
  * Assessment", its "Comprehensive Wellness Assessment & Stack Builder", run by its Consultative Wellness Architect,
  * AGENT-ASSESS-01): on a Wednesday lunch break, someone with a desk job near Denver's Union Station scrolls everything
- * Sunspore sells without opening one. After 20 seconds, a note among the products offers to build them a routine. They
+ * Daygrove sells without opening one. After 20 seconds, a note among the products offers to build them a routine. They
  * tap it, and the chat asks one question at a time: what they'd like help with (they tick low energy and brain fog),
  * when it's worst (around 2 PM), what their day is like (a desk job) and what they take now (coffee). From the first
  * answer to the last, a card pinned under the chat's head keeps them, and on desktop a bar across the top of the page
  * shows how far they've got. The routine, for desk days, sets the Energy Spray at breakfast, the last coffee at noon
  * and the Focus Gummies after lunch, with the doctor line, and they put both products in the bag: $63, which ships
- * free. Shown on Sunspore, a Denver brand; every brand, product and person is made up.
+ * free. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
  *
  * The board's trigger (20 seconds on a page of many products without a tap), its progress bar across the top of the
  * page and its summary card in the chat, the options at each of its three steps, its question on when the fog is
@@ -21,7 +21,7 @@ import type { JourneyPage } from "../../lib/types";
  * mitochondrial ATP", the "circadian cortisol curve" and an adaptogen that works "without touching dopamine or
  * caffeine receptors" go: the chat names the body clock and sleep pressure instead, as the journal does (TOFU-03).
  * "Clear afternoon fog and support memory" becomes when to take the gummies, and "bundle savings" becomes free
- * shipping, which the two products pass together, since Sunspore has no bundle price. Mine alone: "All day" among the
+ * shipping, which the two products pass together, since Daygrove has no bundle price. Mine alone: "All day" among the
  * times, which sends the shopper to a doctor rather than to a product; the routine's row that moves the last coffee to
  * noon; and the card folding away once the last answer is in, to leave the routine room.
  */
@@ -37,13 +37,13 @@ export const wellnessRoutineBuilder: JourneyPage = {
     "When a shopper scrolls a page of products for 20 seconds without opening one, Crossword offers to build them a routine. The chat asks four quick questions, one at a time, while a card at its top keeps their answers and a bar across the page shows how far they’ve got. The routine sets your products at the right times of day beside free fixes, like an earlier last coffee, each product with its safety line, and one tap puts them in the bag.",
   moment: {
     trigger:
-      "On a Wednesday lunch break, someone with a desk job near Denver’s Union Station scrolls everything Sunspore sells, sprays and gummies alike, without opening one.",
+      "On a Wednesday lunch break, someone with a desk job near Denver’s Union Station scrolls everything Daygrove sells, sprays and gummies alike, without opening one.",
     state: "Flagging by early afternoon, curious, and unsure which of seven products is for them.",
     step: 1,
   },
   demo: {
     kind: "pdp",
-    product: "sunspore-energy-spray",
+    product: "daygrove-energy-spray",
     badges: [],
     inline: {
       title: "Your routine",
@@ -58,14 +58,14 @@ export const wellnessRoutineBuilder: JourneyPage = {
       more: ["Goal", "Format", "Price"],
       sort: "Best sellers",
       rows: [
-        ["sunspore-energy-spray", "sunspore-focus-spray", "sunspore-energy-gummies", "sunspore-focus-gummies"],
-        ["sunspore-calm-gummies", "sunspore-sleep-gummies", "sunspore-immune-gummies"],
+        ["daygrove-energy-spray", "daygrove-focus-spray", "daygrove-energy-gummies", "daygrove-focus-gummies"],
+        ["daygrove-calm-gummies", "daygrove-sleep-gummies", "daygrove-immune-gummies"],
       ],
       // Two across, every row the phone's screen has room for.
       phone: [
-        ["sunspore-energy-spray", "sunspore-focus-spray"],
-        ["sunspore-energy-gummies", "sunspore-focus-gummies"],
-        ["sunspore-calm-gummies", "sunspore-sleep-gummies"],
+        ["daygrove-energy-spray", "daygrove-focus-spray"],
+        ["daygrove-energy-gummies", "daygrove-focus-gummies"],
+        ["daygrove-calm-gummies", "daygrove-sleep-gummies"],
       ],
       picks: [],
       rest: [],
@@ -85,7 +85,7 @@ export const wellnessRoutineBuilder: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Wednesday lunch break, someone with a desk job near Denver’s Union Station scrolls everything Sunspore sells, sprays and gummies alike, without opening one.",
+          "On a Wednesday lunch break, someone with a desk job near Denver’s Union Station scrolls everything Daygrove sells, sprays and gummies alike, without opening one.",
         page: { screen: "collection", items: 0 },
         time: "12:41 PM",
         hold: 2400,
@@ -150,9 +150,9 @@ export const wellnessRoutineBuilder: JourneyPage = {
           type: "routine",
           title: "Your routine for desk days",
           rows: [
-            { time: "8 AM", product: "sunspore-energy-spray", line: "Two sprays under the tongue, with breakfast" },
+            { time: "8 AM", product: "daygrove-energy-spray", line: "Two sprays under the tongue, with breakfast" },
             { time: "Noon", habit: "Last coffee", icon: "coffee", line: "So it’s mostly gone by bedtime" },
-            { time: "1:30 PM", product: "sunspore-focus-gummies", line: "One gummy, after lunch" },
+            { time: "1:30 PM", product: "daygrove-focus-gummies", line: "One gummy, after lunch" },
           ],
           button: "Add both to bag",
         },
@@ -164,7 +164,7 @@ export const wellnessRoutineBuilder: JourneyPage = {
       {
         caption: "They tap Add both to bag. The bag opens with the Energy Spray and the Focus Gummies: $63, which ships free.",
         tap: "Add both to bag",
-        page: { cart: "open", panel: "closed", items: 2, added: ["sunspore-focus-gummies"] },
+        page: { cart: "open", panel: "closed", items: 2, added: ["daygrove-focus-gummies"] },
         hold: 2800,
       },
     ],
@@ -218,15 +218,15 @@ export const wellnessRoutineBuilder: JourneyPage = {
     ask: "How soon will I notice a difference?",
     replies: [
       {
-        brand: "sunspore",
+        brand: "daygrove",
         text: "We can’t promise you’ll feel a change, or when: people differ, and the studies are small. Give the routine four weeks before you decide, and skip a refill any time.",
       },
       {
-        brand: "kindhand",
+        brand: "softcue",
         text: "It’s different for everyone. The band makes you aware each time your hand moves toward the habit, and every small win counts. Many people pair it with a therapist.",
       },
       {
-        brand: "calderwood",
+        brand: "wrenfold",
         text: "It differs a lot from person to person, so we don’t promise a number or a date. Your doctor will talk about what’s realistic for you at your first visit.",
       },
     ],
@@ -290,7 +290,7 @@ export const wellnessRoutineBuilder: JourneyPage = {
     },
     {
       q: "Does it offer a bundle discount?",
-      a: "Only one you run. Sunspore has no bundle price, so the chat says what’s true: the two products together pass the free-shipping line.",
+      a: "Only one you run. Daygrove has no bundle price, so the chat says what’s true: the two products together pass the free-shipping line.",
     },
     {
       q: "Can it promise results?",
