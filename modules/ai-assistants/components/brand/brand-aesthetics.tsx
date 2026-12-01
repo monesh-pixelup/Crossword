@@ -24,7 +24,7 @@ export function BrandAesthetics() {
           ChatGPT.
         </p>
       }
-      mobilePanel={<AiaScenePanel slug="app-detail-mweb-motion" fill transform />}
+      mobilePanel={<AiaScenePanel slug="app-detail-mweb-motion" fill />}
     >
       {/* Fills the content width (past its drawn 1280px on wide screens); a transform, so it shrinks cleanly on phones. */}
       <AiaScenePanel slug="app-detail-motion" fill transform />

@@ -214,7 +214,8 @@ export function InsightTabs() {
               >
                 <div className="min-h-0 overflow-hidden">
                   <div className="px-5 pb-5 min-[480px]:px-6 min-[480px]:pb-6 md:px-8 md:pb-8">
-                    <div className="relative aspect-[738/640] w-full overflow-hidden [container-type:size]">
+                    {/* 738:640 as the desktop visual; below 768px 353:440, the mobile-web frame's shape (see InsightPanel). */}
+                    <div className="relative aspect-[738/640] w-full overflow-hidden [container-type:size] max-md:aspect-[353/440]">
                       {drawn && <InsightPanel visual={feature.visual} run={run} />}
                     </div>
                   </div>
