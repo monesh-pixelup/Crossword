@@ -65,6 +65,7 @@ export type ArtKind =
   | "sneaker-terrace"
   | "sneaker-court"
   | "sneaker-trail"
+  | "sneaker-hiker"
   | "sneaker-runner"
   | "sneaker-high"
   | "tee"
@@ -215,6 +216,11 @@ export type PdpState = {
    * grid and its picks after it.
    */
   sorted?: boolean;
+  /**
+   * On a look's page (`collection.mood`), the filter the note set from the shopper's answer (`collection.filter`): its
+   * pill shows as set, and the grid holds only the products that pass it.
+   */
+  filtered?: boolean;
 };
 
 /**
@@ -340,6 +346,13 @@ export type PdpDemo = {
    * two); then, once Crossword sorts the page (`page.sorted`), its picks after the note, the products that follow them
    * and the sort order's new name. `tags` puts a word on a product's picture ("Just dropped"); a pick's tag reads
    * "Picked for you".
+   *
+   * With `mood`, the page is a look's own page instead (an edit Crossword builds for a style search, at `path`): a band
+   * at its top with the look's name, a line on what it means and a line under that, and a card for each shape the look
+   * comes in, drawn with one of its pairs; the band, its contour lines and the cards' panels take the look's `tone`. The
+   * page opens at its top, with Crossword's note first in the grid and the products beside and below it (`rows`, in
+   * order), sorted in the edit's own order. A `filter` the note sets (`page.filtered`) leaves only its products; on the
+   * phone, the page then scrolls down past the band.
    */
   collection?: {
     title: string;
@@ -351,6 +364,10 @@ export type PdpDemo = {
     rest: string[];
     sorted: string;
     tags?: Record<string, string>;
+    /** The page's address after the store's domain, where it isn't collections/<title> ("edit/gorpcore"). */
+    path?: string;
+    mood?: { title: string; line: string; meta: string; tone: string; styles: { name: string; product: string; line: string }[] };
+    filter?: { label: string; products: string[]; count: number };
   };
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;

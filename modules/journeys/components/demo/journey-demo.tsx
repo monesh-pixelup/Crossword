@@ -50,8 +50,8 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
       )}
     </div>
   );
-  const path =
-    on === "site" ? `products/${shownProduct(demo, view)}` : on === "collection" ? `collections/${demo.collection?.title.toLowerCase()}` : on;
+  const collection = demo.collection && (demo.collection.path ?? `collections/${demo.collection.title.toLowerCase()}`);
+  const path = on === "site" ? `products/${shownProduct(demo, view)}` : on === "collection" ? collection : on;
   const address = on === "whatsapp" ? "web.whatsapp.com" : `${brand.domain}/${path}`;
   return (
     <div className={cn("@container w-full", className)} style={{ aspectRatio: `${size.width} / ${size.height}` }}>

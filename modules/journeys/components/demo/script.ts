@@ -57,6 +57,7 @@ const startPage: Required<PdpState> = {
   payment: "none",
   placed: false,
   sorted: false,
+  filtered: false,
 };
 
 /** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
@@ -156,7 +157,8 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * buying column (the name and price, the sizes and the button), the styling section when the page has scrolled down
  * to it, the bag drawer when it's open, the chat's messages when the chat is open, the conversation in WhatsApp, or
  * on the checkout the payment options, or the message over them once the shopper has tapped Pay, on the stores page
- * the heading and the note, with the first column of shops, or on a collection's page the note among the products.
+ * the heading and the note, with the first column of shops, or on a collection's page the note among the products (on
+ * a look's page, under the band with the look's name).
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -172,6 +174,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "checkout") return { x: 16, y: 162, width: 604, height: 470 };
       // On the stores page, the heading with the note under it, and the first column of shops beside them.
       if (page.screen === "stores") return { x: 12, y: 124, width: 680, height: 490 };
+      // On a look's page, its band (the look's name and its first two shapes), with the note and a product under it.
+      if (page.screen === "collection" && demo.collection?.mood) return { x: 16, y: 124, width: 760, height: 480 };
       // On a collection's page, the note between its rows, with the products around it.
       if (page.screen === "collection") return { x: 16, y: 180, width: 730, height: 460 };
       // The bag drawer: the pair in the bag, and the note under it down to its products.

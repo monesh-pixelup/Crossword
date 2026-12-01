@@ -29,6 +29,7 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "sneaker-terrace": [24, 60, 356, 176],
   "sneaker-court": [24, 58, 356, 178],
   "sneaker-trail": [26, 44, 352, 192],
+  "sneaker-hiker": [24, 14, 358, 224],
   "sneaker-high": [24, 4, 356, 232],
   "sneaker-runner": [20, 46, 364, 190],
   tee: [44, 16, 312, 236],
@@ -227,6 +228,64 @@ const sneakers = {
         <path d="M40 206L366 206L366 214L40 214Z" fill={c.sole} />
         {lugs.map((x) => (
           <path key={x} d={`M${x - 6} 213L${x + 6} 213L${x + 4} 220L${x - 4} 220Z`} fill={c.sole} />
+        ))}
+      </>
+    );
+  },
+
+  /**
+   * A hiking shoe: a padded collar that rises at the heel, a rubber rand around the foot, a leather eyestay with metal
+   * hooks at the top, on a pale midsole and a deep-lugged outsole. In suede or nubuck (`finish`), the upper has a nap.
+   */
+  "sneaker-hiker": (c: Colors, id: string, product: Product) => {
+    const upper =
+      "M44 180C36 162 46 142 70 136C98 130 122 118 144 104C166 90 186 74 206 60C216 52 226 46 238 44L250 44C266 52 284 56 300 54C316 52 326 44 336 38C350 34 360 40 364 54C370 84 372 136 370 180Z";
+    const outsole = c.outsole ?? c.overlay;
+    const lugs = Array.from({ length: 12 }, (_, i) => 54 + i * 28);
+    return (
+      <>
+        <defs>
+          <Sheen id={`${id}-sh`} from={product.finish === "suede" ? 0.22 : 0.34} to={0.12} />
+        </defs>
+        <Ground id={id} cy={226} rx={170} />
+        {/* Padded tongue above the collar. */}
+        <path d="M226 50C222 30 234 18 250 20C262 22 266 34 260 48Z" fill={c.upper} stroke="rgba(0,0,0,0.12)" />
+        <path d={upper} fill={c.upper} />
+        {product.finish === "suede" && (
+          <Nap id={id}>
+            <path d={upper} />
+          </Nap>
+        )}
+        {/* The collar's padding, then the rubber rand: toe cap, a band along the foot, the heel. */}
+        <path d="M246 46C264 54 284 58 300 56C318 54 330 46 338 40L342 52C332 60 318 66 300 68C280 70 262 66 248 58Z" fill={c.overlay} />
+        <path d="M44 180C36 162 46 142 70 136C86 132 98 128 110 122C116 142 116 162 112 180Z" fill={c.overlay} />
+        <path d="M40 168C120 164 250 162 370 166L370 180L44 180Z" fill={c.overlay} />
+        <path d="M328 166C334 132 334 96 326 66C334 52 350 44 360 50C368 80 372 128 370 166Z" fill={c.accent} />
+        {/* Leather eyestay, a seam across the quarter, the pull loop. */}
+        <path d="M128 116C150 104 170 90 190 74C204 62 220 52 236 46L246 46L248 58C232 62 220 70 208 80C188 98 166 114 142 128Z" fill={c.accent} />
+        <path d="M150 166C178 138 220 108 272 86" stroke="rgba(0,0,0,0.14)" strokeWidth={1.4} fill="none" />
+        {/* Stitching along the rand and under the eyestay. */}
+        <path d="M50 163C120 159 250 157 366 161" stroke="rgba(255,255,255,0.35)" strokeWidth={1.2} strokeDasharray="3 3.5" fill="none" />
+        <path d="M138 124C162 110 186 92 206 74C218 64 230 56 244 52" stroke="rgba(255,255,255,0.35)" strokeWidth={1.2} strokeDasharray="3 3.5" fill="none" />
+        <path d="M352 42C354 30 364 26 370 32C374 38 372 48 366 54" stroke={c.laces} strokeWidth={5} fill="none" strokeLinecap="round" />
+        <path d={upper} fill={`url(#${id}-sh)`} />
+        <Laces points={[[136, 120], [154, 108], [172, 95], [190, 82], [206, 70]]} color={c.laces} />
+        {/* Hooks at the top of the eyestay, the laces wound round them. */}
+        {[
+          [220, 60],
+          [238, 50],
+        ].map(([x, y]) => (
+          <g key={x}>
+            <path d={`M${x - 10} ${y + 6}L${x + 4} ${y - 4}`} stroke={c.laces} strokeWidth={4.2} strokeLinecap="round" />
+            <circle cx={x} cy={y} r={4.6} fill="none" stroke="#d9d4c6" strokeWidth={2.2} />
+          </g>
+        ))}
+        {/* Midsole, outsole and its deep lugs. */}
+        <path d="M32 186C32 178 38 174 48 174L358 173C368 173 374 178 374 186L374 196C374 200 370 202 364 202L46 202C38 202 32 198 32 192Z" fill={c.sole} />
+        <path d="M32 186C32 178 38 174 48 174L358 173C368 173 374 178 374 186" stroke="rgba(0,0,0,0.08)" strokeWidth={1.4} fill="none" />
+        <path d="M34 200L372 200L372 210C372 214 368 216 362 216L44 216C38 216 34 213 34 208Z" fill={outsole} />
+        {lugs.map((x) => (
+          <path key={x} d={`M${x - 10} 215L${x + 10} 215L${x + 8} 223L${x - 8} 223Z`} fill={outsole} />
         ))}
       </>
     );

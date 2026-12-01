@@ -70,7 +70,7 @@ export const apparel: JourneySummary[] = [
     brand: "kite-club",
     title: "Shop by look, not model name",
     problem: "A shopper searches for ‘gorpcore shoes’ and doesn’t know which models match that look.",
-    does: "Crossword turns the collection page into an edit of that look, with a short card that explains it and names the models.",
+    does: "Crossword turns the collection into a page for that look, says what it means, and narrows it to the pairs that suit the shopper.",
     trigger: "A search visit for a style term, like ‘gorpcore shoes’ or ‘chunky retro runners’.",
     goal: "The shopper learns which models fit the look and shortlists them.",
     channels: ["on-page", "landing-page"],

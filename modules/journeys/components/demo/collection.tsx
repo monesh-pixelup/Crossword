@@ -8,17 +8,26 @@ import { type DemoView, isTapping } from "./script";
 import { ChatPanel, type Device, InlineFit, Pointer, Sparkle } from "./widget";
 
 type Collection = NonNullable<PdpDemo["collection"]>;
+type Mood = NonNullable<Collection["mood"]>;
 type Props = { demo: PdpDemo; collection: Collection; view: DemoView; brand: Brand };
 
 /**
  * A collection's page with Crossword on it: desktop (1000 × 600, the heading, filters and sort order over a grid four
  * across) or phone (360 × 740, two across). At the start the page is scrolled part way down, and Crossword's note opens
  * between two rows. Once Crossword sorts the page, it goes back to its top: the note first, then its picks, each
- * tagged, then the rest.
+ * tagged, then the rest. A look's page (`collection.mood`) is drawn its own way: see LookDesktop and LookPhone.
  */
 export function CollectionPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { collection } = demo;
   if (!collection) return null;
+  const { mood } = collection;
+  if (mood) {
+    return device === "phone" ? (
+      <LookPhone demo={demo} collection={collection} mood={mood} view={view} brand={brand} />
+    ) : (
+      <LookDesktop demo={demo} collection={collection} mood={mood} view={view} brand={brand} />
+    );
+  }
   return device === "phone" ? (
     <CollectionPhone demo={demo} collection={collection} view={view} brand={brand} />
   ) : (
@@ -47,18 +56,22 @@ function Pill({ children, set, phone }: { children: ReactNode; set?: boolean; ph
   );
 }
 
-/** The sort order: the store's own, or Crossword's once it has sorted the page (marked with its sparkle). */
+/**
+ * The sort order: the store's own, or Crossword's once it has sorted the page (marked with its sparkle). A look's page
+ * is in Crossword's order from the start.
+ */
 function Sort({ collection, view, phone }: { collection: Collection; view: DemoView; phone?: boolean }) {
   const sorted = view.page.sorted;
+  const crossword = sorted || Boolean(collection.mood);
   return (
     <span
       className={cn(
         "flex shrink-0 items-center gap-1.5 rounded-full whitespace-nowrap transition-colors duration-500",
         phone ? "px-2.5 py-[5px] text-[12px] leading-4" : "px-3 py-[6px] text-[12.5px] leading-4",
-        sorted ? "bg-(--b-soft)" : "bg-transparent",
+        crossword ? "bg-(--b-soft)" : "bg-transparent",
       )}
     >
-      {sorted && <Sparkle className="size-3.5 text-(--b-accent)" />}
+      {crossword && <Sparkle className="size-3.5 text-(--b-accent)" />}
       <span className="text-(--b-ink)/60">Sort:</span>
       <span className="font-semibold">{sorted ? collection.sorted : collection.sort}</span>
     </span>
@@ -206,6 +219,200 @@ function CollectionPhone({ demo, collection, view, brand }: Props) {
         </div>
         <div className="relative min-h-0 flex-1 overflow-hidden">
           <Grid demo={demo} collection={collection} view={view} brand={brand} device="phone" />
+        </div>
+      </div>
+      <ChatPanel demo={demo} view={view} brand={brand} device="phone" />
+      <span className="absolute bottom-2 left-1/2 z-40 h-[5px] w-[120px] -translate-x-1/2 rounded-full bg-black/80" />
+    </div>
+  );
+}
+
+/* A look's page ---------------------------------------------------------------------------------------------------- */
+
+type LookProps = Props & { mood: Mood };
+
+/** A closed ring round (cx, cy), `r` out from it and twice as wide as it is tall, rippled like a contour on a map. */
+function ring(cx: number, cy: number, r: number, k: number) {
+  const n = 14;
+  const points = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const d = r * (1 + 0.13 * Math.sin(3 * a + k) + 0.06 * Math.sin(5 * a - 2 * k));
+    return [Math.round(cx + 2 * d * Math.cos(a)), Math.round(cy + d * Math.sin(a))];
+  });
+  const at = (i: number) => points[(i + n) % n];
+  // Through every point, smoothly: a Catmull-Rom curve, drawn as cubic Béziers. Whole numbers, so the server and the
+  // browser draw the same path.
+  const curves = points.map((_, i) => {
+    const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6].map(Math.round);
+    const c2 = [c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6].map(Math.round);
+    return `C${c1.join(" ")} ${c2.join(" ")} ${c.join(" ")}`;
+  });
+  return `M${points[0].join(" ")}${curves.join("")}Z`;
+}
+
+/** Rings round a few summits: [x, y, how many rings]. */
+const rings = (summits: [number, number, number][]) =>
+  summits.flatMap(([cx, cy, count]) => Array.from({ length: count }, (_, i) => ring(cx, cy, 16 + i * 22, i * 0.8 + cx / 90)));
+
+// The band's contour lines, drawn once: for the desktop band (1000 × 184) and the phone's (360 × 266).
+const contours = { wide: rings([[120, 160, 5], [560, -24, 4], [930, 170, 5]]), tall: rings([[310, 30, 4], [20, 250, 5]]) };
+
+/** The band at the top of a look's page: its name, what it means and a line under that, then a card per shape it comes in. */
+function MoodBand({ mood, brand, phone }: { mood: Mood; brand: Brand; phone?: boolean }) {
+  const view = phone ? "0 0 360 266" : "0 0 1000 184";
+  return (
+    <div
+      className={cn("relative shrink-0 overflow-hidden border-b border-black/[0.06]", phone ? "h-[266px] px-4 pt-3.5" : "flex h-[184px] items-center gap-6 px-8")}
+      style={{ background: `color-mix(in srgb, ${mood.tone} 10%, var(--b-paper))` }}
+    >
+      <svg aria-hidden viewBox={view} preserveAspectRatio="none" className="absolute inset-0 size-full">
+        <g fill="none" stroke={mood.tone} strokeOpacity={0.24} strokeWidth={1.1}>
+          {(phone ? contours.tall : contours.wide).map((d) => (
+            <path key={d} d={d} vectorEffect="non-scaling-stroke" />
+          ))}
+        </g>
+      </svg>
+      <div className={cn("relative", !phone && "w-[318px] shrink-0")}>
+        <p className={cn("flex items-center gap-1.5 font-semibold tracking-[0.14em] text-(--b-accent) uppercase", phone ? "text-[10.5px] leading-4" : "text-[11px] leading-4")}>
+          <Sparkle className="size-3" />
+          The edit
+        </p>
+        <p
+          className={cn("font-semibold tracking-[-0.01em]", phone ? "mt-0.5 text-[24px] leading-[30px]" : "mt-1 text-[30px] leading-[36px]")}
+          style={{ fontFamily: brand.wordmark.font }}
+        >
+          {mood.title}
+        </p>
+        <p className={cn("text-(--b-ink)/75", phone ? "mt-1 text-[13px] leading-[18px]" : "mt-1.5 text-[13.5px] leading-[19px]")}>{mood.line}</p>
+        <p className={cn("text-(--b-ink)/55", phone ? "mt-1.5 text-[11.5px] leading-4" : "mt-2 text-[12px] leading-4")}>{mood.meta}</p>
+      </div>
+      <div className={cn("relative grid grid-cols-3", phone ? "mt-3 gap-2" : "min-w-0 flex-1 gap-3")}>
+        {mood.styles.map((s) => (
+          <StyleCard key={s.name} style={s} phone={phone} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** One shape the look comes in: one of its pairs, drawn on a panel in the pair's colour, its name and (on desktop) a line on it. */
+function StyleCard({ style, phone }: { style: Mood["styles"][number]; phone?: boolean }) {
+  const { product } = findProduct(style.product);
+  return (
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_1px_2px_rgba(0,0,0,0.05)]">
+      <span className={cn("relative block", phone ? "h-[54px]" : "h-[74px]")} style={{ background: `color-mix(in srgb, ${product.colors.upper} 24%, white)` }}>
+        <ProductArt
+          product={product}
+          fit
+          className={cn("absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2", phone ? "h-[44px] w-[86px]" : "h-[62px] w-[132px]")}
+        />
+      </span>
+      <span className={cn("flex flex-col", phone ? "px-2 pt-1.5 pb-2" : "px-3 pt-2 pb-2.5")}>
+        <span className={cn("font-semibold", phone ? "text-[11.5px] leading-[14px]" : "text-[12.5px] leading-4")}>{style.name}</span>
+        {!phone && <span className="mt-0.5 text-[11px] leading-[14px] text-(--b-ink)/60">{style.line}</span>}
+      </span>
+    </div>
+  );
+}
+
+/** The filters and the sort order under the band: how many products the page holds, the filters set, the others. */
+function LookToolbar({ collection, view, phone }: { collection: Collection; view: DemoView; phone?: boolean }) {
+  const { filter } = collection;
+  const filtered = view.page.filtered && filter;
+  const set = filtered ? [...collection.filters, filter.label] : collection.filters;
+  if (phone) {
+    return (
+      <div className="flex items-center gap-1.5 overflow-hidden border-b border-black/[0.06] px-4 py-2.5">
+        <Pill phone>
+          <Icon d={sliders} className="size-3.5" />
+          Filter
+        </Pill>
+        {set.map((f) => (
+          <Pill key={f} set phone>
+            {f}
+          </Pill>
+        ))}
+        <Sort collection={collection} view={view} phone />
+      </div>
+    );
+  }
+  return (
+    <div className="relative z-[1] flex h-[52px] shrink-0 items-center justify-between gap-4 border-b border-black/[0.06] px-8">
+      <span className="flex items-center gap-2">
+        <span className="mr-1 text-[13px] text-(--b-ink)/55">{filtered ? filter.count : collection.count} styles</span>
+        {set.map((f) => (
+          <Pill key={f} set>
+            {f}
+            <Icon d="m7 7 10 10M17 7 7 17" className="size-3.5" />
+          </Pill>
+        ))}
+        {moreFilters.map((f) => (
+          <Pill key={f}>
+            {f}
+            <Icon d={chevron} className="size-3.5 text-(--b-ink)/60" />
+          </Pill>
+        ))}
+      </span>
+      <Sort collection={collection} view={view} />
+    </div>
+  );
+}
+
+/**
+ * A look's grid: Crossword's note first, two products wide (the whole row on the phone), then the products: the edit's
+ * own, those that pass the note's filter, or its picks, ringed, then the rest.
+ */
+function LookGrid({ demo, collection, view, brand, device }: Props & { device: Device }) {
+  const phone = device === "phone";
+  const { sorted, filtered } = view.page;
+  const ids = sorted ? [...collection.picks, ...collection.rest] : filtered && collection.filter ? collection.filter.products : collection.rows.flat();
+  // Each change to what the grid holds brings its products in afresh.
+  const holds = sorted ? "sorted" : filtered ? "filtered" : "edit";
+  return (
+    <div className={cn("grid", phone ? "grid-cols-2 gap-3 px-4 pt-3" : "grid-cols-4 gap-4 px-8 pt-4")}>
+      <div className="col-span-2">
+        <InlineFit demo={demo} view={view} device={device} at="grid" cell />
+      </div>
+      {ids.map((id) => (
+        <div key={`${holds}-${id}`} className="min-w-0 motion-safe:animate-[jd-in_400ms_ease-out]">
+          <Tile id={id} pick={sorted && collection.picks.includes(id)} collection={collection} view={view} brand={brand} device={device} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A look's page on desktop: the band, the filters, then the grid, with the note beside the first two products. */
+function LookDesktop({ demo, collection, mood, view, brand }: LookProps) {
+  return (
+    <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
+      <DesktopHeader demo={demo} view={view} brand={brand} active={collection.title} />
+      <MoodBand mood={mood} brand={brand} />
+      <LookToolbar collection={collection} view={view} />
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <LookGrid demo={demo} collection={collection} view={view} brand={brand} device="desktop" />
+      </div>
+      <ChatPanel demo={demo} view={view} brand={brand} device="desktop" />
+    </div>
+  );
+}
+
+/**
+ * A look's page on the phone: the band, the filters and the note, with the products below. Once the note has narrowed
+ * the page, it scrolls down past the band, so the filters sit at the top of the screen with the note and the products
+ * under them.
+ */
+function LookPhone({ demo, collection, mood, view, brand }: LookProps) {
+  const scrolled = view.page.filtered || view.page.sorted;
+  return (
+    <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
+      <PhoneHeader demo={demo} view={view} brand={brand} />
+      <div className="absolute inset-x-0 top-[94px] bottom-0 overflow-hidden bg-(--b-paper)">
+        <div className={cn("transition-transform duration-700 ease-in-out", scrolled && "-translate-y-[266px]")}>
+          <MoodBand mood={mood} brand={brand} phone />
+          <LookToolbar collection={collection} view={view} phone />
+          <LookGrid demo={demo} collection={collection} view={view} brand={brand} device="phone" />
         </div>
       </div>
       <ChatPanel demo={demo} view={view} brand={brand} device="phone" />

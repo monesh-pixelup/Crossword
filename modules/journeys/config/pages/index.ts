@@ -12,6 +12,7 @@ import { apparelFourHourStoreHold } from "./apparel-four-hour-store-hold";
 import { apparelNarrowTheCollection } from "./apparel-narrow-the-collection";
 import { apparelOrderTracking } from "./apparel-order-tracking";
 import { apparelReserveInStore } from "./apparel-reserve-in-store";
+import { apparelShopByAesthetic } from "./apparel-shop-by-aesthetic";
 import { apparelSizeExchange } from "./apparel-size-exchange";
 import { apparelSizeFitAdvisor } from "./apparel-size-fit-advisor";
 import { apparelSneakerCareAddOn } from "./apparel-sneaker-care-add-on";
@@ -41,6 +42,7 @@ const written: JourneyPage[] = [
   apparelFailedPaymentRecovery,
   apparelStoreEventsAndCafe,
   apparelNarrowTheCollection,
+  apparelShopByAesthetic,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

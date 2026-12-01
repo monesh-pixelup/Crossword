@@ -101,8 +101,11 @@ function Done({ text }: { text: string }) {
   );
 }
 
-/** What the on-page component says while it asks: its line (or a pulse while it thinks), then its chips; `children` between. */
-function Asking({ view, device, children }: { view: DemoView; device: Device; children?: ReactNode }) {
+/**
+ * What the on-page component says while it asks: its line (or a pulse while it thinks), then its chips; `children`
+ * between. In a `cell` (a note as tall as the products beside it), the chips sit at its foot.
+ */
+function Asking({ view, device, cell, children }: { view: DemoView; device: Device; cell?: boolean; children?: ReactNode }) {
   return (
     <>
       {view.inline.thinking ? (
@@ -121,7 +124,7 @@ function Asking({ view, device, children }: { view: DemoView; device: Device; ch
       )}
       {children}
       {view.inline.chips && (
-        <div className="mt-2.5 flex flex-wrap gap-1.5">
+        <div className={cn("flex flex-wrap gap-1.5", cell ? "mt-auto pt-2.5" : "mt-2.5")}>
           {view.inline.chips.map((c) => (
             <Chip key={c} label={c} device={device} onPage tapping={isTapping(view, c, "page")} picked={view.inline.picked === c} />
           ))}
@@ -131,11 +134,17 @@ function Asking({ view, device, children }: { view: DemoView; device: Device; ch
   );
 }
 
-/** Shows its children once `shown`, growing into place (and shrinking away) instead of popping. */
-function Reveal({ shown, gap, children }: { shown: boolean; gap: string; children: ReactNode }) {
+/** Shows its children once `shown`, growing into place (and shrinking away) instead of popping; `fill` fills its parent's height. */
+function Reveal({ shown, gap, fill, children }: { shown: boolean; gap: string; fill?: boolean; children: ReactNode }) {
   return (
-    <div className={cn("grid transition-[grid-template-rows,opacity,margin] duration-500 ease-out", shown ? cn("grid-rows-[1fr] opacity-100", gap) : "grid-rows-[0fr] opacity-0")}>
-      <div className="overflow-hidden">{children}</div>
+    <div
+      className={cn(
+        "grid transition-[grid-template-rows,opacity,margin] duration-500 ease-out",
+        shown ? cn("grid-rows-[1fr] opacity-100", gap) : "grid-rows-[0fr] opacity-0",
+        fill && "h-full",
+      )}
+    >
+      <div className={cn("overflow-hidden", fill && "h-full")}>{children}</div>
     </div>
   );
 }
@@ -145,23 +154,24 @@ function Reveal({ shown, gap, children }: { shown: boolean; gap: string; childre
  * a demo whose component is a badge, a badge that opens into the same note when the shopper taps it. The product page
  * offers three spots (under the name, above the sizes, under the add-to-bag button), the checkout two (`pay` on the
  * payment step, `failed` in its message when a payment fails) and the stores page one (`stores`, under its heading);
- * each demo's component draws in its own and the others draw nothing.
+ * each demo's component draws in its own and the others draw nothing. As a `cell` (a tile in a grid of products, on a
+ * look's page), it fills its cell's height, with no gap above it.
  */
-export function InlineFit({ demo, view, device, at }: { demo: PdpDemo; view: DemoView; device: Device; at: InlineSpot }) {
+export function InlineFit({ demo, view, device, at, cell }: { demo: PdpDemo; view: DemoView; device: Device; at: InlineSpot; cell?: boolean }) {
   const { fit } = view.page;
   if (inlineSpot(demo) !== at) return null;
   if (demo.inline.badge) return <InlineBadge demo={demo} view={view} device={device} />;
   return (
-    <Reveal shown={fit !== "hidden"} gap={device === "phone" ? "mt-3" : "mt-3.5"}>
+    <Reveal shown={fit !== "hidden"} gap={cell ? "" : device === "phone" ? "mt-3" : "mt-3.5"} fill={cell}>
       {fit === "done" && demo.inline.done ? (
         <Done text={demo.inline.done} />
       ) : (
-        <div className="rounded-[14px] bg-(--b-soft) p-3.5">
+        <div className={cn("rounded-[14px] bg-(--b-soft) p-3.5", cell && "flex h-full flex-col")}>
           <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
             <Sparkle className="size-3.5 text-(--b-accent)" />
             {demo.inline.title}
           </p>
-          <Asking view={view} device={device} />
+          <Asking view={view} device={device} cell={cell} />
         </div>
       )}
     </Reveal>
@@ -381,9 +391,9 @@ function Card({ card, brand }: { card: DemoCard; brand: Brand }) {
           <span />
           {items.map((p) => (
             <div key={p.id} className="flex flex-col items-center px-2 pt-1 pb-2 text-center">
-              {/* The drawing's frame has room above the shoe; the thumbnail crops it away. */}
-              <span className="relative h-[50px] w-[112px] overflow-hidden">
-                <ProductArt product={p} className="absolute -top-[17px] left-0 w-[112px]" />
+              {/* Each drawing fits its own box, so a taller shoe (a hiker, a high-top) keeps its collar. */}
+              <span className="relative h-[50px] w-[112px]">
+                <ProductArt product={p} fit className="absolute inset-0 size-full" />
               </span>
               <span className="text-[12.5px] leading-4 font-semibold text-(--b-ink)">{p.name}</span>
               <span className="text-[11.5px] leading-4 text-(--b-ink)/60">{formatPrice(p.price, brand.currency)}</span>
