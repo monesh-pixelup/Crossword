@@ -254,6 +254,11 @@ export type PdpState = {
   edit?: boolean;
   /** In the chat, the options the shopper has ticked so far on a quiz card (the whole list at each step). */
   ticked?: string[];
+  /**
+   * On the page built from an ad (a demo with `landing.lab`), the lab result Crossword's answer points to, by its test:
+   * its row is ringed, and on the phone the page scrolls to the results.
+   */
+  proof?: string;
 };
 
 /**
@@ -358,9 +363,10 @@ export type PdpDemo = {
   sizes?: { label: string; options: string[]; soldOut?: string[] };
   /**
    * How a product sold by subscription is bought, in place of the sizes: under the label, a row for each way, with its
-   * name, a line on it and its price (less `save`, a fraction: 0.15 takes 15% off), the one `pick` names chosen.
+   * name, a line on it and its price (less `save`, a fraction: 0.15 takes 15% off), the one `pick` names chosen. The
+   * checkout sells the product the way `pick` names, at its price, under its `short` name ("Every 30 days") or its name.
    */
-  plans?: { label: string; pick: string; options: { name: string; line: string; save?: number }[] };
+  plans?: { label: string; pick: string; options: { name: string; line: string; save?: number; short?: string }[] };
   /** Tags beside the price, e.g. "Limited drop". */
   badges: string[];
   /**
@@ -402,6 +408,8 @@ export type PdpDemo = {
   checkout?: {
     address: string;
     pickup?: boolean;
+    /** What shipping costs this order, in dollars, free when left out. The sales tax here is on the goods alone. */
+    shipping?: number;
     options: { label: string; note: string; icon: PayIcon; off?: boolean; due?: number }[];
     placed: { order: string; lines: string[] };
   };
@@ -470,17 +478,29 @@ export type PdpDemo = {
    * The store's ad on Instagram and the page Crossword builds to match it, for a demo that starts in the ad
    * (`page.screen: "ad"`, a story on the phone and in a browser on desktop) and goes on to the page
    * (`page.screen: "landing"`). The ad shows the store's handle, a kicker, its title and line over the demo's product,
-   * and its button. The page takes the ad's `palette` in place of the brand's and its words over the same pair, at
-   * `path` (its address after the store's domain, with the ad's campaign tag); then a short `story` on the style the
-   * ad sells, and `stock`: each model from the ad, with how many pairs are left in each of `sizes` (0 is sold out).
-   * Once the shopper picks a size (`page.size`), each model shows its stock in that size.
+   * and its button. The page takes the ad's `palette` in place of the brand's and its words over the same product, at
+   * `path` (its address after the store's domain, with the ad's campaign tag). Below them, for shoes, a short `story` on
+   * the style the ad sells and `stock`: each model from the ad, with how many pairs are left in each of `sizes` (0 is
+   * sold out); once the shopper picks a size (`page.size`), each model shows its stock in that size. For a supplement,
+   * `formula` and `lab` instead (see their notes).
    */
   landing?: {
     ad: { handle: string; kicker: string; title: string; line: string; cta: string };
     palette: Brand["palette"];
     path: string;
-    story: { kicker: string; title: string; body: string };
-    stock: { title: string; sizes: string[]; models: { product: string; left: Record<string, number> }[] };
+    story?: { kicker: string; title: string; body: string };
+    stock?: { title: string; sizes: string[]; models: { product: string; left: Record<string, number> }[] };
+    /**
+     * What a serving holds: its title, a tag on the format ("60 gummies · 30 days"), each extract with the part of the
+     * mushroom it comes from, its strength as a ratio ("10:1") and how much a serving holds, then a line under them that
+     * explains the ratio.
+     */
+    formula?: { title: string; tag: string; items: { name: string; part: string; ratio: string; amount: string }[]; note: string };
+    /**
+     * The batch's lab results: the title, the batch and who tested it when, then a row per test with its result, and a
+     * link to the full report. The row Crossword points to (`page.proof`) is ringed.
+     */
+    lab?: { title: string; batch: string; rows: { test: string; result: string }[]; link: string };
   };
   /**
    * A story in the store's journal, for a demo that starts there (`page.screen: "article"`): its address after the

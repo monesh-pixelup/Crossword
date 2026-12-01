@@ -30,4 +30,5 @@ export const pageSlugs: readonly string[] = [
   "apparel-ad-matched-landing-page",
   "apparel-shop-the-story",
   "wellness-goal-finder",
+  "wellness-ad-matched-landing-page",
 ];

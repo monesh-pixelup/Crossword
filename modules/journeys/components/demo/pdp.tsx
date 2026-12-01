@@ -240,9 +240,11 @@ function MoreDetails({ device }: { device: Device }) {
 
 /**
  * A line in the bag (and the checkout's order summary): the product's picture, maker, name and details, a tag such as
- * "Limited drop" under them, and its price. New lines rise into place.
+ * "Limited drop" under them, and its price: `price` where the line sells for less (a subscription), with the full price
+ * struck through under it. New lines rise into place.
  */
-export function BagLine({ product, details, tag, fresh }: { product: Props["product"]; details: string[]; tag?: string; fresh?: boolean }) {
+export function BagLine({ product, details, tag, fresh, price }: { product: Props["product"]; details: string[]; tag?: string; fresh?: boolean; price?: number }) {
+  const less = price !== undefined && price < product.price;
   return (
     <div className={cn("flex items-center gap-3.5 border-b border-black/[0.07] py-3", fresh && "motion-safe:animate-[jd-in_400ms_ease-out]")}>
       <span className="grid h-[58px] w-[72px] shrink-0 place-items-center rounded-[11px] bg-(--b-soft) p-1.5">
@@ -260,7 +262,10 @@ export function BagLine({ product, details, tag, fresh }: { product: Props["prod
           <span className="mt-1 self-start rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_30%,white)] px-2 py-px text-[10.5px] leading-4 font-semibold">{tag}</span>
         )}
       </span>
-      <span className="self-start pt-3.5 text-[13.5px] font-semibold">{formatPrice(product.price)}</span>
+      <span className="flex flex-col items-end self-start pt-3.5">
+        <span className="text-[13.5px] font-semibold">{formatPrice(less ? price : product.price)}</span>
+        {less && <span className="text-[11px] leading-[14px] text-(--b-ink)/45 line-through">{formatPrice(product.price)}</span>}
+      </span>
     </div>
   );
 }

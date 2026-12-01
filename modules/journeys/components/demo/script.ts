@@ -68,6 +68,7 @@ const startPage: Required<PdpState> = {
   held: "",
   edit: false,
   ticked: [],
+  proof: "",
 };
 
 /** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
@@ -211,8 +212,8 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page the
  * proactive message over the chat's launcher with the hero beside it, on a collection's page the note among the
  * products (on a look's page, under the band with the look's name), in the store's ad the story itself, on the page
- * built to match the ad its pair and the note beside it, over the live stock, or in a story in the store's journal the
- * card under its paragraph.
+ * built to match the ad its pair and the note beside it, over the live stock (a supplement's jar and the note, over
+ * the lab results), or in a story in the store's journal the card under its paragraph.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -233,8 +234,9 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "home") return { x: 0, y: 128, width: 670, height: 512 };
       // In the store's ad, the story, from its handle down to its button.
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };
-      // On the page built to match the ad, the ad's pair and the note beside it, with the live stock under them.
-      if (page.screen === "landing") return { x: 300, y: 122, width: 690, height: 518 };
+      // On the page built to match the ad, the ad's pair and the note beside it, with the live stock under them; for a
+      // supplement, its jar and the note, with the lab results under them.
+      if (page.screen === "landing") return demo.landing?.lab ? { x: 340, y: 122, width: 650, height: 478 } : { x: 300, y: 122, width: 690, height: 518 };
       // In a story in the store's journal, the card with the paragraph it follows above it.
       if (page.screen === "article") return { x: 180, y: 188, width: 640, height: 386 };
       // On a look's page, its band (the look's name and its first two shapes), with the note and a product under it.

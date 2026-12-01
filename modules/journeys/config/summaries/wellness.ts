@@ -30,7 +30,7 @@ export const wellness: JourneySummary[] = [
     brand: "sunspore",
     title: "Landing page that keeps the ad’s promise",
     problem: "A shopper taps an ad that promises energy without the jitters and wants quick proof.",
-    does: "Crossword builds a landing page that matches the ad: the format, the strength of each extract and the lab results.",
+    does: "Crossword opens a page that matches the ad and backs its claims: each extract’s strength and the batch’s lab results.",
     trigger: "A visit from a Meta or Instagram ad, read from its campaign tags.",
     goal: "The shopper trusts the claim and buys.",
     channels: ["landing-page", "website-chat"],

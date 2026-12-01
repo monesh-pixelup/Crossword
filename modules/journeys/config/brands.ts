@@ -365,6 +365,8 @@ export const brands: Record<BrandId, Brand> = {
     mark: "M5 12a7 7 0 0 1 14 0Z M10 12v6a2 2 0 0 0 4 0v-6 M12 2.5v2 M4.6 5.6 6 7 M19.4 5.6 18 7",
     nav: ["Shop all", "Energy", "Focus", "Calm & sleep", "The science"],
     promo: "Free shipping over $50 · Subscribe and save 15%",
+    // Denver’s sales tax, as for Kite Club, which supplements pay in full.
+    tax: 0.0915,
     policies: [
       "Subscribe and save 15%. Pause, skip or cancel any time, in chat, by text or on WhatsApp.",
       "Free shipping over $50 in the US.",
@@ -406,6 +408,15 @@ export const brands: Record<BrandId, Brand> = {
         price: 29,
         art: "spray",
         colors: { bottle: "#ffc234", cap: "#3a1c48", label: "#fff7e3", ink: "#3a1c48" },
+        printed: "ENERGY",
+      },
+      {
+        id: "sunspore-energy-gummies",
+        name: "Energy Gummies",
+        variant: "Cordyceps and lion’s mane · 60 gummies",
+        price: 34,
+        art: "gummy-jar",
+        colors: { jar: "#ffc234", lid: "#3a1c48", label: "#fff7e3", ink: "#3a1c48", gummy: "#ff5e3a" },
         printed: "ENERGY",
       },
       {
