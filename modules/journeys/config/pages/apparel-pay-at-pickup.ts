@@ -20,7 +20,7 @@ export const apparelPayAtPickup: JourneyPage = {
   },
   h1: "Keep the order when pay at pickup isn’t an option",
   answer:
-    "When a shopper picks pay at pickup on a limited drop or a large order, Crossword opens a short note under the option. It explains the limit and shows what covers a prepaid order: a receipt at once, a text when the pair is ready, and a size swap at the store if one is in stock. One tap selects Apple Pay, so the shopper pays instead of leaving.",
+    "When a shopper picks pay at pickup on a limited drop or a large order, Crossword opens a short note under the option. It explains the limit and shows what covers a prepaid order: a receipt at once, a message when the pair is ready, and a size swap at the store if one is in stock. One tap selects Apple Pay, so the shopper pays instead of leaving.",
   moment: {
     trigger: "A shopper in Denver’s Sunnyside taps Pay at pickup at checkout for the 9K Cloud Nightfall, a $175 limited collab.",
     state: "Would rather pay at the store, and isn’t sure paying first is safe.",
@@ -116,7 +116,7 @@ export const apparelPayAtPickup: JourneyPage = {
   value: {
     shopper: [
       "The reason pay at pickup is off, under the option itself.",
-      "What covers a prepaid order: the receipt, the text at pickup time and a size swap at the store.",
+      "What covers a prepaid order: the receipt, the message at pickup time and a size swap at the store.",
       "Apple Pay selected in one tap, without starting checkout again.",
     ],
     brand: [
@@ -154,7 +154,7 @@ export const apparelPayAtPickup: JourneyPage = {
       },
       {
         name: "Order tracking specialist",
-        role: "Texts the shopper when the order is ready to pick up, or sends tracking once it ships.",
+        role: "Tells the shopper by text or WhatsApp when the order is ready to pick up, or sends tracking once it ships.",
       },
     ],
   },
@@ -198,7 +198,7 @@ export const apparelPayAtPickup: JourneyPage = {
     ],
     goal: "The shopper pays by card, Apple Pay or PayPal instead of leaving the checkout.",
     handoff:
-      "Once the shopper pays, the order tracking specialist texts them when the order is ready to pick up. If the payment fails, the payment recovery specialist takes over and holds the pair while the shopper tries again.",
+      "Once the shopper pays, the order tracking specialist tells them by text or WhatsApp when the order is ready to pick up. If the payment fails, the payment recovery specialist takes over and holds the pair while the shopper tries again.",
     platforms: ["A note on your checkout’s payment step, on desktop and phone", "Your site’s chat"],
     data: [
       "Your pay-at-pickup rules: the order limit, and the products it doesn’t cover",

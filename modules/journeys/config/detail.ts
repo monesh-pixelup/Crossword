@@ -17,14 +17,19 @@ export const detail = {
     intro: "Step through it on a desktop or a phone. The words are the ones the shopper reads.",
     desktop: "Desktop",
     phone: "Phone",
+    /** The switch between the apps a demo's messages can arrive in, where it has messages. */
+    app: "App",
+    texts: "iMessage",
+    whatsapp: "WhatsApp",
     back: "Back",
     next: "Next step",
     stepOf: "Step {n} of {total}",
     transcript: "Read it as text",
     you: "Shopper",
     page: "On the page",
-    /** After the store's name, for its texts (in Messages). */
+    /** After the store's name, for its texts (in Messages), or its messages in WhatsApp. */
     byText: "by text",
+    onWhatsApp: "on WhatsApp",
     choices: "Choices offered",
     /** Products an on-page component offers to add to the bag, each with its price. */
     addons: "Add-ons offered",

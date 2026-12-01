@@ -2,9 +2,9 @@ import { Fragment } from "react";
 import { Rails } from "@/modules/marketing/components/rails";
 import { findProduct, formatPrice } from "../../config/brands";
 import { detail } from "../../config/detail";
-import type { Brand, DemoCard, JourneyDemo } from "../../lib/types";
+import type { AppId, Brand, DemoCard, JourneyDemo } from "../../lib/types";
 import { DemoStepper } from "../demo/journey-demo";
-import { boldParts, said, surfaceOf, viewAt } from "../demo/script";
+import { boldParts, forApp, hasMessages, linkButton, said, surfaceOf, viewAt } from "../demo/script";
 import { Label, SectionHead } from "./section-head";
 
 /** A line with its `**bold**` runs set in bold. */
@@ -208,7 +208,9 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
         {demo.steps.map((step, i) => {
           const where = surfaceOf(viewAt(demo, i).page);
           const says = said(demo, step);
-          const choices = [...(step.chips ?? []), ...(step.link ? [step.link.title] : [])];
+          // A link is offered by its title in Messages, and by its button in WhatsApp.
+          const link = step.link && (demo.app === "whatsapp" ? linkButton(step.link) : step.link.title);
+          const choices = [...(step.chips ?? []), ...(link ? [link] : [])];
           return (
             <li key={i} className="grid gap-x-6 gap-y-3 border-t-[0.5px] border-line py-5 md:grid-cols-[40px_minmax(0,1fr)]">
               <span className="font-serif text-[22px] leading-6 font-light text-label-olive tabular-nums">{i + 1}</span>
@@ -222,7 +224,7 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                 )}
                 {step.agent && (
                   <p className="flex flex-col gap-1">
-                    <Label>{where === "messages" ? `${brand.name} ${labels.byText}` : where === "chat" ? brand.name : labels.page}</Label>
+                    <Label>{where === "messages" ? `${brand.name} ${demo.app === "whatsapp" ? labels.onWhatsApp : labels.byText}` : where === "chat" ? brand.name : labels.page}</Label>
                     <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
                       <Rich text={step.agent} />
                     </span>
@@ -260,17 +262,20 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   );
 }
 
-/** What the shopper sees: the demo one step at a time (desktop or phone), on a sand panel, with the transcript under it. */
+/**
+ * What the shopper sees: the demo one step at a time (desktop or phone), on a sand panel, with the transcript under it.
+ * A demo that goes to the store's messages has a transcript for each app, and shows the one its switch is on.
+ */
 export function ShopperView({ demo, brand, accent }: { demo: JourneyDemo; brand: Brand; accent: string }) {
+  const apps: AppId[] = hasMessages(demo) ? ["texts", "whatsapp"] : [demo.app ?? "texts"];
+  // One key for every app's transcript, so an open transcript stays open when the reader switches apps.
+  const transcripts = Object.fromEntries(apps.map((app) => [app, <Transcript key="transcript" demo={forApp(demo, app)} brand={brand} />]));
   return (
     <section aria-labelledby="journey-sees" className="relative bg-cream pt-(--section-pad)">
       <Rails />
       <div className="flex content-width flex-col gap-10 max-md:gap-8">
         <SectionHead id="journey-sees" eyebrow={detail.sees.eyebrow} title={detail.sees.title} intro={detail.sees.intro} accent={accent} />
-        <div className="bg-sand p-8 shadow-[inset_0_0_0_0.5px_var(--color-engraved)] max-md:-mx-[calc(var(--page-pad)-var(--frame-inset))] max-md:px-4 max-md:py-6">
-          <DemoStepper demo={demo} brandId={brand.id} />
-        </div>
-        <Transcript demo={demo} brand={brand} />
+        <DemoStepper demo={demo} brandId={brand.id} transcripts={transcripts} />
       </div>
     </section>
   );

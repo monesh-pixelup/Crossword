@@ -12,8 +12,8 @@ import type { JourneyPage } from "../../lib/types";
  * stock, few pairs left, a sold-out size, authenticity), its drawer on phones and its hand-off to checkout with the
  * size filled in are kept. The table row's terrace stock grid (Samba, Gazelle and Spezial) and the card's Air Jordan 1
  * Low become three made-up Halcyon models, with the Terrace 78 as the ad's exact pair; UK sizes become US sizes; the
- * pin-code chip becomes a ZIP code starter; the WhatsApp waitlist becomes a waitlist by text; the Delhi and Mumbai
- * stores become Kite Club's Denver stores; the expandable trust pill becomes the note's answer to "Are these
+ * pin-code chip becomes a ZIP code starter; the WhatsApp waitlist becomes a waitlist by text or WhatsApp; the Delhi and
+ * Mumbai stores become Kite Club's Denver stores; the expandable trust pill becomes the note's answer to "Are these
  * original?"; and VegNonVeg's authorized-partner line becomes Kite Club's own sourcing. The board's shoe runs true to
  * size, but the Terrace 78 runs narrow, as on the fit advisor page (MOFU-02), so the note says so.
  */
@@ -151,7 +151,7 @@ export const apparelAdMatchedLandingPage: JourneyPage = {
     },
     {
       title: "It hands over",
-      body: "When the shopper picks a size, the checkout agent takes over with the pair and size in the bag. A sold-out size gets a waitlist by text instead.",
+      body: "When the shopper picks a size, the checkout agent takes over with the pair and size in the bag. A sold-out size gets a waitlist by text or WhatsApp instead.",
     },
   ],
   agents: {
@@ -214,7 +214,7 @@ export const apparelAdMatchedLandingPage: JourneyPage = {
     goal: "The shopper goes from the ad to checkout in their size, without hunting for the pair.",
     handoff:
       "Once the shopper picks a size, the checkout agent takes over with the pair and size in the bag. A question about how the pair compares with another goes to the comparison specialist.",
-    platforms: ["A page for each ad, built from your catalog, on desktop and phone", "A note on that page, in a drawer on phones", "Texts, for a waitlist on a sold-out size"],
+    platforms: ["A page for each ad, built from your catalog, on desktop and phone", "A note on that page, in a drawer on phones", "Texts or WhatsApp, for a waitlist on a sold-out size"],
     data: [
       "Your Meta ad campaigns: their tags, pictures and words",
       "Live stock by size, across your warehouse and stores",
@@ -225,7 +225,7 @@ export const apparelAdMatchedLandingPage: JourneyPage = {
       "Which campaigns get a page, and what it shows",
       "The colors and words it takes from each ad",
       "When it warns that few pairs are left",
-      "Whether a sold-out size offers a waitlist by text",
+      "Whether a sold-out size offers a waitlist by text or WhatsApp",
       "Its tone, and the words it uses and avoids",
     ],
   },
@@ -245,7 +245,7 @@ export const apparelAdMatchedLandingPage: JourneyPage = {
     },
     {
       q: "What happens when the shopper’s size has sold out?",
-      a: "The note says so and offers a text when a pair frees up, from a canceled order or a store hold. It can also point to a model from the same ad that has their size.",
+      a: "The note says so and offers a message, by text or WhatsApp, when a pair frees up, from a canceled order or a store hold. It can also point to a model from the same ad that has their size.",
     },
     {
       q: "What does it say about authenticity?",

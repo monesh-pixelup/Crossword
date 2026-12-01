@@ -3,22 +3,23 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel OMNI-01, hold a pair at the store for four hours (the board's "In-Store Reservation & Concierge Specialist",
  * AGENT-STORE-HOLD): a shopper in Denver's Jefferson Park who needs a pair sooner than delivery allows gets it held at
- * Kite Club's LoHi store nearby, has the pass texted to their phone, and extends the hold from the reminder an hour
+ * Kite Club's LoHi store nearby, has the pass sent to their phone, and extends the hold from the reminder an hour
  * before it ends. Shown on Kite Club with the Northpaw Ridge XT; every brand, shoe, store, pass and time is made up.
- * The board's card sends the pass on WhatsApp and its table says "Store SMS"; this page sends it by text (iMessage), as
- * the try-on page (MOFU-04) does. The shopper sends the first text, as on the waitlist page, so no phone number is
- * typed or shown, and the reminder's choices come as a numbered list, answered with a number.
+ * The board's card sends the pass on WhatsApp and its table says "Store SMS"; this page sends it by text (iMessage) or
+ * on WhatsApp, with a switch on the demo. The shopper sends the first message, as on the waitlist page, so no phone
+ * number is typed or shown; the reminder's choices are buttons in WhatsApp, and in a text a numbered list, answered
+ * with a number.
  */
 export const apparelFourHourStoreHold: JourneyPage = {
   slug: "apparel-four-hour-store-hold",
   seo: {
-    title: "Reserve in store for same-day pickup, with the pass by text",
+    title: "Same-day pickup in store, with the pass by text or WhatsApp",
     description:
-      "When delivery is too slow, Crossword holds the pair at a nearby store for four hours, texts the pass and reminds the shopper before it ends.",
+      "If delivery is too slow, Crossword holds the pair at a nearby store for four hours, sends the pass by text or WhatsApp and reminds the shopper before it ends.",
   },
   h1: "Hold a pair at your store for same-day pickup",
   answer:
-    "When delivery can’t arrive in time, Crossword holds the pair at a store near the shopper for four hours. The shopper gets a pass in the chat and, with one tap, by text with directions. An hour before the hold ends, Crossword reminds them and offers two more hours.",
+    "When delivery can’t arrive in time, Crossword holds the pair at a store near the shopper for four hours. The shopper gets a pass in the chat and, with one tap, by text or WhatsApp with directions. An hour before the hold ends, Crossword reminds them and offers two more hours.",
   moment: {
     trigger: "A shopper in Denver’s Jefferson Park picks US 10 on the Northpaw Ridge XT, a $170 trail shoe, and asks if it can arrive by Friday.",
     state: "Leaves for a hike in the mountains early on Saturday, and delivery takes 2 to 4 days.",
@@ -41,6 +42,19 @@ export const apparelFourHourStoreHold: JourneyPage = {
     note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the pass by text, the reminder, the extra two hours.
     loop: { steps: [3, 4, 5], pace: 0.9 },
+    // The words that change when the messages come by WhatsApp (see forApp): the choices there are buttons.
+    whatsapp: {
+      steps: {
+        2: { chips: ["Send the pass to WhatsApp", "Directions"] },
+        3: {
+          caption: "They tap Send the pass to WhatsApp. WhatsApp opens with the message written; they send it, and the pass comes back.",
+          tap: "Send the pass to WhatsApp",
+        },
+        // WhatsApp allows 20 characters on a reply button.
+        4: { chips: ["Keep until 7:40 PM", "Cancel my hold"] },
+        5: { caption: "They tap Keep until 7:40 PM. The store team gets the new time too." },
+      },
+    },
     steps: [
       {
         caption: "A shopper in Denver’s Jefferson Park opens the Northpaw Ridge XT, a $170 trail shoe, and picks US 10.",
@@ -80,7 +94,7 @@ export const apparelFourHourStoreHold: JourneyPage = {
           code: "KC7316",
           lines: ["Ridge XT, US 10", "Until 5:40 PM today"],
         },
-        link: { title: "Kite Club LoHi, 15th & Central", site: "maps.apple.com", map: true },
+        link: { title: "Kite Club LoHi, 15th & Central", site: "maps.apple.com", map: true, button: "Directions" },
         page: { screen: "messages" },
         day: "Wednesday",
         time: "1:42 PM",
@@ -104,7 +118,7 @@ export const apparelFourHourStoreHold: JourneyPage = {
   value: {
     shopper: [
       "A pair today, when delivery would come too late.",
-      "The pass and directions by text.",
+      "The pass and directions by text or WhatsApp.",
       "Two more hours, with one reply, when they run late.",
     ],
     brand: [
@@ -124,7 +138,7 @@ export const apparelFourHourStoreHold: JourneyPage = {
     },
     {
       title: "It sends the pass",
-      body: "One tap texts the pass to the shopper’s phone, with a link to directions to the store.",
+      body: "One tap sends the pass to the shopper’s phone by text or WhatsApp, with directions to the store.",
     },
     {
       title: "It keeps the hold on time",
@@ -186,12 +200,12 @@ export const apparelFourHourStoreHold: JourneyPage = {
     ],
     goal: "The shopper collects the pair at the store the same day.",
     handoff: "The store team gets each hold, and each new end time, as it happens. If the shopper would rather wait for delivery, the checkout agent takes the order.",
-    platforms: ["Crossword’s chat on your site", "iMessage, from your business number"],
+    platforms: ["Crossword’s chat on your site", "iMessage and WhatsApp, from your business number"],
     data: [
       "Live stock by size in each store",
       "Your stores, with addresses, opening hours and map links",
       "Where each store’s team should get its holds",
-      "Your business number for texts",
+      "Your business number for iMessage and WhatsApp",
     ],
     controls: [
       "How long a hold lasts, and how much time an extension adds",
@@ -216,7 +230,7 @@ export const apparelFourHourStoreHold: JourneyPage = {
     },
     {
       q: "How does the pass reach the shopper’s phone?",
-      a: "Tapping “Text me the pass” opens Messages with a text to your number already written. When the shopper sends it, the pass comes back with directions, and the reminder can reach them there.",
+      a: "Tapping “Text me the pass” opens Messages with a text to your number already written, and “Send the pass to WhatsApp” does the same in WhatsApp. When the shopper sends it, the pass comes back with directions, and the reminder can reach them there.",
     },
     {
       q: "Can a hold be extended more than once?",
@@ -224,11 +238,11 @@ export const apparelFourHourStoreHold: JourneyPage = {
     },
     {
       q: "What if the shopper doesn’t come?",
-      a: "When the hold ends, the pair goes back on the shelf and the shopper gets a text. They can hold it again or order it for delivery.",
+      a: "When the hold ends, the pair goes back on the shelf and the shopper gets a message. They can hold it again or order it for delivery.",
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team connects your store stock and your number for texts, writes the reminder with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team connects your store stock and your number for iMessage and WhatsApp, writes the reminder with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
     },
   ],
 };

@@ -1,5 +1,5 @@
 import { findProduct } from "../../config/brands";
-import type { DemoCard, DemoStep, InlineSpot, JourneyDemo, PdpDemo, PdpState, TextLink } from "../../lib/types";
+import type { AppId, DemoCard, DemoStep, InlineSpot, JourneyDemo, PdpDemo, PdpState, TextLink } from "../../lib/types";
 
 /**
  * A demo plays step by step, and each step in phases: the shopper taps a chip, their message lands, the agent
@@ -89,6 +89,51 @@ export function said(demo: JourneyDemo, step: DemoStep) {
   return demo.steps.some((s) => s.chips?.includes(tap)) ? tap : undefined;
 }
 
+/** Whether the demo goes to the store's messages (Messages, or WhatsApp), so it can play in either app. */
+export const hasMessages = (demo: JourneyDemo) => demo.steps.some((s) => s.page?.screen === "messages");
+
+/** The words on a link's button in WhatsApp: its own (`button`), else the page's title. */
+export const linkButton = (link: TextLink) => link.button ?? link.title;
+
+/**
+ * The demo as it plays when the store's messages arrive in `app` (the demo's own app, or texts, when it's left out).
+ * Pages write their demos for texts; for WhatsApp, a reply by number taps that choice's button, a tap on a link taps
+ * its button, and the words in `whatsapp` take the place of the ones that name texts or Messages.
+ */
+export function forApp(demo: JourneyDemo, app: AppId = demo.app ?? "texts"): JourneyDemo {
+  if (app === "texts") return { ...demo, app };
+  const words = demo.whatsapp ?? {};
+  // Where the shopper is before each step, and the store's latest choices and link there.
+  let screen: PdpState["screen"] = "site";
+  let choices: string[] | undefined;
+  let link: TextLink | undefined;
+  const steps = demo.steps.map((step, i) => {
+    const s: DemoStep = { ...step };
+    const number = s.shopper?.trim().match(/^\d+$/) ? Number(s.shopper) : undefined;
+    if (screen === "messages" && !s.tap && number && choices?.[number - 1]) {
+      s.tap = choices[number - 1];
+      delete s.shopper;
+    }
+    if (link && s.tap === link.title) s.tap = link.button ?? link.title;
+    Object.assign(s, words.steps?.[i]);
+    screen = s.page?.screen ?? screen;
+    if (screen === "messages" && (s.agent || s.card)) {
+      choices = s.chips;
+      link = s.link ?? link;
+    }
+    return s;
+  });
+  const { inline, checkout } = demo;
+  return {
+    ...demo,
+    app,
+    steps,
+    waitlist: words.waitlist ?? demo.waitlist,
+    inline: words.done ? { ...inline, done: words.done } : inline,
+    checkout: checkout && words.placed ? { ...checkout, placed: { ...checkout.placed, lines: words.placed } } : checkout,
+  };
+}
+
 /** What the demo shows at `index`, in `phase` of that step (every earlier step is done). */
 export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"): DemoView {
   let page = { ...startPage };
@@ -161,7 +206,7 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * buying column (the name and price, the sizes and the button), with the banner over it for a visitor from the
  * store's video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when
  * the page has scrolled down to it, the bag drawer when it's open, the chat's messages when the chat is open, the
- * conversation in Messages, or on the checkout the payment options, or the message over them once the shopper has
+ * conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message over them once the shopper has
  * tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page the
  * proactive message over the chat's launcher with the hero beside it, on a collection's page the note among the
  * products (on a look's page, under the band with the look's name), in the store's ad the story itself, or on the page
@@ -173,8 +218,9 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       const { page } = viewAt(demo, step);
       // With the chat open, the sidebar's lower part: its newest messages, just above the composer, and the composer.
       if (surfaceOf(page) === "chat") return { x: 0, y: 236, width: 420, height: 404 };
-      // In Messages on a Mac, the conversation beside the list, from under its header down to just above its field.
-      if (surfaceOf(page) === "messages") return { x: 290, y: 52, width: 710, height: 534 };
+      // In Messages on a Mac, the conversation beside the list, from under its header down to just above its field;
+      // in WhatsApp Web, the conversation beside the chat list, down to just above its composer.
+      if (surfaceOf(page) === "messages") return demo.app === "whatsapp" ? { x: 394, y: 108, width: 606, height: 468 } : { x: 290, y: 52, width: 710, height: 534 };
       // On the checkout, the message over it while a payment is under way or has failed, with the note in it.
       if (page.screen === "checkout" && page.payment !== "none") return { x: 250, y: 150, width: 500, height: 380 };
       // Otherwise the payment options with the note among them, down to the Pay button.

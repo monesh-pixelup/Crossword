@@ -89,12 +89,26 @@ export function MessagesGlyph({ className }: { className?: string }) {
   );
 }
 
+/** WhatsApp's mark: the speech bubble with a handset, for the button that opens a WhatsApp message to the store. */
+export function WhatsAppGlyph({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={className}>
+      <path d="M12 3.1a8.9 8.9 0 0 0-7.7 13.4L3.1 20.9l4.5-1.2A8.9 8.9 0 1 0 12 3.1Z" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinejoin="round" />
+      <path
+        d="M9.2 7.7c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3l-1.7-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.5c.1-.2 0-.4 0-.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
 /** A size with its system, as the page's size label names it: "US 10". */
 const sizeName = (demo: PdpDemo, size: string) => [demo.sizes.label.match(/\((\w+)\)/)?.[1], size].filter(Boolean).join(" ");
 
 /**
  * The add-to-bag button: dark, the brand's accent once the size is set, or with the Messages mark while it offers a
- * waitlist by text. In a drop's line it waits, grayed, until the shopper's turn, then offers to buy their size.
+ * waitlist by text (WhatsApp green, with its mark, when the messages come by WhatsApp). In a drop's line it waits,
+ * grayed, until the shopper's turn, then offers to buy their size.
  */
 function AddToBag({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   const { bag, size, queue: ahead } = view.page;
@@ -102,20 +116,23 @@ function AddToBag({ demo, view, device }: { demo: PdpDemo; view: DemoView; devic
   const waiting = Boolean(demo.queue) && ahead > 0;
   const buy = demo.queue && !waiting ? demo.queue.buy : undefined;
   const ready = bag === "ready" && !waiting;
+  const whatsapp = Boolean(waitlist) && demo.app === "whatsapp";
   const words = buy ? (size ? `${buy} · ${sizeName(demo, size)}` : buy) : ready && size ? `Add to bag · ${size}` : "Add to bag";
   return (
     <span
       className={cn(
         "relative flex items-center justify-center gap-2 rounded-[12px] text-[15px] font-semibold transition-colors duration-300",
         device === "phone" ? "h-12" : "h-[50px]",
-        waiting
-          ? "bg-(--b-soft) text-(--b-ink)/50"
-          : ready
-            ? "bg-(--b-accent) text-white motion-safe:animate-[jd-ready_1.6s_ease-in-out_infinite]"
-            : "bg-(--b-ink) text-white",
+        whatsapp
+          ? "bg-[#25d366] text-[#0b141a]"
+          : waiting
+            ? "bg-(--b-soft) text-(--b-ink)/50"
+            : ready
+              ? "bg-(--b-accent) text-white motion-safe:animate-[jd-ready_1.6s_ease-in-out_infinite]"
+              : "bg-(--b-ink) text-white",
       )}
     >
-      {waitlist && <MessagesGlyph className="size-[22px]" />}
+      {waitlist && (whatsapp ? <WhatsAppGlyph className="size-[22px]" /> : <MessagesGlyph className="size-[22px]" />)}
       {waiting && <Icon d={icons.watch} className="size-[18px]" />}
       {waitlist ?? (waiting ? "Waiting for your turn" : words)}
       {isTapping(view, waitlist ?? buy ?? "Add to bag", "page") && <Pointer device={device} pressing />}

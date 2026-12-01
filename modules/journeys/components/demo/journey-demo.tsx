@@ -1,11 +1,11 @@
 "use client";
 
-import { type CSSProperties, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
 import { useInViewAndFocused, usePrefersReducedMotion } from "@/modules/shared/motion/motion";
 import { brands } from "../../config/brands";
 import { detail, stepOf } from "../../config/detail";
-import type { BrandId, JourneyDemo as Demo } from "../../lib/types";
+import type { AppId, BrandId, JourneyDemo as Demo } from "../../lib/types";
 import "./demo.css";
 import { CheckoutPage } from "./checkout";
 import { CollectionPage } from "./collection";
@@ -15,7 +15,8 @@ import { AdScreen, LandingPage } from "./landing";
 import { MessagesScreen } from "./messages";
 import { PdpPage } from "./pdp";
 import { StoresPage } from "./stores";
-import { type Crop, type Phase, posterStep, shownProduct, timeline, viewAt } from "./script";
+import { WhatsAppScreen } from "./whatsapp";
+import { type Crop, forApp, hasMessages, type Phase, posterStep, shownProduct, timeline, viewAt } from "./script";
 import type { Device } from "./parts";
 
 type FrameProps = { demo: Demo; brandId: BrandId; device: Device; index: number; phase?: Phase; className?: string };
@@ -45,7 +46,11 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
       ) : on === "landing" ? (
         <LandingPage demo={demo} view={view} brand={brand} device={device} />
       ) : on === "messages" ? (
-        <MessagesScreen view={view} brand={brand} device={device} />
+        demo.app === "whatsapp" ? (
+          <WhatsAppScreen view={view} brand={brand} device={device} />
+        ) : (
+          <MessagesScreen view={view} brand={brand} device={device} />
+        )
       ) : on === "home" ? (
         <HomePage demo={demo} view={view} brand={brand} device={device} />
       ) : on === "checkout" ? (
@@ -61,10 +66,18 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
   );
   const collection = demo.collection && (demo.collection.path ?? `collections/${demo.collection.title.toLowerCase()}`);
   const path = on === "site" ? `products/${shownProduct(demo, view)}` : on === "collection" ? collection : on === "landing" ? demo.landing?.path : on;
-  // The ad is on Instagram, at the store's stories.
-  const address = on === "home" ? brand.domain : on === "ad" ? `instagram.com/stories/${demo.landing?.ad.handle}` : `${brand.domain}/${path}`;
+  const whatsapp = on === "messages" && demo.app === "whatsapp";
+  // The ad is on Instagram, at the store's stories; WhatsApp on a desktop is WhatsApp Web.
+  const address = on === "home" ? brand.domain : on === "ad" ? `instagram.com/stories/${demo.landing?.ad.handle}` : whatsapp ? "web.whatsapp.com" : `${brand.domain}/${path}`;
   // On a desktop, Messages is an app of its own: its window has no address bar.
-  const frame = device === "phone" ? <PhoneFrame>{screen}</PhoneFrame> : on === "messages" ? <AppFrame>{screen}</AppFrame> : <BrowserFrame address={address}>{screen}</BrowserFrame>;
+  const frame =
+    device === "phone" ? (
+      <PhoneFrame>{screen}</PhoneFrame>
+    ) : on === "messages" && !whatsapp ? (
+      <AppFrame>{screen}</AppFrame>
+    ) : (
+      <BrowserFrame address={address}>{screen}</BrowserFrame>
+    );
   return (
     <div className={cn("@container w-full", className)} style={{ aspectRatio: `${size.width} / ${size.height}` }}>
       <div
@@ -83,7 +96,8 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
  * Under the frame, the step's caption and a mark per step, the current one filled. With reduced motion it shows one
  * still frame, the poster step.
  */
-export function DemoAutoplay({ demo, brandId, device, short = false, className }: Omit<FrameProps, "index" | "phase"> & { short?: boolean }) {
+export function DemoAutoplay({ demo: written, brandId, device, short = false, className }: Omit<FrameProps, "index" | "phase"> & { short?: boolean }) {
+  const demo = useMemo(() => forApp(written), [written]);
   const ref = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
   const playing = useInViewAndFocused(ref) && !reduced;
@@ -134,6 +148,7 @@ export function DemoAutoplay({ demo, brandId, device, short = false, className }
  */
 export function DemoCrop({ demo, brandId, device, index, phase, crop, className }: FrameProps & { crop: Crop }) {
   const size = device === "phone" ? PHONE : DESKTOP;
+  const played = forApp(demo);
   return (
     <div className={cn("@container relative w-full overflow-hidden", className)} style={{ aspectRatio: `${crop.width} / ${crop.height}` }}>
       <div
@@ -141,7 +156,7 @@ export function DemoCrop({ demo, brandId, device, index, phase, crop, className 
         style={{ "--fit-width": `${crop.width}px`, "--fit-height": `${crop.height}px`, width: crop.width, height: crop.height } as CSSProperties}
       >
         <div className="absolute" style={{ left: -crop.x, top: -crop.y, width: size.width }}>
-          <DemoFrame demo={demo} brandId={brandId} device={device} index={index} phase={phase} />
+          <DemoFrame demo={played} brandId={brandId} device={device} index={index} phase={phase} />
         </div>
       </div>
     </div>
@@ -156,15 +171,39 @@ function subscribeNarrow(onChange: () => void) {
   return () => query.removeEventListener("change", onChange);
 }
 
+/** A row of buttons that picks one of `options` (a device, an app), the picked one dark. */
+function Switch<T extends string>({ label, options, value, onPick }: { label: string; options: { id: T; label: string }[]; value: T; onPick: (id: T) => void }) {
+  return (
+    <div role="group" aria-label={label} className="flex bg-[#fffdf6] p-1 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          aria-pressed={value === o.id}
+          onClick={() => onPick(o.id)}
+          className={cn("cursor-pointer px-4 py-1.5 font-sans text-[13.5px] transition-colors", value === o.id ? "bg-ink text-cream" : "text-ink-soft hover:bg-sand")}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /**
- * The demo one step at a time, with a desktop and phone switch. Where the frame and the steps fit side by side (the
- * phone from 1024px, the desktop from 1280px) the steps are listed beside it, the current one marked, each a button;
- * narrower, the current step's caption sits under the frame instead, so a tap never changes a frame scrolled out of
- * view. Back and Next under both. Phones start on the phone view.
+ * The demo one step at a time on its sand panel, with a desktop and phone switch, and for a demo with the store's
+ * messages an iMessage and WhatsApp switch (it starts in the demo's own app; see forApp). Where the frame and the steps
+ * fit side by side (the phone from 1024px, the desktop from 1280px) the steps are listed beside it, the current one
+ * marked, each a button; narrower, the current step's caption sits under the frame instead, so a tap never changes a
+ * frame scrolled out of view. Back and Next under both. Phones start on the phone view. Under the panel, the
+ * transcript of the app it's playing in (`transcripts`).
  */
-export function DemoStepper({ demo, brandId }: { demo: Demo; brandId: BrandId }) {
+export function DemoStepper({ demo: written, brandId, transcripts }: { demo: Demo; brandId: BrandId; transcripts?: Partial<Record<AppId, ReactNode>> }) {
   const labels = detail.sees;
   const [index, setIndex] = useState(0);
+  const [app, setApp] = useState<AppId>(written.app ?? "texts");
+  const demo = useMemo(() => forApp(written, app), [written, app]);
+  const messages = hasMessages(written);
   // The device the reader picked; until they pick, the phone on narrow screens (desktop while hydrating, as the server draws it).
   const [picked, setDevice] = useState<Device>();
   const narrow = useSyncExternalStore(subscribeNarrow, () => window.matchMedia(narrowQuery).matches, () => false);
@@ -173,72 +212,75 @@ export function DemoStepper({ demo, brandId }: { demo: Demo; brandId: BrandId })
   const phone = device === "phone";
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div role="group" aria-label="Device" className="flex bg-[#fffdf6] p-1 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
-          {(["desktop", "phone"] as const).map((d) => (
+    <>
+      <div className="bg-sand p-8 shadow-[inset_0_0_0_0.5px_var(--color-engraved)] max-md:-mx-[calc(var(--page-pad)-var(--frame-inset))] max-md:px-4 max-md:py-6">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap gap-3">
+              <Switch
+                label="Device"
+                options={(["desktop", "phone"] as const).map((d) => ({ id: d, label: labels[d] }))}
+                value={device}
+                onPick={setDevice}
+              />
+              {messages && (
+                <Switch label={labels.app} options={(["texts", "whatsapp"] as const).map((a) => ({ id: a, label: labels[a] }))} value={app} onPick={setApp} />
+              )}
+            </div>
+            <p className="font-sans text-[13.5px] text-ink-muted tabular-nums" aria-live="polite">
+              {stepOf(index + 1, demo.steps.length)}
+            </p>
+          </div>
+
+          <div className={cn("grid items-start gap-6", phone ? "lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-10" : "xl:grid-cols-[minmax(0,1fr)_340px]")}>
+            <div className={cn("flex flex-col gap-4", phone && "mx-auto w-full max-w-[360px]")}>
+              <DemoFrame demo={demo} brandId={brandId} device={device} index={index} />
+              <p className={cn("flex min-h-10 gap-3 font-sans text-[14.5px] leading-5 text-ink-soft", phone ? "lg:hidden" : "xl:hidden")}>
+                <span className="font-serif text-[20px] leading-5 font-light text-label-olive tabular-nums">{index + 1}</span>
+                {demo.steps[index].caption}
+              </p>
+            </div>
+            <ol className={cn("grid gap-2", phone ? "max-lg:hidden" : "max-xl:hidden")}>
+              {demo.steps.map((s, i) => (
+                <li key={i}>
+                  <button
+                    type="button"
+                    onClick={() => setIndex(i)}
+                    aria-current={i === index ? "step" : undefined}
+                    className={cn(
+                      "flex h-full w-full cursor-pointer gap-3 px-4 py-3 text-left font-sans text-[14px] leading-5 transition-colors",
+                      i === index ? "bg-ink text-cream" : "bg-[#fffdf6] text-ink-soft shadow-[inset_0_0_0_0.5px_var(--color-engraved)] hover:bg-sand",
+                    )}
+                  >
+                    <span className={cn("font-serif text-[20px] leading-5 font-light tabular-nums", i === index ? "text-gold" : "text-label-olive")}>{i + 1}</span>
+                    <span>{s.caption}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="flex justify-center gap-3">
             <button
-              key={d}
               type="button"
-              aria-pressed={device === d}
-              onClick={() => setDevice(d)}
-              className={cn("cursor-pointer px-4 py-1.5 font-sans text-[13.5px] transition-colors", device === d ? "bg-ink text-cream" : "text-ink-soft hover:bg-sand")}
+              disabled={index === 0}
+              onClick={() => setIndex((i) => Math.max(0, i - 1))}
+              className="cursor-pointer bg-[#fffdf6] px-5 py-2.5 font-sans text-[14px] text-ink-soft shadow-[inset_0_0_0_0.5px_var(--color-engraved)] hover:bg-sand disabled:cursor-default disabled:opacity-40"
             >
-              {labels[d]}
+              {labels.back}
             </button>
-          ))}
+            <button
+              type="button"
+              disabled={index === last}
+              onClick={() => setIndex((i) => Math.min(last, i + 1))}
+              className="cursor-pointer bg-maroon px-5 py-2.5 font-sans text-[14px] text-cream hover:bg-wine disabled:cursor-default disabled:opacity-40"
+            >
+              {labels.next}
+            </button>
+          </div>
         </div>
-        <p className="font-sans text-[13.5px] text-ink-muted tabular-nums" aria-live="polite">
-          {stepOf(index + 1, demo.steps.length)}
-        </p>
       </div>
-
-      <div className={cn("grid items-start gap-6", phone ? "lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-10" : "xl:grid-cols-[minmax(0,1fr)_340px]")}>
-        <div className={cn("flex flex-col gap-4", phone && "mx-auto w-full max-w-[360px]")}>
-          <DemoFrame demo={demo} brandId={brandId} device={device} index={index} />
-          <p className={cn("flex min-h-10 gap-3 font-sans text-[14.5px] leading-5 text-ink-soft", phone ? "lg:hidden" : "xl:hidden")}>
-            <span className="font-serif text-[20px] leading-5 font-light text-label-olive tabular-nums">{index + 1}</span>
-            {demo.steps[index].caption}
-          </p>
-        </div>
-        <ol className={cn("grid gap-2", phone ? "max-lg:hidden" : "max-xl:hidden")}>
-          {demo.steps.map((s, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => setIndex(i)}
-                aria-current={i === index ? "step" : undefined}
-                className={cn(
-                  "flex h-full w-full cursor-pointer gap-3 px-4 py-3 text-left font-sans text-[14px] leading-5 transition-colors",
-                  i === index ? "bg-ink text-cream" : "bg-[#fffdf6] text-ink-soft shadow-[inset_0_0_0_0.5px_var(--color-engraved)] hover:bg-sand",
-                )}
-              >
-                <span className={cn("font-serif text-[20px] leading-5 font-light tabular-nums", i === index ? "text-gold" : "text-label-olive")}>{i + 1}</span>
-                <span>{s.caption}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <div className="flex justify-center gap-3">
-        <button
-          type="button"
-          disabled={index === 0}
-          onClick={() => setIndex((i) => Math.max(0, i - 1))}
-          className="cursor-pointer bg-[#fffdf6] px-5 py-2.5 font-sans text-[14px] text-ink-soft shadow-[inset_0_0_0_0.5px_var(--color-engraved)] hover:bg-sand disabled:cursor-default disabled:opacity-40"
-        >
-          {labels.back}
-        </button>
-        <button
-          type="button"
-          disabled={index === last}
-          onClick={() => setIndex((i) => Math.min(last, i + 1))}
-          className="cursor-pointer bg-maroon px-5 py-2.5 font-sans text-[14px] text-cream hover:bg-wine disabled:cursor-default disabled:opacity-40"
-        >
-          {labels.next}
-        </button>
-      </div>
-    </div>
+      {transcripts?.[app]}
+    </>
   );
 }

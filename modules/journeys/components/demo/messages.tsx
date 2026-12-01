@@ -87,8 +87,11 @@ type Sized = { web: boolean };
 const textSize = (web: boolean) => (web ? "text-[14px] leading-[19px]" : "text-[16px] leading-[21px]");
 const maxWidth = (web: boolean) => (web ? "max-w-[62%]" : "max-w-[78%]");
 
-/** A short titled list in a message, in plain words: the title on a line of its own, then a line per point. */
-function cardLines(card: DemoCard): { title: string; lines: string[] } | undefined {
+/**
+ * A short titled list in a message, in plain words: the title on a line of its own, then a line per point. WhatsApp
+ * sets the same list (whatsapp.tsx).
+ */
+export function cardLines(card: DemoCard): { title: string; lines: string[] } | undefined {
   switch (card.type) {
     case "note":
       return card;
@@ -146,7 +149,7 @@ function Bubble({ mine, tail, web, children }: { mine?: boolean; tail: boolean; 
 }
 
 /** A little map for a directions link: a few streets, a park and the pin. */
-function MapArt() {
+export function MapArt() {
   return (
     <svg aria-hidden viewBox="0 0 240 120" className="size-full" preserveAspectRatio="xMidYMid slice">
       <rect width="240" height="120" fill="#f2efe9" />
@@ -418,7 +421,7 @@ function MessagesPhone({ view, brand }: { view: DemoView; brand: Brand }) {
 
 /**
  * The other conversations in the shopper's list: made-up friends and groups, there so the list looks like anyone's.
- * `ago` is how many days before today each one last wrote.
+ * `ago` is how many days before the store's first text each one last wrote.
  */
 const others = [
   { name: "Jess", last: "Sending you the tickets now", ago: 1 },
@@ -431,13 +434,17 @@ const others = [
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /**
- * When a conversation last moved, as the list shows it: "Yesterday", else the weekday, counted back from today (the
- * conversation's latest day). A demo whose day lines name no weekday counts back from a Wednesday.
+ * When another conversation last moved, `ago` days before the store's first day line, as the list shows it on the
+ * latest one: "Yesterday", else the weekday. So the other chats keep their days while the demo moves on a day or two
+ * (no demo spans more than two, so every day named is within the week). A demo whose day lines name no weekday counts
+ * from a Wednesday.
  */
-function lastWrote(ago: number, today?: string) {
-  if (ago === 1) return "Yesterday";
-  const day = weekdays.indexOf(today ?? "");
-  return weekdays[((day < 0 ? 3 : day) - ago + 7) % 7];
+export function lastWrote(ago: number, texts: TextEntry[]) {
+  const days = texts.flatMap((e) => (e.from === "day" ? [weekdays.indexOf(e.day)] : []));
+  const first = (days[0] ?? -1) < 0 ? 3 : days[0];
+  const today = (days.at(-1) ?? -1) < 0 ? first : days.at(-1)!;
+  const gap = ((today - first + 7) % 7) + ago;
+  return gap === 1 ? "Yesterday" : weekdays[(first - ago + 7) % 7];
 }
 
 function Row({ picture, name, last, when, selected }: { picture: ReactNode; name: string; last: string; when: string; selected?: boolean }) {
@@ -456,7 +463,6 @@ function Row({ picture, name, last, when, selected }: { picture: ReactNode; name
 }
 
 function MessagesMac({ view, brand }: { view: DemoView; brand: Brand }) {
-  const today = view.texts.entries.findLast((e): e is Extract<TextEntry, { from: "day" }> => e.from === "day")?.day;
   const latest = latestWords(view);
   return (
     <div className="flex h-[640px] w-[1000px] bg-white text-black" style={systemFont}>
@@ -479,7 +485,7 @@ function MessagesMac({ view, brand }: { view: DemoView; brand: Brand }) {
         <div className="flex min-h-0 flex-1 flex-col gap-px overflow-hidden px-2">
           <Row selected picture={<Avatar brand={brand} size={40} />} name={brand.name} last={view.texts.typing ? "Typing…" : latest.words} when={latest.time} />
           {others.map((o) => (
-            <Row key={o.name} picture={<Initial name={o.name} group={o.group} size={40} />} name={o.name} last={o.last} when={lastWrote(o.ago, today)} />
+            <Row key={o.name} picture={<Initial name={o.name} group={o.group} size={40} />} name={o.name} last={o.last} when={lastWrote(o.ago, view.texts.entries)} />
           ))}
         </div>
       </aside>

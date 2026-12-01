@@ -290,9 +290,26 @@ export type DemoStep = {
 
 /**
  * A link in a text, as Messages previews it: the page's title (which a step taps it by), its site (the store's own
- * unless given), and its picture: a product, a map (for directions), or else the store's mark.
+ * unless given), and its picture: a product, a map (for directions), or else the store's mark. In WhatsApp it's a
+ * button under the message, with `button` on it (the title otherwise), and the picture at the top of the message.
  */
-export type TextLink = { title: string; site?: string; product?: string; map?: boolean };
+export type TextLink = { title: string; site?: string; product?: string; map?: boolean; button?: string };
+
+/** The app the store's messages arrive in: Messages (texts, by iMessage) or WhatsApp. */
+export type AppId = "texts" | "whatsapp";
+
+/**
+ * What changes when a demo's messages arrive by WhatsApp in place of texts. The engine makes the rest of the change
+ * itself: a numbered reply becomes a tap on that choice's button, and a tap on a link taps its button instead. Words
+ * that name the app change here: each step's by its index in `steps`, and the demo's waitlist button, the on-page
+ * component's last words and the checkout's lines.
+ */
+export type WhatsAppWords = {
+  steps?: Record<number, Partial<Pick<DemoStep, "caption" | "tap" | "shopper" | "agent" | "chips">>>;
+  waitlist?: string;
+  done?: string;
+  placed?: string[];
+};
 
 /**
  * Where the on-page component sits: under the product's name, above the sizes, under the add-to-bag button, below
@@ -470,6 +487,10 @@ export type PdpDemo = {
   note: string;
   /** The add-to-bag button's words while it offers a waitlist for a sold-out size (`bag: "waitlist"`). */
   waitlist?: string;
+  /** The app the store's messages arrive in (`page.screen: "messages"`): texts unless it says WhatsApp. */
+  app?: AppId;
+  /** The words that change when the messages arrive by WhatsApp; see forApp. */
+  whatsapp?: WhatsAppWords;
   steps: DemoStep[];
   /** The step a still frame shows where the demo can't play (reduced motion); see posterStep for the default. */
   poster?: number;
