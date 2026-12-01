@@ -652,9 +652,9 @@ export type PdpDemo = {
    */
   label?: SupplementFacts & { title: string; line: string; side: { title: string; text: string }[] };
   /**
-   * A proactive message over the chat's launcher, until the shopper opens the chat: its words (the first line a
-   * greeting, "Hey!") and its two buttons, the first opening the chat and the second, in the brand's colour, acting at
-   * once. The shopper taps a button by its words.
+   * A proactive message over the chat's orb, until the shopper opens the chat: its words (the first line a greeting,
+   * "Hey!", the card's head line, and the rest the message under it, cut at two lines) and its two buttons, the first
+   * opening the chat and the second, the primary, acting at once. The shopper taps a button by its words.
    */
   nudge?: { text: string; ctas: [string, string] };
   /**
@@ -672,9 +672,9 @@ export type PdpDemo = {
    */
   notice?: { title: string; text: string; fine: string };
   /**
-   * The conversation starters stacked over the chat's launcher on desktop, for a journey that begins there (where the
-   * on-page component asks first, there are none, so the page doesn't ask twice). They go once the shopper does
-   * something. A step taps one by its words; on the phone, which shows none, that tap lands on the launcher.
+   * The conversation starters on the roller over the chat's orb, one at a time, for a journey that begins there (where
+   * the on-page component asks first, there are none, so the page doesn't ask twice). They go once the shopper does
+   * something. A step taps one by its words, and the roller turns to it first.
    */
   starters?: string[];
   /** The chat's first line when the on-page component opens it (what it passes along). */

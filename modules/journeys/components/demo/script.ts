@@ -41,7 +41,7 @@ export type DemoView = {
   tapping?: { label: string; in: Surface };
 };
 
-/** What a step taps to open the chat at its round launcher, rather than at a starter or a chip. */
+/** What a step taps to open the chat at its orb, rather than at a starter or a chip. */
 export const launcher = "launcher";
 
 /** Whether `label` is being tapped right now, on the page, in the chat or in Messages. */

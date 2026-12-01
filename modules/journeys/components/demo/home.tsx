@@ -16,7 +16,7 @@ type Props = { demo: PdpDemo; home: Home; view: DemoView; brand: Brand };
 /**
  * The store's home page with Crossword on it: desktop (1000 × 600) or phone (360 × 740). The hero leads, its large
  * tile on the store's ink with the smaller ones beside it (under it on the phone), then a row of products, and the
- * proactive message over the chat's launcher. Once Crossword has the visitor's answers (`page.edit`), their edit (where the demo has
+ * proactive message over the Ask AI orb. Once Crossword has the visitor's answers (`page.edit`), their edit (where the demo has
  * one) opens at the top of the page and pushes the rest down.
  */
 export function HomePage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
@@ -139,7 +139,13 @@ function HomeDesktop({ demo, home, view, brand }: Props) {
       <DesktopHeader demo={demo} view={view} brand={brand} />
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <Edit home={home} view={view} brand={brand} device="desktop" />
-        <div className="grid h-[256px] grid-cols-[minmax(0,1fr)_316px] gap-4 px-8 pt-5">
+        {/* With the edit open the hero gets shorter, so it ends above the Ask AI orb and the orb never covers its button. */}
+        <div
+          className={cn(
+            "grid grid-cols-[minmax(0,1fr)_316px] gap-4 px-8 pt-5 transition-[height] duration-500 ease-out",
+            home.edit && view.page.edit ? "h-[200px]" : "h-[256px]",
+          )}
+        >
           <Feature tile={feature} brand={brand} />
           <div className="flex flex-col gap-4">
             {side.map((t, i) => (

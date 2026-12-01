@@ -111,8 +111,8 @@
 
 /*
  * Crossword's chat, as Storybook draws it (chat.tsx). A chip or a proactive message's button rises into place
- * (vnv-chip-in, wm-pro-cta-in); a proactive message pops in, a little past its size and back (wm-buzz-in), and its hand
- * waves (wm-buzz-wave).
+ * (vnv-chip-in, wm-pro-cta-in); a proactive message rises from a little below, a touch small, and its hand waves
+ * (wm-buzz-wave); the first starter on the roller turns into view from a click below (wm-chip-roll-in).
  */
 @keyframes jd-chip-in {
   from {
@@ -136,19 +136,23 @@
   }
 }
 
-@keyframes jd-buzz-in {
-  0%,
-  18.9% {
-    transform: scale(0);
+@keyframes jd-nudge-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.96);
   }
-  45.3% {
-    transform: scale(1.05);
+  to {
+    opacity: 1;
+    transform: none;
   }
-  73% {
-    transform: scale(0.95);
+}
+
+@keyframes jd-roll-in {
+  from {
+    transform: perspective(420px) translateZ(-57.4px) rotateX(-36deg) translateZ(57.4px);
   }
-  100% {
-    transform: scale(1);
+  to {
+    transform: perspective(420px) translateZ(-57.4px) rotateX(0deg) translateZ(57.4px);
   }
 }
 

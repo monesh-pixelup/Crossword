@@ -8,11 +8,12 @@ import { Reveal } from "./widget";
 
 /**
  * Crossword's chat as Storybook draws it, with only the store's own variables changed: its colour (--b-ink, the
- * widget's brand colour), its logo (the brand's mark), its name and its words. The launcher is the round one at the
- * foot of the page's left edge (Dev Handoff › Sidebar Extend › Final: `.vnv.is-left.is-orb.is-sidebar`). Over it, on
- * desktop, the conversation starters stack until the shopper does something, and a proactive message rises in its own
- * card (Proactive › Web › Nudges: `.wm-bar-buzz-note`). A tap opens the chat window (`.nw-win`): on desktop a sidebar
- * the page's full height down its left edge, and on the phone a sheet that rises to just under the status bar.
+ * widget's brand colour), its logo (the brand's mark), its name and its words. The launcher is the Ask AI orb at the
+ * foot of the page's left edge (Primitives › Content › Ask AI Orb: `.nw-bar.is-labelled`). Over it the conversation
+ * starters turn on a roller until the shopper does something (Primitives › Animation › ChipRoller), and a proactive
+ * message rises in its own card (Primitives › Gallery › Chat › Nudge: `.wm-nudge-card`). A tap opens the chat window
+ * (`.nw-win`): on desktop a sidebar the page's full height down its left edge, and on the phone a sheet that rises to
+ * just under the status bar.
  */
 
 const font: CSSProperties = { fontFamily: '-apple-system, "system-ui", "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif' };
@@ -35,6 +36,20 @@ function Phosphor({ d, className }: { d: string; className?: string }) {
   );
 }
 
+/** The Crossword mark the orb wears beside its word, with Storybook's own paths on their 344 × 242 box. */
+function CrosswordMark({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="78 122 344 242" className={className} fill="currentColor">
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M249.999 184.671C294.896 184.671 337.954 203.296 369.701 236.448C401.447 269.601 419.282 314.565 419.283 361.449H419.095C419.096 361.451 419.097 361.453 419.098 361.455H403.724C403.723 361.453 403.722 361.451 403.721 361.449H96.2718C96.2709 361.451 96.2698 361.453 96.2689 361.455H80.8958C80.8967 361.453 80.8979 361.451 80.8987 361.449H80.7161C80.7162 315.297 97.9987 271.006 128.821 238.011L130.298 236.448C162.045 203.296 205.103 184.671 249.999 184.671ZM250.05 200.944C211.85 200.945 180.475 230.163 177.052 267.47C172.236 269.34 167.507 271.4 162.881 273.646C163.048 249.12 173.344 227 189.794 211.26C171.508 219.314 154.668 231.045 140.312 246.037C117.407 269.956 102.311 300.632 96.8568 333.68C103.151 324.784 110.354 316.398 118.409 308.651L120.013 307.127C154.487 274.782 201.244 256.611 249.997 256.611L252.281 256.625C275.957 256.901 299.124 261.46 320.597 269.841C320.867 274.732 320.624 279.648 319.87 284.506C298.144 275.359 274.363 270.476 249.997 270.476C204.646 270.476 161.316 287.388 129.5 317.238C119.686 326.446 111.219 336.65 104.201 347.585H202.901C184.475 335.713 170.813 317.087 165.413 295.206C169.576 292.924 173.844 290.818 178.204 288.894C184.989 322.365 214.577 347.561 250.05 347.562C290.537 347.562 323.358 314.74 323.359 274.253C323.359 233.766 290.537 200.944 250.05 200.944ZM310.394 211.344C326.929 227.209 337.223 249.528 337.223 274.253L337.216 275.38C336.832 305.685 320.983 332.261 297.2 347.585H395.793C388.775 336.65 380.309 326.446 370.494 317.238C360.692 308.041 349.794 300.074 338.082 293.449C339.171 288.605 339.854 283.695 340.131 278.77C354.604 286.409 368.031 295.915 379.981 307.127C388.689 315.298 396.431 324.205 403.142 333.691C397.689 300.64 382.594 269.959 359.687 246.037C345.38 231.097 328.607 219.396 310.394 211.344Z"
+      />
+      <path d="M295.697 136.657C295.262 136.645 294.825 136.638 294.387 136.638C271.717 136.638 252.979 153.466 249.979 175.312C246.978 153.466 228.242 136.638 205.572 136.638C204.729 136.638 203.891 136.662 203.06 136.708V125.212H295.697V136.657Z" />
+    </svg>
+  );
+}
+
 /** The store's logo, as the widget shows it: the brand's mark in white on its colour, in a circle. */
 function Logo({ brand, size, mark }: { brand: Brand; size: number; mark: number }) {
   return (
@@ -49,94 +64,142 @@ function Logo({ brand, size, mark }: { brand: Brand; size: number; mark: number 
 type Props = { demo: PdpDemo; view: DemoView; brand: Brand; device: Device; raised?: boolean };
 
 /**
- * The chat over the page: the launcher while it's closed (with the starters or the proactive message over it), the
- * window while it's open. `raised` lifts the phone's launcher over a bar fixed at the foot of the screen (the
- * checkout's). The launcher steps aside while the on-page component asks, since it would sit on its chips or on the
- * button under it. On a phone's product page it would sit on the sizes and the button (in a story in the journal, on
- * its words), and on a page built from an ad, on either device, on what's under the hero, so there it shows only once
- * the on-page component has done its work, or from the start when the journey begins at the launcher.
+ * The chat over the page: the orb while it's closed (with the starters or the proactive message over it), the window
+ * while it's open. `raised` lifts the phone's orb over a bar fixed at the foot of the screen (the checkout's). The orb
+ * steps aside while the on-page component asks, since it would sit on its chips or on the button under it. On a
+ * phone's product page it would sit on the sizes and the button (in a story in the journal, on its words), and on a
+ * page built from an ad, on either device, on what's under the hero, so there it shows only once the on-page component
+ * has done its work, or from the start when the journey begins at the orb.
  */
 export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   const phone = device === "phone";
   const open = view.page.panel !== "closed";
   const fresh = !open && view.chat.entries.length === 0;
   const nudge = fresh ? demo.nudge : undefined;
-  // Storybook stacks the starters over the launcher on desktop only, and a proactive message takes their place.
-  const starters = !phone && fresh && !nudge && !view.acted ? demo.starters : undefined;
+  // The starters roll over the orb until the shopper does something, and a proactive message takes their place.
+  const starters = fresh && !nudge && !view.acted ? demo.starters : undefined;
   const startsHere = Boolean(demo.starters || demo.nudge);
   // Where it would sit on the page's words, or under a landing page's hero: there it waits for the on-page component.
   const waits = (phone && (view.page.screen === "site" || view.page.screen === "article")) || view.page.screen === "landing";
   const hidden = open || view.page.fit === "ask" || (waits && view.page.fit !== "done" && !startsHere);
-  // The launcher itself, or a starter where none show (on the phone).
+  // The orb itself, or a starter where none show.
   const tapped = view.tapping?.in === "page" && (view.tapping.label === launcher || (!starters && Boolean(demo.starters?.includes(view.tapping.label))));
+  // The shelf over the orb, where the starters and a proactive message stand: the orb's foot, its height and a breath.
+  const shelf = raised ? "bottom-[168px]" : "bottom-[92px]";
   return (
     <>
       <Window demo={demo} view={view} brand={brand} device={device} open={open} />
       <span
         style={font}
         className={cn(
-          "absolute left-6 z-20 grid size-14 place-items-center rounded-full bg-(--b-ink) text-white transition-[scale,opacity] duration-300",
-          "shadow-[0_0_0_1px_rgba(18,23,20,0.09),inset_0_1px_1px_rgba(255,255,255,0.9),0_1px_2px_rgba(18,23,20,0.06),0_6px_16px_rgba(18,23,20,0.08),0_18px_30px_-6px_rgba(18,23,20,0.18)]",
+          "absolute left-6 z-20 flex h-14 items-center rounded-full bg-(--b-ink) px-6 text-white transition-[scale,opacity] duration-300",
+          "shadow-[0_0_0_1px_rgba(18,23,20,0.09),0_1px_2px_rgba(22,23,27,0.06),0_6px_16px_rgba(22,23,27,0.08),0_18px_30px_-6px_rgba(22,23,27,0.18)]",
           raised ? "bottom-[100px]" : "bottom-6",
           hidden ? "pointer-events-none scale-75 opacity-0" : "scale-100 opacity-100",
         )}
       >
-        <svg aria-hidden viewBox="0 0 24 24" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
-          <path d={brand.mark} />
-        </svg>
-        <span className="sr-only">Open {brand.name}’s chat</span>
+        <span className="flex items-center gap-3">
+          <CrosswordMark className="h-5 w-[28.4px] -translate-y-[8%]" />
+          <span className="text-[16px] leading-4 font-medium">Ask AI</span>
+        </span>
+        {/* While a proactive message stands, the orb wears a count: the two are one message and leave together. */}
+        {nudge && (
+          <span className="absolute -top-1 -right-1 grid h-[22px] min-w-[22px] place-items-center rounded-full border border-white bg-[#ff3b30] px-1 text-[12px] leading-3 font-medium tabular-nums motion-safe:animate-[jd-fade_450ms_ease_both]">
+            1
+          </span>
+        )}
         {tapped && <Pointer device={device} pressing />}
       </span>
-      {starters && (
-        <div style={font} className="absolute bottom-[92px] left-6 z-20 flex flex-col items-start gap-2">
-          {starters.map((s, i) => (
-            <span
-              key={s}
-              className="relative flex h-9 items-center rounded-full bg-[color-mix(in_srgb,var(--b-ink)_10%,white)] px-3.5 text-[13px] leading-[19.5px] whitespace-nowrap text-[#171717] shadow-[0_0_0_1px_color-mix(in_srgb,var(--b-ink)_28%,white),0_2px_8px_rgba(10,10,14,0.08)] motion-safe:animate-[jd-chip-in_420ms_cubic-bezier(0.22,1,0.36,1)_both]"
-              style={{ animationDelay: `${180 + (starters.length - 1 - i) * 90}ms` }}
-            >
-              {s}
-              {isTapping(view, s, "page") && <Pointer device={device} pressing />}
-            </span>
-          ))}
-        </div>
-      )}
-      {nudge && <Nudge nudge={nudge} view={view} device={device} />}
+      {starters && <Roller starters={starters} front={frontOf(demo, starters)} view={view} device={device} shelf={shelf} />}
+      {nudge && <Nudge nudge={nudge} view={view} device={device} shelf={shelf} />}
     </>
   );
 }
 
+/** The starter the shopper goes on to tap, which stands in front on the roller from the start; else the first. */
+const frontOf = (demo: PdpDemo, starters: string[]) => Math.max(0, starters.indexOf(demo.steps.find((s) => s.tap && starters.includes(s.tap))?.tap ?? ""));
+
 /**
- * A proactive message over the launcher: a waving hand on a tile, the message (its first line a greeting), a button
- * that opens the chat and one that acts at once, in the brand's colour. It pops in, a little past its size and back.
+ * The conversation starters over the orb, on Storybook's roller: one chip at a time, each a face of a ten-sided drum.
+ * A roll turns the drum a tenth (36°) on a swing that runs a little past and settles, so the next chip climbs in from
+ * below as the last rolls up and out, hidden 200ms in, never by fading. The chip in front arrives the same way, from a
+ * click below. It is the one the shopper taps, so a still shows the chip they go on to choose. On the phone its dismiss
+ * stands on the chip's top corner, since a finger has no hover (on a desk it shows only under the pointer). The chips
+ * are the window's grey.
  */
-function Nudge({ nudge, view, device }: { nudge: NonNullable<PdpDemo["nudge"]>; view: DemoView; device: Device }) {
+function Roller({ starters, front, view, device, shelf }: { starters: string[]; front: number; view: DemoView; device: Device; shelf: string }) {
+  return (
+    <div role="group" aria-label="Suggested questions" style={font} className={cn("absolute left-6 z-20 h-9 w-[min(30rem,calc(100%-3rem))] [clip-path:inset(-8px_-12px_-16px)]", shelf)}>
+      {starters.map((s, i) => {
+        const at = i === front;
+        return (
+          <span
+            key={s}
+            aria-hidden={!at}
+            className={cn(
+              "absolute bottom-0 left-0 max-w-full backface-hidden",
+              // Under reduced motion, a turn and the arrival are swaps.
+              at
+                ? "motion-safe:[transition:transform_520ms_cubic-bezier(0.34,1.6,0.64,1),opacity_0s]"
+                : "motion-safe:[transition:transform_520ms_cubic-bezier(0.34,1.6,0.64,1),opacity_0s_linear_200ms]",
+              at && "motion-safe:animate-[jd-roll-in_520ms_cubic-bezier(0.34,1.6,0.64,1)_both]",
+            )}
+            style={{ transform: `perspective(420px) translateZ(-57.4px) rotateX(${(front - i) * 36}deg) translateZ(57.4px)`, opacity: at ? 1 : 0 }}
+          >
+            <span className="block h-9 truncate rounded-full bg-[color-mix(in_srgb,#16171b_8%,white)] px-3.5 py-[8.25px] text-[13px] leading-[19.5px] text-[#16171b] shadow-[0_0_0_1px_color-mix(in_srgb,#16171b_15%,white),0_2px_8px_rgba(10,10,14,0.08)]">
+              {s}
+            </span>
+            {at && device === "phone" && (
+              <span className="absolute -top-1.5 -right-1.5 grid size-[18px] place-items-center rounded-full bg-white text-[#16171b] shadow-[0_0_0_1px_rgba(22,23,27,0.08)]">
+                <Phosphor d={icons.close} className="size-3" />
+              </span>
+            )}
+            {isTapping(view, s, "page") && <Pointer device={device} pressing />}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * A proactive message over the orb, as Storybook's card ships: the store's colour, a waving hand on a white disc, the
+ * greeting as its head line with the message under it (cut at two lines), a close on the top corner, then two buttons,
+ * the second (the primary) in white with the store's colour for its words. The first opens the chat; the second acts
+ * at once. It rises from a little below, a touch small, and its buttons follow.
+ */
+function Nudge({ nudge, view, device, shelf }: { nudge: NonNullable<PdpDemo["nudge"]>; view: DemoView; device: Device; shelf: string }) {
+  const [head, ...rest] = nudge.text.split("\n");
   return (
     <div
       style={font}
       className={cn(
-        "absolute bottom-[92px] z-20 grid grid-cols-[44px_minmax(0,1fr)] items-start gap-3 rounded-[20px] bg-white p-3 pr-14 text-[#16171b]",
-        "shadow-[0_0_0_1px_rgba(22,23,27,0.08),0_2px_8px_color-mix(in_srgb,var(--b-ink)_8%,transparent),0_10px_32px_color-mix(in_srgb,var(--b-ink)_10%,transparent)]",
-        "motion-safe:animate-[jd-buzz-in_883ms_cubic-bezier(0.33,0,0.67,1)_both]",
-        device === "phone" ? "inset-x-4" : "left-6 w-[340px]",
+        "absolute z-20 grid grid-cols-[44px_minmax(0,1fr)] gap-3 rounded-[16px] bg-(--b-ink) p-3 text-white",
+        "shadow-[0_2px_8px_color-mix(in_srgb,var(--b-ink)_8%,transparent),0_10px_32px_color-mix(in_srgb,var(--b-ink)_10%,transparent)]",
+        "origin-bottom-left motion-safe:animate-[jd-nudge-in_450ms_cubic-bezier(0.22,1,0.36,1)_both]",
+        device === "phone" ? "inset-x-6" : "left-6 w-80",
+        shelf,
       )}
     >
-      <span className="absolute top-3 right-3 grid size-6 place-items-center rounded-full text-[#9a9ca3]">
+      <span className="absolute top-2 right-3 grid size-[18px] place-items-center">
         <Phosphor d={icons.close} className="size-3.5" />
       </span>
-      <span className="grid size-11 place-items-center rounded-[12px] bg-[color-mix(in_srgb,var(--b-ink)_6%,white)] shadow-[0_0_0_1px_rgba(22,23,27,0.08)]">
-        <span aria-hidden className="origin-[70%_80%] text-[24px] leading-none motion-safe:animate-[jd-wave_1667ms_cubic-bezier(0.33,0,0.67,1)_1s_both]">
+      <span className="grid size-11 place-items-center rounded-[12px] bg-white shadow-[0_0_0_1px_rgba(255,255,255,0.1)]">
+        <span aria-hidden className="origin-[60.6%_61.7%] text-[24px] leading-none motion-safe:animate-[jd-wave_1667ms_cubic-bezier(0.33,0,0.67,1)_1s_both]">
           👋
         </span>
       </span>
-      <p className="self-center text-[13px] leading-[18.2px] whitespace-pre-line">{nudge.text}</p>
-      <div className="col-span-2 -mr-11 flex gap-2">
+      <span className="flex min-w-0 flex-col gap-0.5 self-center">
+        <span className="line-clamp-1 pr-6 text-[13px] leading-[18.2px] font-medium">{head}</span>
+        <span className="line-clamp-2 text-[13px] leading-[16.25px] text-[color-mix(in_srgb,var(--b-ink)_8%,white)]">{rest.join(" ")}</span>
+      </span>
+      <div className="col-span-2 flex gap-2">
         {nudge.ctas.map((c, i) => (
           <span
             key={c}
             className={cn(
               "relative flex h-10 flex-1 items-center justify-center rounded-full px-3.5 text-[14px] leading-[21px] whitespace-nowrap motion-safe:animate-[jd-cta-in_420ms_cubic-bezier(0.22,1,0.36,1)_both]",
-              i === 1 ? "bg-(--b-ink) text-white" : "shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)]",
+              i === 1 ? "bg-white text-(--b-ink)" : "shadow-[inset_0_0_0_1px_rgba(255,255,255,0.4)]",
             )}
             style={{ animationDelay: `${i * 90}ms` }}
           >

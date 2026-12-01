@@ -627,12 +627,15 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // How far the phone's page scrolls: once the on-page component opens, so the sizes, the component and the button are in
 // view. A closed badge needs less: none above the sizes, and just enough under the button to show it with the shoe.
 // A styling section below the fold takes the page down to it.
-// How far the phone's page has scrolled. A journey that starts at the chat's launcher scrolls just enough ("launcher")
-// for the button and the delivery line to clear it.
+// How far the phone's page has scrolled. A journey that starts at the chat's orb scrolls just enough for the button and
+// the delivery line to clear the orb and, with starters, the roller over it: a size grid ("launcher", "roller") or a
+// supplement's two plans, which stand taller ("plans").
 // A supplement's label opens in view ("label"), and the page goes on down to the note under it once it opens ("note").
 const phoneScroll = {
   none: "translate-y-0",
   launcher: "-translate-y-[64px]",
+  roller: "-translate-y-[112px]",
+  plans: "-translate-y-[168px]",
   badge: "-translate-y-[64px]",
   open: "-translate-y-[232px]",
   below: "-translate-y-[626px]",
@@ -650,9 +653,13 @@ function PdpPhone({ demo, view, brand, product }: Props) {
         ? "label"
         : "note"
       : fit === "hidden"
-        ? demo.starters || demo.nudge
-          ? "launcher"
-          : "none"
+        ? demo.starters
+          ? demo.plans
+            ? "plans"
+            : "roller"
+          : demo.nudge
+            ? "launcher"
+            : "none"
         : spot === "below"
           ? "below"
           : spot === "name" && !demo.inline.badge
