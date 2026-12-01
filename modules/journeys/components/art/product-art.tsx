@@ -41,6 +41,7 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "stain-spray": [128, 14, 144, 222],
   "gummy-jar": [80, 28, 240, 206],
   spray: [140, 20, 106, 212],
+  "habit-band": [74, 44, 252, 168],
 };
 
 function hash(text: string) {
@@ -792,6 +793,71 @@ const wellness = {
         <path d="M187 169L221 169" stroke={c.ink} strokeOpacity={0.55} strokeWidth={2} strokeLinecap="round" />
         <path d="M193 176L215 176" stroke={c.ink} strokeOpacity={0.35} strokeWidth={2} strokeLinecap="round" />
         <path d={bottle} fill={`url(#${id}-cyl)`} />
+      </>
+    );
+  },
+
+  /**
+   * A habit band lying on its side, seen from a little above: a short tube of soft strap (its top edge catching the
+   * light, the inside of the far side in shade, the table showing through the middle) with a groove along it, and on
+   * the near side the small sensor pod with its light.
+   */
+  "habit-band": (c: Colors, id: string) => {
+    const [cx, top, bottom, rx, ry, irx, iry] = [200, 104, 140, 116, 50, 106, 45.7];
+    return (
+      <>
+        <defs>
+          <clipPath id={`${id}-in`}>
+            <ellipse cx={cx} cy={top} rx={irx} ry={iry} />
+          </clipPath>
+          {/* The tube's outline: its top edge, its foot, and the strap between them. */}
+          <clipPath id={`${id}-out`}>
+            <ellipse cx={cx} cy={top} rx={rx} ry={ry} />
+            <ellipse cx={cx} cy={bottom} rx={rx} ry={ry} />
+            <rect x={cx - rx} y={top} width={rx * 2} height={bottom - top} />
+          </clipPath>
+          {/* The middle of the ring, where the table shows through: inside both the top and the foot of the inner edge. */}
+          <mask id={`${id}-hole`} maskUnits="userSpaceOnUse" x={0} y={0} width={400} height={260}>
+            <rect x={0} y={0} width={400} height={260} fill="#fff" />
+            <ellipse cx={cx} cy={bottom} rx={irx} ry={iry} fill="#000" clipPath={`url(#${id}-in)`} />
+          </mask>
+          <linearGradient id={`${id}-light`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity={0.3} />
+            <stop offset="0.3" stopColor="#fff" stopOpacity={0.16} />
+            <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.32} />
+          </linearGradient>
+          <linearGradient id={`${id}-pod`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.24} />
+            <stop offset="0.45" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.3} />
+          </linearGradient>
+          <radialGradient id={`${id}-glow`}>
+            <stop offset="0" stopColor={c.glow} stopOpacity={0.9} />
+            <stop offset="1" stopColor={c.glow} stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <Ground id={id} cx={cx} cy={194} rx={122} />
+        <g mask={`url(#${id}-hole)`} clipPath={`url(#${id}-out)`}>
+          <rect x={cx - rx} y={top - ry} width={rx * 2} height={bottom - top + ry * 2} fill={c.strap} />
+          {/* The inside of the far side, in shade; the top edge all round, in light. */}
+          <ellipse cx={cx} cy={top} rx={irx} ry={iry} fill="#000" fillOpacity={0.3} />
+          <path
+            d={`M${cx - rx} ${top}a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0ZM${cx - irx} ${top}a${irx} ${iry} 0 1 0 ${irx * 2} 0a${irx} ${iry} 0 1 0 ${-irx * 2} 0Z`}
+            fill="#fff"
+            fillOpacity={0.24}
+            fillRule="evenodd"
+          />
+          {/* A groove along the near side, halfway down the strap. */}
+          <path d={`M${cx - rx} ${(top + bottom) / 2}a${rx} ${ry} 0 0 0 ${rx * 2} 0`} fill="none" stroke="#000" strokeOpacity={0.14} strokeWidth={1.6} />
+          <rect x={cx - rx} y={top - ry} width={rx * 2} height={bottom - top + ry * 2} fill={`url(#${id}-light)`} />
+        </g>
+        {/* The sensor pod on the near side, a little proud of the strap, with its light. */}
+        <rect x={164} y={144} width={72} height={48} rx={15} fill={c.body} />
+        <rect x={164} y={144} width={72} height={48} rx={15} fill={`url(#${id}-pod)`} />
+        <rect x={170} y={148} width={60} height={4} rx={2} fill="#fff" fillOpacity={0.18} />
+        <circle cx={cx} cy={168} r={12} fill={`url(#${id}-glow)`} />
+        <circle cx={cx} cy={168} r={3.6} fill={c.glow} />
       </>
     );
   },

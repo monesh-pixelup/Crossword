@@ -78,7 +78,7 @@ export const wellness: JourneySummary[] = [
     does: "Crossword welcomes them without judgment, names the habit plainly and explains how the band makes them aware of the movement.",
     trigger: "A visit from a support forum, or a search for hair pulling, skin picking or nail biting.",
     goal: "The visitor feels understood and looks at the band.",
-    channels: ["website-chat", "landing-page"],
+    channels: ["landing-page", "website-chat"],
     agent: "Awareness guide",
     scope: "Health wearables",
   },

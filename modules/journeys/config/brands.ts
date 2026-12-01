@@ -451,6 +451,7 @@ export const brands: Record<BrandId, Brand> = {
     wordmark: { font: "var(--font-face-dm-sans)", weight: 600, case: "lower" },
     mark: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z",
     nav: ["The band", "Coaching", "Stories", "Help"],
+    promo: "Try the band for 45 days · Coaches who’ve lived with these habits",
     policies: [
       "FSA and HSA eligible; itemized receipts on request.",
       "45-day trial on the band.",

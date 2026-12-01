@@ -481,13 +481,103 @@ function CanArt() {
   );
 }
 
+/**
+ * The band at work for each habit (`landing.habits`): its title, then a tile per habit, a figure raising a hand to its
+ * hair, face or mouth with the band on its wrist, over the habit's name and the movement. The tile Crossword points to
+ * (`page.proof`) is ringed and its band buzzes. On the phone the tiles stack, the figure beside the words.
+ */
+function Habits({ habits, view, phone }: { habits: NonNullable<Landing["habits"]>; view: DemoView; phone?: boolean }) {
+  return (
+    <section className={phone ? "px-4 pt-5 pb-8" : "min-w-0"}>
+      <p className="text-[16px] leading-[22px] font-semibold">{habits.title}</p>
+      <div className={cn("mt-2.5 grid", phone ? "gap-2" : "grid-cols-3 gap-3")}>
+        {habits.tiles.map((tile) => {
+          const on = view.page.proof === tile.name;
+          return (
+            <div
+              key={tile.name}
+              className={cn(
+                "overflow-hidden rounded-[14px] bg-white transition-shadow duration-300",
+                phone && "flex items-center gap-3 p-1.5 pr-3",
+                on ? "shadow-[0_0_0_1.5px_var(--b-ink)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.06)]",
+              )}
+            >
+              <div className={cn("bg-[color-mix(in_srgb,var(--b-soft)_55%,white)]", phone ? "h-[80px] w-[120px] shrink-0 rounded-[10px]" : "h-[96px]")}>
+                <HabitFigure spot={tile.spot} buzzing={on} />
+              </div>
+              <div className={phone ? "min-w-0" : "px-3 pt-2 pb-2.5"}>
+                <p className="text-[13.5px] leading-[18px] font-semibold">{tile.name}</p>
+                <p className="mt-0.5 text-[12px] leading-4 text-(--b-ink)/60">{tile.line}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[12px] leading-4 text-(--b-ink)/60">{habits.note}</p>
+    </section>
+  );
+}
+
+/**
+ * Where the hand goes for each habit, and where the elbow is on the way there: out to the side for the hair, from the
+ * shoulder; below the frame for the face and the mouth, so only the forearm shows.
+ */
+const reach = {
+  hair: { hand: [97, 25], elbow: [134, 56] },
+  face: { hand: [96, 47], elbow: [124, 118] },
+  mouth: { hand: [84, 54], elbow: [102, 120] },
+} as const;
+
+/** No skin tone of anyone's: the figure is drawn in a soft lilac, its hair and sweater in the page's ink. */
+const lilac = "#c8bdf6";
+
+/**
+ * A figure, head and shoulders, raising a hand to its hair, its face or its mouth, with the band on its wrist. A white
+ * edge keeps the forearm clear of the head and body. Buzzing, the band glows, with two rings round it (they pulse where
+ * motion is allowed).
+ */
+function HabitFigure({ spot, buzzing }: { spot: keyof typeof reach; buzzing: boolean }) {
+  const [sx, sy] = [113, 84];
+  const [ex, ey] = reach[spot].elbow;
+  const [hx, hy] = reach[spot].hand;
+  // The band sits across the forearm, just short of the hand.
+  const length = Math.hypot(hx - ex, hy - ey);
+  const [dx, dy] = [(hx - ex) / length, (hy - ey) / length];
+  const [bx, by] = [hx - dx * 15, hy - dy * 15];
+  const [ux, uy] = [dx * 5, dy * 5];
+  const ring = "[transform-box:fill-box] [transform-origin:center]";
+  return (
+    <svg aria-hidden viewBox="0 0 160 104" className="mx-auto block h-full">
+      <circle cx={80} cy={46} r={34} fill="var(--b-soft)" />
+      <path d="M34 104C34 90 47 80 66 78L94 78C113 80 126 90 126 104Z" fill="var(--b-ink)" />
+      <rect x={73} y={56} width={14} height={26} rx={6} fill={lilac} />
+      <circle cx={80} cy={40} r={19} fill={lilac} />
+      <path d="M61 40C61 25 70 18 81 18C93 18 100 27 99 39C95 33 88 30 80 30C71 30 65 34 61 40Z" fill="var(--b-ink)" />
+      <path d={`M${ex} ${ey}L${hx} ${hy}`} stroke="#fff" strokeWidth={17} strokeLinecap="round" />
+      {ey < 104 && <path d={`M${sx} ${sy}L${ex} ${ey}`} stroke="var(--b-ink)" strokeWidth={14} strokeLinecap="round" />}
+      <path d={`M${ex} ${ey}L${hx} ${hy}`} stroke={lilac} strokeWidth={10} strokeLinecap="round" />
+      <circle cx={hx} cy={hy} r={7} fill={lilac} />
+      {buzzing && (
+        <g fill="none" stroke="var(--b-accent)">
+          <circle cx={bx} cy={by} r={10} fill="var(--b-accent2)" fillOpacity={0.45} stroke="none" />
+          <circle cx={bx} cy={by} r={12} strokeWidth={1.6} strokeOpacity={0.9} />
+          <circle cx={bx} cy={by} r={18} strokeWidth={1.4} strokeOpacity={0.45} />
+          <circle cx={bx} cy={by} r={12} strokeWidth={1.6} className={cn(ring, "opacity-0 motion-safe:animate-ping")} />
+        </g>
+      )}
+      <path d={`M${bx - ux} ${by - uy}L${bx + ux} ${by + uy}`} stroke="var(--b-accent)" strokeWidth={13} />
+      <circle cx={bx} cy={by} r={2.2} fill="var(--b-accent2)" />
+    </svg>
+  );
+}
+
 function LandingDesktop({ demo, landing, view, brand }: Props) {
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)" style={adColors(landing.palette)}>
       <DesktopHeader demo={demo} view={view} brand={brand} />
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        {/* With the comparison under it the banner is 20 px taller, so the note's longest answer clears its foot. */}
-        <section className={cn("relative overflow-hidden bg-(--b-ink) text-white", landing.compare ? "h-[270px]" : "h-[250px]")}>
+        {/* With the comparison or the habits under it the banner is 20 px taller, so the note's longest answer clears its foot. */}
+        <section className={cn("relative overflow-hidden bg-(--b-ink) text-white", landing.compare || landing.habits ? "h-[270px]" : "h-[250px]")}>
           <HeroPair demo={demo} className="top-1/2 left-[470px] size-[236px] -translate-x-1/2 -translate-y-1/2" art="h-[160px] w-[324px]" />
           <div className="relative flex h-full w-[290px] flex-col justify-center pl-8">
             <HeroWords demo={demo} landing={landing} brand={brand} />
@@ -509,6 +599,10 @@ function LandingDesktop({ demo, landing, view, brand }: Props) {
           <div className="px-8 pt-5">
             <Compare demo={demo} compare={landing.compare} view={view} />
           </div>
+        ) : landing.habits ? (
+          <div className="px-8 pt-5">
+            <Habits habits={landing.habits} view={view} />
+          </div>
         ) : (
           // The formula in a narrow column, so the lab results take the right of the page, under the note.
           <div className="grid grid-cols-[300px_minmax(0,1fr)] gap-6 px-8 pt-5">
@@ -524,9 +618,9 @@ function LandingDesktop({ demo, landing, view, brand }: Props) {
 }
 
 /**
- * How far the phone's page scrolls under the drawer, once the shopper picks a size or Crossword points to a lab result
- * or a row of the comparison: past the hero (318 px), to the live stock, to the formula with the lab results under it,
- * or to the comparison. With two extracts the formula is 220 px tall, so all four results stay in view above the
+ * How far the phone's page scrolls under the drawer, once the shopper picks a size or Crossword points to a lab result,
+ * a row of the comparison or a habit: past the hero (318 px), to the live stock, to the formula with the lab results
+ * under it, to the comparison or to the habits. With two extracts the formula is 220 px tall, so all four results stay in view above the
  * drawer.
  */
 const phoneScroll = 318;
@@ -550,6 +644,7 @@ function LandingPhone({ demo, landing, view, brand }: Props) {
           {landing.formula && <Formula formula={landing.formula} phone />}
           {landing.lab && <Lab lab={landing.lab} view={view} phone />}
           {landing.compare && <Compare demo={demo} compare={landing.compare} view={view} phone />}
+          {landing.habits && <Habits habits={landing.habits} view={view} phone />}
         </div>
       </div>
       <div

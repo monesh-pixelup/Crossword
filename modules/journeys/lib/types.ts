@@ -489,12 +489,14 @@ export type PdpDemo = {
   /**
    * The store's ad on Instagram and the page Crossword builds to match it, for a demo that starts in the ad
    * (`page.screen: "ad"`, a story on the phone and in a browser on desktop) and goes on to the page
-   * (`page.screen: "landing"`). The ad shows the store's handle, a kicker, its title and line over the demo's product,
-   * and its button. The page takes the ad's `palette` in place of the brand's and its words over the same product, at
-   * `path` (its address after the store's domain, with the ad's campaign tag). Below them, for shoes, a short `story` on
-   * the style the ad sells and `stock`: each model from the ad, with how many pairs are left in each of `sizes` (0 is
-   * sold out); once the shopper picks a size (`page.size`), each model shows its stock in that size. For a supplement,
-   * `formula` and `lab` instead (see their notes).
+   * (`page.screen: "landing"`); a demo that starts on the page (a search ad's, or one a link from elsewhere opens)
+   * uses only the ad's kicker, title and line, as the page's own words. The ad shows the store's handle, a kicker, its
+   * title and line over the demo's product, and its button. The page takes the ad's `palette` in place of the brand's
+   * and its words over the same product, at `path` (its address after the store's domain, with the ad's campaign tag).
+   * Below them, for shoes, a short `story` on the style the ad sells and `stock`: each model from the ad, with how many
+   * pairs are left in each of `sizes` (0 is sold out); once the shopper picks a size (`page.size`), each model shows its
+   * stock in that size. For a supplement, `formula` and `lab` instead, `compare` beside what the shopper takes now, or
+   * `habits` for a band (see their notes).
    */
   landing?: {
     ad: { handle: string; kicker: string; title: string; line: string; cta: string };
@@ -525,6 +527,13 @@ export type PdpDemo = {
       rows: { label: string; values: string[] }[];
       note: string;
     };
+    /**
+     * The product at work, for a page about habits like hair pulling: its title, then a tile per habit, each a figure
+     * whose hand moves toward `spot` (the hair, the face or the mouth) with the band on its wrist, over the habit's
+     * name and a line on the movement. The tile Crossword points to (`page.proof`, by name) is ringed, and its band
+     * buzzes. A line under them.
+     */
+    habits?: { title: string; tiles: { name: string; line: string; spot: "hair" | "face" | "mouth" }[]; note: string };
   };
   /**
    * A story in the store's journal, for a demo that starts there (`page.screen: "article"`): its address after the
