@@ -28,10 +28,10 @@ export const apparel: JourneySummary[] = [
     brand: "kite-club",
     title: "Landing page that matches the ad",
     problem: "A shopper taps an Instagram ad for a terrace sneaker and expects to land on what they just saw.",
-    does: "Crossword builds a landing page to match the ad: the story behind the style, live stock of the models in it, and fit help on the spot.",
+    does: "Crossword opens a page built to match the ad: its colors, words and pair, live stock of every model in it, and a note that asks the shopper’s size.",
     trigger: "A visit from a Meta or Instagram ad, read from its campaign tags.",
     goal: "The shopper goes from ad to the right pair without hunting for it.",
-    channels: ["landing-page", "website-chat"],
+    channels: ["landing-page", "on-page"],
     agent: "Campaign specialist",
   },
   {

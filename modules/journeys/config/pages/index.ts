@@ -1,4 +1,5 @@
 import type { JourneyPage } from "../../lib/types";
+import { apparelAdMatchedLandingPage } from "./apparel-ad-matched-landing-page";
 import { apparelAuthenticityProof } from "./apparel-authenticity-proof";
 import { apparelCareTipsAndDrops } from "./apparel-care-tips-and-drops";
 import { apparelCartReminderText } from "./apparel-cart-reminder-text";
@@ -49,6 +50,7 @@ const written: JourneyPage[] = [
   apparelVideoReviewToProduct,
   apparelDropDayQueue,
   apparelFirstVisitTasteFinder,
+  apparelAdMatchedLandingPage,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

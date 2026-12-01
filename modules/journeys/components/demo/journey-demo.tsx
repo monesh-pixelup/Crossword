@@ -11,6 +11,7 @@ import { CheckoutPage } from "./checkout";
 import { CollectionPage } from "./collection";
 import { AppFrame, BrowserFrame, DESKTOP, PHONE, PhoneFrame } from "./frames";
 import { HomePage } from "./home";
+import { AdScreen, LandingPage } from "./landing";
 import { MessagesScreen } from "./messages";
 import { PdpPage } from "./pdp";
 import { StoresPage } from "./stores";
@@ -35,11 +36,15 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
     "--b-soft": brand.palette.soft,
   } as CSSProperties;
   const { screen: on } = view.page;
-  // Switching to Messages, the checkout, the stores page, a collection or the home page (or to the product page) is a new
-  // screen, so it comes in as one.
+  // Switching to Messages, the checkout, the stores page, a collection, the home page, the ad or the page built to match
+  // it (or to the product page) is a new screen, so it comes in as one.
   const screen = (
     <div key={on} className="motion-safe:animate-[jd-in_400ms_ease-out]">
-      {on === "messages" ? (
+      {on === "ad" ? (
+        <AdScreen demo={demo} view={view} brand={brand} device={device} />
+      ) : on === "landing" ? (
+        <LandingPage demo={demo} view={view} brand={brand} device={device} />
+      ) : on === "messages" ? (
         <MessagesScreen view={view} brand={brand} device={device} />
       ) : on === "home" ? (
         <HomePage demo={demo} view={view} brand={brand} device={device} />
@@ -55,8 +60,9 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
     </div>
   );
   const collection = demo.collection && (demo.collection.path ?? `collections/${demo.collection.title.toLowerCase()}`);
-  const path = on === "site" ? `products/${shownProduct(demo, view)}` : on === "collection" ? collection : on;
-  const address = on === "home" ? brand.domain : `${brand.domain}/${path}`;
+  const path = on === "site" ? `products/${shownProduct(demo, view)}` : on === "collection" ? collection : on === "landing" ? demo.landing?.path : on;
+  // The ad is on Instagram, at the store's stories.
+  const address = on === "home" ? brand.domain : on === "ad" ? `instagram.com/stories/${demo.landing?.ad.handle}` : `${brand.domain}/${path}`;
   // On a desktop, Messages is an app of its own: its window has no address bar.
   const frame = device === "phone" ? <PhoneFrame>{screen}</PhoneFrame> : on === "messages" ? <AppFrame>{screen}</AppFrame> : <BrowserFrame address={address}>{screen}</BrowserFrame>;
   return (

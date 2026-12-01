@@ -192,10 +192,11 @@ export type PdpState = {
   /**
    * The screen in front of the shopper: the store's site (the default, its product page), the store's home page (a
    * demo with `home`), the store's checkout at its payment step (a demo with `checkout`), the store's page about its
-   * shops (a demo with `stores`), a collection's page (a demo with `collection`), or Messages, the store's texts in
-   * the app on a phone and on a Mac on a desktop.
+   * shops (a demo with `stores`), a collection's page (a demo with `collection`), Messages, the store's texts in the
+   * app on a phone and on a Mac on a desktop, or, in a demo with `landing`, the store's Instagram story ad and then the
+   * page Crossword builds to match it.
    */
-  screen?: "site" | "home" | "checkout" | "stores" | "collection" | "messages";
+  screen?: "site" | "home" | "checkout" | "stores" | "collection" | "messages" | "ad" | "landing";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
   product?: string;
   /** The size under the shopper's pointer. */
@@ -298,9 +299,10 @@ export type TextLink = { title: string; site?: string; product?: string; map?: b
  * the fold, in a section of its own that the page scrolls down to, in the bag drawer, under what's in the bag, on
  * the checkout's payment step, under one of the payment options (`inline.option`) or above them, in the message the
  * checkout shows when a payment fails (`page.payment: "failed"`), under the heading of the store's page about its
- * shops, or in a collection's grid, between two rows of products (first in the grid once the page is sorted).
+ * shops, in a collection's grid, between two rows of products (first in the grid once the page is sorted), or on the
+ * page built to match an ad (beside the ad's pair on desktop, in a drawer that slides up on the phone).
  */
-export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid";
+export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid" | "landing";
 
 /** A payment option's icon: a card, a phone's wallet (Apple Pay), an account (PayPal), a split plan or a store. */
 export type PayIcon = "card" | "wallet" | "account" | "later" | "store";
@@ -431,6 +433,22 @@ export type PdpDemo = {
     hero: { kicker: string; title: string; line: string; product: string; cta?: string }[];
     row: { title: string; products: string[] };
     edit: { title: string; line: string; products: string[]; tag: string };
+  };
+  /**
+   * The store's ad on Instagram and the page Crossword builds to match it, for a demo that starts in the ad
+   * (`page.screen: "ad"`, a story on the phone and in a browser on desktop) and goes on to the page
+   * (`page.screen: "landing"`). The ad shows the store's handle, a kicker, its title and line over the demo's product,
+   * and its button. The page takes the ad's `palette` in place of the brand's and its words over the same pair, at
+   * `path` (its address after the store's domain, with the ad's campaign tag); then a short `story` on the style the
+   * ad sells, and `stock`: each model from the ad, with how many pairs are left in each of `sizes` (0 is sold out).
+   * Once the shopper picks a size (`page.size`), each model shows its stock in that size.
+   */
+  landing?: {
+    ad: { handle: string; kicker: string; title: string; line: string; cta: string };
+    palette: Brand["palette"];
+    path: string;
+    story: { kicker: string; title: string; body: string };
+    stock: { title: string; sizes: string[]; models: { product: string; left: Record<string, number> }[] };
   };
   /**
    * A proactive message over the chat's launcher, until the shopper opens the chat: its words (the first line a

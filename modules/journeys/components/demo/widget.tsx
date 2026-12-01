@@ -38,7 +38,7 @@ export function Sparkle({ className }: { className?: string }) {
 }
 
 /** The on-page component's closing line, once the shopper has their answer and the size is set. */
-function Done({ text }: { text: string }) {
+export function Done({ text }: { text: string }) {
   return (
     <div className="flex items-center gap-2.5 rounded-[14px] bg-[color-mix(in_srgb,var(--b-accent2)_26%,white)] px-3.5 py-3">
       <span className="grid size-6 shrink-0 place-items-center rounded-full bg-(--b-ink) text-white">
@@ -57,7 +57,7 @@ function Done({ text }: { text: string }) {
  * What the on-page component says while it asks: its line (or a pulse while it thinks), then its chips; `children`
  * between. In a `cell` (a note as tall as the products beside it), the chips sit at its foot.
  */
-function Asking({ view, device, cell, children }: { view: DemoView; device: Device; cell?: boolean; children?: ReactNode }) {
+export function Asking({ view, device, cell, children }: { view: DemoView; device: Device; cell?: boolean; children?: ReactNode }) {
   return (
     <>
       {view.inline.thinking ? (

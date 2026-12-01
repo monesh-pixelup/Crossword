@@ -122,14 +122,17 @@ function Laces({ points, color }: { points: [number, number][]; color: string })
 }
 
 const sneakers = {
-  /** A low terrace shoe: suede toe, wing and heel over a pale upper, on a thin gum sole. */
-  "sneaker-terrace": (c: Colors, id: string) => {
+  /**
+   * A low terrace shoe: suede toe, wing and heel over a pale upper, on a thin gum sole. In suede (`finish`), the upper
+   * itself has a nap, under the toe, wing and heel pieces.
+   */
+  "sneaker-terrace": (c: Colors, id: string, product: Product) => {
     const upper =
       "M44 190C37 176 46 160 66 154C92 147 116 138 138 126C162 112 188 98 214 92L236 90C248 98 262 106 282 107C300 108 312 100 322 92C336 86 350 88 356 98C364 118 366 156 364 190Z";
     return (
       <>
         <defs>
-          <Sheen id={`${id}-sh`} />
+          <Sheen id={`${id}-sh`} from={product.finish === "suede" ? 0.24 : 0.38} />
           <Sheen id={`${id}-so`} from={0.25} to={0.18} />
         </defs>
         <Ground id={id} />
@@ -137,6 +140,11 @@ const sneakers = {
         <path d="M212 94C212 80 224 70 239 72C250 74 253 86 247 99Z" fill={c.upper} stroke="rgba(0,0,0,0.12)" />
         <path d="M222 80l14 -3" stroke={c.accent} strokeWidth={5} strokeLinecap="round" />
         <path d={upper} fill={c.upper} />
+        {product.finish === "suede" && (
+          <Nap id={id}>
+            <path d={upper} />
+          </Nap>
+        )}
         {/* Collar lining. */}
         <path d="M236 90C248 98 262 106 282 107C300 108 312 100 322 92C314 97 300 102 284 102C266 102 250 97 240 89Z" fill="rgba(0,0,0,0.22)" />
         {/* Suede toe, eyestay, wing and heel. */}

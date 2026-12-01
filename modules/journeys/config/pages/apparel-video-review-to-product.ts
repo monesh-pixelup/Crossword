@@ -10,7 +10,7 @@ import type { JourneyPage } from "../../lib/types";
  * board’s banner, welcome, three chips, the 15-second photo trigger, the fit line against another pair, the hub check
  * by pin code (here the warehouse, by ZIP code), the store hold offer and the hand-offs to the store hold and checkout
  * are kept. Its real store, channel, shoes and sole (VegNonVeg, vegnonvegtv, the New Balance 9060, Nike Dunks, ABZORB)
- * become made-up ones; its half size up becomes a whole size, since Kite Club sells whole sizes on every page; its
+ * become made-up ones; its half size up becomes a whole size, since the 9K Cloud’s page sells whole sizes; its
  * reservation SMS becomes a pass by text (iMessage), as on the store hold page (OMNI-01); and its taps to see reviews
  * are chips the viewer doesn’t tap.
  */
