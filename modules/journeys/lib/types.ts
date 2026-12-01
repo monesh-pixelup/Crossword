@@ -256,7 +256,7 @@ export type PdpState = {
   ticked?: string[];
   /**
    * On the page built from an ad (a demo with `landing.lab`), the lab result Crossword's answer points to, by its test:
-   * its row is ringed, and on the phone the page scrolls to the results.
+   * its row is ringed, and on the phone the page scrolls past the hero, to the formula and the results under it.
    */
   proof?: string;
 };

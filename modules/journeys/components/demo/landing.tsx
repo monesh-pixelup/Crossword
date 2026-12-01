@@ -153,7 +153,7 @@ function Story({ demo, landing, view, brand, device }: Props & { device: Device 
  * Crossword's note beside them (on the phone, in a drawer that slides up from the foot of the screen). Below them, for
  * shoes, live stock of each model in the ad and a short piece on the style (the phone shows the stock first, and once
  * the shopper picks a size, the page scrolls to it); for a supplement, what a serving holds and the batch's lab
- * results (on the phone, once Crossword points to a result, the page scrolls to them).
+ * results (on the phone, once Crossword points to a result, the page scrolls past the hero to show both).
  */
 export function LandingPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { landing } = demo;
@@ -402,15 +402,15 @@ function LandingDesktop({ demo, landing, view, brand }: Props) {
 }
 
 /**
- * How far the phone's page scrolls under the drawer: once the shopper picks a size, to the live stock, just under the
- * hero (318 px); once Crossword points to a lab result, to the results, under the hero and the formula (220 px, with two
- * extracts and a note on two lines).
+ * How far the phone's page scrolls under the drawer, once the shopper picks a size or Crossword points to a lab result:
+ * past the hero (318 px), to the live stock, or to the formula with the lab results under it. With two extracts the
+ * formula is 220 px tall, so all four results stay in view above the drawer.
  */
-const phoneScroll = { stock: 318, lab: 538 };
+const phoneScroll = 318;
 
 function LandingPhone({ demo, landing, view, brand }: Props) {
   const shown = view.page.fit !== "hidden";
-  const scroll = view.page.proof ? phoneScroll.lab : view.page.size ? phoneScroll.stock : 0;
+  const scroll = view.page.proof || view.page.size ? phoneScroll : 0;
   return (
     <div className="relative h-[740px] w-[360px] overflow-hidden bg-white font-dm-sans text-(--b-ink)" style={adColors(landing.palette)}>
       <PhoneHeader demo={demo} view={view} brand={brand} />
