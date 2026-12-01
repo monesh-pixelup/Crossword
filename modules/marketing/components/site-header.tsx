@@ -418,18 +418,22 @@ function PlatformPanel({ light, fullBleed, open, onChoose }: { light: boolean; f
 
 /**
  * The Resources list (laid out as the old Figma "Navbar" Company menu, as v2 doesn't draw it): a
- * 235px list, its links 24px in so they line up under the trigger's label, 12px apart. Over a dark bar it hangs from the bar in the same translucent fill (2px corners,
- * 32px under the last link); under the cream bar it floats 16px below as a cream card (5px corners,
- * 24px under) edged in a 0.5px rail hairline, so it stands apart from the cream page. The top padding of the
- * wrapper bridges that gap for the pointer.
+ * 235px list, its links 24px in so they line up under the trigger's label, 12px apart. It hangs straight from the
+ * bar, with no gap, as the Platform menu does: over a dark bar in the same translucent fill (2px corners, 32px under
+ * the last link); under the cream bar as a cream card (square where it meets the bar's rule, 5px corners below, 24px
+ * under) edged in a 0.5px rail hairline, so it stands apart from the cream page. The cream card starts on the bar's
+ * 1px rule and leaves its top 1px unfilled, so the rule shows through and its own top hairline lands on the rule;
+ * otherwise screens and browsers that round the hairline or the card's half-pixel top draw a doubled line there.
  */
 function ListPanel({ links, light, open, onChoose }: { links: NavLink[]; light: boolean; open: boolean; onChoose: () => void }) {
   return (
-    <div className={cn("absolute top-[calc(100%+0.5px)] -left-6", !light && "pt-4", reveal(open))}>
+    <div className={cn("absolute -left-6", light ? "top-[calc(100%+0.5px)]" : "top-full", reveal(open))}>
       <ul
         className={cn(
           "flex w-[235px] flex-col gap-3 px-6 pt-4",
-          light ? "rounded-[2px] bg-[rgba(9,9,9,0.71)] pb-8 backdrop-blur-[16px]" : "rounded-[5px] bg-cream pb-6 hairline-[0.5px] outline-rail",
+          light
+            ? "rounded-[2px] bg-[rgba(9,9,9,0.71)] pb-8 backdrop-blur-[16px]"
+            : "rounded-b-[5px] border-t border-transparent bg-cream bg-clip-padding pb-6 hairline-[0.5px] outline-rail",
         )}
       >
         {links.map((link) => (
