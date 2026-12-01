@@ -1,6 +1,15 @@
 "use client";
 
-import { type ComponentType, type CSSProperties, type HTMLAttributes, type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ComponentType,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { InsightVisual } from "../../config/insights";
 import type { LifecycleVisual } from "../../config/lifecycle";
 import {
@@ -135,10 +144,14 @@ function PhoneFrame({
   swapKey,
   className,
   children,
+  ref,
   ...rest
-}: { backdrop: ReactNode; swapKey: string; className?: string; children: ReactNode } & Omit<HTMLAttributes<HTMLDivElement>, "children">) {
+}: { backdrop: ReactNode; swapKey: string; className?: string; children: ReactNode; ref?: Ref<HTMLDivElement> } & Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children"
+>) {
   return (
-    <div {...rest} className={["relative h-[440px] w-[353px] shrink-0 overflow-clip md:hidden", className].filter(Boolean).join(" ")}>
+    <div {...rest} ref={ref} className={["relative h-[440px] w-[353px] shrink-0 overflow-clip md:hidden", className].filter(Boolean).join(" ")}>
       <div aria-hidden className="absolute inset-0">
         {backdrop}
       </div>
@@ -177,6 +190,34 @@ const stripBackdrops = [
   "[&_:is(.adj,.ais,.pa,.pap-canvas,.aia-canvas,.ask,.hm-ill-scene-frame--sized,.hm-ill-sponsored-frame)]:[background:none]!",
   "[&_:is(.hm-ill-scene-frame\\_\\_background,.hm-ill-scene-frame\\_\\_texture,.hm-ill-sponsored-frame\\_\\_texture,.hm-ill-sponsored-frame\\_\\_outline,.hm-ill-sponsored-frame\\_\\_dot,.hm-ill-insight-frame\\_\\_background)]:hidden!",
 ].join(" ");
+
+/**
+ * Whether the element has come within a screen of the viewport, and stays true after. The mock-ups mount their visual
+ * only then: each visual brings dozens of images and running animations, and drawn from the start (all of them, the
+ * whole page down) they held up the first paint on phones and kept the main thread busy. Their panels are fixed-size,
+ * so nothing moves when a visual arrives.
+ *
+ * The phone and desktop frames are watched one by one. An element with `display: none` (the layout this width hides) or
+ * `display: contents` never intersects, so the hidden layout's visual never mounts, and the watched element must draw
+ * a box of its own.
+ */
+function useNearScreen() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setNear(true);
+      },
+      { rootMargin: "100% 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [near]);
+  return [ref, near] as const;
+}
 
 /**
  * Replays a mock-up's visual each time it comes back into view (at least 30% on screen) after being mostly scrolled
@@ -220,10 +261,13 @@ export function LifecyclePanel({ visual, run }: { visual?: LifecycleVisual; run:
   // A feature without a visual yet shows nothing (decorative).
   const entry = visual ? lifecycleVisuals[visual] : null;
   const [ref, replay] = useReplayOnReturn();
+  const [deskRef, deskNear] = useNearScreen();
+  const [phoneRef, phoneNear] = useNearScreen();
   const a11y = entry ? { role: "img", "aria-label": entry.label } : { "aria-hidden": true };
   return (
     <div ref={ref} className="w-full xl:contents">
       <div
+        ref={deskRef}
         {...a11y}
         className={[
           "relative h-[680px] w-[738px] shrink-0 overflow-clip [--fit-gutter:0px] [--fit-height:680px] [--fit-width:738px] scale-to-container max-md:hidden xl:ml-auto xl:fit-to-container",
@@ -236,12 +280,12 @@ export function LifecyclePanel({ visual, run }: { visual?: LifecycleVisual; run:
         */}
         <div aria-hidden className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- fixed 738 × 680 frame art */}
-          <img src={frameBackground.src} alt="" className="absolute inset-0 size-full" />
+          <img src={frameBackground.src} alt="" loading="lazy" className="absolute inset-0 size-full" />
           {/* eslint-disable-next-line @next/next/no-img-element -- fixed 738 × 680 frame art */}
-          <img src={frameTexture.src} alt="" className="absolute top-[15.98px] left-[13.16px] h-[648.036px] w-[711.68px]" />
+          <img src={frameTexture.src} alt="" loading="lazy" className="absolute top-[15.98px] left-[13.16px] h-[648.036px] w-[711.68px]" />
         </div>
         <div inert className="contents">
-          {entry && (
+          {entry && deskNear && (
             // Keyed by the feature (not by replays): changing tabs crossfades the new mock-up over the last one, on the
             // frame, with the site's tab crossfade (SwapFade).
             <SwapFade swapKey={visual ?? ""}>
@@ -255,12 +299,13 @@ export function LifecyclePanel({ visual, run }: { visual?: LifecycleVisual; run:
         </div>
       </div>
       <PhoneFrame
+        ref={phoneRef}
         {...a11y}
         swapKey={visual ?? ""}
         className={["scale-to-container [--fit-width:353px]", stripBackdrops].join(" ")}
         backdrop={<span className="absolute inset-0" style={phoneFrameGround} />}
       >
-        {entry && <entry.Component key={`m-${visual}-${run}-${replay}`} />}
+        {entry && phoneNear && <entry.Component key={`m-${visual}-${run}-${replay}`} />}
       </PhoneFrame>
     </div>
   );
@@ -276,35 +321,41 @@ export function InsightPanel({ visual, run }: { visual: InsightVisual; run: numb
   const { label } = insightVisuals[visual];
   const [ref, replay] = useReplayOnReturn();
   const { Component, PhoneComponent = Component } = insightVisuals[visual];
+  const [deskRef, deskNear] = useNearScreen();
+  const [phoneRef, phoneNear] = useNearScreen();
 
   return (
     <div ref={ref} className="absolute inset-0">
       <div
+        ref={deskRef}
         role="img"
         aria-label={label}
         className="absolute top-1/2 left-1/2 h-[640px] w-[738px] -translate-x-1/2 -translate-y-1/2 overflow-clip cover-container [--fit-height:640px] [--fit-width:738px] max-md:hidden"
       >
         <div inert className="contents">
           {/* A new tab crossfades over the last; the same visual restarting (`run`) just replays in place. */}
-          <SwapFade swapKey={visual}>
-            <HomeMotion>
-              <Component key={`${visual}-${run}-${replay}`} />
-            </HomeMotion>
-          </SwapFade>
+          {deskNear && (
+            <SwapFade swapKey={visual}>
+              <HomeMotion>
+                <Component key={`${visual}-${run}-${replay}`} />
+              </HomeMotion>
+            </SwapFade>
+          )}
         </div>
       </div>
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 cover-container [--fit-height:440px] [--fit-width:353px] md:hidden">
         <PhoneFrame
+          ref={phoneRef}
           role="img"
           aria-label={label}
           swapKey={visual}
           className={"[&_.hm-ill-insight-frame\\_\\_background]:hidden!"}
           backdrop={
             // eslint-disable-next-line @next/next/no-img-element -- the visuals' own desk backdrop, cropped to the frame
-            <img src={insightsBackground} alt="" className="absolute inset-0 size-full object-cover" />
+            <img src={insightsBackground} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
           }
         >
-          <PhoneComponent key={`m-${visual}-${run}-${replay}`} />
+          {phoneNear && <PhoneComponent key={`m-${visual}-${run}-${replay}`} />}
         </PhoneFrame>
       </div>
     </div>
@@ -324,30 +375,38 @@ export function InsightPanel({ visual, run }: { visual: InsightVisual; run: numb
  */
 export function ShopperPanel() {
   const [ref, replay] = useReplayOnReturn();
+  const [deskRef, deskNear] = useNearScreen();
+  const [phoneRef, phoneNear] = useNearScreen();
   const label =
     "A shopper searches for Gillette, clicks Harry's sponsored comparison, and lands on a Harry's product page where Crossword compares the razor with Gillette's to win the sale";
   return (
     <div ref={ref} className="w-full">
       <div
+        ref={deskRef}
         role="img"
         aria-label={label}
         className="relative h-[599px] w-[1280px] shrink-0 overflow-clip select-none scale-to-container [--fit-width:1280px] max-md:hidden"
       >
         <div inert className="contents">
-          <HomeMotion>
-            <SponsoredComparisonMotion key={replay} />
-          </HomeMotion>
+          {deskNear && (
+            <HomeMotion>
+              <SponsoredComparisonMotion key={replay} />
+            </HomeMotion>
+          )}
         </div>
       </div>
       <div
+        ref={phoneRef}
         role="img"
         aria-label={label}
         className="relative h-[440px] w-[353px] shrink-0 overflow-clip select-none scale-to-container [--fit-width:353px] md:hidden"
       >
         <div inert className="contents">
-          <HomeMotion>
-            <SponsoredComparisonMobileMotion key={replay} />
-          </HomeMotion>
+          {phoneNear && (
+            <HomeMotion>
+              <SponsoredComparisonMobileMotion key={replay} />
+            </HomeMotion>
+          )}
         </div>
       </div>
     </div>

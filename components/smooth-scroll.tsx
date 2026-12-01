@@ -10,7 +10,8 @@ import { useEffect, useRef } from "react";
  * in-page links (`#…`) glide to their target. It drives the page's own scroll position, so sticky sections, the hero
  * curtain, scroll listeners and IntersectionObservers all work as before.
  *
- * - Touch scrolling is left native (phones already scroll with momentum).
+ * - Off on touch screens without a mouse: phones already scroll with momentum, and Lenis's frame loop would only add
+ *   main-thread work there.
  * - A panel that scrolls on its own (a chat window, a list) still scrolls under the wheel (`allowNestedScroll`); mark
  *   any element that should never be smoothed with `data-lenis-prevent`.
  * - It stops while the page's overflow is hidden (`autoToggle`), e.g. while a dialog locks the page.
@@ -25,6 +26,7 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (studio) return;
+    if (window.matchMedia("(hover: none) and (pointer: coarse)").matches) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const start = () => {
       lenis.current?.destroy();

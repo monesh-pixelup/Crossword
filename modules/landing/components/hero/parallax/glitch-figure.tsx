@@ -1,7 +1,7 @@
 "use client";
 
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
-import { HoloMosaic } from "./holo-mosaic";
+import type { HoloMosaic } from "./holo-mosaic";
 import { GlitchCursor } from "./motion";
 
 export type GlitchSettings = {
@@ -80,6 +80,9 @@ async function buildMask(src: string): Promise<Mask> {
   return { w, h, bits };
 }
 
+/** Screens that show the concierge as a still image: phone widths, and touch screens without a mouse. */
+const STILL_ON = "(max-width: 759px), (hover: none) and (pointer: coarse)";
+
 const smoothstep = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -107,12 +110,40 @@ export function GlitchFigure({ src, alt, className, style, frame, settings }: Gl
   const { auto, interval, peak, faceCalm } = s;
   const { radius, strength, rest, motion, warp } = s.cursor;
 
+  // The server draws the cutout as a plain image, so the concierge is there at first paint. The mosaic (three.js, about
+  // 120 KB compressed) loads after, off the critical path, and takes over: the plain image is hidden at once and then
+  // dropped, so the two never show together.
+  const plain = useRef<HTMLImageElement>(null);
+  const [built, setBuilt] = useState(false);
+
+  // Phones and tablets keep the plain image: they have no cursor to glitch it, and three.js plus its render loop are
+  // the heaviest work on the home page's main thread there. Elsewhere the mosaic loads once the page has finished
+  // loading and the browser is idle, so it never competes with the first paint.
   useEffect(() => {
-    const m = new HoloMosaic(host.current!, src, { alt, cursor });
-    m.setLook(LOOK);
-    mosaic.current = m;
+    let m: HoloMosaic | null = null;
+    let alive = true;
+    if (window.matchMedia(STILL_ON).matches) return;
+    const build = () =>
+      import("./holo-mosaic").then(({ HoloMosaic }) => {
+        if (!alive || !host.current) return;
+        if (plain.current) plain.current.style.display = "none";
+        m = new HoloMosaic(host.current, src, { alt, cursor });
+        m.setLook(LOOK);
+        mosaic.current = m;
+        setBuilt(true);
+      });
+    let idle = 0;
+    const whenIdle = () => {
+      idle = window.requestIdleCallback ? window.requestIdleCallback(build, { timeout: 2000 }) : window.setTimeout(build, 200);
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
     return () => {
-      m.dispose();
+      alive = false;
+      window.removeEventListener("load", whenIdle);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      window.clearTimeout(idle);
+      m?.dispose();
       mosaic.current = null;
     };
     // The mosaic is built once; a new source is swapped in below.
@@ -176,5 +207,10 @@ export function GlitchFigure({ src, alt, className, style, frame, settings }: Gl
     };
   }, [frame, src, cursor, strength, warp, faceCalm]);
 
-  return <div ref={host} className={className} style={style} />;
+  return (
+    <div ref={host} className={className ? `holo-mosaic ${className}` : "holo-mosaic"} style={style}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- stand-in for the mosaic's own <img>, same class and source */}
+      {!built && <img ref={plain} src={src} alt={alt} className="holo-mosaic__img" decoding="async" />}
+    </div>
+  );
 }
