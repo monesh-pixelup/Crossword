@@ -44,6 +44,19 @@ function Check({ className }: { className?: string }) {
   );
 }
 
+/** A habit's mark in a plan: a cup of coffee, or the sun for time outside. */
+function Habit({ icon, className }: { icon?: "coffee" | "sun"; className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
+      {icon === "coffee" ? (
+        <path d="M4.5 9.5h12v4.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5Z M16.5 11h1.25a2.25 2.25 0 0 1 0 4.5H16 M8.5 3.5v2.5 M12.5 3.5v2.5" />
+      ) : (
+        <path d="M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2 M5.3 5.3l1.4 1.4 M17.3 17.3l1.4 1.4 M5.3 18.7l1.4-1.4 M17.3 6.7l1.4-1.4" />
+      )}
+    </svg>
+  );
+}
+
 /** Lines under a card's heading, each after a small grey dot. */
 function Lines({ lines, className }: { lines: string[]; className?: string }) {
   return (
@@ -213,6 +226,44 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
             )}
           >
             {card.button}
+            {tapping(card.button)}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "routine") {
+    // The kit's line items, one per moment of the day, each after its time: a product on its grey tile, or a habit's
+    // mark on the same tile. Then the button that puts the products in the bag, with what they cost together.
+    const total = card.rows.reduce((sum, r) => sum + (r.product ? findProduct(r.product).product.price : 0), 0);
+    return (
+      <div className={kit}>
+        <div className="flex flex-col p-[14px] pb-2">
+          <span className={label}>{card.title}</span>
+          {card.rows.map((r) => {
+            const product = r.product ? findProduct(r.product).product : undefined;
+            return (
+              <div key={r.time} className="flex items-center gap-3 py-[7px]">
+                <span className="w-[54px] shrink-0 text-[11.84px] leading-[17.76px] font-semibold text-[#737373]">{r.time}</span>
+                {product ? (
+                  <Thumb product={product} />
+                ) : (
+                  <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-[#f0f0f0] text-(--b-ink)">
+                    <Habit icon={r.icon} className="size-[22px]" />
+                  </span>
+                )}
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className={cn(body, "font-medium")}>{product?.name ?? r.habit}</span>
+                  <span className={small}>{r.line}</span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <div className={cn(rule, "p-[14px]")}>
+          <span className="relative flex h-10 items-center justify-center rounded-full bg-(--b-ink) text-[13.12px] leading-[19.68px] font-semibold text-white">
+            {card.button} · {formatPrice(total)}
             {tapping(card.button)}
           </span>
         </div>

@@ -27,6 +27,7 @@ import { apparelVideoReviewToProduct } from "./apparel-video-review-to-product";
 import { pageSlugs } from "./slugs";
 import { wellnessAdMatchedLandingPage } from "./wellness-ad-matched-landing-page";
 import { wellnessGoalFinder } from "./wellness-goal-finder";
+import { wellnessSymptomSearch } from "./wellness-symptom-search";
 
 // Each page is written and checked on its own, then added here and to slugs.ts.
 const written: JourneyPage[] = [
@@ -57,6 +58,7 @@ const written: JourneyPage[] = [
   apparelShopTheStory,
   wellnessGoalFinder,
   wellnessAdMatchedLandingPage,
+  wellnessSymptomSearch,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

@@ -69,6 +69,7 @@ const startPage: Required<PdpState> = {
   edit: false,
   ticked: [],
   proof: "",
+  explain: "chart",
 };
 
 /** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
@@ -237,8 +238,9 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // On the page built to match the ad, the ad's pair and the note beside it, with the live stock under them; for a
       // supplement, its jar and the note, with the lab results under them.
       if (page.screen === "landing") return demo.landing?.lab ? { x: 340, y: 122, width: 650, height: 478 } : { x: 300, y: 122, width: 690, height: 518 };
-      // In a story in the store's journal, the card with the paragraph it follows above it.
-      if (page.screen === "article") return { x: 180, y: 188, width: 640, height: 386 };
+      // In a story in the store's journal, the card with the paragraph it follows above it; in a story about a symptom,
+      // whose card is taller, the card alone, with its chart.
+      if (page.screen === "article") return demo.article?.science ? { x: 180, y: 242, width: 640, height: 394 } : { x: 180, y: 188, width: 640, height: 386 };
       // On a look's page, its band (the look's name and its first two shapes), with the note and a product under it.
       if (page.screen === "collection" && demo.collection?.mood) return { x: 16, y: 124, width: 760, height: 480 };
       // On a collection's page, the note between its rows, with the products around it.

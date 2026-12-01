@@ -259,3 +259,13 @@
     background-position: -125% 0;
   }
 }
+
+/* A chart's line draws itself from its left end, uncovered from left to right. */
+@keyframes jd-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}

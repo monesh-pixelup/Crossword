@@ -274,9 +274,9 @@ export function BagLine({ product, details, tag, fresh, price }: { product: Prop
  * The bag, opened as a drawer: the page's shoe in the chosen size, then anything added, Crossword's note under them (a
  * demo whose component sits `at: "cart"`), and the subtotal and checkout button at its foot. On desktop it slides in
  * from the right over the dimmed page; on the phone it takes the whole screen under the status bar. Drawn only in a
- * demo that opens it.
+ * demo that opens it, over the product page or a story in the journal.
  */
-function BagDrawer({ demo, view, brand, product, device }: Props & { device: Device }) {
+export function BagDrawer({ demo, view, brand, product, device }: Props & { device: Device }) {
   const { cart, added, items, size } = view.page;
   if (!demo.steps.some((s) => s.page?.cart === "open")) return null;
   const open = cart === "open";
@@ -303,7 +303,8 @@ function BagDrawer({ demo, view, brand, product, device }: Props & { device: Dev
           <Icon d={icons.close} className="size-[18px] text-(--b-ink)/70" />
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5">
-          <BagLine product={product} details={[product.variant ?? "", `${system ? `${system} ` : "Size "}${size} · Qty 1`].filter(Boolean)} />
+          {/* A product with no size (a supplement) shows its variant, as the products added after it do. */}
+          <BagLine product={product} details={[product.variant ?? "", size ? `${system ? `${system} ` : "Size "}${size} · Qty 1` : ""].filter(Boolean)} />
           {extras.map((p) => (
             <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} fresh />
           ))}

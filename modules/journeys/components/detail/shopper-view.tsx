@@ -184,6 +184,22 @@ function CardText({ card }: { card: DemoCard }) {
           ))}
         </div>
       );
+    case "routine": {
+      const total = card.rows.reduce((sum, r) => sum + (r.product ? findProduct(r.product).product.price : 0), 0);
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {card.rows.map((r) => (
+            <p key={r.time}>
+              <span className="font-semibold text-ink">{r.time}</span>: {r.product ? findProduct(r.product).product.name : r.habit}. {r.line}.
+            </p>
+          ))}
+          <p>
+            {card.button}, {formatPrice(total)}
+          </p>
+        </div>
+      );
+    }
     default: {
       // Every kind of card needs its words here: a new kind fails the type check until it has them.
       const unwritten: never = card;

@@ -191,7 +191,13 @@ export type DemoCard =
    * sends what they ticked. The ticks come from the page's state (`page.ticked`), so a step can tick one without a
    * message; the shopper taps an option, or the button, by its words.
    */
-  | { type: "quiz"; title: string; options: string[]; button: string };
+  | { type: "quiz"; title: string; options: string[]; button: string }
+  /**
+   * A plan for the shopper's day: its heading, then a row per moment at its time, each one of the brand's products (an
+   * id) with how to take it, or a habit (`habit`, with its `icon`) with a line on why. Under them, the button that puts
+   * the plan's products in the bag, with what they cost together; the shopper taps it by its words.
+   */
+  | { type: "routine"; title: string; rows: { time: string; product?: string; habit?: string; icon?: "coffee" | "sun"; line: string }[]; button: string };
 
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
@@ -259,6 +265,11 @@ export type PdpState = {
    * its row is ringed, and on the phone the page scrolls past the hero, to the formula and the results under it.
    */
   proof?: string;
+  /**
+   * In a story about a symptom (`article.science`), what Crossword's card shows above its words: the chart of the day,
+   * or, once the reader asks what the ingredients do, what the studies found.
+   */
+  explain?: "chart" | "studies";
 };
 
 /**
@@ -505,9 +516,10 @@ export type PdpDemo = {
   /**
    * A story in the store's journal, for a demo that starts there (`page.screen: "article"`): its address after the
    * store's domain, its section, its title and the line under it, its byline and reading time, then its paragraphs.
-   * After the byline, a picture of the products the story follows (`products`, ids from the brand's products) on a
-   * football ground's terraces; under paragraph `after` (counted from 1), Crossword's card (`inline.at: "story"`) with
-   * the same products. Once the card shows, the story has scrolled down to it.
+   * Under paragraph `after` (counted from 1), Crossword's card (`inline.at: "story"`); once it shows, the story has
+   * scrolled down to it. After the byline, a picture. A story that follows products (`products`, ids from the brand's
+   * products) shows them on a football ground's terraces, and the card shows them too. A story about a symptom
+   * (`science`) shows the sun's arc over a day, and the card a chart, then what the studies found.
    */
   article?: {
     path: string;
@@ -518,7 +530,24 @@ export type PdpDemo = {
     read: string;
     paragraphs: string[];
     after: number;
-    products: string[];
+    products?: string[];
+    /**
+     * A story about a symptom. Its picture: a clock at 3:00 with the slump's hours shaded, and those hours beside it
+     * over `figure`. What Crossword's card shows above its words: first a chart of how alert most people feel from
+     * 7 AM to 11 PM, its title over it, with the hours of the slump (`slump`, from and to on a 24-hour clock) shaded
+     * and named (`label`), and a dot at the reader's time (`now`, the hour with its fraction: 14.7 is 2:42 PM) named
+     * `here`. Once the reader asks what the ingredients do (`page.explain: "studies"`), what the studies found in its
+     * place: its title, a row per ingredient with what it was studied for and what was found, and a line under them.
+     * The warning (the FDA's line) stays at the card's foot whatever it shows.
+     */
+    science?: {
+      figure: string;
+      chart: { title: string; slump: [number, number]; label: string; now: number; here: string };
+      studies: { title: string; rows: { name: string; studied: string; found: string }[]; note: string };
+      warning: string;
+    };
+    /** How far the story scrolls once the card shows, where it differs from the shoe story's (desktop 626, phone 628). */
+    scroll?: { desktop: number; phone: number };
   };
   /**
    * A proactive message over the chat's launcher, until the shopper opens the chat: its words (the first line a
