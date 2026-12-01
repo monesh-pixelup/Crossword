@@ -61,6 +61,7 @@ const startPage: Required<PdpState> = {
   filtered: false,
   queue: 0,
   held: "",
+  edit: false,
 };
 
 /** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
@@ -158,11 +159,12 @@ export type Crop = { x: number; y: number; width: number; height: number };
 /**
  * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
  * buying column (the name and price, the sizes and the button), with the banner over it for a visitor from the
- * store's video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when the page has scrolled down to it, the bag drawer when it's open, the chat's
- * messages when the chat is open, the conversation in WhatsApp, or on the checkout the payment options, or the
- * message over them once the shopper has tapped Pay, on the stores page the heading and the note, with the first
- * column of shops, or on a collection's page the note among the products (on a look's page, under the band with the
- * look's name).
+ * store's video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when
+ * the page has scrolled down to it, the bag drawer when it's open, the chat's messages when the chat is open, the
+ * conversation in WhatsApp, or on the checkout the payment options, or the message over them once the shopper has
+ * tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page the pill
+ * beside the chat's launcher with the page around it, or on a collection's page the note among the products (on a
+ * look's page, under the band with the look's name).
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -178,6 +180,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "checkout") return { x: 16, y: 162, width: 604, height: 470 };
       // On the stores page, the heading with the note under it, and the first column of shops beside them.
       if (page.screen === "stores") return { x: 12, y: 124, width: 680, height: 490 };
+      // On the home page, the hero's smaller tiles and the row under them, down to the pill beside the chat's launcher.
+      if (page.screen === "home") return { x: 330, y: 128, width: 670, height: 512 };
       // On a look's page, its band (the look's name and its first two shapes), with the note and a product under it.
       if (page.screen === "collection" && demo.collection?.mood) return { x: 16, y: 124, width: 760, height: 480 };
       // On a collection's page, the note between its rows, with the products around it.
@@ -230,7 +234,8 @@ function holdFor(step: DemoStep) {
 
 /**
  * A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its
- * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict.
+ * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict; looks to
+ * pick from by their names and lines; picks by their title and names.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -238,6 +243,8 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "look") return [card.title, ...card.products.map((id) => findProduct(id).product.name)].join(" ");
   if (card?.type === "track") return [...card.steps.flat(), ...card.lines].join(" ");
   if (card?.type === "match") return [...card.rows.flat(), card.verdict].join(" ");
+  if (card?.type === "styles") return card.options.map((o) => `${o.name} ${o.line}`).join(" ");
+  if (card?.type === "picks") return [card.title, ...card.products.map((id) => findProduct(id).product.name)].join(" ");
   return "";
 }
 

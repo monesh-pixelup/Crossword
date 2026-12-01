@@ -151,6 +151,30 @@ function CardText({ card, brand }: { card: DemoCard; brand: Brand }) {
         </div>
       );
     }
+    case "styles":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          {card.options.map((o) => (
+            <p key={o.name}>
+              <span className="font-semibold text-ink">{o.name}</span>: {o.line}
+            </p>
+          ))}
+        </div>
+      );
+    case "picks": {
+      const items = card.products.map((id) => findProduct(id).product);
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {items.map((p) => (
+            <p key={p.id}>
+              {p.name}
+              {p.variant && `, ${p.variant}`}, {formatPrice(p.price, brand.currency)}
+            </p>
+          ))}
+        </div>
+      );
+    }
     default: {
       // Every kind of card needs its words here: a new kind fails the type check until it has them.
       const unwritten: never = card;

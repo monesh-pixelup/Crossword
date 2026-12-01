@@ -179,16 +179,24 @@ export type DemoCard =
    * The pair on the page beside the frame of the store's video that shows it: the channel and the frame's time in the
    * video, the product (an id from the brand's products), then a row per point the two share and the verdict.
    */
-  | { type: "match"; product: string; channel: string; at: string; rows: [string, string][]; verdict: string };
+  | { type: "match"; product: string; channel: string; at: string; rows: [string, string][]; verdict: string }
+  /**
+   * Looks to pick from, two by two: each a tile with one of its pairs drawn (an id from the brand's products), its name
+   * and a line on it. The shopper taps one by its name, and it stays ringed.
+   */
+  | { type: "styles"; options: { name: string; product: string; line: string }[] }
+  /** Products picked for the shopper, in a row that scrolls sideways, each with its name and price; the title under them. */
+  | { type: "picks"; title: string; products: string[] };
 
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
   /**
-   * The screen in front of the shopper: the store's site (the default), the store's checkout at its payment step (a
-   * demo with `checkout`), the store's page about its shops (a demo with `stores`), a collection's page (a demo with
-   * `collection`), or WhatsApp, the store's chat in the app on a phone and in WhatsApp Web on a desktop.
+   * The screen in front of the shopper: the store's site (the default, its product page), the store's home page (a
+   * demo with `home`), the store's checkout at its payment step (a demo with `checkout`), the store's page about its
+   * shops (a demo with `stores`), a collection's page (a demo with `collection`), or WhatsApp, the store's chat in the
+   * app on a phone and in WhatsApp Web on a desktop.
    */
-  screen?: "site" | "checkout" | "stores" | "collection" | "whatsapp";
+  screen?: "site" | "home" | "checkout" | "stores" | "collection" | "whatsapp";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
   product?: string;
   /** The size under the shopper's pointer. */
@@ -235,6 +243,8 @@ export type PdpState = {
   queue?: number;
   /** In a demo with `queue`, from the shopper's turn: the time left on the hold on their size, as the banner shows it ("4:58"). */
   held?: string;
+  /** On the home page (a demo with `home`), the visitor's edit, once Crossword has their answers: it opens at the page's top. */
+  edit?: boolean;
 };
 
 /**
@@ -397,6 +407,23 @@ export type PdpDemo = {
    * checkout keeps the banner until the order is placed.
    */
   queue?: { badge: string; perMinute: number; hold: number; buy: string };
+  /**
+   * The store's home page, for a demo that starts there (`page.screen: "home"`): its hero, a large tile and smaller ones
+   * beside it (under it on the phone), each with a kicker, a title, a line and one of the brand's products drawn, the
+   * first with a button (`cta`); then a row of products under its heading. Once Crossword has the visitor's answers
+   * (`page.edit`), their edit opens at the top of the page, over the hero: its heading, a line, and its products, each
+   * tagged (`tag`, "UK 9 in stock").
+   */
+  home?: {
+    hero: { kicker: string; title: string; line: string; product: string; cta?: string }[];
+    row: { title: string; products: string[] };
+    edit: { title: string; line: string; products: string[]; tag: string };
+  };
+  /**
+   * A line in a pill beside the chat's launcher, until the shopper opens the chat: the question a home page asks a new
+   * visitor. The shopper taps it by its words, and the chat opens.
+   */
+  pill?: string;
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */

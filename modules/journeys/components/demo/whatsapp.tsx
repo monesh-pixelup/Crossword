@@ -175,6 +175,12 @@ function cardLines(card: DemoCard, brand: Brand): { title: string; lines: string
       const { product } = findProduct(card.product);
       return { title: `${product.name}, as at ${card.at} in ${card.channel}’s video`, lines: [...card.rows.map(([k, v]) => `${k}: ${v}`), card.verdict] };
     }
+    case "styles":
+      return { title: "", lines: card.options.map((o) => `${o.name}: ${o.line}`) };
+    case "picks": {
+      const items = card.products.map((id) => findProduct(id).product);
+      return { title: card.title, lines: items.map((p) => `${p.name}${p.variant ? `, ${p.variant}` : ""}, ${formatPrice(p.price, brand.currency)}`) };
+    }
     case "product":
       return undefined;
   }

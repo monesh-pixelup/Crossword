@@ -78,17 +78,20 @@ function Sort({ collection, view, phone }: { collection: Collection; view: DemoV
   );
 }
 
-/** A product in the grid: its picture (with a tag and a heart), its maker, name and price. A pick is ringed and tagged. */
-function Tile({ id, pick, collection, view, brand, device }: { id: string; pick: boolean; collection: Collection; view: DemoView; brand: Brand; device: Device }) {
+/**
+ * A product in a grid or a row: its picture (with a tag and a heart), its maker, name and price. A pick is ringed and
+ * tagged. The home page draws its rows with it too, their pictures `short`.
+ */
+export function ProductTile({ id, pick = false, tag: word, short = false, view, brand, device }: { id: string; pick?: boolean; tag?: string; short?: boolean; view: DemoView; brand: Brand; device: Device }) {
   const { product } = findProduct(id);
   const phone = device === "phone";
-  const tag = pick ? "Picked for you" : collection.tags?.[id];
+  const tag = pick ? "Picked for you" : word;
   return (
     <div className="relative flex min-w-0 flex-col">
       <div
         className={cn(
           "relative overflow-hidden rounded-[14px] bg-white",
-          phone ? "h-[124px]" : "h-[150px]",
+          short ? "h-[106px]" : phone ? "h-[124px]" : "h-[150px]",
           pick ? "shadow-[0_0_0_2px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.05)]",
         )}
       >
@@ -128,7 +131,7 @@ function Grid({ demo, collection, view, brand, device }: Props & { device: Devic
   const phone = device === "phone";
   const columns = phone ? 2 : 4;
   const grid = phone ? "grid grid-cols-2 gap-3" : "grid grid-cols-4 gap-4";
-  const tile = (id: string, pick = false) => <Tile key={id} id={id} pick={pick} collection={collection} view={view} brand={brand} device={device} />;
+  const tile = (id: string, pick = false) => <ProductTile key={id} id={id} pick={pick} tag={collection.tags?.[id]} view={view} brand={brand} device={device} />;
   if (view.page.sorted) {
     return (
       <div key="sorted" className={cn("motion-safe:animate-[jd-in_400ms_ease-out]", phone ? "px-4 pt-0.5" : "px-8 pt-1")}>
@@ -376,7 +379,7 @@ function LookGrid({ demo, collection, view, brand, device }: Props & { device: D
       </div>
       {ids.map((id) => (
         <div key={`${holds}-${id}`} className="min-w-0 motion-safe:animate-[jd-in_400ms_ease-out]">
-          <Tile id={id} pick={sorted && collection.picks.includes(id)} collection={collection} view={view} brand={brand} device={device} />
+          <ProductTile id={id} pick={sorted && collection.picks.includes(id)} tag={collection.tags?.[id]} view={view} brand={brand} device={device} />
         </div>
       ))}
     </div>

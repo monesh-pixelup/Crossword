@@ -9,6 +9,7 @@ import { apparelDeliveryDateByPinCode } from "./apparel-delivery-date-by-pin-cod
 import { apparelDropDayQueue } from "./apparel-drop-day-queue";
 import { apparelFailedPaymentRecovery } from "./apparel-failed-payment-recovery";
 import { apparelFinalSaleExplained } from "./apparel-final-sale-explained";
+import { apparelFirstVisitTasteFinder } from "./apparel-first-visit-taste-finder";
 import { apparelFourHourStoreHold } from "./apparel-four-hour-store-hold";
 import { apparelNarrowTheCollection } from "./apparel-narrow-the-collection";
 import { apparelOrderTracking } from "./apparel-order-tracking";
@@ -47,6 +48,7 @@ const written: JourneyPage[] = [
   apparelShopByAesthetic,
   apparelVideoReviewToProduct,
   apparelDropDayQueue,
+  apparelFirstVisitTasteFinder,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

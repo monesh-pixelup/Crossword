@@ -14,7 +14,7 @@ export const apparel: JourneySummary[] = [
     brand: "kite-club",
     title: "First-visit taste finder",
     problem: "A first-time visitor lands on the home page with no idea yet what the store is about or where to look.",
-    does: "Crossword fills the home page with what’s new and trending, and offers a three-tap taste finder: terrace, trail or clean and minimal.",
+    does: "Crossword fills the home page with this week’s drops and events, then learns the visitor’s look and size in a few taps and shows the pairs in stock.",
     trigger: "A direct or search visit with no campaign tag and no past visits.",
     goal: "The visitor finds a style they like in a few taps instead of leaving.",
     channels: ["on-page", "website-chat"],

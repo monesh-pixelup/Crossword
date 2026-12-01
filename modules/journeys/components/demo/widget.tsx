@@ -136,7 +136,7 @@ function Asking({ view, device, cell, children }: { view: DemoView; device: Devi
 }
 
 /** Shows its children once `shown`, growing into place (and shrinking away) instead of popping; `fill` fills its parent's height. */
-function Reveal({ shown, gap, fill, children }: { shown: boolean; gap: string; fill?: boolean; children: ReactNode }) {
+export function Reveal({ shown, gap, fill, children }: { shown: boolean; gap: string; fill?: boolean; children: ReactNode }) {
   return (
     <div
       className={cn(
@@ -360,7 +360,74 @@ function PinField({ pin, view, device }: { pin: NonNullable<PdpDemo["inline"]["p
   );
 }
 
-function Card({ card, brand }: { card: DemoCard; brand: Brand }) {
+/** A tick on the brand's accent, for a picked tile. */
+function Tick({ className }: { className?: string }) {
+  return (
+    <span className={cn("grid size-5 place-items-center rounded-full bg-(--b-accent) text-white", className)}>
+      <svg aria-hidden viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.4}>
+        <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
+/**
+ * A card in the chat (or the on-page component). Cards the shopper taps inside (looks to pick from, a row of picks)
+ * take the `view` and `device` for the pointer, and `picked`, the option the shopper chose after it.
+ */
+function Card({ card, brand, view, device, picked }: { card: DemoCard; brand: Brand; view?: DemoView; device?: Device; picked?: string }) {
+  const tapping = (label: string) => view && device && isTapping(view, label, "chat") && <Pointer device={device} pressing />;
+  if (card.type === "styles") {
+    // Two by two: each look's pair on a panel tinted by its colour, then its name and a line; the one picked is ringed.
+    return (
+      <div className="grid w-full grid-cols-2 gap-2 self-start">
+        {card.options.map((o) => {
+          const { product } = findProduct(o.product);
+          const on = picked === o.name;
+          return (
+            <div
+              key={o.name}
+              className={cn(
+                "relative flex min-w-0 flex-col overflow-hidden rounded-[12px] bg-white transition-shadow duration-300",
+                on ? "shadow-[0_0_0_2px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)]",
+              )}
+            >
+              <span className="relative block h-[60px]" style={{ background: `color-mix(in srgb, ${product.colors.upper} 22%, var(--b-soft))` }}>
+                <ProductArt product={product} fit className="absolute top-1/2 left-1/2 h-[46px] w-[100px] -translate-x-1/2 -translate-y-1/2" />
+                {on && <Tick className="absolute top-1.5 right-1.5 motion-safe:animate-[jd-pop_450ms_ease-out]" />}
+              </span>
+              <span className="flex flex-col px-2.5 pt-1.5 pb-2">
+                <span className="text-[12.5px] leading-4 font-semibold text-(--b-ink)">{o.name}</span>
+                <span className="mt-0.5 text-[11px] leading-[14px] text-(--b-ink)/60">{o.line}</span>
+              </span>
+              {tapping(o.name)}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+  if (card.type === "picks") {
+    const items = card.products.map((id) => findProduct(id).product);
+    // A row that runs on past the card's edge, as a carousel's does: three in view, the next one just showing.
+    return (
+      <div className="w-full self-start overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)]">
+        <div className="flex gap-2 px-2.5 pt-2.5 pb-2">
+          {items.map((p) => (
+            <div key={p.id} className="relative flex w-[92px] shrink-0 flex-col">
+              <span className="h-[58px] rounded-[10px] bg-(--b-soft)/70 p-1.5">
+                <ProductArt product={p} fit className="size-full" />
+              </span>
+              <span className="mt-1.5 truncate text-[12px] leading-4 font-semibold text-(--b-ink)">{p.name}</span>
+              <span className="text-[11.5px] leading-4 text-(--b-ink)/60">{formatPrice(p.price, brand.currency)}</span>
+              {tapping(p.name)}
+            </div>
+          ))}
+        </div>
+        <p className="bg-(--b-soft) px-3.5 py-2 text-[10.5px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">{card.title}</p>
+      </div>
+    );
+  }
   if (card.type === "fit") {
     return (
       <div className="w-[92%] self-start overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)]">
@@ -598,7 +665,7 @@ function Conversation({ demo, view, brand, device }: { demo: PdpDemo; view: Demo
       {demo.context && view.chat.entries.length > 0 && (
         <p className="mx-auto mb-1 rounded-full bg-white/80 px-3 py-1 text-[11px] text-(--b-ink)/55 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">{demo.context}</p>
       )}
-      {view.chat.entries.map((e) =>
+      {view.chat.entries.map((e, i) =>
         e.from === "shopper" ? (
           <p key={e.key} className="max-w-[80%] self-end rounded-[16px] rounded-br-[5px] bg-(--b-ink) px-3.5 py-2 text-[13.5px] leading-[19px] text-white motion-safe:animate-[jd-in_350ms_ease-out]">
             {e.text && keepSizes(e.text)}
@@ -610,7 +677,7 @@ function Conversation({ demo, view, brand, device }: { demo: PdpDemo; view: Demo
                 <Text text={e.text} />
               </p>
             )}
-            {e.card && <Card card={e.card} brand={brand} />}
+            {e.card && <Card card={e.card} brand={brand} view={view} device={device} picked={view.chat.entries.slice(i + 1).find((n) => n.from === "shopper")?.text} />}
           </Fragment>
         ),
       )}
@@ -672,11 +739,13 @@ function Composer({ placeholder, onPhone }: { placeholder: string; onPhone?: boo
  * The chat over the page: on desktop a 360 × 472 panel at the lower right (just its launcher while closed), widening
  * to 560 × 520 for a side-by-side card; on the phone a sheet over the lower three quarters of the screen, the page
  * dimmed behind it. `raised` lifts the phone's launcher over a bar fixed at the foot of the screen (the checkout's).
+ * The demo's pill sits beside the launcher until the chat first opens.
  */
 export function ChatPanel({ demo, view, brand, device, raised }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device; raised?: boolean }) {
   const open = view.page.panel !== "closed";
   const wide = view.page.panel === "wide";
   const sub = "Replies in seconds, day or night";
+  const pill = demo.pill && !open && view.chat.entries.length === 0 && <ChatPill text={demo.pill} view={view} device={device} />;
   if (device === "phone") {
     return (
       <>
@@ -691,8 +760,9 @@ export function ChatPanel({ demo, view, brand, device, raised }: { demo: PdpDemo
           <Conversation demo={demo} view={view} brand={brand} device={device} />
           <Composer placeholder={demo.placeholder} onPhone />
         </div>
-        {/* On the phone the launcher would sit on the sizes and the button, so it shows only once the chat has closed. */}
-        <Launcher brand={brand} hidden={open || view.page.fit !== "done"} device={device} raised={raised} />
+        {/* On a product page the launcher would sit on the sizes and the button, so it shows only once the chat has closed. */}
+        <Launcher brand={brand} hidden={open || (view.page.screen !== "home" && view.page.fit !== "done")} device={device} raised={raised} />
+        {pill}
       </>
     );
   }
@@ -710,7 +780,25 @@ export function ChatPanel({ demo, view, brand, device, raised }: { demo: PdpDemo
         <Composer placeholder={demo.placeholder} />
       </div>
       <Launcher brand={brand} hidden={open} device={device} />
+      {pill}
     </>
+  );
+}
+
+/** The pill beside the launcher: a line that invites the visitor to open the chat, pointing at it. */
+function ChatPill({ text, view, device }: { text: string; view: DemoView; device: Device }) {
+  const phone = device === "phone";
+  return (
+    <span
+      className={cn(
+        "absolute z-20 flex items-start gap-2 rounded-[16px] rounded-br-[5px] bg-white font-medium text-(--b-ink) shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_12px_28px_-8px_rgba(0,0,0,0.3)] motion-safe:animate-[jd-in_400ms_ease-out]",
+        phone ? "right-[80px] bottom-[30px] w-[226px] px-3 py-2.5 text-[12.5px] leading-[17px]" : "right-[76px] bottom-[14px] w-[236px] px-3.5 py-2.5 text-[13px] leading-[18px]",
+      )}
+    >
+      <Sparkle className="mt-0.5 size-3.5 shrink-0 text-(--b-accent)" />
+      <span>{text}</span>
+      {isTapping(view, text, "page") && <Pointer device={device} pressing />}
+    </span>
   );
 }
 
