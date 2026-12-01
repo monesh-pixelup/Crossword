@@ -702,8 +702,10 @@ export type PdpDemo = {
   /**
    * The page's questions in Crossword's Ask Block (Storybook's Dynamic components › Ask Block), under the Ask AI door,
    * with Ask something else after them. It stands on the page from the start: beside a supplement's label
-   * (`inline.at: "label"`), under the label's notes (under the label on the phone). A step taps a question by its
-   * words, says it (`shopper`) and opens the chat (`page.panel`).
+   * (`inline.at: "label"`), under the label's notes (under the label on the phone), or on the stores page, under its
+   * heading. In a styling section below the fold (`inline.at: "below"`), it takes the stylist's note's place beside the
+   * looks (under them on the phone), and a look a question names is ringed once it's tapped. A step taps a question by
+   * its words, says it (`shopper`) and opens the chat (`page.panel`).
    */
   askBlock?: string[];
   /** The chat's first line when the on-page component or the proactive message opens it (what it passes along). */

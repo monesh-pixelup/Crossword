@@ -181,8 +181,9 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
     if (acts(step) && reached("shopper")) {
       view.acted = true;
       if (step.tap && demo.nudge?.ctas.includes(step.tap)) view.answered = true;
-      // A chip tapped in the on-page component stays marked there, even when the tap opens the chat.
-      if (step.tap && tapIn === "page" && view.inline.chips?.includes(step.tap)) view.inline.picked = step.tap;
+      // A chip tapped in the on-page component (or a question in the Ask Block) stays marked there, even when the tap
+      // opens the chat.
+      if (step.tap && tapIn === "page" && (view.inline.chips?.includes(step.tap) || demo.askBlock?.includes(step.tap))) view.inline.picked = step.tap;
       const words = said(demo, step);
       if (words && where === "chat") {
         view.chat.entries.push({ key: `${j}s`, from: "shopper", text: words });
@@ -281,8 +282,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (demo.queue) return { x: 290, y: 40, width: 700, height: 600 };
       // A visitor from the store's video: the banner across the top, over the name, the note and the sizes.
       if (demo.video) return { x: 290, y: 40, width: 700, height: 470 };
-      // Scrolled down to the styling section: its heading, the note and the first look.
-      if (inlineSpot(demo) === "below" && page.fit !== "hidden") return { x: 20, y: 130, width: 518, height: 380 };
+      // Scrolled down to the styling section: its heading, the note (or the Ask Block) and the first look.
+      if (inlineSpot(demo) === "below" && page.fit !== "hidden") return { x: 20, y: 130, width: demo.askBlock ? 536 : 518, height: 380 };
       // Scrolled down to a supplement's label: the section's heading, the note or the Ask Block, and the label beside it,
       // down to the chat's launcher under them.
       if (inlineSpot(demo) === "label") return { x: 16, y: 128, width: 780, height: 496 };

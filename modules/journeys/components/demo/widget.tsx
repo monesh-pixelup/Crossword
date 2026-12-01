@@ -6,7 +6,7 @@ import { FlatLay } from "../art/look-art";
 import { ProductArt } from "../art/product-art";
 import { Card } from "./cards";
 import { type Device, Pointer, Text } from "./parts";
-import { AiSummary } from "./pieces";
+import { AiSummary, AskBlock } from "./pieces";
 import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
 
 /**
@@ -179,12 +179,17 @@ function InlineBadge({ demo, view, device }: { demo: PdpDemo; view: DemoView; de
 
 /**
  * The styling section below the fold (a demo whose component sits `at: "below"`): its heading, then the stylist's note
- * with its chips (or, at the end, its closing line) beside the looks, each laid flat with the shoe on the page. The
- * look whose chip the shopper taps is ringed. On the phone the looks run off the screen's edge, as a carousel's do.
+ * with its chips (or, at the end, its closing line) beside the looks, each laid flat with the shoe on the page. With an
+ * Ask Block (`demo.askBlock`), the block takes the note's place: beside the looks on desktop, under them on the phone.
+ * The look the shopper picks, by its chip or by a question that names it, is ringed. On the phone the looks run off the
+ * screen's edge, as a carousel's do.
  */
 export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { product: shoe } = findProduct(shownProduct(demo, view));
   const phone = device === "phone";
+  const { askBlock } = demo;
+  const picked = view.inline.picked?.toLowerCase();
+  const ringed = (name: string) => picked !== undefined && (picked === name.toLowerCase() || picked.includes(name.toLowerCase().replace(/^the /, "")));
   return (
     <section className={phone ? "px-4 pt-3" : "px-8 pt-9"}>
       <div className="flex items-end justify-between gap-4">
@@ -197,19 +202,22 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
         {!phone && <span className="text-[13px] text-(--b-ink)/65 underline underline-offset-2">See all looks</span>}
       </div>
       <div className={cn("flex gap-3", phone ? "mt-3 flex-col" : "mt-4")}>
-        <div className={cn("shrink-0 rounded-[16px] bg-(--b-soft)", phone ? "p-3.5" : "w-[288px] p-4")}>
-          <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
-            <Sparkle className="size-3.5 text-(--b-accent)" />
-            {brand.name} stylist
-          </p>
-          {view.page.fit === "done" && demo.inline.done ? (
-            <div className="mt-2.5">
-              <Done text={demo.inline.done} />
-            </div>
-          ) : (
-            <Asking view={view} device={device} />
-          )}
-        </div>
+        {askBlock && !phone && <AskBlock questions={askBlock} view={view} device={device} className="mr-3 w-[288px] shrink-0" />}
+        {!askBlock && (
+          <div className={cn("shrink-0 rounded-[16px] bg-(--b-soft)", phone ? "p-3.5" : "w-[288px] p-4")}>
+            <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
+              <Sparkle className="size-3.5 text-(--b-accent)" />
+              {brand.name} stylist
+            </p>
+            {view.page.fit === "done" && demo.inline.done ? (
+              <div className="mt-2.5">
+                <Done text={demo.inline.done} />
+              </div>
+            ) : (
+              <Asking view={view} device={device} />
+            )}
+          </div>
+        )}
         <div className={cn("flex gap-3", phone && "w-max")}>
           {demo.inline.looks?.map((look) => {
             const pieces = look.products.map((id) => findProduct(id).product);
@@ -219,7 +227,7 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
                 <span
                   className={cn(
                     "rounded-[16px] bg-white p-2.5 transition-shadow duration-300",
-                    view.inline.picked === look.name ? "shadow-[0_0_0_2px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.07)]",
+                    ringed(look.name) ? "shadow-[0_0_0_2px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.07)]",
                   )}
                 >
                   <FlatLay pieces={[...pieces, shoe]} className="w-full" />
@@ -233,6 +241,7 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
           })}
         </div>
       </div>
+      {askBlock && phone && <AskBlock questions={askBlock} view={view} device={device} className="mt-4" />}
     </section>
   );
 }

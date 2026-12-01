@@ -2,10 +2,11 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel MOFU-07, complete the look (the board's "Streetwear Stylist & Wardrobe Builder", AGENT-STYLE-01): a shopper
- * in Denver's Cheesman Park who has picked a size scrolls past the add-to-bag button to a styling section, opens a look
- * in the chat, sizes the tee and adds it with the shoe. Shown on Stillblock with the Halcyon Terrace 78 in black and
- * Stillblock's own clothes; every brand, shoe, piece and price is made up. The board's chips (relaxed fit, clean
- * fit, socks and care, match a photo), proportion advice, tee sizing and bundle offer are kept; the board names a
+ * in Denver's Cheesman Park who has picked a size scrolls past the add-to-bag button to a styling section, where
+ * Crossword's Ask Block stands beside the looks. A question there opens a look in the chat, and they size the tee and
+ * add it with the shoe. Shown on Stillblock with the Halcyon Terrace 78 in black and Stillblock's own clothes; every
+ * brand, shoe, piece and price is made up. The board's chips (relaxed fit, clean fit, socks and care, match a photo)
+ * become the Ask Block's questions, and its proportion advice, tee sizing and bundle offer are kept; the board names a
  * parachute pant, shown here as Stillblock's Studio Cargo in stone ripstop.
  */
 export const apparelCompleteTheLook: JourneyPage = {
@@ -17,7 +18,7 @@ export const apparelCompleteTheLook: JourneyPage = {
   },
   h1: "Complete the look around the shoe a shopper picks",
   answer:
-    "When a shopper picks a size and scrolls on, Crossword shows outfits built around that shoe from your own label. A tap opens the look in the chat, with why it works and which size to take in each piece. The pieces they choose go in the bag with the shoe, to ship together.",
+    "When a shopper picks a size and scrolls on, Crossword shows outfits built around that shoe from your own label, with Ask AI questions about them. A tap on one opens that look in the chat, with why it works and which size to take in each piece. The pieces they choose go in the bag with the shoe, to ship together.",
   moment: {
     trigger: "A shopper in Denver’s Cheesman Park picks US 9 on the Halcyon Terrace 78, a $110 terrace shoe, and scrolls past the add-to-bag button.",
     state: "Likes the shoe, but can’t picture what to wear it with.",
@@ -35,16 +36,20 @@ export const apparelCompleteTheLook: JourneyPage = {
     inline: {
       title: "Complete the fit",
       at: "below",
-      done: "The **Boxy Tee in L** and the **Terrace 78 in US 9** are in your bag.",
       looks: [
         { name: "The relaxed fit", products: ["stillblock-boxy-tee", "stillblock-studio-cargo"] },
         { name: "The clean fit", products: ["stillblock-everyday-tee", "stillblock-straight-chino"] },
         { name: "Socks and suede care", products: ["stillblock-crew-socks", "stillblock-suede-care-kit"] },
       ],
     },
+    // Beside the looks (under them on the phone), the questions shoppers ask about them, each opening the chat; a
+    // question that names a look rings it.
+    askBlock: ["Show me the relaxed fit", "Show me the clean fit", "Which socks go with these?", "Match a photo"],
+    context: "Complete the fit · Terrace 78",
     placeholder: "Ask about styling, sizes or delivery",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the size picked, the scroll down to the styling section, the relaxed fit in the chat, the tee's size.
+    // The hero's loop: the size picked, the scroll down to the styling section, the relaxed fit in the chat, the tee's
+    // size.
     loop: { steps: [0, 1, 2, 3], pace: 0.85 },
     steps: [
       {
@@ -54,15 +59,14 @@ export const apparelCompleteTheLook: JourneyPage = {
         hold: 1200,
       },
       {
-        caption: "They scroll past the add-to-bag button to Stillblock’s styling section. It shows the shoe in three outfits, with a note from the stylist.",
-        agent: "Nice pick. Want to see how our stylists wear the **Terrace 78** with pieces from our own line?",
-        chips: ["The relaxed fit", "The clean fit", "Socks and suede care", "Match a photo"],
+        caption: "They scroll past the add-to-bag button to Stillblock’s styling section: the shoe in three outfits, with Crossword’s Ask AI questions about them.",
         page: { fit: "ask" },
+        hold: 2400,
       },
       {
-        caption: "They tap the relaxed fit. The chat opens with the look, and the stylist explains the proportions.",
-        tap: "The relaxed fit",
-        shopper: "Show me the relaxed fit.",
+        caption: "They tap Show me the relaxed fit. The chat opens with the look, and the stylist explains the proportions.",
+        tap: "Show me the relaxed fit",
+        shopper: "Show me the relaxed fit",
         agent: "To balance a low shoe, we go roomy: the **Boxy Tee** and our **Studio Cargo**, which falls on the shoe without bunching.",
         card: { type: "look", title: "The relaxed fit", products: ["halcyon-terrace-78-black", "stillblock-boxy-tee", "stillblock-studio-cargo"] },
         chips: ["Add the tee", "Add the whole look"],
@@ -90,7 +94,7 @@ export const apparelCompleteTheLook: JourneyPage = {
         time: "8:12 PM",
       },
       {
-        caption: "The chat steps aside. The styling section and the bag both show the two pieces.",
+        caption: "The chat steps aside. The relaxed fit is still ringed in the styling section, and the bag shows the two pieces.",
         page: { panel: "closed", fit: "done" },
         hold: 3000,
       },
@@ -111,7 +115,7 @@ export const apparelCompleteTheLook: JourneyPage = {
   steps: [
     {
       title: "It sees the shopper look further",
-      body: "When a shopper picks a size and scrolls past the add-to-bag button, Crossword shows a styling section built around that shoe.",
+      body: "When a shopper picks a size and scrolls past the add-to-bag button, Crossword shows a styling section built around that shoe, with Ask AI questions about the looks.",
     },
     {
       title: "It builds looks from your store",
@@ -119,7 +123,7 @@ export const apparelCompleteTheLook: JourneyPage = {
     },
     {
       title: "It explains the fit",
-      body: "A tap opens the look in the chat, with why the proportions work and which size to take in each piece.",
+      body: "A question opens the look in the chat, with why the proportions work and which size to take in each piece.",
     },
     {
       title: "It fills one bag",
@@ -161,10 +165,10 @@ export const apparelCompleteTheLook: JourneyPage = {
   setup: {
     entry: {
       where: "Footwear product pages, in a section under the add-to-bag button",
-      when: ["Picks a size and scrolls past the add-to-bag button", "Asks what to wear with the shoe"],
+      when: ["Picks a size, scrolls past the add-to-bag button and taps a question about the looks", "Asks what to wear with the shoe in the chat"],
     },
     welcome: "Nice pick. Want to see how our stylists wear the Terrace 78 with pieces from our own line?",
-    starters: ["The relaxed fit", "The clean fit", "Socks and suede care", "Match a photo"],
+    starters: ["Show me the relaxed fit", "Show me the clean fit", "Which socks go with these?", "Match a photo"],
     proactive: [
       {
         when: "The shopper opens a look",
@@ -181,7 +185,7 @@ export const apparelCompleteTheLook: JourneyPage = {
     ],
     goal: "The shopper buys a piece from the look along with the shoe.",
     handoff: "When the shopper adds pieces, the checkout agent puts them in the bag with the shoe as one order. Questions about the shoe’s own fit go to the fit specialist.",
-    platforms: ["A styling section on footwear product pages", "Crossword’s chat on your site"],
+    platforms: ["A styling section on footwear product pages, with the Ask Block beside its looks", "Crossword’s chat on your site"],
     data: [
       "Your lookbooks, or the outfits your stylists put together",
       "Your own label’s products, with live stock by size",
@@ -202,7 +206,7 @@ export const apparelCompleteTheLook: JourneyPage = {
     },
     {
       q: "Will it push extra pieces on every shopper?",
-      a: "No. The section shows only once a shopper has picked a size and scrolled on, the chat opens only when they tap a look, and nothing goes in the bag until they ask.",
+      a: "No. The section shows only once a shopper has picked a size and scrolled on, the chat opens only when they tap a question, and nothing goes in the bag until they ask.",
     },
     {
       q: "How does it know which size to suggest in clothes?",

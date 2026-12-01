@@ -33,6 +33,8 @@ export const detail = {
     choices: "Choices offered",
     /** After the store's name, for its proactive message over the chat button. */
     overChat: "over the chat button",
+    /** The questions in Crossword's Ask Block on the page. */
+    askBlock: "Ask AI on the page",
     /** Products an on-page component offers to add to the bag, each with its price. */
     addons: "Add-ons offered",
   },

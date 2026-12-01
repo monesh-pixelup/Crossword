@@ -5,15 +5,17 @@ import { DesktopHeader, PhoneHeader } from "./pdp";
 import type { DemoView } from "./script";
 import { ChatPanel } from "./chat";
 import type { Device } from "./parts";
+import { AskBlock } from "./pieces";
 import { InlineFit } from "./widget";
 
 type Stores = NonNullable<PdpDemo["stores"]>;
 type Props = { demo: PdpDemo; stores: Stores; view: DemoView; brand: Brand };
 
 /**
- * The store's page about its shops, with Crossword on it: desktop (1000 × 600, the heading and Crossword's note beside
- * the shops, two by two) or phone (360 × 740, the note under the heading and the shops one under another). Each shop
- * shows its front, drawn, its corner, what it has besides the shoes and today's hours.
+ * The store's page about its shops, with Crossword on it: desktop (1000 × 600, the heading and Crossword's note or Ask
+ * Block beside the shops, two by two) or phone (360 × 740, the note or Ask Block under the heading and the shops one
+ * under another). Each shop shows its front, drawn, its corner, what it has besides the shoes and today's hours. The
+ * Ask Block (`demo.askBlock`) stands from the start; the note shows once a step sets `fit`.
  */
 export function StoresPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { stores } = demo;
@@ -67,7 +69,11 @@ function StoresDesktop({ demo, stores, view, brand }: Props) {
       <div className="flex min-h-0 flex-1 gap-9 px-8 pt-7">
         <div className="flex w-[344px] shrink-0 flex-col">
           <Heading stores={stores} brand={brand} device="desktop" />
-          <InlineFit demo={demo} view={view} device="desktop" at="stores" />
+          {demo.askBlock ? (
+            <AskBlock questions={demo.askBlock} view={view} device="desktop" className="mt-6" />
+          ) : (
+            <InlineFit demo={demo} view={view} device="desktop" at="stores" />
+          )}
         </div>
         <div className="grid flex-1 grid-cols-2 content-start gap-4">
           {stores.list.map((s) => (
@@ -88,7 +94,11 @@ function StoresPhone({ demo, stores, view, brand }: Props) {
         {brand.promo && <p className="grid h-7 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>}
         <div className="px-4 pt-4">
           <Heading stores={stores} brand={brand} device="phone" />
-          <InlineFit demo={demo} view={view} device="phone" at="stores" />
+          {demo.askBlock ? (
+            <AskBlock questions={demo.askBlock} view={view} device="phone" className="mt-4" />
+          ) : (
+            <InlineFit demo={demo} view={view} device="phone" at="stores" />
+          )}
         </div>
         <div className="flex flex-col gap-3 px-4 pt-4 pb-6">
           {stores.list.map((s) => (

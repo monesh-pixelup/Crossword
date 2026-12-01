@@ -5,7 +5,8 @@ import { detail } from "../../config/detail";
 import type { AppId, Brand, DemoCard, JourneyDemo } from "../../lib/types";
 import { hourName, timeName } from "../demo/day-chart";
 import { DemoStepper } from "../demo/journey-demo";
-import { boldParts, forApp, hasMessages, linkButton, routineName, routineTotal, said, surfaceOf, viewAt } from "../demo/script";
+import { askElse } from "../demo/pieces";
+import { boldParts, forApp, hasMessages, inlineSpot, linkButton, routineName, routineTotal, said, surfaceOf, viewAt } from "../demo/script";
 import { Label, SectionHead } from "./section-head";
 
 /** A line with its `**bold**` runs set in bold. */
@@ -299,6 +300,9 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   const addons = (demo.inline.addons ?? []).map((id) => findProduct(id).product);
   // The step where a proactive message rises over the chat button, read with its two buttons.
   const rises = demo.nudge ? (demo.nudge.at ?? 0) : -1;
+  // The step where the Ask Block first shows its questions: as the page opens, or once the shopper scrolls down to a
+  // styling section below the fold.
+  const asks = demo.askBlock ? (inlineSpot(demo) === "below" ? demo.steps.findIndex((s) => s.page?.fit === "ask") : 0) : -1;
   return (
     <details className="group bg-[#fffdf6] shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-7 py-5 font-serif text-[21px] leading-6 tracking-[-0.03em] text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon max-md:px-5 [&::-webkit-details-marker]:hidden">
@@ -331,6 +335,12 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                       <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.nudge.ctas.join(" · ")}</span>
                     </p>
                   </>
+                )}
+                {i === asks && demo.askBlock && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.askBlock}</Label>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{[...demo.askBlock, askElse].join(" · ")}</span>
+                  </p>
                 )}
                 {says && (
                   <p className="flex flex-col gap-1">

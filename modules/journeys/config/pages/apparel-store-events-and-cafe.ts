@@ -2,15 +2,16 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel OMNI-02, the stores' café, events and run club (the board's "Culture & Community Concierge",
- * AGENT-COMMUNITY-01): a shopper in Denver's Five Points opens Stillblock's stores page, where a note offers to tell
- * them about a store, its café and what's on. They ask about RiNo, the store nearest them, then this week's events, and
- * join Sunday's run club by text or WhatsApp, with a reminder on Saturday. Shown on Stillblock, a made-up Denver store
- * with four made-up stores drawn on the page; the shoe on `product` doesn't show. The board's hub page, its welcome
- * (made Stillblock's own), its four chips, its flagship overview (three floors, a garden stage, a terrace café, open 11
- * AM to 9 PM), its runs and weekend music nights, its café menu and the sign-ups saved to the CRM are kept. Its real
- * store and architects are left out, its community tab becomes an ordinary stores page, its "drop your city and phone
- * number" becomes a message to the store, by text or WhatsApp (which gives the number and the shopper's consent at
- * once), a reminder the evening before is added, and its "come for the kicks, stay for the coffee" is dropped.
+ * AGENT-COMMUNITY-01): a shopper in Denver's Five Points opens Stillblock's stores page, where Crossword's Ask Block
+ * under the heading lists questions about the stores, their cafés and what's on. They ask about RiNo, the store nearest
+ * them, then this week's events, and join Sunday's run club by text or WhatsApp, with a reminder on Saturday. Shown on
+ * Stillblock, a made-up Denver store with four made-up stores drawn on the page; the shoe on `product` doesn't show.
+ * The board's hub page, its welcome (made Stillblock's own), its four chips (now the Ask Block's questions), its
+ * flagship overview (three floors, a garden stage, a terrace café, open 11 AM to 9 PM), its runs and weekend music
+ * nights, its café menu and the sign-ups saved to the CRM are kept. Its real store and architects are left out, its
+ * community tab becomes an ordinary stores page, its "drop your city and phone number" becomes a message to the store,
+ * by text or WhatsApp (which gives the number and the shopper's consent at once), a reminder the evening before is
+ * added, and its "come for the kicks, stay for the coffee" is dropped.
  */
 export const apparelStoreEventsAndCafe: JourneyPage = {
   slug: "apparel-store-events-and-cafe",
@@ -21,11 +22,11 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
   },
   h1: "Turn shoppers into regulars at your stores",
   answer:
-    "When a shopper opens your stores page, Crossword offers to tell them about each store, its café and what’s on this week. It answers from your own store details and events calendar. When the shopper wants to join a run or a music night, it signs them up by text or WhatsApp and reminds them the evening before.",
+    "On your stores page, Crossword’s Ask AI questions offer to tell shoppers about each store, its café and what’s on this week. It answers from your own store details and events calendar. When the shopper wants to join a run or a music night, it signs them up by text or WhatsApp and reminds them the evening before.",
   moment: {
     trigger: "On a Thursday evening, a shopper in Denver’s Five Points opens Stillblock’s stores page.",
     state: "Wants to meet other sneaker fans, and is curious about the RiNo store.",
-    step: 1,
+    step: 0,
   },
   demo: {
     kind: "pdp",
@@ -35,10 +36,9 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
       options: ["7", "8", "9", "10", "11", "12", "13"],
     },
     badges: ["Bestseller"],
-    inline: {
-      title: "Plan your visit",
-      at: "stores",
-    },
+    inline: { title: "", at: "stores" },
+    // Under the heading, the questions shoppers ask about the stores, each opening the chat.
+    askBlock: ["What’s at RiNo?", "What’s at South Broadway?", "What’s on this week?", "When’s the next drop?"],
     stores: {
       title: "Four stores, one club",
       intro: "Every store has a café. Most weekends there’s a run, a music night or a show.",
@@ -53,30 +53,25 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     placeholder: "Ask about a store or an event",
     note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the store's details, this week's events, then the run club joined by text.
-    loop: { steps: [2, 3, 4], pace: 0.84 },
+    loop: { steps: [1, 2, 3], pace: 0.84 },
     // The words that change when the messages come by WhatsApp (see forApp): the choices there are buttons.
     whatsapp: {
       steps: {
-        4: { caption: "They tap Join Sunday’s run. WhatsApp opens with the message written, and they send it. The store confirms the time and place." },
-        6: { caption: "They tap I’ll be there. Their name is on the list at the front desk, and the sign-up is saved in Stillblock’s CRM." },
+        3: { caption: "They tap Join Sunday’s run. WhatsApp opens with the message written, and they send it. The store confirms the time and place." },
+        5: { caption: "They tap I’ll be there. Their name is on the list at the front desk, and the sign-up is saved in Stillblock’s CRM." },
       },
     },
     steps: [
       {
-        caption: "On a Thursday evening, a shopper in Denver’s Five Points opens Stillblock’s stores page.",
+        caption: "On a Thursday evening, a shopper in Denver’s Five Points opens Stillblock’s stores page. Under the heading, Crossword’s Ask AI block lists questions about the stores and what’s on.",
         page: { screen: "stores" },
         time: "7:40 PM",
-        hold: 1800,
+        hold: 2400,
       },
       {
-        caption: "A note under the heading offers to tell them about a store, its café and what’s on.",
-        agent: "Thinking of a visit? I can tell you about each store, its café and what’s on this week.",
-        chips: ["RiNo", "South Broadway", "This week’s events", "Launch calendar"],
-        page: { fit: "ask" },
-      },
-      {
-        caption: "They tap RiNo, the store nearest them. The chat opens with what’s there and when it’s open.",
-        tap: "RiNo",
+        caption: "RiNo is the store nearest them, so they tap What’s at RiNo? The chat opens with what’s there and when it’s open.",
+        tap: "What’s at RiNo?",
+        shopper: "What’s at RiNo?",
         agent: "RiNo is our biggest store. Here’s what’s there:",
         card: {
           type: "note",
@@ -139,7 +134,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
   steps: [
     {
       title: "It opens on the stores page",
-      body: "When a shopper opens your stores page, or asks about a store in the chat, Crossword offers to tell them about each store, its café and what’s on.",
+      body: "Under your stores page’s heading, Crossword’s Ask AI questions offer to tell shoppers about each store, its café and what’s on. A tap opens the chat with the answer.",
     },
     {
       title: "It answers from your details",
@@ -189,10 +184,10 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
   setup: {
     entry: {
       where: "Your stores page, under its heading",
-      when: ["Opens your stores page", "Asks about a store, its café or an event in the chat"],
+      when: ["Taps a question in the Ask Block on your stores page", "Asks about a store, its café or an event in the chat"],
     },
     welcome: "Thinking of a visit? I can tell you about each store, its café and what’s on this week.",
-    starters: ["RiNo", "South Broadway", "This week’s events", "Launch calendar"],
+    starters: ["What’s at RiNo?", "What’s at South Broadway?", "What’s on this week?", "When’s the next drop?"],
     proactive: [
       {
         when: "The shopper asks about the café",
@@ -210,7 +205,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     goal: "The shopper comes to a store event, and comes back.",
     handoff:
       "Sign-ups go to your CRM with the shopper’s number and the event. Questions about stock at a store go to the store concierge, and launch dates to the drop concierge.",
-    platforms: ["A note on your stores page, on desktop and phone", "Your site’s chat", "iMessage and WhatsApp, from your business number"],
+    platforms: ["The Ask Block on your stores page, on desktop and phone", "Your site’s chat", "iMessage and WhatsApp, from your business number"],
     data: ["Each store’s hours and what it has", "Your events calendar, by store", "The café’s menu and hours", "Your CRM, to save sign-ups"],
     controls: ["Which stores and events it talks about", "How far ahead it lists events", "When the reminder goes out", "Its tone, and the words it uses and avoids"],
   },
@@ -238,7 +233,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team gathers your store details and events calendar, writes the note and replies with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team gathers your store details and events calendar, writes the questions and replies with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
     },
   ],
 };
