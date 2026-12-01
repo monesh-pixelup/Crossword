@@ -4,28 +4,28 @@ import type { JourneyPage } from "../../lib/types";
  * Wellness MOFU-01, a routine built from four quick questions (the board's "Interactive Consultative Diagnostic
  * Assessment", its "Comprehensive Wellness Assessment & Stack Builder", run by its Consultative Wellness Architect,
  * AGENT-ASSESS-01): on a Wednesday lunch break, someone with a desk job near Denver's Union Station scrolls everything
- * Daygrove sells without opening one. After 20 seconds, a note among the products offers to build them a routine. They
- * tap it, and the chat asks one question at a time: what they'd like help with (they tick low energy and brain fog),
- * when it's worst (around 2 PM), what their day is like (a desk job) and what they take now (coffee). From the first
- * answer to the last, a card pinned under the chat's head keeps them, and on desktop a bar across the top of the page
- * shows how far they've got. The routine, for desk days, sets the Rise Gummies at breakfast, the last coffee at noon
- * and the Pause Spray after lunch, with the doctor line, and they put both products in the bag: $63, which ships
+ * Daygrove sells without opening one. After 20 seconds, a message over the chat button offers to build them a routine.
+ * They tap it, and the chat asks one question at a time: what they'd like help with (they tick low energy and brain
+ * fog), when it's worst (around 2 PM), what their day is like (a desk job) and what they take now (coffee). From the
+ * first answer to the last, a card pinned under the chat's head keeps them, and on desktop a bar across the top of the
+ * page shows how far they've got. The routine, for desk days, sets the Rise Gummies at breakfast, the last coffee at
+ * noon and the Pause Spray after lunch, with the doctor line, and they put both products in the bag: $63, which ships
  * free. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
  *
  * The board's trigger (20 seconds on a page of many products without a tap), its progress bar across the top of the
- * page and its summary card in the chat, the options at each of its three steps, its question on when the fog is
- * worst, its two doses at 8 AM and 1:30 PM, and its hand-offs for thyroid medicine and for gummies in place of a spray
- * are kept. Its Energy Spray at 8 AM and Focus Gummies at 1:30 PM become Daygrove's Rise Gummies and Pause Spray, since
+ * page and its summary card in the chat, the options at each of its three steps, its question on when the fog is worst,
+ * its two doses at 8 AM and 1:30 PM, and its hand-offs for thyroid medicine and for gummies in place of a spray are
+ * kept. Its Energy Spray at 8 AM and Focus Gummies at 1:30 PM become Daygrove's Rise Gummies and Pause Spray, since
  * Daygrove's gummies are for mornings and evenings and its spray for the afternoon; asked for gummies instead, the chat
  * keeps Rise and drops the spray. Its welcome promised a routine "engineered specifically for your biology" that would
- * "pinpoint where your body needs targeted support"; the note offers a routine built around their day. "Stress &
- * Anxiety" becomes "Stress", since a supplement may not claim to treat anxiety. Its lines on "cellular oxygenation and
- * mitochondrial ATP", the "circadian cortisol curve" and an adaptogen that works "without touching dopamine or
- * caffeine receptors" go: the chat names the body clock and sleep pressure instead, as the journal does (TOFU-03).
- * "Clear afternoon fog and support memory" becomes when to take the spray, and "bundle savings" becomes free
- * shipping, which the two products pass together, since Daygrove has no bundle price. Mine alone: "All day" among the
- * times, which sends the shopper to a doctor rather than to a product; the routine's row that moves the last coffee to
- * noon; and the card folding away once the last answer is in, to leave the routine room.
+ * "pinpoint where your body needs targeted support"; the message offers a routine, as Storybook's Collection Quiz
+ * message offers its quiz. "Stress & Anxiety" becomes "Stress", since a supplement may not claim to treat anxiety. Its
+ * lines on "cellular oxygenation and mitochondrial ATP", the "circadian cortisol curve" and an adaptogen that works
+ * "without touching dopamine or caffeine receptors" go: the chat names the body clock and sleep pressure instead, as
+ * the journal does (TOFU-03). "Clear afternoon fog and support memory" becomes when to take the spray, and "bundle
+ * savings" becomes free shipping, which the two products pass together, since Daygrove has no bundle price. Mine alone:
+ * "All day" among the times, which sends the shopper to a doctor rather than to a product; the routine's row that moves
+ * the last coffee to noon; and the card folding away once the last answer is in, to leave the routine room.
  */
 export const wellnessRoutineBuilder: JourneyPage = {
   slug: "wellness-routine-builder",
@@ -73,6 +73,8 @@ export const wellnessRoutineBuilder: JourneyPage = {
       title: "Your routine",
       steps: ["Your goals", "When it’s worst", "Your day", "What you take now"],
     },
+    // After 20 seconds on the page without a tap, Crossword's message rises over the chat's orb.
+    nudge: { text: "Hi!\nNot sure which to pick? Let me build you a routine.", ctas: ["Ask me anything", "Build my routine"], at: 1 },
     context: "Shop all · Your routine",
     placeholder: "Ask about a goal or a product",
     note: "Free shipping over $50, in 2 to 4 business days",
@@ -89,10 +91,7 @@ export const wellnessRoutineBuilder: JourneyPage = {
         hold: 2400,
       },
       {
-        caption: "After 20 seconds without a tap, a note among the products offers to build them a routine in four quick questions.",
-        agent: "Not sure where to start? Answer four quick questions, about a minute, and I’ll build a routine around your day.",
-        chips: ["Build my routine", "Gummies or sprays?"],
-        page: { fit: "ask" },
+        caption: "After 20 seconds without a tap, Crossword’s message rises over the chat button, offering to build them a routine.",
         hold: 3000,
       },
       {
@@ -182,7 +181,7 @@ export const wellnessRoutineBuilder: JourneyPage = {
   steps: [
     {
       title: "It notices the stall",
-      body: "When a shopper scrolls a page of products for 20 seconds without opening one, a note among the products offers to build them a routine in four quick questions.",
+      body: "When a shopper scrolls a page of products for 20 seconds without opening one, Crossword’s message over the chat button offers to build them a routine in four quick questions.",
     },
     {
       title: "It asks one thing at a time",
@@ -238,6 +237,10 @@ export const wellnessRoutineBuilder: JourneyPage = {
     starters: ["Build my routine", "Gummies or sprays?"],
     proactive: [
       {
+        when: "The shopper scrolls for 20 seconds without opening a product",
+        says: "Not sure which to pick? Let me build you a routine.",
+      },
+      {
         when: "The shopper taps All day",
         says: "That’s worth a word with your doctor before any supplement. Poor sleep, low iron, an underactive thyroid and some medicines can all cause fog like that.",
       },
@@ -255,7 +258,7 @@ export const wellnessRoutineBuilder: JourneyPage = {
       "A question about medication, pregnancy or a condition goes to the safety guardrail, with the answers so far. A wish to take a product another way, gummies for a spray, goes to the format advisor.",
     platforms: [
       "Your pages of products, on desktop and phone",
-      "A note among the products, in your brand’s colors",
+      "A message over the chat button, in your brand’s colors",
       "The chat, for the questions and the routine",
       "A bar across the top of the page while the questions run, on desktop",
     ],

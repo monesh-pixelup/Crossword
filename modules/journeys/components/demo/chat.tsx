@@ -80,7 +80,7 @@ export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   const phone = device === "phone";
   const open = view.page.panel !== "closed";
   const fresh = !open && view.chat.entries.length === 0;
-  const nudge = fresh ? demo.nudge : undefined;
+  const nudge = fresh && view.step >= (demo.nudge?.at ?? 0) ? demo.nudge : undefined;
   // The starters roll over the orb until the shopper does something, and a proactive message takes their place.
   const starters = fresh && !nudge && !view.acted ? demo.starters : undefined;
   const startsHere = Boolean(demo.starters || demo.nudge);

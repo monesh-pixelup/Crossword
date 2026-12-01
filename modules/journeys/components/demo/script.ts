@@ -39,6 +39,8 @@ export type DemoView = {
   clock?: string;
   /** What is being tapped right now (a chip, badge, size or button), and where the shopper is (auto play only). */
   tapping?: { label: string; in: Surface };
+  /** The step this view shows, by its index in the demo's steps. */
+  step: number;
 };
 
 /** What a step taps to open the chat at its orb, rather than at a starter or a chip. */
@@ -142,7 +144,7 @@ export function forApp(demo: JourneyDemo, app: AppId = demo.app ?? "texts"): Jou
 /** What the demo shows at `index`, in `phase` of that step (every earlier step is done). */
 export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"): DemoView {
   let page = { ...startPage };
-  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false }, texts: { entries: [], typing: false }, acted: false };
+  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false }, texts: { entries: [], typing: false }, acted: false, step: index };
   let time = "";
 
   demo.steps.slice(0, index + 1).forEach((step, j) => {
@@ -213,8 +215,9 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * has scrolled down to it, the bag drawer when it's open, the chat's messages when the chat is open (from its notice
  * down, with one), the conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message
  * over them once the shopper has tapped Pay, on the stores page the heading and the note, with the first column of
- * shops, on the home page the proactive message over the chat's launcher with the hero beside it, on a collection's
- * page the note among the products (on a look's page, under the band with the look's name), in the store's ad the story
+ * shops, on the home page the proactive message over the chat's launcher with the hero beside it (on a product page
+ * or a collection's, a message that rises once the journey starts, over the launcher), on a collection's page the
+ * note among the products (on a look's page, under the band with the look's name), in the store's ad the story
  * itself, on the page built to match the ad its pair and the note beside it, over the live stock (a supplement's pack
  * and the note, over the lab results), in a story in the store's journal the card under its paragraph, or beside a
  * supplement's label the note with the label.
@@ -222,7 +225,8 @@ export type Crop = { x: number; y: number; width: number; height: number };
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
     case "pdp": {
-      const { page } = viewAt(demo, step);
+      const view = viewAt(demo, step);
+      const { page } = view;
       // With the chat open, the sidebar's lower part: its newest messages, just above the composer, and the composer;
       // with a notice pinned under its head, the whole sidebar under the head, from the notice down, and none of the
       // page beside it, whose menu runs level with the notice.
@@ -238,6 +242,9 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "stores") return { x: 12, y: 124, width: 680, height: 490 };
       // On the home page, the proactive message over the chat's launcher, with the hero beside and above it.
       if (page.screen === "home") return { x: 0, y: 128, width: 670, height: 512 };
+      // On a product page or a collection's, a proactive message that rose as the journey starts, over the chat's
+      // launcher, with the pictures above it, up to the gap before the buying column (or the third product).
+      if (demo.nudge?.at !== undefined && step >= demo.nudge.at && view.chat.entries.length === 0) return { x: 0, y: 200, width: 500, height: 440 };
       // In the store's ad, the story, from its handle down to its button.
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };
       // On the page built to match the ad, the ad's pair and the note beside it, with the live stock under them; for a

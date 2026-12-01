@@ -684,9 +684,10 @@ export type PdpDemo = {
   /**
    * A proactive message over the chat's orb, until the shopper opens the chat: its words (the first line a greeting,
    * "Hey!", the card's head line, and the rest the message under it, cut at two lines) and its two buttons, the first
-   * opening the chat and the second, the primary, acting at once. The shopper taps a button by its words.
+   * opening the chat and the second, the primary, acting at once. The shopper taps a button by its words. It stands
+   * from the start, or rises at step `at` (by its index in `steps`), once the shopper has done what sets it off.
    */
-  nudge?: { text: string; ctas: [string, string] };
+  nudge?: { text: string; ctas: [string, string]; at?: number };
   /**
    * A short assessment Crossword runs in the chat, one question at a time, whenever the chat is open: its name, then a
    * label for each question in order ("Your day"). From the shopper's first answer to their last, a card pinned under

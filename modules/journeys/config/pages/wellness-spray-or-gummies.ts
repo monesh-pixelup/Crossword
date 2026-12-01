@@ -3,24 +3,24 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-04, spray or gummies (the board's "Delivery Format Dilemma (Mouth Spray vs. Gummies)", its
  * "Bioavailability & Delivery Format Advisor", AGENT-FORMAT-01): on a Monday evening, a dental hygienist in Denver's
- * Cory-Merrill flips between Daygrove's Rise Gummies and Pause Spray. A note above the ways to buy offers to set the
+ * Cory-Merrill flips between Daygrove's Rise Gummies and Pause Spray. A message over the chat button offers to set the
  * two side by side, and the chat shows both in one card: the cordyceps in a serving, what else is in each, the sugar
  * and the taste. Asked whether the spray works faster, it says Daygrove hasn't measured that and knows of no study that
  * shows it. Asked which is easier on teeth, it names the spray, with what it gives up, and the hygienist buys one
  * bottle to try. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
  *
  * Kept from the board: the trigger (moving between the two product pages), the side-by-side, its questions on speed,
- * taste and taking both forms, and the hand-off once the shopper picks. The "modal sliding over the PDP" becomes a note
- * above the ways to buy, with the comparison as a card in the chat, as on apparel's comparison page. The answer on
- * absorption ("sublingual mucosal delivery" into the blood "within 3 to 5 minutes", gummies through "first-pass
- * metabolism" over "45 to 60 minutes") goes: no study we know of measures either for mushroom extracts, so the chat
- * says that instead, and "Bioavailability" leaves the agent's name. "Both deliver 100% organic fruiting body mushrooms"
- * goes: the two hold different amounts, and each has something the other doesn't (cordyceps 100 mg with rhodiola in the
- * spray, 500 mg with lion's mane in the gummies), and a made-up brand can't carry the USDA's organic seal. The
- * "immediate pocket-sized energy lift" and "instant 4-spray top-ups" go: no promise of a lift, and two sprays is a
- * serving. "2 daily focus gummies" goes, since Daygrove sells none; taking both forms becomes a chip whose
- * answer says they share cordyceps, and how the Daily Ritual Kit spaces them. Mine alone: the shopper's reason, their
- * teeth.
+ * taste and taking both forms, and the hand-off once the shopper picks. The "modal sliding over the PDP" becomes
+ * Crossword's proactive message over the chat button, as Storybook's Bouncing Between PDPs trigger shows it, with the
+ * comparison as a card in the chat. The answer on absorption ("sublingual mucosal delivery" into the blood "within 3 to
+ * 5 minutes", gummies through "first-pass metabolism" over "45 to 60 minutes") goes: no study we know of measures
+ * either for mushroom extracts, so the chat says that instead, and "Bioavailability" leaves the agent's name. "Both
+ * deliver 100% organic fruiting body mushrooms" goes: the two hold different amounts, and each has something the other
+ * doesn't (cordyceps 100 mg with rhodiola in the spray, 500 mg with lion's mane in the gummies), and a made-up brand
+ * can't carry the USDA's organic seal. The "immediate pocket-sized energy lift" and "instant 4-spray top-ups" go: no
+ * promise of a lift, and two sprays is a serving. "2 daily focus gummies" goes, since Daygrove sells none; taking both
+ * forms becomes a chip whose answer says they share cordyceps, and how the Daily Ritual Kit spaces them. Mine alone:
+ * the shopper's reason, their teeth.
  */
 export const wellnessSprayOrGummies: JourneyPage = {
   slug: "wellness-spray-or-gummies",
@@ -50,10 +50,12 @@ export const wellnessSprayOrGummies: JourneyPage = {
     },
     badges: ["No caffeine", "Lab tested"],
     inline: { title: "Spray or gummies?" },
+    // Once the shopper has flipped between the two, Crossword's message rises over the chat's orb.
+    nudge: { text: "Hi!\nSpray or gummies? I can set the two side by side.", ctas: ["Ask me anything", "Compare them"], at: 2 },
     context: "Comparing · Pause Spray and Rise Gummies",
     placeholder: "Ask about the spray or the gummies",
     note: "Free shipping over $50, in 2 to 4 business days",
-    // The hero's loop: the offer on the page, the two side by side, then the answer on speed.
+    // The hero's loop: the message over the orb, the two side by side, then the answer on speed.
     loop: { steps: [2, 3, 4], pace: 0.85 },
     // The still frame: the two side by side in the chat.
     poster: 3,
@@ -70,15 +72,12 @@ export const wellnessSprayOrGummies: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "Crossword offers to set the two side by side, right above the ways to buy.",
-        agent: "They differ in more than their form. Want them side by side?",
-        chips: ["Show them side by side", "Which is faster?", "Can I take both?"],
-        page: { fit: "ask" },
+        caption: "Crossword sees the back and forth. Its message rises over the chat button, offering to set the two side by side.",
         hold: 3000,
       },
       {
-        caption: "They tap Show them side by side. The chat opens with both in one card: the cordyceps in a serving, what else is in each, the sugar and the taste.",
-        tap: "Show them side by side",
+        caption: "They tap Compare them. The chat opens with both in one card: the cordyceps in a serving, what else is in each, the sugar and the taste.",
+        tap: "Compare them",
         agent: "Here they are, from the two labels.",
         // A serving of each, from the two labels (MOFU-03's spray, MOFU-02's gummies).
         card: {
@@ -136,7 +135,7 @@ export const wellnessSprayOrGummies: JourneyPage = {
   steps: [
     {
       title: "It notices the back and forth",
-      body: "Crossword sees a shopper move between two forms of a product, such as a spray and gummies, and offers a comparison above the ways to buy.",
+      body: "Crossword sees a shopper move between two forms of a product, such as a spray and gummies, and offers a comparison in a message over the chat button.",
     },
     {
       title: "It sets them side by side",
@@ -186,14 +185,14 @@ export const wellnessSprayOrGummies: JourneyPage = {
   setup: {
     entry: {
       where: "The product page of each form, on desktop and phone",
-      when: ["Moves between the spray’s page and the gummies’ page", "Asks which of the two to buy"],
+      when: ["Moves between the spray’s page and the gummies’ page", "Taps the message over the chat button, or asks which of the two to buy"],
     },
-    welcome: "Spray or gummies? They differ in more than their form. Want them side by side?",
+    welcome: "Hi! The spray and the gummies differ in more than their form. What would you like to know?",
     starters: ["Show them side by side", "Which is faster?", "Can I take both?"],
     proactive: [
       {
-        when: "The comparison opens",
-        says: "Here they are, from the two labels. The gummies hold five times the cordyceps, and each adds something the other doesn’t.",
+        when: "The shopper moves between the two product pages",
+        says: "Spray or gummies? I can set the two side by side.",
       },
       {
         when: "The shopper asks which works faster",
@@ -207,7 +206,7 @@ export const wellnessSprayOrGummies: JourneyPage = {
     goal: "The shopper picks the form that suits them, knowing what it gives up.",
     handoff:
       "When the shopper picks, Crossword adds it to the bag. A question about subscribing goes to the subscription advisor, and one about a medicine or pregnancy to the safety guardrail.",
-    platforms: ["A note above the ways to buy, on both product pages", "Crossword’s chat on your site, with both forms in one card"],
+    platforms: ["A message over the chat button, on both product pages", "Crossword’s chat on your site, with both forms in one card"],
     data: [
       "Each product’s label: the serving, what’s in it and how much, the sugar",
       "Your team’s notes on taste and how to take each",

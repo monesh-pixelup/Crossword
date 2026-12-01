@@ -3,7 +3,7 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-05, morning and evening (the board's "Adaptogen Stacking & Circadian Cadence", its "Circadian Regimen &
  * Adaptogen Stacking Specialist", AGENT-STACK-01): on a Saturday morning, a hairstylist in Denver's Belcaro puts
- * Daygrove's Rise Gummies in the bag, then opens the Settle Gummies. A note above the ways to buy offers a day with
+ * Daygrove's Rise Gummies in the bag, then opens the Settle Gummies. A message over the chat button offers a day with
  * both, and the chat shows it from the two labels: two Rise with breakfast, two Settle after dinner. Asked whether the
  * two cancel each other out, it says no one has tested them together, and that Rise's cordyceps and lion's mane aren't
  * in Settle. Asked whether it's safe to take both, it names the known cautions for cordyceps, lion's mane and reishi,
@@ -12,16 +12,16 @@ import type { JourneyPage } from "../../lib/types";
  *
  * Kept from the board: the trigger (a morning formula in the bag, then an evening one's page), the day, its question on
  * cancelling out, and the hand-off once the shopper adds the second. The "Dynamic Circadian Timeline Widget" on the
- * page becomes a note above the ways to buy, with the day as a card in the chat, as the board's "Visual Timeline
- * Component in the chat drawer" has it; its "Midday Focus" goes, since the shopper has two products. The board's
- * welcome repeats MOFU-04's word for word, so this page has its own. "They don't cancel each other out at all!" goes,
- * with its ATP, oxygen, cortisol and GABA: no one has tested the pair, and the chat says so. Ashwagandha goes, as
- * Daygrove sells none. The board's morning spray becomes the Rise Gummies, Daygrove's morning formula, so "4 sprays"
- * becomes two gummies, a serving; "sharp focus and clean stamina", "quiet racing thoughts" and "restorative REM sleep"
- * go: the page promises no feeling. The "Chill Gummies" are Daygrove's Settle Gummies, with the reishi and L-theanine
- * the board gives them. The "Day-to-Night Circadian Set" at 20% off goes: Daygrove has no bundle price, so the two come
- * to $68, which ships free. Mine alone: the question on safety, with the cautions from MSK's About Herbs and the MSD
- * Manual.
+ * page becomes Crossword's proactive message over the chat button, with the day as a card in the chat, as the board's
+ * "Visual Timeline Component in the chat drawer" has it; its "Midday Focus" goes, since the shopper has two products.
+ * The board's welcome repeats MOFU-04's word for word, so this page has its own. "They don't cancel each other out at
+ * all!" goes, with its ATP, oxygen, cortisol and GABA: no one has tested the pair, and the chat says so. Ashwagandha
+ * goes, as Daygrove sells none. The board's morning spray becomes the Rise Gummies, Daygrove's morning formula, so "4
+ * sprays" becomes two gummies, a serving; "sharp focus and clean stamina", "quiet racing thoughts" and "restorative REM
+ * sleep" go: the page promises no feeling. The "Chill Gummies" are Daygrove's Settle Gummies, with the reishi and
+ * L-theanine the board gives them. The "Day-to-Night Circadian Set" at 20% off goes: Daygrove has no bundle price, so
+ * the two come to $68, which ships free. Mine alone: the question on safety, with the cautions from MSK's About Herbs
+ * and the MSD Manual.
  */
 export const wellnessMorningAndEveningStack: JourneyPage = {
   slug: "wellness-morning-and-evening-stack",
@@ -51,10 +51,12 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
     },
     badges: ["No caffeine", "Lab tested"],
     inline: { title: "With your Rise Gummies" },
+    // Once the shopper opens the evening formula with the morning one in the bag, a message rises over the orb.
+    nudge: { text: "Hi!\nRise is in your bag. Want to see a day with both?", ctas: ["Ask me anything", "Show my day"], at: 2 },
     context: "A day with both · Rise and Settle Gummies",
     placeholder: "Ask about taking both",
     note: "Free shipping over $50, in 2 to 4 business days",
-    // The hero's loop: the offer on the page, the day in the chat, then the answer on cancelling out.
+    // The hero's loop: the message over the orb, the day in the chat, then the answer on cancelling out.
     loop: { steps: [2, 3, 4], pace: 0.85 },
     // The still frame: the day with both in the chat.
     poster: 3,
@@ -72,15 +74,12 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "Crossword sees the Rise Gummies in their bag, and offers a day with both, right above the ways to buy.",
-        agent: "Your Rise Gummies are for mornings, these for evenings. See a day with both?",
-        chips: ["Show me a day with both", "Will they cancel out?"],
-        page: { fit: "ask" },
+        caption: "Crossword sees the Rise Gummies in their bag. Its message rises over the chat button, offering a day with both.",
         hold: 3000,
       },
       {
-        caption: "They tap Show me a day with both. The chat opens with the day, from the two labels: two Rise with breakfast, two Settle after dinner.",
-        tap: "Show me a day with both",
+        caption: "They tap Show my day. The chat opens with the day, from the two labels: two Rise with breakfast, two Settle after dinner.",
+        tap: "Show my day",
         agent: "Here’s a day with both, from the two labels:",
         // The two labels' directions: Rise's two gummies with breakfast, Settle's two after dinner.
         card: {
@@ -137,7 +136,7 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
   steps: [
     {
       title: "It sees what’s in the bag",
-      body: "When a shopper with one of your products in the bag opens another, Crossword offers a day with both, above the ways to buy.",
+      body: "When a shopper with one of your products in the bag opens another, Crossword offers a day with both in a message over the chat button.",
     },
     {
       title: "It lays out the day",
@@ -187,14 +186,14 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
   setup: {
     entry: {
       where: "The product page of a second product, on desktop and phone",
-      when: ["Opens an evening product with a morning one in the bag", "Asks whether two products can be taken together"],
+      when: ["Opens an evening product with a morning one in the bag", "Taps the message over the chat button, or asks whether two products can be taken together"],
     },
-    welcome: "Your Rise Gummies are for mornings, and these are for evenings. See a day with both?",
+    welcome: "Hi! Your Rise Gummies are for mornings, and the Settle Gummies for evenings. What would you like to know?",
     starters: ["Show me a day with both", "Will they cancel out?"],
     proactive: [
       {
-        when: "The shopper asks for a day with both",
-        says: "Here’s a day with both, from the two labels: two Rise Gummies with breakfast, and two Settle Gummies after dinner.",
+        when: "The shopper opens an evening product with a morning one in the bag",
+        says: "Rise is in your bag. Want to see a day with both?",
       },
       {
         when: "The shopper asks if they’ll cancel each other out",
@@ -208,7 +207,7 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
     goal: "The shopper knows when to take each, and who should ask a doctor first.",
     handoff:
       "When the shopper adds the second product, Crossword puts it in the bag. A question about subscribing goes to the subscription advisor, and one about a medicine or pregnancy to the safety guardrail.",
-    platforms: ["A note above the ways to buy, on the second product’s page", "Crossword’s chat on your site, with the day in one card"],
+    platforms: ["A message over the chat button, on the second product’s page", "Crossword’s chat on your site, with the day in one card"],
     data: [
       "Each product’s label: what’s in it, how much, and when to take it",
       "The known cautions for each ingredient, with their sources",
