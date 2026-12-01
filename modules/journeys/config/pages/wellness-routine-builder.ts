@@ -220,12 +220,12 @@ export const wellnessRoutineBuilder: JourneyPage = {
         text: "We can’t promise you’ll feel a change, or when: people differ, and the studies are small. Give the routine four weeks before you decide, and skip a refill any time.",
       },
       {
-        brand: "softcue",
-        text: "It’s different for everyone. The band makes you aware each time your hand moves toward the habit, and every small win counts. Many people pair it with a therapist.",
+        brand: "tendloop",
+        text: "Warmth and massage often feel good within minutes, but the ease doesn’t last long on its own. Use them a few times a week for two weeks before you decide. You have 30 days to send them back.",
       },
       {
-        brand: "wrenfold",
-        text: "It differs a lot from person to person, so we don’t promise a number or a date. Your doctor will talk about what’s realistic for you at your first visit.",
+        brand: "alderday",
+        text: "There’s no moment it kicks in: it’s food, not medicine. Give your routine a few weeks, and if it doesn’t suit you, change it or skip a refill.",
       },
     ],
   },

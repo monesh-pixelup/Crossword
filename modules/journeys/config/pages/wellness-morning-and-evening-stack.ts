@@ -175,12 +175,12 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
         text: "Happy to help! Rise’s cordyceps and lion’s mane aren’t in Settle, so you won’t double up. No one’s tested the two together, though, so on a blood thinner or diabetes medicine, check with your doctor first.",
       },
       {
-        brand: "softcue",
-        text: "You can wear the band alongside therapy, such as habit reversal training. It doesn’t replace it, and your therapist can help you plan what to do when it buzzes.",
+        brand: "tendloop",
+        text: "Yes, just not on the same spot at once: the Palm Mini first, then the Warm Wrap. Skip both over broken skin, swelling or a fresh injury.",
       },
       {
-        brand: "wrenfold",
-        text: "Tell your doctor about every supplement you take. They’ll check each one against your medicine at your first visit.",
+        brand: "alderday",
+        text: "Yes: plenty of people stir Daily Greens into a Plant Protein shake. If you take a blood thinner, ask your doctor first, since leafy greens hold vitamin K.",
       },
     ],
   },

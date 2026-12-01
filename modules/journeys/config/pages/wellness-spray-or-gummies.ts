@@ -174,12 +174,12 @@ export const wellnessSprayOrGummies: JourneyPage = {
         text: "Depends on your day! The spray has no sugar and fits in a pocket. The gummies hold more cordyceps and taste of orange. We won’t say one works faster: we know of no study that shows it.",
       },
       {
-        brand: "softcue",
-        text: "Whichever feels right for you. The band on its own lets you go at your own pace. Band + Coaching adds a 12-part course and three calls with a coach who has lived with the habit too.",
+        brand: "tendloop",
+        text: "Start where it bothers you most: the Palm Mini for sore legs and shoulders, the Warm Wrap for a stiff back or neck. The Recovery Set adds a case and three heads, if you travel.",
       },
       {
-        brand: "wrenfold",
-        text: "Your doctor decides that with you at your first visit, after your labs: which FDA-approved medicine, in which form, and why.",
+        brand: "alderday",
+        text: "Start with the gap in your day. Skip breakfast? Plant Protein. Short on vegetables? Daily Greens. Sweat a lot when you train? Hydration.",
       },
     ],
   },

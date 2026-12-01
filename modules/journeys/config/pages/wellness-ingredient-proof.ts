@@ -221,12 +221,12 @@ export const wellnessIngredientProof: JourneyPage = {
         text: "Our lab reports show what’s in each batch. What it does for you is less certain: the studies are small, and we’ll say so. If you try it, give it four weeks.",
       },
       {
-        brand: "softcue",
-        text: "The band is built around habit reversal training, a well-studied therapy for these habits. The band helps you notice; it isn’t a treatment on its own.",
+        brand: "tendloop",
+        text: "Heat and massage can ease sore, tight muscles for a while, and that’s all we claim. They don’t heal an injury: for pain that lasts, see a doctor or physical therapist.",
       },
       {
-        brand: "wrenfold",
-        text: "Every medicine we prescribe is FDA-approved, after large trials. Your doctor will go through what those trials found and what’s realistic for you.",
+        brand: "alderday",
+        text: "It’s food, so judge it as food. The label lists every green in it by weight, and an outside lab tests each batch. We won’t promise more energy or anything else a label can’t show.",
       },
     ],
   },

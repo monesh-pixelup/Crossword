@@ -175,12 +175,12 @@ export const wellnessSafetyQuestions: JourneyPage = {
         text: "Not enough is known about cordyceps or rhodiola in pregnancy to say they’re safe, so please ask your OB-GYN or midwife first. Here’s the full label to show them.",
       },
       {
-        brand: "softcue",
-        text: "The band has no medicine in it, only a gentle buzz on your wrist. If anything worries you while you’re pregnant, your doctor or midwife is the person to ask.",
+        brand: "tendloop",
+        text: "Please ask your OB-GYN or midwife first. Heat on the belly and strong massage on the legs are things many advise against in pregnancy, so check before you use the Warm Wrap or the Palm Mini.",
       },
       {
-        brand: "wrenfold",
-        text: "GLP-1 medicines aren’t used in pregnancy. If you’re pregnant, nursing or trying, tell your doctor at your first visit, and they’ll talk through other options.",
+        brand: "alderday",
+        text: "Please ask your OB-GYN or midwife first, and take them the label: it lists everything in Daily Greens, by weight. Plant Protein and Hydration have shorter labels, but check those too.",
       },
     ],
   },

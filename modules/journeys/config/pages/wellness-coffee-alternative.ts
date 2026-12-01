@@ -197,12 +197,12 @@ export const wellnessCoffeeAlternative: JourneyPage = {
         text: "Yes. The Pause Spray has no caffeine, so keep your morning cups and swap the afternoon one, the one most likely to cost you sleep.",
       },
       {
-        brand: "softcue",
-        text: "Yes. The band buzzes only when your hand moves toward a habit, whatever’s in the other one.",
+        brand: "tendloop",
+        text: "Of course. Nothing we make goes near your cup. If a late coffee keeps you up, ten warm minutes under the Rest Mask is a nice way to wind down, though it won’t undo the caffeine.",
       },
       {
-        brand: "wrenfold",
-        text: "Usually, yes. Your clinician goes over what you eat and drink at your first visit, coffee included, and tells you if anything should change.",
+        brand: "alderday",
+        text: "Yes. Nothing we make has caffeine, so keep your morning cup. Some people swap the afternoon one for a Hydration stick in cold water.",
       },
     ],
   },

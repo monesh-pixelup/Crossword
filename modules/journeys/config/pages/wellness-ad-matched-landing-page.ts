@@ -191,12 +191,12 @@ export const wellnessAdMatchedLandingPage: JourneyPage = {
         text: "Same pouch! The Rise Gummies from our story: cordyceps and lion’s mane, with no caffeine. This batch’s lab results are just below.",
       },
       {
-        brand: "softcue",
-        text: "Yes, that’s the band from our ad. It buzzes gently when your hand moves toward a habit, so you notice in time. Want to see how it works?",
+        brand: "tendloop",
+        text: "Yes, that’s the Palm Mini from our ad, the massager that fits in one hand. It comes with three heads. Want to see what each one is for?",
       },
       {
-        brand: "wrenfold",
-        text: "Yes, that’s the program from our ad. A licensed clinician reviews your health history and lab results before anything is prescribed.",
+        brand: "alderday",
+        text: "Yes, that’s our Daily Greens from the ad: one scoop in water or a smoothie. Want to see everything that goes into it first?",
       },
     ],
   },

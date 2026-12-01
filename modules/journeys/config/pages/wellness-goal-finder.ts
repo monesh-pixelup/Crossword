@@ -191,12 +191,12 @@ export const wellnessGoalFinder: JourneyPage = {
         text: "Start with your goal, like more energy or winding down. Two quick questions, and I’ll show you what fits, all tested by an outside lab.",
       },
       {
-        brand: "softcue",
-        text: "Start with the habit you’d like help with, like hair pulling or nail biting. I’ll show you how the band notices it and what coaching adds. No judgment, and no rush.",
+        brand: "tendloop",
+        text: "Tell me where you feel it most, like a stiff neck after long desk days or sore legs after a run, and I’ll show you the device that fits.",
       },
       {
-        brand: "wrenfold",
-        text: "Tell me what you’d like help with, and I’ll explain how the program and the lab test work. A licensed clinician decides what’s right for you, once your results are back.",
+        brand: "alderday",
+        text: "Start with your mornings. If you skip breakfast, a Plant Protein shake takes a minute. If you’d like to try a bit of everything, the Travel Trio holds a sachet of each.",
       },
     ],
   },

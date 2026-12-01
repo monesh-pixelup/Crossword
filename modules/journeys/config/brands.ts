@@ -4,9 +4,9 @@ import type { Brand, BrandId, VerticalId } from "../lib/types";
  * The fictional brands that show the journeys: three per vertical, one for each kind of brand the board's "Brand USP
  * calibration" names. Each journey's demo runs on one of them; the brand-voice section writes the same answer in all
  * three. Ten come from the brand pack Anant sent on 1 Dec 2026 (names, logos, colours and first products), in place
- * of a first set that read too close to Crossword's own customers. Softcue and Wrenfold Health, names of our own for
- * the board's habit band and weight clinic, are left only in the wellness voice cards: Anant had their journeys left
- * out the same day, since the pack has no brand for them. They have no logo files, so their marks and names are drawn.
+ * of a first set that read too close to Crossword's own customers. Two more come from the pack and only answer in
+ * wellness's voice cards, beside Daygrove: Tendloop (recovery devices) and Alderday (food-first nutrition), as Anant
+ * chose on 1 Dec 2026, once the board's habit band and weight clinic journeys, which they would have shown, were left out.
  *
  * Every brand sells in US dollars. Apparel is set in Denver, as Anant asked on 1 Dec 2026 (the board's stores are in
  * India): Stillblock's four stores are in Denver neighborhoods, sizes are US, and its checkout adds Denver's sales tax.
@@ -466,74 +466,42 @@ export const brands: Record<BrandId, Brand> = {
       },
     ],
   },
-  softcue: {
-    id: "softcue",
-    name: "Softcue",
+  // The pack's other two wellness brands, in the voice cards only (no journey of their own yet, so no products).
+  tendloop: {
+    id: "tendloop",
+    name: "Tendloop",
     vertical: "wellness",
-    archetype: "Health wearables",
-    about: "A bracelet that buzzes when your hand moves toward a habit like hair pulling or nail biting, with coaching.",
-    domain: "getsoftcue.com",
-    voice: "Gentle and judgment-free. Names the habit plainly, celebrates small wins, never says ‘just stop’.",
-    palette: { ink: "#33423a", accent: "#4d7c66", accent2: "#f0b48c", paper: "#f6f7f2", soft: "#e2eadf" },
+    archetype: "Recovery devices",
+    about: "Recovery devices for sore muscles and tired eyes: a palm-size massager, a heated eye mask and a warming wrap.",
+    domain: "tendloop.co",
+    voice: "Calm and practical, like a physical therapist talking you through it. Plain about what heat and massage can and can’t do.",
+    // The pack's sage and charcoal; its copper, from the logo's own arc, deep enough to carry white words.
+    palette: { ink: "#303a35", accent: "#b76d4a", accent2: "#d3a085", paper: "#f1f4f0", soft: "#d7dfd7" },
     wordmark: { font: "var(--font-quicksand)", weight: 700, case: "lower" },
-    // A dot with a ripple either side: the band's soft buzz.
-    mark: "M12 12h.01 M8.5 8.5a5 5 0 0 0 0 7 M15.5 8.5a5 5 0 0 1 0 7 M5.6 5.6a9 9 0 0 0 0 12.8 M18.4 5.6a9 9 0 0 1 0 12.8",
-    nav: ["The band", "Coaching", "Stories", "Help"],
-    promo: "Try the band for 45 days · Coaches who’ve lived with these habits",
-    policies: [
-      "FSA and HSA eligible; itemized receipts on request.",
-      "45-day trial on the band.",
-      "Coaching is with trained peer coaches who have lived with these habits. It is not medical treatment.",
-    ],
-    products: [
-      {
-        id: "softcue-band",
-        name: "Softcue Band",
-        variant: "Sage",
-        price: 149,
-        art: "habit-band",
-        colors: { strap: "#4d7c66", body: "#33423a", glow: "#f0b48c" },
-      },
-      {
-        id: "softcue-band-coaching",
-        name: "Band + Coaching",
-        variant: "Band, 12-part course, 3 coaching calls",
-        price: 219,
-        art: "habit-band",
-        colors: { strap: "#f0b48c", body: "#33423a", glow: "#4d7c66" },
-      },
-    ],
+    // Two offset arcs, linked, as in the pack's emblem.
+    mark: "M10.5 7.2A5 5 0 1 0 13.8 15 M13.5 16.8A5 5 0 1 0 10.2 9",
+    logo: { ratio: 5.25, scale: 1.6, ground: "#f1f4f0" },
+    nav: ["Massage", "Heat", "Sets", "Support"],
+    policies: ["30-day returns on every device, even used.", "Two-year warranty.", "Free shipping over $75."],
+    products: [],
   },
-  wrenfold: {
-    id: "wrenfold",
-    name: "Wrenfold Health",
+  alderday: {
+    id: "alderday",
+    name: "Alderday",
     vertical: "wellness",
-    archetype: "Doctor-led care",
-    about: "Doctor-led metabolic and weight care by video, with at-home lab tests.",
-    domain: "wrenfoldhealth.com",
-    voice: "Calm and clinical. Clear about what a doctor decides and what the assistant cannot.",
-    palette: { ink: "#0f3d4a", accent: "#167a8b", accent2: "#f2b94b", paper: "#f3f8f8", soft: "#dcecee" },
-    wordmark: { font: "var(--font-geist)", weight: 600 },
-    // A folded hexagon round a plus.
-    mark: "M12 3 20 7.5v9L12 21l-8-4.5v-9Z M12 8.5v7 M8.5 12h7",
-    nav: ["How it works", "Our doctors", "Pricing", "Sign in"],
-    promo: "Video visits with doctors licensed in your state · FDA-approved medicines only",
-    policies: [
-      "The assistant does not diagnose or prescribe. Licensed clinicians make every medical decision.",
-      "The $99 intake deposit is refunded in full if your labs show the program isn’t right for you.",
-      "Your records are encrypted and never sold.",
-    ],
-    products: [
-      {
-        id: "wrenfold-lab-kit",
-        name: "At-home lab kit",
-        variant: "Metabolic blood panel",
-        price: 99,
-        art: "test-kit",
-        colors: { box: "#167a8b", band: "#0f3d4a", ink: "#ffffff" },
-        printed: "LAB KIT",
-      },
-    ],
+    archetype: "Food-first nutrition",
+    about: "Daily nutrition that starts in the kitchen: a greens powder, a vanilla plant protein and citrus electrolyte sticks.",
+    domain: "alderday.com",
+    voice: "Warm and plain-spoken, like a friend who cooks. Talks food first, and never about weight.",
+    // The pack's forest, oat and tangerine; the tangerine taken deeper for white words.
+    palette: { ink: "#355344", accent: "#b85f25", accent2: "#f0a86c", paper: "#faf5e8", soft: "#efe2bf" },
+    wordmark: { font: "var(--font-crimson-pro)", weight: 700, case: "lower" },
+    // A half sun with three rays: the pack's morning mark.
+    mark: "M5 18a7 7 0 0 1 14 0Z M12 4.5v3 M6.8 7.3l1.8 1.8 M17.2 7.3l-1.8 1.8",
+    logo: { ratio: 3.111, scale: 2, ground: "#faf5e8" },
+    nav: ["Greens", "Protein", "Hydration", "Recipes"],
+    policies: ["Subscribe and save 10%; skip or cancel any time.", "Free shipping over $40.", "An outside lab tests every batch."],
+    products: [],
   },
 
   melloa: {

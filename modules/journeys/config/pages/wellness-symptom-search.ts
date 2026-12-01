@@ -198,12 +198,12 @@ export const wellnessSymptomSearch: JourneyPage = {
         text: "If the fog lasts all day, comes back after good nights or came with other changes, yes: low iron, thyroid and sleep problems can all cause it. The after-lunch slump on its own is normal.",
       },
       {
-        brand: "softcue",
-        text: "If picking or pulling is hurting your skin or hair, or taking up hours of your day, yes. A doctor or therapist can help, and our band works alongside that.",
+        brand: "tendloop",
+        text: "Yes, if the pain is sharp, came after a fall or an injury, wakes you at night or hasn’t eased in two weeks. A massager can soothe everyday stiffness, but it can’t tell you what’s behind it.",
       },
       {
-        brand: "wrenfold",
-        text: "That’s what our clinicians are for. Book a video visit, and a licensed clinician reviews your health history before suggesting anything.",
+        brand: "alderday",
+        text: "Yes, if you’ve felt run down for weeks, even with decent meals and sleep. A doctor can test for what food can’t fix. For the everyday gaps, like a skipped lunch, we can help.",
       },
     ],
   },
