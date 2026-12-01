@@ -8,8 +8,8 @@ import type { JourneyPage } from "../../lib/types";
  * card shows a chart of how alert most people feel through the day, with a dot at the reader's time, and offers to
  * explain what mushrooms and herbs can and can't do. They ask; in the chart's place the card shows what each
  * ingredient was studied for and what the studies found, and says they're small. They ask for a plan; the routine
- * builder opens the chat with the free fixes first and two sprays, with the doctor line, and they put both in the
- * bag. Shown on Sunspore, a Denver brand; every brand, product, story and person is made up.
+ * builder opens the chat with a plan that sets the free fixes beside two sprays, with the doctor line, and they put
+ * both in the bag. Shown on Sunspore, a Denver brand; every brand, product, story and person is made up.
  *
  * The board's trigger (a search about a symptom), its story page with a diagram that changes as Crossword answers,
  * its three chips, its purity point (the fruiting body, not mycelium grown on grain), its morning and midday starter
@@ -32,7 +32,7 @@ export const wellnessSymptomSearch: JourneyPage = {
   },
   h1: "Answer a symptom search with plain science before any product",
   answer:
-    "When a visitor lands on one of your journal’s science pieces from a search, Crossword adds a card that explains the symptom with a chart, then what each ingredient was studied for and what the studies found. A plan comes only when they ask: the free fixes first, then your products, each with its safety line.",
+    "When a visitor lands on one of your journal’s science pieces from a search, Crossword adds a card that explains the symptom with a chart, then what each ingredient was studied for and what the studies found. A plan comes only when they ask: the free fixes beside your products, each product with its safety line.",
   moment: {
     trigger:
       "On a Thursday afternoon, someone working from home in Denver’s Virginia Village, reading the same email for the third time, searches how to stop afternoon brain fog and opens a piece in Sunspore’s journal.",
@@ -116,12 +116,12 @@ export const wellnessSymptomSearch: JourneyPage = {
         hold: 3400,
       },
       {
-        caption: "They tap Plan my afternoon. The chat opens with a plan that puts the free fixes first, then two sprays, with the line about checking with a doctor.",
+        caption: "They tap Plan my afternoon. The chat opens with a plan that sets the free fixes beside two sprays, with the line about checking with a doctor.",
         tap: "Plan my afternoon",
-        agent: "Here’s a plan for your afternoons, free fixes first. Give it four weeks before you decide. Pregnant, nursing or on medication? Check with your doctor first.",
+        agent: "Here’s a plan for the slump: the free fixes, plus two sprays. Give it four weeks before you decide. Pregnant, nursing or on medication? Check with your doctor first.",
         card: {
           type: "routine",
-          title: "Your afternoon plan",
+          title: "Your plan for the slump",
           rows: [
             { time: "8 AM", product: "sunspore-energy-spray", line: "Two sprays under the tongue, with breakfast" },
             { time: "Noon", habit: "Last coffee", icon: "coffee", line: "So it’s mostly gone by bedtime" },
@@ -147,7 +147,7 @@ export const wellnessSymptomSearch: JourneyPage = {
     shopper: [
       "A plain answer to what they searched, with a chart of why it happens.",
       "What each ingredient has and hasn’t been shown to do, before any product.",
-      "A plan that starts with the free fixes, and the doctor line with every product.",
+      "A plan with the free fixes in it, and the doctor line with every product.",
     ],
     brand: [
       "Search visitors who stay and read, instead of going back to the results.",
@@ -170,7 +170,7 @@ export const wellnessSymptomSearch: JourneyPage = {
     },
     {
       title: "It hands over",
-      body: "Asked for a plan, the routine builder takes over in the chat: the free fixes first, then your products, each with its safety line. A question about medication goes to the safety guardrail.",
+      body: "Asked for a plan, the routine builder takes over in the chat: the free fixes beside your products, each product with its safety line. A question about medication goes to the safety guardrail.",
     },
   ],
   agents: {
@@ -180,7 +180,7 @@ export const wellnessSymptomSearch: JourneyPage = {
     partners: [
       {
         name: "Routine builder",
-        role: "Takes over when the visitor asks for a plan, and builds one around their day, with the free fixes first.",
+        role: "Takes over when the visitor asks for a plan, and builds one around their day, free fixes included.",
       },
       {
         name: "Safety guardrail",
@@ -226,7 +226,7 @@ export const wellnessSymptomSearch: JourneyPage = {
         says: "That’s worth a word with your doctor before any supplement. Poor sleep, low iron, an underactive thyroid and some medicines can all cause fog like that.",
       },
     ],
-    goal: "The visitor understands the slump, learns what each ingredient can and can’t do, and tries a plan that starts with the free fixes.",
+    goal: "The visitor understands the slump, learns what each ingredient can and can’t do, and tries a plan that includes the free fixes.",
     handoff:
       "Once the visitor asks for a plan, the routine builder takes over in the chat with the piece they read and what they asked. A question about medication or pregnancy, or a symptom that needs a doctor, goes to the safety guardrail.",
     platforms: ["Your journal, on desktop and phone", "A card in each science piece, in your brand’s colors", "The chat, for the plan"],
