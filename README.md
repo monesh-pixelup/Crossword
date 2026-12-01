@@ -195,7 +195,9 @@ minutes. Once the build is live it closes every issue it shipped. It finds those
 `production` tag (moved by Promote to production) and the staging build: each commit whose first line ends in `(#N)`.
 `ship it` also works on an issue that is only in preview: it merges, builds and ships in one go, but only when staging
 holds nothing else that isn't live. Otherwise it names the other issues and asks for `approved` first. Any issue
-waiting on a person carries the label `needs-you`. The scheduled issue watcher follows
+waiting on a person carries the label `needs-you`. An issue Claude is stuck on (a failed deploy, an error it can't
+fix, a file it can't open) carries `check claude`, which means Anant has to look at it in Claude; a failed Issue
+commands or Blog ship run adds it too. The scheduled issue watcher follows
 [.github/ai-watcher.md](.github/ai-watcher.md). The comment must be just the command, and only people with write access can use them. A push to `main` also deploys
 staging. While `PRODUCTION_ROUTES` is empty the production
 Worker has no address.
