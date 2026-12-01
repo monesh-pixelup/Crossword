@@ -5,7 +5,7 @@ import type { Brand, PayIcon, PdpDemo } from "../../lib/types";
 import { BrandMark, Wordmark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
-import { BagLine, Icon } from "./pdp";
+import { BagLine, Icon, QueueBanner } from "./pdp";
 import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
 import { ChatPanel, type Device, InlineFit, Pointer } from "./widget";
 
@@ -19,6 +19,8 @@ type Props = { demo: PdpDemo; checkout: Checkout; view: DemoView; brand: Brand }
  * order can't use is greyed, and Crossword's note opens under the option it's about. Once the shopper taps Pay, a
  * message over the page waits for the payment and says if it fails (`page.payment`), with Crossword's note in it for a
  * demo whose note sits there; once the shopper pays (`page.placed`), the order's confirmation takes the payment step's place.
+ * After a drop's line (`demo.queue`), the banner counting down the hold on the shopper's size stays over the checkout
+ * until they pay.
  */
 export function CheckoutPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { checkout } = demo;
@@ -53,6 +55,9 @@ function Tick({ className }: { className?: string }) {
     </svg>
   );
 }
+
+/** Whether the checkout shows the banner from a drop's line: while the shopper's size is held, until they pay. */
+const holding = (demo: PdpDemo, view: DemoView) => Boolean(demo.queue && view.page.held && !view.page.placed);
 
 /** What the shopper pays for: the page's shoe in the chosen size ("UK 9"), anything added to the bag, and the total. */
 function orderOf(demo: PdpDemo, view: DemoView) {
@@ -301,6 +306,7 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
   const label = payLabel(checkout, view, total, brand);
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
+      {holding(demo, view) && <QueueBanner demo={demo} view={view} device="desktop" />}
       <header className="flex h-14 shrink-0 items-center gap-6 border-b border-black/[0.06] bg-white px-8">
         <span className="flex flex-1 items-center gap-2.5">
           <BrandMark brand={brand} size={26} />
@@ -375,9 +381,10 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
           </span>
           <Icon d={icons.lock} className="size-[18px] text-(--b-ink)/70" />
         </nav>
+        {holding(demo, view) && <QueueBanner demo={demo} view={view} device="phone" />}
       </div>
 
-      <div className="absolute inset-x-0 top-[94px] bottom-0 overflow-hidden bg-(--b-paper)">
+      <div className={cn("absolute inset-x-0 bottom-0 overflow-hidden bg-(--b-paper)", holding(demo, view) ? "top-[130px]" : "top-[94px]")}>
         {placed ? (
           <div className="flex flex-col items-center px-4 pt-8 text-center motion-safe:animate-[jd-in_400ms_ease-out]">
             <span className="grid size-14 place-items-center rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_40%,white)]">

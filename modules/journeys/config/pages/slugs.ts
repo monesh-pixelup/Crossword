@@ -25,4 +25,5 @@ export const pageSlugs: readonly string[] = [
   "apparel-narrow-the-collection",
   "apparel-shop-by-aesthetic",
   "apparel-video-review-to-product",
+  "apparel-drop-day-queue",
 ];

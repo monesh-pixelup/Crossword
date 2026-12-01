@@ -231,6 +231,10 @@ export type PdpState = {
    * pill shows as set, and the grid holds only the products that pass it.
    */
   filtered?: boolean;
+  /** In a demo with `queue`, how many people are ahead of the shopper in the drop's line: 0 is their turn. */
+  queue?: number;
+  /** In a demo with `queue`, from the shopper's turn: the time left on the hold on their size, as the banner shows it ("4:58"). */
+  held?: string;
 };
 
 /**
@@ -385,6 +389,14 @@ export type PdpDemo = {
    * page scrolls), and the gallery's last tile is the video, with its length.
    */
   video?: { channel: string; length: string };
+  /**
+   * A limited drop's line, for a demo that starts in it: a banner across the top of the product page (on the phone,
+   * under the store's header) shows how many people are ahead of the shopper (`page.queue`), about how long that takes
+   * at `perMinute`, and `badge`, which says what keeps the line fair; until their turn the buy button waits. At their
+   * turn the banner counts down the `hold` on their size, in minutes (`page.held`), the button offers `buy`, and the
+   * checkout keeps the banner until the order is placed.
+   */
+  queue?: { badge: string; perMinute: number; hold: number; buy: string };
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */

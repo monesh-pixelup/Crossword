@@ -59,6 +59,8 @@ const startPage: Required<PdpState> = {
   placed: false,
   sorted: false,
   filtered: false,
+  queue: 0,
+  held: "",
 };
 
 /** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
@@ -156,7 +158,7 @@ export type Crop = { x: number; y: number; width: number; height: number };
 /**
  * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
  * buying column (the name and price, the sizes and the button), with the banner over it for a visitor from the
- * store's video, the styling section when the page has scrolled down to it, the bag drawer when it's open, the chat's
+ * store's video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when the page has scrolled down to it, the bag drawer when it's open, the chat's
  * messages when the chat is open, the conversation in WhatsApp, or on the checkout the payment options, or the
  * message over them once the shopper has tapped Pay, on the stores page the heading and the note, with the first
  * column of shops, or on a collection's page the note among the products (on a look's page, under the band with the
@@ -182,6 +184,9 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "collection") return { x: 16, y: 180, width: 730, height: 460 };
       // The bag drawer: the pair in the bag, and the note under it down to its products.
       if (page.cart === "open") return { x: 600, y: 98, width: 400, height: 336 };
+      // A shopper in a drop's line: the banner across the top, over the name, the note, the sizes and the button that
+      // waits for their turn, down to the foot of the page (the chat's launcher sits beside the button).
+      if (demo.queue) return { x: 290, y: 40, width: 700, height: 600 };
       // A visitor from the store's video: the banner across the top, over the name, the note and the sizes.
       if (demo.video) return { x: 290, y: 40, width: 700, height: 470 };
       // Scrolled down to the styling section: its heading, the note and the first look.

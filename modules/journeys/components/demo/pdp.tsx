@@ -38,6 +38,7 @@ const icons = {
   menu: "M4 7h16M4 12h16M4 17h16",
   close: "m6 6 12 12M18 6 6 18",
   truck: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
+  watch: "M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Zm0-11v3.8l2.4 1.6M9.5 3h5",
 };
 
 function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
@@ -89,11 +90,20 @@ export function WhatsAppGlyph({ className }: { className?: string }) {
   );
 }
 
-/** The add-to-bag button: dark, the brand's accent once the size is set, or WhatsApp green while it offers the waitlist. */
+/** A size with its system, as the page's size label names it: "UK 9". */
+const sizeName = (demo: PdpDemo, size: string) => [demo.sizes.label.match(/\((\w+)\)/)?.[1], size].filter(Boolean).join(" ");
+
+/**
+ * The add-to-bag button: dark, the brand's accent once the size is set, or WhatsApp green while it offers the waitlist.
+ * In a drop's line it waits, greyed, until the shopper's turn, then offers to buy their size.
+ */
 function AddToBag({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
-  const { bag, size } = view.page;
+  const { bag, size, queue: ahead } = view.page;
   const waitlist = bag === "waitlist" ? demo.waitlist : undefined;
-  const ready = bag === "ready";
+  const waiting = Boolean(demo.queue) && ahead > 0;
+  const buy = demo.queue && !waiting ? demo.queue.buy : undefined;
+  const ready = bag === "ready" && !waiting;
+  const words = buy ? (size ? `${buy} · ${sizeName(demo, size)}` : buy) : ready && size ? `Add to bag · ${size}` : "Add to bag";
   return (
     <span
       className={cn(
@@ -101,14 +111,17 @@ function AddToBag({ demo, view, device }: { demo: PdpDemo; view: DemoView; devic
         device === "phone" ? "h-12" : "h-[50px]",
         waitlist
           ? "bg-[#25d366] text-[#0b141a]"
-          : ready
-            ? "bg-(--b-accent) text-white motion-safe:animate-[jd-ready_1.6s_ease-in-out_infinite]"
-            : "bg-(--b-ink) text-white",
+          : waiting
+            ? "bg-(--b-soft) text-(--b-ink)/50"
+            : ready
+              ? "bg-(--b-accent) text-white motion-safe:animate-[jd-ready_1.6s_ease-in-out_infinite]"
+              : "bg-(--b-ink) text-white",
       )}
     >
       {waitlist && <WhatsAppGlyph className="size-[19px]" />}
-      {waitlist ?? (ready && size ? `Add to bag · ${size}` : "Add to bag")}
-      {isTapping(view, waitlist ?? "Add to bag", "page") && <Pointer device={device} pressing />}
+      {waiting && <Icon d={icons.watch} className="size-[18px]" />}
+      {waitlist ?? (waiting ? "Waiting for your turn" : words)}
+      {isTapping(view, waitlist ?? buy ?? "Add to bag", "page") && <Pointer device={device} pressing />}
     </span>
   );
 }
@@ -277,12 +290,88 @@ function VideoBanner({ demo, device }: { demo: PdpDemo; device: Device }) {
   );
 }
 
-/** The store's header on desktop: the promo line (or the banner for a visitor from a video), then the logo, the menu (`active` marked) and the icons. */
+/** A shield with a tick, for the badge that says each place in a drop's line is a person's. */
+function ShieldTick({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 1.8 13 3.6v4c0 3-2.1 5.3-5 6.6-2.9-1.3-5-3.6-5-6.6v-4Z" />
+      <path d="m5.8 8 1.6 1.6 2.9-3.1" />
+    </svg>
+  );
+}
+
+/**
+ * The banner across the top of a limited drop's page while the shopper waits in its line (`demo.queue`): how many
+ * people are ahead of them, about how long that takes, and the badge that says the line is fair (on the phone, its
+ * first part), with a bar along its foot that fills as the line moves. At their turn it takes the brand's accent and
+ * counts down the hold on their size, the bar emptying with it. On desktop it takes the promo line's place; on the
+ * phone it sits under the store's header. The checkout shows it too, until the order is placed.
+ */
+export function QueueBanner({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  const { queue } = demo;
+  if (!queue) return null;
+  const { queue: ahead, held, size } = view.page;
+  const phone = device === "phone";
+  const turn = ahead === 0;
+  // The line's length when the shopper joined it: the most people ahead of them at any step.
+  const start = Math.max(...demo.steps.map((s) => s.page?.queue ?? 0));
+  const [min = 0, sec = 0] = held.split(":").map(Number);
+  const fill = turn ? (min * 60 + sec) / (queue.hold * 60) : 0.05 + 0.95 * (1 - ahead / start);
+  const minutes = Math.ceil(ahead / queue.perMinute);
+  const pair = size ? sizeName(demo, size) : "your pair";
+  return (
+    <p
+      className={cn(
+        "relative flex h-9 shrink-0 items-center gap-2 overflow-hidden text-white transition-colors duration-500",
+        phone ? "px-4 text-[11.5px]" : "justify-center px-8 text-[12.5px]",
+        turn ? "bg-(--b-accent)" : "bg-(--b-ink)",
+      )}
+    >
+      {turn ? (
+        <>
+          <Icon d={icons.watch} className="size-4 shrink-0" />
+          <span className="truncate">
+            <span className="font-semibold">{phone ? "Your turn:" : "It’s your turn:"}</span> {phone ? `${pair} held for` : `${pair} is held for`}{" "}
+            <span className="font-semibold tabular-nums">{held}</span>
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="size-2 shrink-0 rounded-full bg-(--b-accent2) motion-safe:animate-[jd-live_1.6s_ease-out_infinite]" />
+          <span className="truncate">
+            <span key={ahead} className="inline-block font-semibold tabular-nums motion-safe:animate-[jd-in_400ms_ease-out]">
+              {ahead.toLocaleString("en-IN")}
+            </span>{" "}
+            ahead of you
+            <span className="text-[rgb(255_255_255/0.65)]"> · {minutes > 1 ? `about ${minutes} min` : "under a minute"}</span>
+          </span>
+        </>
+      )}
+      <span className={cn("flex shrink-0 items-center gap-1 font-medium", phone ? "ml-auto" : "absolute right-8")}>
+        <ShieldTick className="size-3.5" />
+        {phone ? queue.badge.split(" · ")[0] : queue.badge}
+      </span>
+      <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[rgb(255_255_255/0.16)]">
+        <span
+          className={cn("block h-full transition-[width] duration-700 ease-out", turn ? "bg-[rgb(255_255_255/0.75)]" : "bg-(--b-accent2)")}
+          style={{ width: `${Math.round(fill * 1000) / 10}%` }}
+        />
+      </span>
+    </p>
+  );
+}
+
+/**
+ * The store's header on desktop: the promo line (or the banner for a visitor from a video, or for a shopper in a drop's
+ * line), then the logo, the menu (`active` marked) and the icons.
+ */
 export function DesktopHeader({ demo, view, brand, active }: { demo: PdpDemo; view: DemoView; brand: Brand; active?: string }) {
   return (
     <>
       {demo.video ? (
         <VideoBanner demo={demo} device="desktop" />
+      ) : demo.queue ? (
+        <QueueBanner demo={demo} view={view} device="desktop" />
       ) : (
         brand.promo && <p className="grid h-[26px] shrink-0 place-items-center bg-(--b-ink) text-[11.5px] tracking-[0.02em] text-white/90">{brand.promo}</p>
       )}
@@ -447,10 +536,13 @@ function PdpPhone({ demo, view, brand, product }: Props) {
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
       <PhoneHeader demo={demo} view={view} brand={brand} />
       <VideoBanner demo={demo} device="phone" />
+      <QueueBanner demo={demo} view={view} device="phone" />
 
-      <div className={cn("absolute inset-x-0 bottom-0 overflow-hidden bg-(--b-paper)", demo.video ? "top-[130px]" : "top-[94px]")}>
+      <div className={cn("absolute inset-x-0 bottom-0 overflow-hidden bg-(--b-paper)", demo.video || demo.queue ? "top-[130px]" : "top-[94px]")}>
         <div className={cn("transition-transform duration-700 ease-in-out", phoneScroll[scroll])}>
-          {brand.promo && !demo.video && <p className="grid h-7 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>}
+          {brand.promo && !demo.video && !demo.queue && (
+            <p className="grid h-7 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>
+          )}
           <div className="relative h-[268px] overflow-hidden bg-(--b-soft)">
             {demo.video && photo === 3 ? (
               <VideoStill product={product} channel={demo.video.channel} at={demo.video.length} className="size-full" />
