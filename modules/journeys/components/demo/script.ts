@@ -269,6 +269,9 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "stores") return { x: 12, y: 124, width: 680, height: 490 };
       // On the home page, the proactive message over the chat's launcher, with the hero beside and above it.
       if (page.screen === "home") return { x: 0, y: 128, width: 670, height: 512 };
+      // A shopper in a drop's line: the whole page under the store's header, the banner with their place across its top
+      // and, at its foot, the proactive message over the chat's launcher and the button that waits for their turn.
+      if (demo.queue) return { x: 0, y: 40, width: 1000, height: 600 };
       // A proactive message that rose as the journey starts, over the chat's launcher: in a story in the store's
       // journal, with the part the reader has reached above it, across the story's column; on a product page or a
       // collection's, with the pictures above it, up to the gap before the buying column (or the third product).
@@ -284,9 +287,6 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "collection") return { x: 16, y: 180, width: 730, height: 460 };
       // The bag drawer: the pair in the bag, and the note under it down to its products.
       if (page.cart === "open") return { x: 600, y: 98, width: 400, height: 336 };
-      // A shopper in a drop's line: the banner across the top, over the name, the note, the sizes and the button that
-      // waits for their turn, down to the foot of the page (the chat's launcher sits beside the button).
-      if (demo.queue) return { x: 290, y: 40, width: 700, height: 600 };
       // A visitor from the store's video: the banner across the top, over the name, the note and the sizes.
       if (demo.video) return { x: 290, y: 40, width: 700, height: 470 };
       // Scrolled down to the styling section: its heading, the note (or the Ask Block) and the first look.

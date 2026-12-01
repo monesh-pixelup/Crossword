@@ -84,10 +84,10 @@ export const apparel: JourneySummary[] = [
     brand: "stillblock",
     title: "Drop-day queue concierge",
     problem: "On a limited release day, shoppers fear bots, failed payments and losing their place.",
-    does: "A live banner confirms the shopper’s place in the queue, and the chat explains the rules: one pair each and a five-minute hold at checkout.",
+    does: "A message over the chat button says the shopper’s place in the line is saved, and the chat explains the rules (one pair each, five minutes to pay) and saves their size.",
     trigger: "A visit during a limited launch or raffle window.",
     goal: "A fair queue, fewer panicked exits and fewer launch-day tickets.",
-    channels: ["on-page", "website-chat"],
+    channels: ["website-chat"],
     agent: "Drop concierge",
   },
   {

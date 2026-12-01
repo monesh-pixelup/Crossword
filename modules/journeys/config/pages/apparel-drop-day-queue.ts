@@ -3,26 +3,27 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel TOFU-06, a drop day's line (the board's "Hype Drop Day & Raffle Queue Concierge", AGENT-DROP-01): at 8 PM on
  * a Friday the Aero 1 High OG drops, and a shopper in Denver's Berkeley joins Stillblock's line with 2,418 people
- * ahead. A banner shows their place, the wait and that each place is checked for bots; a note gives the drop's rules,
- * warns that drops are final sale and asks for their size while they wait. At their turn the banner counts down a
+ * ahead. The store's banner shows their place, the wait and that each place is checked for bots, and Crossword's
+ * message rises over the chat button to say their place is saved. In the chat it gives the drop's rules, warns that
+ * drops are final sale and saves their size while they wait, then steps aside. At their turn the banner counts down a
  * 5-minute hold, and they buy in US 10 with Apple Pay. It is the same drop as the failed payment page (BOFU-04). Shown
  * on Stillblock; every brand, shoe and order is made up. The board's banner with the place in line and the fair-line
- * badge, its welcome, its three chips, its final-sale warning in the line, its countdown at the shopper's turn with its
- * one-tab rule, its table's one pair each and 5-minute hold, and its hand-off to payment recovery are kept. Its "no
- * post-drop exchanges" becomes Stillblock's own rule (a size swap only if the new size is in stock), as on the final
- * sale page (MOFU-08); its alert for when the pairs run out, and its raffle, are in the setup and the questions, not
- * the demo.
+ * badge (now the store's own, as it carries the line's facts and no piece of Storybook draws it), its welcome (now the
+ * message), its chips, its final-sale warning in the line, its countdown at the shopper's turn with its one-tab rule,
+ * its table's one pair each and 5-minute hold, and its hand-off to payment recovery are kept. Its "no post-drop
+ * exchanges" becomes Stillblock's own rule (a size swap only if the new size is in stock), as on the final sale page
+ * (MOFU-08); its alert for when the pairs run out, and its raffle, are in the setup and the questions, not the demo.
  */
 export const apparelDropDayQueue: JourneyPage = {
   slug: "apparel-drop-day-queue",
   seo: {
     title: "Keep shoppers calm in your drop-day queue",
     description:
-      "On drop day, Crossword shows each shopper their place in line, explains the rules while they wait, and gets their size and payment ready for their turn.",
+      "On drop day, Crossword tells each shopper their place in line is saved, explains the rules while they wait, and gets their size and payment ready for their turn.",
   },
   h1: "Keep shoppers calm and ready to pay on drop day",
   answer:
-    "When a shopper joins the line for a limited drop, Crossword puts a banner on the page with their place, the wait and a sign that the line is checked for bots. A note explains the rules (one pair each, 5 minutes to pay) and gets their size and payment ready for their turn.",
+    "When a shopper joins the line for a limited drop, Crossword’s message rises over the chat button to say their place is saved. In the chat it explains the rules (one pair each, 5 minutes to pay, one tab), warns that drops are final sale and saves their size, so their turn takes seconds. Your queue’s banner shows their place and counts down their hold.",
   moment: {
     trigger: "At 8:00 PM on a Friday, the Aero 1 High OG drops, and a shopper in Denver’s Berkeley joins Stillblock’s line with 2,418 people ahead.",
     state: "Afraid that bots will take the pairs, or that a slow payment will cost them theirs.",
@@ -36,7 +37,9 @@ export const apparelDropDayQueue: JourneyPage = {
       options: ["7", "8", "9", "10", "11", "12", "13"],
     },
     badges: ["Limited drop", "Final sale"],
-    inline: { title: "Drop day" },
+    inline: { title: "" },
+    // As the shopper joins the line, the store speaks first: Crossword's message rises over the chat's orb.
+    nudge: { text: "Hi!\nYou’re in line for the drop, and your place is saved.", ctas: ["Ask me anything", "Get ready"], at: 0 },
     queue: { badge: "Verified human · 1 pair each", perMinute: 600, hold: 5, buy: "Buy now" },
     checkout: {
       address: "Home · Berkeley, Denver 80212",
@@ -52,41 +55,40 @@ export const apparelDropDayQueue: JourneyPage = {
     note: "Free shipping over $75, in 2 to 4 business days",
     // The still frame where the demo can't play: the shopper's turn, the banner counting down their hold.
     poster: 4,
-    // The hero's loop: the final-sale warning in the line, the size picked, then their turn.
-    loop: { steps: [2, 3, 4], pace: 0.95 },
+    // The hero's loop: the message as they join the line, the rules in the chat, their size saved, then their turn.
+    loop: { steps: [0, 1, 3, 4], pace: 0.85 },
     steps: [
       {
         caption:
-          "At 8:00 PM on a Friday, the Aero 1 High OG drops. A shopper in Denver’s Berkeley joins Stillblock’s line with 2,418 people ahead, and a note opens above the sizes.",
-        agent: "You’re in line for tonight’s drop, and your place is saved. While you wait, here’s how to check out fast.",
-        chips: ["Drop rules", "Get payment ready", "Final sale terms"],
-        page: { queue: 2418, fit: "ask", items: 0 },
+          "At 8:00 PM on a Friday, the Aero 1 High OG drops. A shopper in Denver’s Berkeley joins Stillblock’s line with 2,418 people ahead, and Crossword’s message rises over the chat button: their place is saved.",
+        page: { queue: 2418, items: 0 },
         time: "8:00 PM",
+        hold: 2600,
       },
       {
-        caption: "They tap Drop rules. The note gives the rules as the line moves.",
-        tap: "Drop rules",
-        agent: "**One pair each**, and **5 minutes** to pay once it’s your turn. Keep to this tab: a second one looks like a bot and loses your place.",
-        chips: ["Get payment ready", "Final sale terms"],
-        page: { queue: 1260 },
+        caption: "They tap Get ready. The chat opens on the drop’s rules as the line moves.",
+        tap: "Get ready",
+        agent: "Here’s how to check out fast: **one pair each**, and **5 minutes** to pay once it’s your turn. Keep to this tab: a second one looks like a bot and loses your place.",
+        chips: ["Final sale terms", "Get payment ready"],
+        page: { panel: "open", queue: 1260 },
         time: "8:01 PM",
       },
       {
-        caption: "With 380 people ahead, the note says the drop is final sale and asks them to pick their size now.",
-        agent: "Before your turn: this drop is **final sale**, with no refunds. A size swap works only if the new size is still in stock, and on a drop it rarely is. Pick your size now.",
+        caption: "With 380 people ahead, the chat gives their place, says the drop is final sale and asks which size to save.",
+        agent: "There are **380 people** ahead of you now. Before your turn: this drop is **final sale**, with no refunds. A size swap works only if the new size is still in stock, and on a drop it rarely is. Which size should I save?",
+        chips: ["US 9", "US 10", "US 11"],
         page: { queue: 380 },
         time: "8:03 PM",
       },
       {
-        caption: "They pick US 10 on the page. The note keeps it for their turn and says how to pay.",
-        tap: "10",
-        agent: "**US 10**, saved for your turn. Drops are prepaid, so have Apple Pay set up or your card at hand.",
+        caption: "They tap US 10. Crossword selects it on the page for their turn and says how to pay.",
+        tap: "US 10",
+        agent: "**US 10** is saved for your turn. Drops are prepaid, so have Apple Pay set up or your card at hand. I’ll step aside, and the banner will show your turn.",
         page: { size: "10", queue: 45 },
       },
       {
-        caption: "At 8:04 PM it’s their turn. The banner turns orange and counts down the 5-minute hold on their US 10, and the button reads Buy now.",
-        agent: "It’s your turn! Your **US 10** is held for **5 minutes**. Pay with Apple Pay or a card, and stay on this tab.",
-        page: { queue: 0, held: "4:58", bag: "ready" },
+        caption: "At 8:04 PM it’s their turn. The chat steps aside, the banner turns orange and counts down the 5-minute hold on their US 10, and the button reads Buy now.",
+        page: { panel: "closed", queue: 0, held: "4:58", bag: "ready" },
         time: "8:04 PM",
       },
       {
@@ -106,7 +108,7 @@ export const apparelDropDayQueue: JourneyPage = {
   },
   value: {
     shopper: [
-      "Their place in line, live, and a sign that the line is checked for bots.",
+      "Word that their place is saved, the moment they join the line.",
       "The drop’s rules before their turn: one pair each, 5 minutes to pay, final sale.",
       "Their size and payment ready, so their turn takes seconds.",
     ],
@@ -118,16 +120,16 @@ export const apparelDropDayQueue: JourneyPage = {
   },
   steps: [
     {
-      title: "It shows their place",
-      body: "When a shopper joins your drop’s line, a banner shows how many people are ahead, about how long that takes, and that each place is checked for bots.",
+      title: "It greets the line",
+      body: "When a shopper joins your drop’s line, Crossword’s message rises over the chat button to say their place is saved. Your queue’s banner shows how many people are ahead and that each place is checked for bots.",
     },
     {
       title: "It explains the rules",
-      body: "A note above the sizes answers what people ask on drop day: one pair each, 5 minutes to pay, one tab, and why drops are final sale.",
+      body: "In the chat, it answers what people ask on drop day: one pair each, 5 minutes to pay, one tab, and why drops are final sale.",
     },
     {
       title: "It gets them ready",
-      body: "While they wait, it asks them to pick their size and have their payment ready, so their turn takes seconds.",
+      body: "While they wait, it saves their size on the page and says what to have ready to pay, so their turn takes seconds.",
     },
     {
       title: "It hands over",
@@ -168,11 +170,11 @@ export const apparelDropDayQueue: JourneyPage = {
   },
   setup: {
     entry: {
-      where: "Your limited drops and raffles, from the moment the line opens",
+      where: "A message over the chat button on your limited drops and raffles, from the moment the line opens",
       when: ["Joins the line for a limited drop or raffle", "Asks the chat about a drop’s rules"],
     },
-    welcome: "You’re in line for tonight’s drop, and your place is saved. While you wait, here’s how to check out fast.",
-    starters: ["Drop rules", "Get payment ready", "Final sale terms"],
+    welcome: "You’re in line for the drop, and your place is saved.",
+    starters: ["Get ready", "Final sale terms", "Get payment ready"],
     proactive: [
       {
         when: "The shopper is a few minutes from their turn",
@@ -190,28 +192,28 @@ export const apparelDropDayQueue: JourneyPage = {
     goal: "The shopper waits calmly, ready to pay, and buys within their hold.",
     handoff:
       "If the payment fails, the payment recovery specialist holds the size for 10 minutes and sends a link to pay by text or WhatsApp. If the pairs run out first, the restock specialist takes the shopper’s number and messages them if a pair comes back.",
-    platforms: ["A banner across your drop’s page, on desktop and phone", "A note above the sizes", "Your site’s chat"],
+    platforms: ["A message over the chat button on your drop’s page, on desktop and phone", "Your site’s chat"],
     data: [
       "Your drop’s line: each shopper’s place and how fast the line moves",
       "Your drop rules: pairs per person, the hold time and the one-tab rule",
       "Your final-sale terms",
       "Live stock by size, and orders that go unpaid",
     ],
-    controls: ["The banner’s words, and what it says about bots", "The rules the note explains, in your words", "How long a size is held at each turn", "Its tone, and the words it uses and avoids"],
+    controls: ["The message’s words, and when it shows", "The rules it explains, in your words", "Which sizes it offers to save", "Its tone, and the words it uses and avoids"],
   },
   related: ["apparel-failed-payment-recovery", "apparel-final-sale-explained", "apparel-sold-out-size-waitlist"],
   faq: [
     {
       q: "Does Crossword run the line?",
-      a: "No. Your queue system runs it and checks each place for bots. Crossword reads each shopper’s place from it, shows it in the banner, and answers their questions while they wait.",
+      a: "No. Your queue system runs it, checks each place for bots and shows the banner. Crossword reads each shopper’s place from it to greet them, and answers their questions while they wait.",
     },
     {
       q: "What does the shopper see at their turn?",
-      a: "The banner turns to your brand’s color and counts down the hold on their size: 5 minutes, or the time you set. The size they picked while waiting is already selected.",
+      a: "Your queue’s banner turns to your brand’s color and counts down the hold on their size: 5 minutes, or the time you set. The size Crossword saved while they waited is already selected.",
     },
     {
       q: "What if the pairs run out before their turn?",
-      a: "The note says so plainly. Pairs from orders that go unpaid come back over the next 30 minutes, so it offers to message the shopper, by text or WhatsApp, the moment one does.",
+      a: "The chat says so plainly. Pairs from orders that go unpaid come back over the next 30 minutes, so it offers to message the shopper, by text or WhatsApp, the moment one does.",
     },
     {
       q: "What if their payment fails during the hold?",
@@ -219,11 +221,11 @@ export const apparelDropDayQueue: JourneyPage = {
     },
     {
       q: "Does it work for raffles?",
-      a: "Yes. For a raffle, the banner confirms the shopper’s entry instead of a place in line, and the note explains how winners are drawn and when they hear.",
+      a: "Yes. For a raffle, the message confirms the shopper’s entry instead of a place in line, and the chat explains how winners are drawn and when they hear.",
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team connects your queue and your drop rules with you, writes the banner and the note with you, tests the journey, then turns it on for your next drop. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team connects your queue and your drop rules with you, writes the message and the replies with you, tests the journey, then turns it on for your next drop. Your part is about 30 minutes a week.",
     },
   ],
 };
