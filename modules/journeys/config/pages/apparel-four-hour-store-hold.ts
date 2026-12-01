@@ -36,6 +36,7 @@ export const apparelFourHourStoreHold: JourneyPage = {
     inline: { title: "" },
     context: "Delivery and pickup · Ridge XT",
     placeholder: "Ask about delivery, sizes or stores",
+    starters: ["When will it arrive?", "Is it at a store near me?", "How does it fit?"],
     note: "Free express delivery in 2 to 4 days",
     // The hero's loop: the pass sent to WhatsApp, the reminder, the extra two hours.
     loop: { steps: [3, 4, 5], pace: 0.9 },
@@ -47,7 +48,8 @@ export const apparelFourHourStoreHold: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "Before adding it to the bag, they ask the chat if the pair can arrive by Friday.",
+        caption: "Before adding it to the bag, they tap the chat button and ask if the pair can arrive by Friday.",
+        tap: "launcher",
         shopper: "Can these reach me by Friday? I’m off on a trek on Saturday.",
         agent: "Delivery to you takes 2 to 4 days, so Friday isn’t certain. But our **Indiranagar** store has **UK 9** on the shelf. Shall I hold it for **4 hours**?",
         chips: ["Hold UK 9 for 4 hours", "Deliver it anyway"],

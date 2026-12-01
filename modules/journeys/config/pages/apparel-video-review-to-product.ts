@@ -81,7 +81,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
           verdict: "Same pair as the video",
         },
         chips: ["Check the fit", "Delivery to my pin code"],
-        page: { panel: "wide" },
+        page: { panel: "open" },
       },
       {
         caption: "They ask about fit, naming a pair they own. The chat answers from Kite Club’s fit notes and selects UK 8 on the page.",

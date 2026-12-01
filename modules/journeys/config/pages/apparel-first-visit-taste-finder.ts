@@ -4,15 +4,15 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel TOFU-01, a first visit to the home page (the board's "Cold Homepage Arrival & Culture Discovery", its "Broad
  * Catalog Explorer & Taste Profiler"): on a Wednesday afternoon, a visitor in Kolkata opens Kite Club's home page from
  * a search, not an ad, and with no past visits. Crossword fills the hero with what's new this week (Friday's drop,
- * Sunday's run club, the Studio's new tee), and a pill by the chat button asks what they're after. They tap it, then
+ * Sunday's run club, the Studio's new tee), and a message over the chat button asks what they're after. They tap it, then
  * Build my style; the guide shows four looks, they pick Clean court and UK 9, and it answers with the four clean court
  * pairs that ship today in UK 9, which also open as their edit at the top of the home page. They open the Baseline,
  * whose page has UK 9 set and a note from the fit specialist. Shown on Kite Club; every brand and shoe is made up (the
  * Baseline, the Set Point and the Court Low ’07 in Sail / Gum for this page). The board's hero of new arrivals and
- * culture, its pill and its words, its greeting (made Kite Club's own), its three starters, its four looks, its size
+ * culture, its message and its words, its greeting (made Kite Club's own), its three starters, its four looks, its size
  * question, its row of pairs in the chat and its hand-off to the fit specialist are kept. Its real brands and models
  * (Jordan, New Balance, Samba, Salomon and the rest) become made-up ones; its 12-second prompt and its hand-off to the
- * store concierge are in the setup and the questions, not the demo.
+ * store concierge are in the setup (the hand-off in How it works too), not the demo, which shows only the store chip.
  */
 export const apparelFirstVisitTasteFinder: JourneyPage = {
   slug: "apparel-first-visit-taste-finder",
@@ -23,7 +23,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
   },
   h1: "Help first-time visitors find their style on your home page",
   answer:
-    "When a first-time visitor lands on your home page, Crossword fills the top with what’s new and what’s on this week. A pill by the chat button asks what they’re after. In a few taps, it learns the look they like and their size, then shows the pairs in stock that can ship today.",
+    "When a first-time visitor lands on your home page, Crossword fills the top with what’s new and what’s on this week. A message over the chat button asks what they’re after. In a few taps, it learns the look they like and their size, then shows the pairs in stock that can ship today.",
   moment: {
     trigger: "On a Wednesday afternoon, a visitor in Kolkata opens Kite Club’s home page for the first time, from a search, not an ad.",
     state: "Curious, but with no idea yet what the store is about or where to start.",
@@ -53,7 +53,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
         tag: "UK 9 in stock",
       },
     },
-    pill: "Looking for the latest drops or building your collection?",
+    nudge: { text: "Hey!\nLooking for the latest drops, or building your collection?", ctas: ["Ask me anything", "Show me the drop"] },
     placeholder: "Try ‘white sneakers in UK 9’",
     note: "Free express delivery in 2 to 4 days",
     // The still frame where the demo can't play: the pairs in the chat, and the edit at the top of the page behind it.
@@ -63,14 +63,14 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Wednesday afternoon, a visitor in Kolkata opens Kite Club’s home page for the first time, from a search. Crossword fills the top of the page with what’s new this week, and a pill by the chat button asks what they’re after.",
+          "On a Wednesday afternoon, a visitor in Kolkata opens Kite Club’s home page for the first time, from a search. Crossword fills the top of the page with what’s new this week, and a message over the chat button asks what they’re after.",
         page: { screen: "home", items: 0 },
         time: "4:15 PM",
         hold: 2800,
       },
       {
-        caption: "They tap the pill. The chat opens with a welcome and three places to start.",
-        tap: "Looking for the latest drops or building your collection?",
+        caption: "They tap Ask me anything. The chat opens with a welcome and three places to start.",
+        tap: "Ask me anything",
         agent: "Welcome to Kite Club! Sneakers and streetwear from around the world, plus our own Studio label. Where do you want to start?",
         chips: ["Latest drops", "Build my style", "Kite Club Studio"],
         page: { panel: "open" },
@@ -138,7 +138,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
     },
     {
       title: "It asks what they’re after",
-      body: "A pill by the chat button asks if they want the latest drops or to build a collection. A tap opens the chat, with three places to start.",
+      body: "A message over the chat button asks if they want the latest drops or to build a collection. A tap opens the chat, with three places to start.",
     },
     {
       title: "It finds their style",
@@ -184,7 +184,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
   setup: {
     entry: {
       where: "Your home page, for first-time visitors",
-      when: ["Lands on the home page for the first time, and not from one of your ads", "Taps the pill by the chat button"],
+      when: ["Lands on the home page for the first time, and not from one of your ads", "Taps the message over the chat button"],
     },
     welcome: "Welcome to Kite Club! Sneakers and streetwear from around the world, plus our own Studio label. Where do you want to start?",
     starters: ["Latest drops", "Build my style", "Kite Club Studio"],
@@ -201,9 +201,9 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
     goal: "The visitor finds a look they like, and pairs in their size, in a few taps instead of leaving.",
     handoff:
       "When the visitor opens a pair, the fit specialist takes over on its page, with their size already set. When they ask for a store near them, the store concierge takes over.",
-    platforms: ["Your home page’s hero, and a section for the visitor’s edit", "A pill by the chat button, on desktop and phone", "Your site’s chat"],
+    platforms: ["Your home page’s hero, and a section for the visitor’s edit", "A message over the chat button, on desktop and phone", "Your site’s chat"],
     data: ["Your catalog, with the look each pair belongs to", "Live stock by size, and what can ship today", "Your drops, events and new arrivals, for the hero"],
-    controls: ["The looks it offers, and the pair that shows each", "What the hero shows first-time visitors", "The pill’s words, and how long it waits before it speaks", "Its tone, and the words it uses and avoids"],
+    controls: ["The looks it offers, and the pair that shows each", "What the hero shows first-time visitors", "The message’s words, and how long it waits before it shows", "Its tone, and the words it uses and avoids"],
   },
   related: ["apparel-shop-by-aesthetic", "apparel-narrow-the-collection", "apparel-size-fit-advisor"],
   faq: [
@@ -229,7 +229,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team picks the looks and writes the hero, the pill and the welcome with you, tests the journey, then turns it on for a share of your first-time visitors. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team picks the looks and writes the hero, the message and the welcome with you, tests the journey, then turns it on for a share of your first-time visitors. Your part is about 30 minutes a week.",
     },
   ],
 };

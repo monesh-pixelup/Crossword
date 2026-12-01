@@ -3,7 +3,9 @@ import type { Brand, PdpDemo, StoreInfo } from "../../lib/types";
 import { StoreArt } from "../art/store-art";
 import { DesktopHeader, PhoneHeader } from "./pdp";
 import type { DemoView } from "./script";
-import { ChatPanel, type Device, InlineFit } from "./widget";
+import { ChatPanel } from "./chat";
+import type { Device } from "./parts";
+import { InlineFit } from "./widget";
 
 type Stores = NonNullable<PdpDemo["stores"]>;
 type Props = { demo: PdpDemo; stores: Stores; view: DemoView; brand: Brand };

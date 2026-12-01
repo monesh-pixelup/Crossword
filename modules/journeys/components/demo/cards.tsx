@@ -1,0 +1,372 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
+import { findProduct, formatPrice } from "../../config/brands";
+import type { Brand, DemoCard, Product } from "../../lib/types";
+import { PassCode } from "../art/pass-code";
+import { ProductArt } from "../art/product-art";
+import { VideoStill } from "../art/video-still";
+import { type Device, Pointer } from "./parts";
+import { type DemoView, isTapping, keepSizes } from "./script";
+
+/**
+ * The cards Crossword's agents send, drawn as Storybook draws them in the chat (and in the on-page component, which
+ * shows the same cards). Most use the custom-card kit (the `cometchat-content` look): a white card with a 1px #ebebeb
+ * border, 14px corners and a soft shadow, 14px boxes split by 1px rules, labels in 12px grey, line items with a 44px
+ * thumbnail, and a timeline whose done steps are green. A row of products is the chat's product cards (`.nw-win__card`,
+ * 216px wide, in a row that runs past the window's edge). Only the brand's colour (--b-ink) is the store's own.
+ */
+
+const kit = "w-full max-w-[350px] self-start overflow-hidden rounded-[14px] border border-[#ebebeb] bg-white text-[#262626] shadow-[0_2px_8px_rgba(0,0,0,0.06)]";
+const label = "text-[12px] leading-[18px] font-semibold text-[#737373]";
+const body = "text-[13.6px] leading-[20.4px]";
+const small = "text-[11.84px] leading-[17.76px] text-[#737373]";
+const rule = "border-t border-[#ebebeb]";
+
+/** The kit's line-item picture: the product drawn on a 44px grey tile. */
+function Thumb({ product, className }: { product: Product; className?: string }) {
+  return (
+    <span className={cn("relative size-11 shrink-0 rounded-[10px] bg-[#f0f0f0]", className)}>
+      <span className="absolute inset-[5px]">
+        <ProductArt product={product} fit className="size-full" />
+      </span>
+    </span>
+  );
+}
+
+/** A tick on the kit's green, for a point that holds. */
+function Check({ className }: { className?: string }) {
+  return (
+    <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full bg-[#2eb872] text-white", className)}>
+      <svg aria-hidden viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.4}>
+        <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </span>
+  );
+}
+
+/** Lines under a card's heading, each after a small grey dot. */
+function Lines({ lines, className }: { lines: string[]; className?: string }) {
+  return (
+    <ul className={cn("flex flex-col gap-1.5", className)}>
+      {lines.map((l) => (
+        <li key={l} className={cn(body, "flex gap-2.5")}>
+          <span className="mt-[8px] size-1 shrink-0 rounded-full bg-[#737373]" />
+          {l}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const icons = {
+  expand:
+    "M216,48V88a8,8,0,0,1-16,0V56H168a8,8,0,0,1,0-16h40A8,8,0,0,1,216,48ZM88,200H56V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H88a8,8,0,0,0,0-16Zm120-40a8,8,0,0,0-8,8v32H168a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,208,160ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,16,0V56H88a8,8,0,0,0,0-16Z",
+  heart:
+    "M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z",
+};
+
+function Phosphor({ d, className }: { d: string; className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 256 256" className={className} fill="currentColor">
+      <path d={d} />
+    </svg>
+  );
+}
+
+/**
+ * The chat's product card: the product on a grey tile with an expand button, its maker in grey, its name, its price,
+ * then a heart and the store's add button in the brand's colour.
+ */
+function ProductCard({ product, brand, children }: { product: Product; brand: Brand; children?: ReactNode }) {
+  return (
+    <div className="relative flex w-[216px] shrink-0 flex-col gap-2.5 rounded-[20px] bg-white p-[2px] pb-3 text-[#16171b] shadow-[0_0_0_1px_rgba(22,23,27,0.08),0_2px_8px_rgba(10,10,14,0.05)]">
+      <span className="relative block h-[192px] rounded-[18px] bg-[#f8f8f8]">
+        <span className="absolute inset-x-4 top-12 bottom-10">
+          <ProductArt product={product} fit className="size-full" />
+        </span>
+        <span className="absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-[#e6e7eb] text-[#6f7178] shadow-[0_0_0_1px_#dcdde1]">
+          <Phosphor d={icons.expand} className="size-[18px]" />
+        </span>
+      </span>
+      <span className="flex flex-col gap-1 px-2.5">
+        {product.label && <span className="text-[13px] leading-[17.55px] text-[#6f7178]">{product.label}</span>}
+        <span className="truncate text-[15px] leading-[20.25px] font-medium">{product.name}</span>
+        <span className="text-[14px] leading-[18.9px] font-medium">{formatPrice(product.price, brand.currency)}</span>
+      </span>
+      <span className="flex gap-2 px-2.5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(120,120,128,0.14)] text-[#6f7178]">
+          <Phosphor d={icons.heart} className="size-[18px]" />
+        </span>
+        <span className="flex h-10 flex-1 items-center justify-center rounded-full bg-(--b-ink) text-[14px] leading-[21px] text-white">Add to bag</span>
+      </span>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A card in the chat (or the on-page component). Cards the shopper taps inside (looks to pick from, a row of products)
+ * take the `view` and `device` for the pointer, and `picked`, the option the shopper chose after it.
+ */
+export function Card({ card, brand, view, device, picked }: { card: DemoCard; brand: Brand; view?: DemoView; device?: Device; picked?: string }) {
+  const tapping = (name: string) => view && device && isTapping(view, name, "chat") && <Pointer device={device} pressing />;
+  const price = (p: Product) => formatPrice(p.price, brand.currency);
+
+  if (card.type === "styles") {
+    // Two by two: each look's pair on a grey tile, then its name and a line; the one picked is ringed in the brand's
+    // colour, with a tick.
+    return (
+      <div className="grid w-full max-w-[350px] grid-cols-2 gap-2 self-start">
+        {card.options.map((o) => {
+          const { product } = findProduct(o.product);
+          const on = picked === o.name;
+          return (
+            <div
+              key={o.name}
+              className={cn(
+                "relative flex min-w-0 flex-col overflow-hidden rounded-[14px] border bg-white text-[#262626] transition-[border-color,box-shadow] duration-300",
+                on ? "border-(--b-ink) shadow-[0_0_0_1px_var(--b-ink),0_2px_8px_rgba(0,0,0,0.06)]" : "border-[#ebebeb] shadow-[0_2px_8px_rgba(0,0,0,0.06)]",
+              )}
+            >
+              <span className="relative m-1 block h-[64px] rounded-[10px] bg-[#f8f8f8]">
+                <span className="absolute inset-x-5 inset-y-2">
+                  <ProductArt product={product} fit className="size-full" />
+                </span>
+                {on && (
+                  <span className="absolute top-1.5 right-1.5 grid size-5 place-items-center rounded-full bg-(--b-ink) text-white motion-safe:animate-[jd-pop_450ms_ease-out]">
+                    <svg aria-hidden viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.4}>
+                      <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                )}
+              </span>
+              <span className="flex flex-col px-2.5 pt-1 pb-2.5">
+                <span className={cn(body, "font-medium")}>{o.name}</span>
+                <span className={small}>{o.line}</span>
+              </span>
+              {tapping(o.name)}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (card.type === "picks") {
+    // The chat's product cards in a row that bleeds to the window's edges and runs on past them, as a carousel does.
+    const items = card.products.map((id) => findProduct(id).product);
+    return (
+      <div className="-mx-4 flex gap-2.5 self-stretch overflow-hidden px-4 py-0.5">
+        {items.map((p) => (
+          <ProductCard key={p.id} product={p} brand={brand}>
+            {tapping(p.name)}
+          </ProductCard>
+        ))}
+      </div>
+    );
+  }
+
+  if (card.type === "product") {
+    const { product } = findProduct(card.product);
+    return (
+      <div className={kit}>
+        <div className="flex items-center gap-3 p-[14px]">
+          <Thumb product={product} />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className={cn(body, "truncate font-medium")}>{product.name}</span>
+            <span className={cn(small, "truncate")}>{card.note ?? product.variant ?? product.label}</span>
+          </span>
+          <span className={cn(body, "shrink-0 font-semibold")}>{price(product)}</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "fit") {
+    return (
+      <div className={kit}>
+        <div className="flex flex-col gap-2 p-[14px]">
+          <span className={label}>{card.title}</span>
+          <dl className="flex flex-col gap-1.5">
+            {card.rows.map(([name, value]) => (
+              <div key={name} className="flex items-baseline justify-between gap-3">
+                <dt className={cn(body, "text-[#737373]")}>{name}</dt>
+                <dd className={cn(body, "text-right font-medium")}>{keepSizes(value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <p className={cn(rule, "flex items-center gap-2.5 p-[14px] text-[14px] leading-[21px] font-bold")}>
+          <Check />
+          {keepSizes(card.verdict)}
+        </p>
+      </div>
+    );
+  }
+
+  if (card.type === "compare") {
+    // The two pairs as column heads, then a row per point, its name in the first column.
+    const items = card.products.map((id) => findProduct(id).product);
+    const cols = "grid grid-cols-[78px_minmax(0,1fr)_minmax(0,1fr)] gap-x-2.5";
+    return (
+      <div className={kit}>
+        <div className={cn(cols, "p-[14px] pb-3")}>
+          <span />
+          {items.map((p) => (
+            <div key={p.id} className="flex min-w-0 flex-col">
+              {/* Each drawing fits its own box, so a taller shoe (a hiker, a high-top) keeps its collar. */}
+              <span className="relative h-[56px] rounded-[10px] bg-[#f0f0f0]">
+                <span className="absolute inset-x-2 inset-y-1.5">
+                  <ProductArt product={p} fit className="size-full" />
+                </span>
+              </span>
+              <span className={cn(body, "mt-1.5 truncate font-medium")}>{p.name}</span>
+              <span className={small}>{price(p)}</span>
+            </div>
+          ))}
+        </div>
+        <dl className={cn(rule, "flex flex-col gap-2 p-[14px]")}>
+          {card.rows.map((r) => (
+            <div key={r.label} className={cols}>
+              <dt className="text-[11.84px] leading-[17.76px] font-semibold text-[#737373]">{r.label}</dt>
+              {r.values.map((v, i) => (
+                <dd key={i} className="text-[12.8px] leading-[17.76px]">
+                  {keepSizes(v)}
+                </dd>
+              ))}
+            </div>
+          ))}
+        </dl>
+      </div>
+    );
+  }
+
+  if (card.type === "pass") {
+    return (
+      <div className={kit}>
+        <div className="flex items-center gap-3.5 p-[14px]">
+          <span className="size-[64px] shrink-0 rounded-[10px] bg-[#f0f0f0] p-1.5 text-[#262626]">
+            <PassCode code={card.code} className="size-full" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className={label}>{card.title}</span>
+            <span className="text-[22px] leading-[30px] font-bold tracking-[0.08em]">{card.code}</span>
+          </span>
+        </div>
+        <Lines lines={card.lines} className={cn(rule, "p-[14px]")} />
+      </div>
+    );
+  }
+
+  if (card.type === "look") {
+    // Line items, then the total.
+    const items = card.products.map((id) => findProduct(id).product);
+    const total = items.reduce((sum, p) => sum + p.price, 0);
+    return (
+      <div className={kit}>
+        <div className="flex flex-col gap-3 p-[14px]">
+          <span className={label}>{card.title}</span>
+          {items.map((p) => (
+            <div key={p.id} className="flex items-center gap-3">
+              <Thumb product={p} />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className={cn(body, "truncate font-medium")}>{p.name}</span>
+                {(p.variant ?? p.label) && <span className={cn(small, "truncate")}>{p.variant ?? p.label}</span>}
+              </span>
+              <span className={cn(body, "shrink-0 font-semibold")}>{price(p)}</span>
+            </div>
+          ))}
+        </div>
+        <p className={cn(rule, "flex items-center justify-between p-[14px] text-[15.2px] leading-[22.8px] font-bold")}>
+          <span>Total</span>
+          {formatPrice(total, brand.currency)}
+        </p>
+      </div>
+    );
+  }
+
+  if (card.type === "track") {
+    const { product } = findProduct(card.product);
+    return (
+      <div className={kit}>
+        <div className="flex items-center gap-3 p-[14px]">
+          <Thumb product={product} />
+          <span className="flex min-w-0 flex-col">
+            <span className={label}>{card.title}</span>
+            <span className={cn(body, "truncate font-medium")}>
+              {product.name}
+              {card.note && ` · ${keepSizes(card.note)}`}
+            </span>
+          </span>
+        </div>
+        {/* The kit's timeline: done steps green, the one under way ringed in green, the rest ringed in grey. */}
+        <ol className={cn(rule, "flex flex-col p-[14px] pb-0")}>
+          {card.steps.map(([step, when], i) => {
+            const done = i < card.at;
+            const now = i === card.at;
+            return (
+              <li key={step} className="relative flex gap-2.5 pb-4">
+                {i < card.steps.length - 1 && <span aria-hidden className={cn("absolute top-[17px] bottom-[-3px] left-[6px] w-[2px]", done ? "bg-[#2eb872]" : "bg-[#ebebeb]")} />}
+                <span
+                  className={cn(
+                    "relative mt-[3px] size-3.5 shrink-0 rounded-full",
+                    done && "bg-[#2eb872]",
+                    now && "bg-[#f4f4f6] shadow-[inset_0_0_0_2px_#2eb872]",
+                    !done && !now && "bg-[#f4f4f6] shadow-[inset_0_0_0_2px_#dbdbdb]",
+                  )}
+                />
+                <span className="flex min-w-0 flex-1 items-baseline justify-between gap-3">
+                  <span className={cn(body, "font-medium", !done && !now && "text-[#949494]")}>{step}</span>
+                  <span className={cn(small, "shrink-0 text-right")}>{when}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        <Lines lines={card.lines} className={cn(rule, "p-[14px]")} />
+      </div>
+    );
+  }
+
+  if (card.type === "match") {
+    const { product } = findProduct(card.product);
+    // The frame from the video and the store's own picture side by side, then each point they share, ticked.
+    return (
+      <div className={kit}>
+        <div className="grid grid-cols-2 gap-2 p-[14px] pb-3">
+          <VideoStill product={product} channel={card.channel} at={card.at} className="h-[76px] rounded-[10px]" />
+          <span className="relative h-[76px] rounded-[10px] bg-[#f0f0f0]">
+            <span className="absolute inset-x-[14%] top-[18%] bottom-[10%]">
+              <ProductArt product={product} fit className="size-full" />
+            </span>
+            <span className="absolute top-1.5 left-2 text-[10px] leading-3 font-semibold text-[#737373]">On this page</span>
+          </span>
+        </div>
+        <dl className={cn(rule, "flex flex-col gap-1.5 p-[14px]")}>
+          {card.rows.map(([name, value]) => (
+            <div key={name} className="flex items-center justify-between gap-3">
+              <dt className={cn(body, "text-[#737373]")}>{name}</dt>
+              <dd className={cn(body, "flex items-center gap-2 text-right font-medium")}>
+                {value}
+                <Check className="size-4" />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className={cn(rule, "flex items-center gap-2.5 p-[14px] text-[14px] leading-[21px] font-bold")}>
+          <Check />
+          {card.verdict}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className={kit}>
+      <div className="flex flex-col gap-2 p-[14px]">
+        <span className={label}>{card.title}</span>
+        <Lines lines={card.lines} />
+      </div>
+    </div>
+  );
+}

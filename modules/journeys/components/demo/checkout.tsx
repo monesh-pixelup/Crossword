@@ -7,7 +7,9 @@ import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { BagLine, Icon, QueueBanner } from "./pdp";
 import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
-import { ChatPanel, type Device, InlineFit, Pointer } from "./widget";
+import { ChatPanel } from "./chat";
+import { type Device, Pointer } from "./parts";
+import { InlineFit } from "./widget";
 
 type Checkout = NonNullable<PdpDemo["checkout"]>;
 type Props = { demo: PdpDemo; checkout: Checkout; view: DemoView; brand: Brand };

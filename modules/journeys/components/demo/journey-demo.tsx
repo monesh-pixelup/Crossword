@@ -15,7 +15,7 @@ import { PdpPage } from "./pdp";
 import { StoresPage } from "./stores";
 import { type Crop, type Phase, posterStep, shownProduct, timeline, viewAt } from "./script";
 import { WhatsAppScreen } from "./whatsapp";
-import type { Device } from "./widget";
+import type { Device } from "./parts";
 
 type FrameProps = { demo: Demo; brandId: BrandId; device: Device; index: number; phase?: Phase; className?: string };
 

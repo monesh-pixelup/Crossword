@@ -58,7 +58,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
         page: { fit: "ask", hover: "" },
       },
       {
-        caption: "They tap Compare comfort. The chat opens wide, with both pairs side by side.",
+        caption: "They tap Compare comfort. The chat opens with both pairs side by side.",
         tap: "Compare comfort",
         shopper: "How do they compare for comfort?",
         agent: "Here’s how they feel on foot.",
@@ -73,7 +73,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
           ],
         },
         chips: ["I have wide feet", "Which is easier to style?"],
-        page: { panel: "wide" },
+        page: { panel: "open" },
         hold: 4500,
       },
       {
@@ -127,7 +127,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
     },
     {
       title: "It sets them side by side",
-      body: "The chat opens wide with both pairs in one card: fit, cushioning, the upper and the look, from the brand’s own product notes.",
+      body: "The chat opens with both pairs in one card: fit, cushioning, the upper and the look, from the brand’s own product notes.",
     },
     {
       title: "It answers for their feet",
@@ -193,7 +193,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
     ],
     goal: "The shopper settles on one pair and goes on to buy it.",
     handoff: "When the shopper picks a pair, Crossword opens its page with their size selected, and the checkout agent takes over.",
-    platforms: ["A compare note above the sizes on product pages", "Crossword’s chat on your site, widened for the side-by-side"],
+    platforms: ["A compare note above the sizes on product pages", "Crossword’s chat on your site, with both pairs in one card"],
     data: [
       "Your catalog, with live stock by size",
       "Product notes for each model: fit, cushioning, the upper and the shape",

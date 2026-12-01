@@ -121,7 +121,7 @@ export const apparelShopByAesthetic: JourneyPage = {
           ],
         },
         chips: ["Open the Ridge Storm", "Open the Scree"],
-        page: { panel: "wide" },
+        page: { panel: "open" },
       },
     ],
   },

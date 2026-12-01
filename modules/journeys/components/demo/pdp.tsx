@@ -6,7 +6,9 @@ import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
 import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
-import { BagOffer, ChatPanel, type Device, InlineFit, LookSection, Pointer } from "./widget";
+import { ChatPanel } from "./chat";
+import { type Device, Pointer } from "./parts";
+import { BagOffer, InlineFit, LookSection } from "./widget";
 
 /**
  * The brand's product page with Crossword on it: desktop (1000 × 600, gallery beside the details) or phone
@@ -512,7 +514,15 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // How far the phone's page scrolls: once the on-page component opens, so the sizes, the component and the button are in
 // view. A closed badge needs less: none above the sizes, and just enough under the button to show it with the shoe.
 // A styling section below the fold takes the page down to it.
-const phoneScroll = { none: "translate-y-0", badge: "-translate-y-[64px]", open: "-translate-y-[232px]", below: "-translate-y-[626px]" };
+// How far the phone's page has scrolled. A journey that starts at the chat's launcher scrolls just enough ("launcher")
+// for the button and the delivery line to clear it.
+const phoneScroll = {
+  none: "translate-y-0",
+  launcher: "-translate-y-[64px]",
+  badge: "-translate-y-[64px]",
+  open: "-translate-y-[232px]",
+  below: "-translate-y-[626px]",
+};
 
 function PdpPhone({ demo, view, brand, product }: Props) {
   const { fit, photo, size } = view.page;
@@ -520,7 +530,9 @@ function PdpPhone({ demo, view, brand, product }: Props) {
   // A note under the name shows with the pictures above it, until a size is set.
   const scroll =
     fit === "hidden"
-      ? "none"
+      ? demo.starters || demo.nudge
+        ? "launcher"
+        : "none"
       : spot === "below"
         ? "below"
         : spot === "name" && !demo.inline.badge

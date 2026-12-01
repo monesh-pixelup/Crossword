@@ -37,6 +37,7 @@ export const apparelOrderTracking: JourneyPage = {
     // No on-page component in this journey: the shopper asks in the chat.
     inline: { title: "" },
     placeholder: "Type an order number or a question",
+    starters: ["Where’s my order?", "Exchange a size", "Delivery times"],
     note: "Free express delivery in 2 to 4 days",
     // The hero's loop: the order found with its steps, the courier's failed call on WhatsApp, the shopper's note passed on.
     loop: { steps: [2, 3, 4], pace: 0.9 },
@@ -48,8 +49,9 @@ export const apparelOrderTracking: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "They open the chat and ask where their order is. The order tracking specialist asks which one.",
-        shopper: "Where is my order?",
+        caption: "They tap Where’s my order? over the chat button. The chat opens, and the order tracking specialist asks which one.",
+        tap: "Where’s my order?",
+        shopper: "Where’s my order?",
         agent: "I can check that. What’s your order number, or the phone number you used at checkout?",
         page: { panel: "open" },
       },
@@ -144,7 +146,7 @@ export const apparelOrderTracking: JourneyPage = {
     ],
   },
   voices: {
-    ask: "Where is my order?",
+    ask: "Where’s my order?",
     replies: [
       {
         brand: "kite-club",

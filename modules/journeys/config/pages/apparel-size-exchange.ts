@@ -37,6 +37,7 @@ export const apparelSizeExchange: JourneyPage = {
     // No on-page component in this journey: the shopper asks in the chat.
     inline: { title: "" },
     placeholder: "Type an order number or a question",
+    starters: ["Where’s my order?", "Exchange a size", "Delivery times"],
     note: "Free express delivery in 2 to 4 days",
     // The hero's loop: the order checked, the new size set aside with the pickup booked, the packing steps.
     loop: { steps: [2, 3, 4], pace: 0.85 },
@@ -48,9 +49,10 @@ export const apparelSizeExchange: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "They ask the chat for a bigger size. The returns specialist says when a swap is possible and asks for the order.",
-        shopper: "Can I swap my 9K Cloud for a bigger size?",
-        agent: "Yes, if it arrived in the last **7 days** and is unworn with the tags on. What’s your order number?",
+        caption: "They tap Exchange a size over the chat button. The returns specialist says when a swap is possible and asks for the order.",
+        tap: "Exchange a size",
+        shopper: "Exchange a size",
+        agent: "Happy to. A pair can be swapped if it arrived in the last **7 days** and is unworn with the tags on. What’s your order number?",
         page: { panel: "open" },
       },
       {

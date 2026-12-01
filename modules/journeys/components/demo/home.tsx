@@ -5,7 +5,9 @@ import { ProductArt } from "../art/product-art";
 import { ProductTile } from "./collection";
 import { DesktopHeader, PhoneHeader } from "./pdp";
 import type { DemoView } from "./script";
-import { ChatPanel, type Device, Reveal, Sparkle } from "./widget";
+import { ChatPanel } from "./chat";
+import type { Device } from "./parts";
+import { Reveal, Sparkle } from "./widget";
 
 type Home = NonNullable<PdpDemo["home"]>;
 type Tile = Home["hero"][number];

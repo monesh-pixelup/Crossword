@@ -5,7 +5,9 @@ import type { Brand, PdpDemo } from "../../lib/types";
 import { ProductArt } from "../art/product-art";
 import { DesktopHeader, Icon, PhoneHeader } from "./pdp";
 import { type DemoView, isTapping } from "./script";
-import { ChatPanel, type Device, InlineFit, Pointer, Sparkle } from "./widget";
+import { ChatPanel } from "./chat";
+import { type Device, Pointer } from "./parts";
+import { InlineFit, Sparkle } from "./widget";
 
 type Collection = NonNullable<PdpDemo["collection"]>;
 type Mood = NonNullable<Collection["mood"]>;

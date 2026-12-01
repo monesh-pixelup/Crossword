@@ -31,6 +31,8 @@ export type DemoView = {
    */
   inline: { text?: string; card?: DemoCard; chips?: string[]; picked?: string; typed?: string; thinking: boolean };
   chat: { entries: ChatEntry[]; chips?: string[]; thinking: boolean };
+  /** Whether the shopper has done anything yet (a tap or a message has landed): the starters over the launcher go then. */
+  acted: boolean;
   /** The WhatsApp chat: its lines, and whether the store is typing. */
   wa: { entries: WaEntry[]; typing: boolean };
   /** The phone's clock, where the demo keeps time (its WhatsApp messages carry times): "6:42". */
@@ -38,6 +40,9 @@ export type DemoView = {
   /** What is being tapped right now (a chip, badge, size or button), and where the shopper is (auto play only). */
   tapping?: { label: string; in: Surface };
 };
+
+/** What a step taps to open the chat at its round launcher, rather than at a starter or a chip. */
+export const launcher = "launcher";
 
 /** Whether `label` is being tapped right now, on the page, in the chat or in WhatsApp. */
 export const isTapping = (view: DemoView, label: string, where: Surface) => view.tapping?.label === label && view.tapping.in === where;
@@ -93,7 +98,7 @@ function quoted(entries: WaEntry[], tap?: string) {
 /** What the demo shows at `index`, in `phase` of that step (every earlier step is done). */
 export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"): DemoView {
   let page = { ...startPage };
-  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false }, wa: { entries: [], typing: false } };
+  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false }, wa: { entries: [], typing: false }, acted: false };
   let time = "";
 
   demo.steps.slice(0, index + 1).forEach((step, j) => {
@@ -115,6 +120,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
     if (where === "whatsapp" && step.day) view.wa.entries.push({ key: `${j}d`, from: "day", day: step.day });
 
     if (acts(step) && reached("shopper")) {
+      view.acted = true;
       // A chip tapped in the on-page component stays marked there, even when the tap opens the chat.
       if (step.tap && tapIn === "page" && view.inline.chips?.includes(step.tap)) view.inline.picked = step.tap;
       const words = said(demo, step);
@@ -162,16 +168,16 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * store's video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when
  * the page has scrolled down to it, the bag drawer when it's open, the chat's messages when the chat is open, the
  * conversation in WhatsApp, or on the checkout the payment options, or the message over them once the shopper has
- * tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page the pill
- * beside the chat's launcher with the page around it, or on a collection's page the note among the products (on a
- * look's page, under the band with the look's name).
+ * tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page the
+ * proactive message over the chat's launcher with the hero beside it, or on a collection's page the note among the
+ * products (on a look's page, under the band with the look's name).
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
     case "pdp": {
       const { page } = viewAt(demo, step);
-      // With the chat open, lower and a little shorter: its messages sit at its foot, just above the composer.
-      if (surfaceOf(page) === "chat") return { x: 500, y: 224, width: 490, height: 324 };
+      // With the chat open, the sidebar's lower part: its newest messages, just above the composer, and the composer.
+      if (surfaceOf(page) === "chat") return { x: 0, y: 236, width: 420, height: 404 };
       // In WhatsApp Web, the conversation beside the chat list, down to just above its composer.
       if (surfaceOf(page) === "whatsapp") return { x: 394, y: 108, width: 606, height: 468 };
       // On the checkout, the message over it while a payment is under way or has failed, with the note in it.
@@ -180,8 +186,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "checkout") return { x: 16, y: 162, width: 604, height: 470 };
       // On the stores page, the heading with the note under it, and the first column of shops beside them.
       if (page.screen === "stores") return { x: 12, y: 124, width: 680, height: 490 };
-      // On the home page, the hero's smaller tiles and the row under them, down to the pill beside the chat's launcher.
-      if (page.screen === "home") return { x: 330, y: 128, width: 670, height: 512 };
+      // On the home page, the proactive message over the chat's launcher, with the hero beside and above it.
+      if (page.screen === "home") return { x: 0, y: 128, width: 670, height: 512 };
       // On a look's page, its band (the look's name and its first two shapes), with the note and a product under it.
       if (page.screen === "collection" && demo.collection?.mood) return { x: 16, y: 124, width: 760, height: 480 };
       // On a collection's page, the note between its rows, with the products around it.

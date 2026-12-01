@@ -9,7 +9,7 @@ import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { boldParts, type DemoView, isTapping, keepSizes, plain, type WaEntry } from "./script";
-import { type Device, Pointer } from "./widget";
+import { type Device, Pointer } from "./parts";
 
 /**
  * The store's chat in WhatsApp, light theme: the app on the phone (360 × 740), WhatsApp Web on the desktop

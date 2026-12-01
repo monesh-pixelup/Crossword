@@ -210,8 +210,8 @@ export type PdpState = {
   size?: string;
   /** Crossword's on-page component: hidden, a closed badge (for a component that is one), asking, or showing the answer. */
   fit?: "hidden" | "badge" | "ask" | "done";
-  /** Crossword's chat: closed (just its launcher), open over the page, or wide (on desktop) for a side-by-side card. */
-  panel?: "closed" | "open" | "wide";
+  /** Crossword's chat: closed (just its launcher), or open over the page (a sidebar on desktop, a sheet on the phone). */
+  panel?: "closed" | "open";
   /** The add-to-bag button: idle, highlighted once the size is set, or the demo's waitlist button (a sold-out size picked). */
   bag?: "idle" | "ready" | "waitlist";
   /** The count on the bag icon in the store's header: 1 unless a step changes it, and none at 0 (an empty bag). */
@@ -255,7 +255,8 @@ export type DemoStep = {
   caption: string;
   /**
    * What the shopper taps: a chip (in the on-page component, the chat or WhatsApp), or something on the page: a badge
-   * (the component's own, by its title, or one beside the price), a size, the waitlist button, or a WhatsApp link.
+   * (the component's own, by its title, or one beside the price), a size, the waitlist button, a WhatsApp link, a
+   * conversation starter or a proactive message's button over the chat's launcher, or the launcher itself ("launcher").
    */
   tap?: string;
   /** What the shopper says (a tapped chip sends this, or the chip's own text when it's left out). */
@@ -420,10 +421,17 @@ export type PdpDemo = {
     edit: { title: string; line: string; products: string[]; tag: string };
   };
   /**
-   * A line in a pill beside the chat's launcher, until the shopper opens the chat: the question a home page asks a new
-   * visitor. The shopper taps it by its words, and the chat opens.
+   * A proactive message over the chat's launcher, until the shopper opens the chat: its words (the first line a
+   * greeting, "Hey!") and its two buttons, the first opening the chat and the second, in the brand's colour, acting at
+   * once. The shopper taps a button by its words.
    */
-  pill?: string;
+  nudge?: { text: string; ctas: [string, string] };
+  /**
+   * The conversation starters stacked over the chat's launcher on desktop, for a journey that begins there (where the
+   * on-page component asks first, there are none, so the page doesn't ask twice). They go once the shopper does
+   * something. A step taps one by its words; on the phone, which shows none, that tap lands on the launcher.
+   */
+  starters?: string[];
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */
