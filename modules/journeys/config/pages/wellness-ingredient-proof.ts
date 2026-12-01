@@ -87,7 +87,7 @@ export const wellnessIngredientProof: JourneyPage = {
     placeholder: "Ask about an ingredient or a lab test",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the ringed line on the label, the lab report, then the honest answer.
-    loop: { steps: [2, 3, 4], pace: 0.85 },
+    loop: { steps: [2, 3, 4], pace: 0.75 },
     // The still frame: the lab report in the chat.
     poster: 3,
     steps: [

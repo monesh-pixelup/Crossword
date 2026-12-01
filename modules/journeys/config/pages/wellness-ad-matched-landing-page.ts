@@ -77,7 +77,7 @@ export const wellnessAdMatchedLandingPage: JourneyPage = {
     placeholder: "Ask about caffeine, sugar or lab tests",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the ad, the page built from it with the chat, the answer, the checkout.
-    loop: { steps: [0, 1, 2, 3], pace: 0.85 },
+    loop: { steps: [0, 1, 2, 3], pace: 0.84 },
     // The still frame: the answer on caffeine and sugar, in the chat set into the page.
     poster: 2,
     steps: [

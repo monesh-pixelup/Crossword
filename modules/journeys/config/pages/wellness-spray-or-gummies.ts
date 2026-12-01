@@ -56,7 +56,7 @@ export const wellnessSprayOrGummies: JourneyPage = {
     placeholder: "Ask about the spray or the gummies",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the message over the orb, the two side by side, then the answer on speed.
-    loop: { steps: [2, 3, 4], pace: 0.85 },
+    loop: { steps: [2, 3, 4], pace: 0.81 },
     // The still frame: the two side by side in the chat.
     poster: 3,
     steps: [

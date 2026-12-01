@@ -53,7 +53,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     placeholder: "Ask about a store or an event",
     note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the store's details, this week's events, then the run club joined by text.
-    loop: { steps: [1, 2, 3], pace: 0.84 },
+    loop: { steps: [1, 2, 3], pace: 0.83 },
     // The words that change when the messages come by WhatsApp (see forApp): the choices there are buttons.
     whatsapp: {
       steps: {

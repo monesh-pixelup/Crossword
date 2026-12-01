@@ -59,7 +59,7 @@ export const apparelNarrowTheCollection: JourneyPage = {
     // The still frame where the demo can't play: the sorted page, the three picks first.
     poster: 5,
     // The hero's loop: the first answer, the second question answered, the sorted page, then the pick opened.
-    loop: { steps: [3, 4, 5, 6], pace: 0.9 },
+    loop: { steps: [3, 4, 5, 6], pace: 0.8 },
     steps: [
       {
         caption: "On a Sunday afternoon, a shopper in Denver’s Platt Park scrolls Stillblock’s sneakers in US 10. They pass 18 pairs without opening one.",

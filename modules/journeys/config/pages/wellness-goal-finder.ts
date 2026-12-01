@@ -71,8 +71,8 @@ export const wellnessGoalFinder: JourneyPage = {
     nudge: { text: "Hi!\nNot sure where to start? Tell me your goal, and I’ll show you what fits.", ctas: ["Find my routine", "Shop best sellers"] },
     placeholder: "Try ‘afternoon slump, no caffeine’",
     note: "Free shipping over $50, in 2 to 4 business days",
-    // The hero's loop: the question card, both ticks, spray or gummies, then the picks in stock.
-    loop: { steps: [2, 3, 4, 5, 6], pace: 0.75 },
+    // The hero's loop: both ticks on the question card, spray or gummies, then the picks in stock.
+    loop: { steps: [3, 4, 5, 6], pace: 0.85 },
     steps: [
       {
         caption:

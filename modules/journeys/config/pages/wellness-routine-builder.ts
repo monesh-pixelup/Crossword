@@ -79,7 +79,7 @@ export const wellnessRoutineBuilder: JourneyPage = {
     placeholder: "Ask about a goal or a product",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the answers filling the card and the bar, then the routine.
-    loop: { steps: [5, 6, 7, 8], pace: 0.78 },
+    loop: { steps: [5, 7, 8], pace: 0.9 },
     // The still frame: the routine, with every answer in the card and the bar.
     poster: 8,
     steps: [

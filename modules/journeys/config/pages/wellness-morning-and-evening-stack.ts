@@ -57,7 +57,7 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
     placeholder: "Ask about taking both",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the message over the orb, the day in the chat, then the answer on cancelling out.
-    loop: { steps: [2, 3, 4], pace: 0.85 },
+    loop: { steps: [2, 3, 4], pace: 0.8 },
     // The still frame: the day with both in the chat.
     poster: 3,
     steps: [

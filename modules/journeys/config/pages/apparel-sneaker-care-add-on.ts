@@ -40,8 +40,8 @@ export const apparelSneakerCareAddOn: JourneyPage = {
     context: "Care for nubuck · Aero 1 High",
     placeholder: "Ask about care, sizes or delivery",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the message over the bag, the care products in the chat, the care question, the kit added.
-    loop: { steps: [1, 2, 3, 4], pace: 0.8 },
+    // The hero's loop: the message over the bag, the care products in the chat, then the kit added.
+    loop: { steps: [1, 2, 4], pace: 0.9 },
     steps: [
       {
         caption: "A shopper in Denver’s Lowry opens the Rimside Aero 1 High in Desert Clay nubuck, a $190 high-top, and picks US 9.",

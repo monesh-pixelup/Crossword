@@ -72,7 +72,7 @@ export const wellnessSymptomSearch: JourneyPage = {
     placeholder: "Ask about the slump or our products",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the message over the chat button, the chart in the chat, what the studies found.
-    loop: { steps: [1, 2, 3], pace: 0.85 },
+    loop: { steps: [1, 2, 3], pace: 0.83 },
     // The still frame: the chart in the chat, with the reader's dot.
     poster: 2,
     steps: [

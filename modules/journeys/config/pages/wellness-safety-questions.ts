@@ -63,7 +63,7 @@ export const wellnessSafetyQuestions: JourneyPage = {
     starters: ["How do I take it?", "Is it safe for me?", "Does it have caffeine?"],
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the caution, the answer on everything else, then the label.
-    loop: { steps: [2, 3, 4], pace: 0.85 },
+    loop: { steps: [2, 3, 4], pace: 0.75 },
     // The still frame: the caution for warfarin, under the notice.
     poster: 2,
     steps: [
