@@ -708,6 +708,13 @@ export type PdpDemo = {
    * something. A step taps one by its words, and the roller turns to it first.
    */
   starters?: string[];
+  /**
+   * The page's questions in Crossword's Ask Block (Storybook's Dynamic components › Ask Block), under the Ask AI door,
+   * with Ask something else after them. It stands on the page from the start: beside a supplement's label
+   * (`inline.at: "label"`), under the label's notes (under the label on the phone). A step taps a question by its
+   * words, says it (`shopper`) and opens the chat (`page.panel`).
+   */
+  askBlock?: string[];
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */

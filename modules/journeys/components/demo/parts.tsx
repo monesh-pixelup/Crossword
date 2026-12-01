@@ -1,10 +1,13 @@
-import { Fragment } from "react";
+import { type CSSProperties, Fragment } from "react";
 import { cn } from "@/lib/cn";
 import { boldParts } from "./script";
 
 /** Pieces the demo's screens, Crossword's on-page component, its chat and its cards all draw with. */
 
 export type Device = "desktop" | "phone";
+
+/** The font Crossword's widget sets its words in (the chat, and the pieces it sets into a store's pages). */
+export const widgetFont: CSSProperties = { fontFamily: '-apple-system, "system-ui", "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif' };
 
 /** The pointer (desktop) or a fingertip (phone) on whatever is being tapped or hovered. */
 export function Pointer({ device, pressing = false }: { device: Device; pressing?: boolean }) {

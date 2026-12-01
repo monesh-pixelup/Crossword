@@ -4,6 +4,7 @@ import type { Brand, PdpDemo } from "../../lib/types";
 import { ProductArt } from "../art/product-art";
 import { Facts } from "./facts";
 import type { Device } from "./parts";
+import { AskBlock } from "./pieces";
 import { type DemoView, shownProduct } from "./script";
 import { Asking, Reveal, Sparkle } from "./widget";
 
@@ -12,9 +13,9 @@ type Label = NonNullable<PdpDemo["label"]>;
 /**
  * The part of a supplement's product page that holds its label (`demo.label`), which the page opens scrolled down to:
  * its heading and the line under it, then the FDA's Supplement Facts panel, with the other ingredients under it. On
- * desktop, Crossword's component (`inline.at: "label"`) and the label's notes sit to the panel's left, where the chat
- * covers them once it opens and leaves the label in view, and the pack to its right; on the phone the component sits
- * under the panel.
+ * desktop, Crossword's component (`inline.at: "label"`) and the label's notes sit to the panel's left, with the Ask
+ * Block under the notes (`demo.askBlock`), where the chat covers them once it opens and leaves the label in view, and
+ * the pack to its right; on the phone the component and the Ask Block sit under the panel.
  */
 export function LabelSection({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { label } = demo;
@@ -30,14 +31,16 @@ export function LabelSection({ demo, view, brand, device }: { demo: PdpDemo; vie
         <div className="mt-3.5 flex flex-col">
           <Facts facts={label} proof={view.page.proof} phone />
           <LabelNote demo={demo} view={view} device={device} />
+          {demo.askBlock && <AskBlock questions={demo.askBlock} view={view} device={device} className="mt-4" />}
         </div>
       ) : (
         <div className="mt-5 flex items-start">
-          <div className="flex w-[360px] shrink-0 flex-col">
+          <div className="flex w-[400px] shrink-0 flex-col">
             <LabelNote demo={demo} view={view} device={device} />
             <Notes label={label} />
+            {demo.askBlock && <AskBlock questions={demo.askBlock} view={view} device={device} className="mt-5" />}
           </div>
-          <div className="ml-16">
+          <div className="ml-10">
             <Facts facts={label} proof={view.page.proof} />
           </div>
           <span className="relative ml-8 h-[296px] w-[160px] shrink-0 rounded-[16px] bg-(--b-soft)">

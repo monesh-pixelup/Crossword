@@ -1,9 +1,9 @@
-import { type CSSProperties, Fragment } from "react";
+import { Fragment } from "react";
 import { cn } from "@/lib/cn";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { Card } from "./cards";
-import { type Device, Pointer, Text } from "./parts";
+import { type Device, Pointer, Text, widgetFont } from "./parts";
 import { type DemoView, isTapping, keepSizes, launcher } from "./script";
 import { Reveal } from "./widget";
 
@@ -17,7 +17,7 @@ import { Reveal } from "./widget";
  * just under the status bar.
  */
 
-const font: CSSProperties = { fontFamily: '-apple-system, "system-ui", "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif' };
+const font = widgetFont;
 
 // Storybook's icons (Phosphor, on a 256 grid).
 const icons = {

@@ -639,7 +639,8 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // How far the phone's page has scrolled. A journey that starts at the chat's orb scrolls just enough for the button and
 // the delivery line to clear the orb and, with starters, the roller over it: a size grid ("launcher", "roller") or a
 // supplement's two plans, which stand taller ("plans").
-// A supplement's label opens in view ("label"), and the page goes on down to the note under it once it opens ("note").
+// A supplement's label opens in view ("label"), and the page goes on down to the note under it once it opens ("note"),
+// or opens a little further down, to the Ask Block under it ("ask").
 const phoneScroll = {
   none: "translate-y-0",
   launcher: "-translate-y-[64px]",
@@ -649,6 +650,7 @@ const phoneScroll = {
   open: "-translate-y-[232px]",
   below: "-translate-y-[626px]",
   label: "-translate-y-[704px]",
+  ask: "-translate-y-[714px]",
   note: "-translate-y-[786px]",
 };
 
@@ -659,7 +661,9 @@ function PdpPhone({ demo, view, brand, product }: Props) {
   const scroll =
     spot === "label"
       ? fit === "hidden"
-        ? "label"
+        ? demo.askBlock
+          ? "ask"
+          : "label"
         : "note"
       : fit === "hidden"
         ? demo.starters

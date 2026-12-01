@@ -270,8 +270,9 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (demo.video) return { x: 290, y: 40, width: 700, height: 470 };
       // Scrolled down to the styling section: its heading, the note and the first look.
       if (inlineSpot(demo) === "below" && page.fit !== "hidden") return { x: 20, y: 130, width: 518, height: 380 };
-      // Scrolled down to a supplement's label: the section's heading, the note with its facts, and the label beside it.
-      if (inlineSpot(demo) === "label") return { x: 16, y: 128, width: 780, height: 440 };
+      // Scrolled down to a supplement's label: the section's heading, the note or the Ask Block, and the label beside it,
+      // down to the chat's launcher under them.
+      if (inlineSpot(demo) === "label") return { x: 16, y: 128, width: 780, height: 496 };
       return { x: 500, y: 128, width: 490, height: 348 };
     }
   }

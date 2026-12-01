@@ -1,0 +1,106 @@
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/cn";
+import { type Device, Pointer, widgetFont } from "./parts";
+import { type DemoView, isTapping } from "./script";
+
+/**
+ * Storybook's dynamic components (Primitives › Gallery › Dynamic components): the pieces Crossword sets into a store's
+ * own pages, drawn as Storybook ships them, with only the store's colour (--b-ink, the widget's brand colour) and its
+ * words changed. Each is led by the Thinking Orb's mark.
+ */
+
+// The mark's parts on its 300 box (Storybook's dh-thinker, Loader6): four hexagon petals on the axes, four squares on
+// the diagonals, and a star at the centre that only shows while the mark draws in.
+const petal = {
+  across: "M34.66 20.34L51.94 0L34.66 -20.34L-34.66 -20.34L-51.94 0L-34.66 20.34Z",
+  down: "M20.34 -34.66L0 -51.94L-20.34 -34.66L-20.34 34.66L0 51.94L20.34 34.66Z",
+};
+const square = "M-0.69 -21.34L-19.79 -19.79L-21.34 -0.69L0.69 21.34L19.79 19.79L21.34 0.69Z";
+const star = "M11.26 0L20.85 20.85L0 11.26L-20.85 20.85L-11.26 0L-20.85 -20.85L0 -11.26L20.85 -20.85Z";
+
+// Each petal pops 20 units outward before it settles; each square flies out from the centre. A square on the other
+// diagonal is the first one mirrored, so its way back to the centre is mirrored too.
+const petals = [
+  { x: -93.8, y: 0, d: petal.across, out: [-20, 0] },
+  { x: 94.5, y: 0, d: petal.across, out: [20, 0] },
+  { x: 0, y: -93.8, d: petal.down, out: [0, -20] },
+  { x: 0, y: 94.5, d: petal.down, out: [0, 20] },
+];
+const squares = [
+  { x: -41.8, y: -41.8, mirrored: false },
+  { x: 42.5, y: 42.5, mirrored: false },
+  { x: 42.5, y: -41.8, mirrored: true },
+  { x: -41.8, y: 42.5, mirrored: true },
+];
+
+/**
+ * The Thinking Orb's mark, which leads each dynamic component, in the store's colour. It draws in once as it first
+ * shows (3 seconds: the star bursts, the squares fly out, the petals pop, the whole turns once, and the star goes), and
+ * under reduced motion it stands drawn (see demo.css).
+ */
+export function ThinkingMark({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="-150 -150 300 300" className={cn("jd-l6 overflow-visible", className)} fill="currentColor">
+      <g className="jd-l6-turn">
+        {petals.map((p) => (
+          <g key={`${p.x} ${p.y}`} transform={`translate(${p.x} ${p.y})`}>
+            <path className="jd-l6-petal" d={p.d} style={{ "--px": `${p.out[0]}px`, "--py": `${p.out[1]}px` } as CSSProperties} />
+          </g>
+        ))}
+        {squares.map((s) => (
+          <g key={`${s.x} ${s.y}`} transform={`translate(${s.x} ${s.y})${s.mirrored ? " scale(-1 1)" : ""}`}>
+            <path className="jd-l6-sq" d={square} style={{ "--sx": `${s.mirrored ? s.x : -s.x}px`, "--sy": `${-s.y}px` } as CSSProperties} />
+          </g>
+        ))}
+        <path className="jd-l6-star" d={star} />
+      </g>
+    </svg>
+  );
+}
+
+/** Storybook's chat door: a speech bubble with a four-point star at its corner, on the Ask Block's last chip. */
+function ChatDoor({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="2.5 3.758 25 25" className={className} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M25.4478 16.2243V19.7667C25.4478 21.5053 24.038 22.9151 22.2994 22.9151H9.9195L5.50401 26.8232C5.13169 27.1531 4.54492 26.8886 4.54492 26.3911V9.12098C4.54492 7.38244 5.9547 5.97266 7.69325 5.97266H18.7788" />
+      <path d="M27.0182 9.6679C25.1939 9.22599 23.786 7.81464 23.3452 5.98452C23.2816 5.72539 23.0502 5.54492 22.783 5.54492H22.7819C22.5135 5.54492 22.2821 5.72655 22.2208 5.98452C21.78 7.81464 20.3733 9.22599 18.549 9.6679C18.291 9.72922 18.1094 9.96058 18.1094 10.229C18.1094 10.4985 18.2887 10.7287 18.549 10.7935C20.3444 11.2273 21.787 12.6687 22.2219 14.4665C22.2856 14.7245 22.5169 14.9049 22.7842 14.9049C23.0526 14.9049 23.2839 14.7245 23.3452 14.4653C23.7802 12.6699 25.2216 11.2273 27.0182 10.7935C27.2773 10.7299 27.4578 10.4985 27.4566 10.2301C27.4566 9.96174 27.275 9.73269 27.017 9.66906L27.0182 9.6679Z" />
+    </svg>
+  );
+}
+
+/** The Ask Block's last chip, which opens the chat on its welcome. */
+export const askElse = "Ask something else";
+
+/**
+ * The Ask Block (Dynamic components › Ask Block), among a page's details: a line across the column, the Ask AI door
+ * (the mark and its words), then the page's questions as chips, wrapping, with Ask something else last, behind the chat
+ * door. A question asks the chat that question (a step taps it by its words, and says it as the shopper), and the door
+ * or Ask something else opens the chat on its welcome. The chips rise in together as the block first shows.
+ */
+export function AskBlock({ questions, view, device, className }: { questions: string[]; view: DemoView; device: Device; className?: string }) {
+  return (
+    <div style={widgetFont} className={cn("flex flex-col gap-3 text-[#16171b]", className)}>
+      <span aria-hidden className="h-px bg-[rgba(22,23,27,0.08)]" />
+      <span className="mt-1.5 flex items-center gap-2 pt-3 pb-1.5 text-(--b-ink)">
+        <ThinkingMark className="size-4" />
+        <span className="text-[16px] leading-[21.6px] font-medium text-[#16171b]">Ask AI</span>
+      </span>
+      <div className="flex flex-wrap gap-2.5">
+        {[...questions, askElse].map((q) => (
+          <span
+            key={q}
+            className={cn(
+              "relative flex h-9 items-center rounded-full px-3 py-[8.25px] text-[13px] leading-[19.5px] whitespace-nowrap",
+              "bg-[color-mix(in_srgb,var(--b-ink)_8%,white)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--b-ink)_15%,white)]",
+              "motion-safe:animate-[jd-ask-in_400ms_cubic-bezier(0.22,1,0.36,1)_both]",
+            )}
+          >
+            {q === askElse && <ChatDoor className="mr-1.5 size-4 shrink-0" />}
+            {q}
+            {isTapping(view, q, "page") && <Pointer device={device} pressing />}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}

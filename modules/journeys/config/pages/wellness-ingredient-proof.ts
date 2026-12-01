@@ -4,18 +4,19 @@ import type { JourneyPage } from "../../lib/types";
  * Wellness MOFU-02, proof for a skeptic (the board's "Ingredient Sourcing & Bioavailability Deep-Dive", its
  * "Botanical Bioavailability & Lab Validation Specialist", run by its Botanical Extraction & Sourcing Specialist,
  * AGENT-BIOAVAIL-01): on a Sunday evening, a chemistry teacher in Denver's Hilltop reads the label on Daygrove's Rise
- * Gummies line by line. After 30 seconds on it, a note opens beside the label with three facts (the cordyceps extract's
- * strength, fruiting body only, the batch the lab tested) and offers to explain any line. They ask what fruiting body
- * means and what 10:1 means, and the note's answer rings the cordyceps line on the label; then they open the lab's
+ * Gummies line by line. Under the label's notes, Crossword's Ask Block lists the questions people ask about it. They
+ * ask what fruiting body means, and the chat opens with the answer; then what 10:1 means, and the answer rings the
+ * cordyceps line on the label; then they open the lab's
  * report for the batch Daygrove is shipping, in the chat. They ask what they came to ask: is there any proof it works?
  * The answer keeps the two apart: the report shows what's in the pouch, and the studies on what it does are small, with
  * mixed results. They buy one pouch to try. Shown on Daygrove, a Denver brand; every brand, product, lab and person is
  * made up.
  *
- * The board's trigger (30 seconds over the label), its note beside the label with three facts, its three chips, its
- * explanations of fruiting body against mycelium on grain and of a 10:1 extract, its lab report in the chat with a copy
- * by email, and its hand-off to the subscription advisor (a chip at the end) are kept. Its welcome promised "radical
- * transparency"; the note says what the lab tests for. Its "Over 70% of mushroom products on the market use mycelium
+ * The board's three chips, its explanations of fruiting body against mycelium on grain and of a 10:1 extract, its lab report in the chat with a copy
+ * by email, and its hand-off to the subscription advisor (a chip at the end) are kept. Its trigger (30 seconds over
+ * the label) and its note beside the label with three facts become Storybook's Ask Block, which stands under the
+ * label's notes from the start, with the board's three chips as its questions. Its welcome promised "radical
+ * transparency"; the chat's welcome says what the lab tests for. Its "Over 70% of mushroom products on the market use mycelium
  * grown on oats or rice" goes: I found no source for the figure, and a claim about other brands needs one. The chat
  * says how to tell instead, from the lab's starch test. Its "Zero Mycelium Starch" becomes the lab's figure (under 2%):
  * a lab reports what it measured, and its starch test also picks up the mushroom's own glycogen. Its "verified
@@ -37,11 +38,11 @@ export const wellnessIngredientProof: JourneyPage = {
   },
   h1: "Answer a skeptical shopper with the lab report for their batch",
   answer:
-    "When a shopper reads a supplement’s label for 30 seconds, Crossword opens a note beside it with three facts and offers to explain any line, from the part of the mushroom used to what an extract’s ratio means. In the chat it shows the lab report for the batch you’re shipping. When the shopper asks whether it works, it says what the studies found, small trials and mixed results included.",
+    "Beside a supplement’s label, Crossword’s Ask Block lists the questions shoppers ask about it, from the part of the mushroom used to what an extract’s ratio means, and each one opens the chat with its answer. In the chat it shows the lab report for the batch you’re shipping. When the shopper asks whether it works, it says what the studies found, small trials and mixed results included.",
   moment: {
     trigger: "On a Sunday evening, a chemistry teacher in Denver’s Hilltop reads the label on Daygrove’s Rise Gummies line by line.",
     state: "Has bought mushroom gummies before that did nothing, and wants to see what’s really in this pouch.",
-    step: 1,
+    step: 0,
   },
   demo: {
     kind: "pdp",
@@ -55,15 +56,9 @@ export const wellnessIngredientProof: JourneyPage = {
       ],
     },
     badges: ["No caffeine", "Lab tested"],
-    inline: {
-      title: "Check what’s in it",
-      at: "label",
-      facts: [
-        { value: "10:1", line: "Cordyceps extract" },
-        { value: "Fruiting body", line: "Only, no grain" },
-        { value: "2611-B", line: "This batch, lab tested" },
-      ],
-    },
+    inline: { title: "Check what’s in it", at: "label" },
+    // Under the label's notes, the questions shoppers ask about it, each opening the chat.
+    askBlock: ["Fruiting body or mycelium?", "What does 10:1 mean?", "See the lab report"],
     // The label as the pouch prints it: 2 g of sugar from honey (TOFU-02), the two extracts and their strengths.
     label: {
       title: "What’s in it",
@@ -92,26 +87,21 @@ export const wellnessIngredientProof: JourneyPage = {
     placeholder: "Ask about an ingredient or a lab test",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the ringed line on the label, the lab report, then the honest answer.
-    loop: { steps: [3, 4, 5], pace: 0.85 },
+    loop: { steps: [2, 3, 4], pace: 0.85 },
     // The still frame: the lab report in the chat.
-    poster: 4,
+    poster: 3,
     steps: [
       {
-        caption: "On a Sunday evening, a chemistry teacher in Denver’s Hilltop scrolls down to the label on Daygrove’s Rise Gummies and reads it line by line.",
+        caption:
+          "On a Sunday evening, a chemistry teacher in Denver’s Hilltop scrolls down to the label on Daygrove’s Rise Gummies and reads it line by line. Under its notes, Crossword’s Ask AI block lists the questions people ask about it.",
         page: { items: 0 },
         time: "8:12 PM",
         hold: 2400,
       },
       {
-        caption: "After 30 seconds on the label, a note opens beside it with three facts, and offers to explain any line or show the lab’s report.",
-        agent: "Reading the label closely? An outside lab tests every batch for heavy metals, microbes and what’s in it. Ask me about any line, or see this batch’s report.",
-        chips: ["Fruiting body or mycelium?", "What does 10:1 mean?", "See the lab report"],
-        page: { fit: "ask" },
-        hold: 3400,
-      },
-      {
-        caption: "They tap Fruiting body or mycelium? The chat opens and explains the difference, and how the lab checks there’s no grain.",
+        caption: "They tap Fruiting body or mycelium? The chat opens with their question, explains the difference, and says how the lab checks there’s no grain.",
         tap: "Fruiting body or mycelium?",
+        shopper: "Fruiting body or mycelium?",
         agent:
           "The fruiting body is the mushroom itself. Some brands grow mycelium, the mushroom’s roots, on oats or rice and grind it up with the grain, so much of what you take is starch. Ours is fruiting body only, and the lab tests each lot of extract for starch: **under 2%**.",
         chips: ["What does 10:1 mean?", "See the lab report"],
@@ -182,8 +172,8 @@ export const wellnessIngredientProof: JourneyPage = {
   },
   steps: [
     {
-      title: "It notices the close read",
-      body: "When a shopper stays on a supplement’s label for 30 seconds, a note opens beside it with three facts from your files, and offers to explain any line or show the lab’s report.",
+      title: "It sits beside the label",
+      body: "Under a supplement’s label, Crossword’s Ask Block lists the questions shoppers ask about it. A tap opens the chat with the answer, from your files.",
     },
     {
       title: "It explains the label",
@@ -233,7 +223,7 @@ export const wellnessIngredientProof: JourneyPage = {
   setup: {
     entry: {
       where: "Your product pages, on desktop and phone",
-      when: ["A shopper stays on a supplement’s label for 30 seconds", "Or asks about ingredients, sourcing or lab tests in the chat"],
+      when: ["A shopper taps a question in the Ask Block beside a supplement’s label", "Or asks about ingredients, sourcing or lab tests in the chat"],
     },
     welcome: "Reading the label closely? An outside lab tests every batch for heavy metals, microbes and what’s in it. Ask me about any line, or see this batch’s report.",
     starters: ["Fruiting body or mycelium?", "What does 10:1 mean?", "See the lab report"],
@@ -254,7 +244,7 @@ export const wellnessIngredientProof: JourneyPage = {
     goal: "The shopper understands what’s in the pouch and how it’s checked, gets a straight answer on what’s proven, and decides.",
     handoff:
       "Once the shopper is ready to buy, the subscription advisor helps them choose one pouch or a subscription. A question about medication, pregnancy or a condition goes to the safety guardrail.",
-    platforms: ["Your product pages, on desktop and phone", "A note beside the label, in your brand’s colors", "The chat, for questions and the lab report"],
+    platforms: ["Your product pages, on desktop and phone", "The Ask Block beside the label, in your brand’s colors", "The chat, for questions and the lab report"],
     data: [
       "Each product’s label, formula and extract strengths",
       "Your supplier’s documents on the part of the mushroom used",
@@ -262,7 +252,7 @@ export const wellnessIngredientProof: JourneyPage = {
       "Your approved claims, and what the studies found",
     ],
     controls: [
-      "Which facts the note shows beside each label",
+      "Which questions the Ask Block shows beside each label",
       "Which lab reports the chat may share, and when a new batch replaces one",
       "What it may say about the studies, word for word",
       "When it sends someone to a doctor instead",
@@ -288,7 +278,7 @@ export const wellnessIngredientProof: JourneyPage = {
     },
     {
       q: "Does it work for products that aren’t mushrooms?",
-      a: "Yes. Anything with a label and a lab report works the same way, from protein powder to vitamins: the note explains the label, and the chat shows the batch’s report.",
+      a: "Yes. Anything with a label and a lab report works the same way, from protein powder to vitamins: the Ask Block’s questions explain the label, and the chat shows the batch’s report.",
     },
     {
       q: "How much work is setup for my team?",
