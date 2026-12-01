@@ -3,8 +3,8 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness TOFU-05, a judgment-free welcome for hair pulling and skin picking (the board's "Compulsive Behavior &
  * Stigma-Free Landing", its "BFRB Awareness & Empathy Concierge", run by its Behavioral Awareness Specialist,
- * AGENT-BFRB-01): on a Tuesday night in Denver's Congress Park, someone reading a support forum for hair pulling taps a
- * link another member shared. It opens Kindhand's page for these habits, with a tile for each that shows the band at
+ * AGENT-BFRB-01): on a Tuesday night in Denver's University Park, someone reading a support forum for hair pulling taps
+ * a link another member shared. It opens Kindhand's page for these habits, with a tile for each that shows the band at
  * work. A note welcomes them without asking why they came and names the habits plainly. They tap Hair pulling: the note
  * says pulling often happens without noticing, and the band on the hair tile buzzes. Asked how it knows, it says the
  * band learns the movement at setup and senses motion only. Asked whether it will make them stop, the chat says no band
@@ -14,13 +14,13 @@ import type { JourneyPage } from "../../lib/types";
  * The board's trigger (a support forum or a search), its page with a preview of the band, its four chips, its answer on
  * hair pulling, its app journal (where, when, who with), its honest note that the band is no cure and its hand-offs to
  * the hardware and FSA agents are kept. Its welcome was pasted from the weight-loss card (TOFU-06) and goes; a new one
- * takes its place. The chips use plain names, without the clinical ones in brackets. "Patented 9-axis gesture detection"
- * goes, as a claim no one here can check, and so does "before the pull happens", since the band notices the hand on its
- * way, which may be late; "in a trance" becomes "without noticing", and "most" becomes "many". "Awareness is only half
- * the battle" and the band giving "your subconscious mind the exact moment of choice" go too. Real names on the board
- * (the band's maker, the forum and the foundation) are left out. Mine alone: the welcome doesn't say it knows where they
- * came from; talk of self-harm gets the 988 line before anything else; sores that look infected go to a doctor; and the
- * band can pause at meals for someone who bites their nails.
+ * takes its place. The chips use plain names, without the clinical ones in brackets. "Patented 9-axis gesture
+ * detection" goes, as a claim no one here can check, and so does "before the pull happens", since the band notices the
+ * hand on its way, which may be late; "in a trance" becomes "without noticing", and "most" becomes "many". "Awareness
+ * is only half the battle" and the band giving "your subconscious mind the exact moment of choice" go too. Real names
+ * on the board (the band's maker, the forum and the foundation) are left out. Mine alone: the welcome doesn't say it
+ * knows where they came from; talk of self-harm gets the 988 line before anything else; sores that look infected go to
+ * a doctor; and the band can pause at meals for someone who bites their nails.
  */
 export const wellnessHabitSupportWelcome: JourneyPage = {
   slug: "wellness-habit-support-welcome",
@@ -34,7 +34,7 @@ export const wellnessHabitSupportWelcome: JourneyPage = {
     "When someone who pulls their hair, picks their skin or bites their nails arrives from a support forum, Crossword welcomes them without asking why they came and names the habit plainly. It shows how your band notices the movement, says honestly that no band can promise they’ll stop, and points to therapy and your coaches.",
   moment: {
     trigger:
-      "On a Tuesday night in Denver’s Congress Park, someone reading a support forum for hair pulling taps a link another member shared to Kindhand’s page for these habits.",
+      "On a Tuesday night in Denver’s University Park, someone reading a support forum for hair pulling taps a link another member shared to Kindhand’s page for these habits.",
     state: "Tired of hiding it, and wary of anything that promises a cure.",
     step: 2,
   },
@@ -79,7 +79,7 @@ export const wellnessHabitSupportWelcome: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Tuesday night in Denver’s Congress Park, someone reading a support forum for hair pulling taps a link another member shared. It opens Kindhand’s page for these habits, with a tile for each.",
+          "On a Tuesday night in Denver’s University Park, someone reading a support forum for hair pulling taps a link another member shared. It opens Kindhand’s page for these habits, with a tile for each.",
         page: { screen: "landing", items: 0 },
         time: "9:40 PM",
         hold: 2600,
