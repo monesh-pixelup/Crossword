@@ -169,7 +169,7 @@ function CollectionDesktop({ demo, collection, view, brand }: Props) {
           <span className="text-[24px] leading-7 font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
             {collection.title}
           </span>
-          <span className="text-[13px] text-(--b-ink)/55">{collection.count} {collection.unit ?? "styles"}</span>
+          <span className="text-[13px] text-(--b-ink)/55">{collection.count}{` ${collection.unit ?? "styles"}`}</span>
         </p>
         <span className="flex items-center gap-2">
           {collection.filters.map((f) => (
@@ -209,7 +209,7 @@ function CollectionPhone({ demo, collection, view, brand }: Props) {
             <span className="text-[21px] leading-[26px] font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
               {collection.title}
             </span>
-            <span className="text-[12px] text-(--b-ink)/55">{collection.count} {collection.unit ?? "styles"}</span>
+            <span className="text-[12px] text-(--b-ink)/55">{collection.count}{` ${collection.unit ?? "styles"}`}</span>
           </p>
           <div className="mt-2 flex items-center gap-1.5 overflow-hidden">
             <Pill phone>
@@ -348,7 +348,7 @@ function LookToolbar({ collection, view, phone }: { collection: Collection; view
   return (
     <div className="relative z-[1] flex h-[52px] shrink-0 items-center justify-between gap-4 border-b border-black/[0.06] px-8">
       <span className="flex items-center gap-2">
-        <span className="mr-1 text-[13px] text-(--b-ink)/55">{filtered ? filter.count : collection.count} {collection.unit ?? "styles"}</span>
+        <span className="mr-1 text-[13px] text-(--b-ink)/55">{filtered ? filter.count : collection.count}{` ${collection.unit ?? "styles"}`}</span>
         {set.map((f) => (
           <Pill key={f} set>
             {f}
