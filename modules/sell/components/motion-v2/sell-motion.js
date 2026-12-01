@@ -4,7 +4,9 @@
 // versions of Upsell 17b–20b, Conversion assist 28b–33b and Human mode 34b; the 11 November 2026 update with the window
 // standard, 34m and 21m–23m; the 15 November 2026 update with 09–16 on the 788 × 579 damask canvas and 21–23 on the
 // polished storefront; the 18 November 2026 handoff of 02 Try it on and 06 Visual discovery, with the matched try-on
-// photo and the three new lamps) with Vite, unminified, React external. The few site changes are marked "Site".
+// photo and the three new lamps) with Vite, unminified, React external. From the 27 November 2026 update (the mobile-web
+// layouts) only the phone demos' SheetMweb context is taken, which the mobile versions need and the desktop visuals
+// ignore; the rest of that build is the same code as this one. The few site changes are marked "Site".
 // See ./index.tsx for the mechanical changes.
 
 import { createContext, useContext, useState, useEffect, useRef, useMemo, useLayoutEffect, Fragment as Fragment$1, useCallback, createElement } from "react";
@@ -3582,8 +3584,11 @@ function useCameraBeats(beats, enabled, nudge, release) {
     return [...rest, ...out, { id: "camera-read", type: "pause", ms: READ_MS }];
   }, [beats, enabled, nudge, release]);
 }
-const GJ2 = { transcript: ".gj2-transcript", foot: ".gj2-foot", user: ".gj2-msg--user", attach: "sbp-row", followups: "gj2-followups" };
-function useChatCamera(t, enabled, stage, nudge, approach, release, { selectors = GJ2, wide = false, fitOnly = false, lens } = {}) {
+const GJ2 = { transcript: ".gj2-transcript", foot: ".gj2-foot", user: ".gj2-msg--user", attach: "sbp-row", followups: "gj2-followups", actions: "cv2-actions" };
+// Site: from the 28 November 2026 source, `final` (the last beat reached: the camera frames the closing reply with no
+// headroom and holds) and the action row riding along with its message; both only on the phone (`phone`, the phone
+// demos' SheetMweb frame), so the desktop demos are unchanged.
+function useChatCamera(t, enabled, stage, nudge, approach, release, { selectors = GJ2, wide = false, fitOnly = false, lens, final = false, phone = false } = {}) {
   var _a;
   let mode = "full";
   if (enabled && !wide && !t.reducedMotion && !t.done && !(release && t.reached("camera-release"))) {
@@ -3651,6 +3656,7 @@ function useChatCamera(t, enabled, stage, nudge, approach, release, { selectors 
     const foot = cam.querySelector(selectors.foot);
     if (!transcript) return;
     const viewport = selectors.viewport && transcript.closest(selectors.viewport) || transcript;
+    const room = final ? 0 : HEADROOM;
     let raf = 0;
     const settle = () => {
       var _a2, _b;
@@ -3669,11 +3675,12 @@ function useChatCamera(t, enabled, stage, nudge, approach, release, { selectors 
         const users = transcript.querySelectorAll(`:scope > ${selectors.user}`);
         let start = users.length ? users[users.length - 1] : transcript.firstElementChild;
         while ((_b = start == null ? void 0 : start.previousElementSibling) == null ? void 0 : _b.classList.contains(selectors.attach)) start = start.previousElementSibling;
-        b = Math.min(f(vp.bottom), f(last.getBoundingClientRect().bottom) + HEADROOM);
+        b = Math.min(f(vp.bottom), f(last.getBoundingClientRect().bottom) + room);
         a = f(Math.max(vp.top, start.getBoundingClientRect().top));
         if (!lens && fit(a, b).s < MIN_FOCUS_ZOOM) {
           let block = last;
-          while ((block == null ? void 0 : block.classList.contains(selectors.followups)) && block.previousElementSibling) block = block.previousElementSibling;
+          const ridesAlong = (el) => el.classList.contains(selectors.followups) || phone && !!selectors.actions && el.classList.contains(selectors.actions);
+          while (block && ridesAlong(block) && block.previousElementSibling) block = block.previousElementSibling;
           a = f(Math.max(vp.top, block.getBoundingClientRect().top));
         }
       } else {
@@ -3682,7 +3689,7 @@ function useChatCamera(t, enabled, stage, nudge, approach, release, { selectors 
       }
       const cur = viewRef.current;
       const shown = (y) => cur.ty + y * cur.s;
-      const cropped = shown(a - PAD / 2) < band.lo || shown(b - HEADROOM / 2) > band.hi;
+      const cropped = shown(a - PAD / 2) < band.lo || shown(b - room / 2) > band.hi;
       const since = performance.now() - movedAt.current;
       if (since < CAMERA_MS) {
         later = window.setTimeout(schedule, CAMERA_MS - since + 20);
@@ -3691,7 +3698,7 @@ function useChatCamera(t, enabled, stage, nudge, approach, release, { selectors 
       const next = fit(a, b);
       const same = Math.abs(next.s - cur.s) < 1e-3 && Math.abs(next.ty - cur.ty) < 1e-3;
       if (same) return;
-      if (cropped || Math.abs(next.s - cur.s) > 0.15 && since > HOLD_MS && (!fitOnly || next.s > cur.s)) {
+      if (cropped || !final && Math.abs(next.s - cur.s) > 0.15 && since > HOLD_MS && (!fitOnly || next.s > cur.s)) {
         movedAt.current = performance.now();
         setView(next);
       }
@@ -3709,7 +3716,7 @@ function useChatCamera(t, enabled, stage, nudge, approach, release, { selectors 
       window.clearTimeout(raf);
       window.clearTimeout(later);
     };
-  }, [mode, band, t.index, t.runKey, !!((_a = t.composer) == null ? void 0 : _a.value), selectors, fitOnly, lens]);
+  }, [mode, band, t.index, t.runKey, !!((_a = t.composer) == null ? void 0 : _a.value), selectors, fitOnly, lens, final, phone]);
   const [moving, setMoving] = useState(false);
   const prev = useRef(view);
   useEffect(() => {
@@ -4524,8 +4531,17 @@ function prefersReducedMotion() {
 const IDLE_MS = 700;
 const NUDGE_HOLD_MS = 2800;
 const PRESS_MS = 180;
-function SheetWindow$1({ brand: brand2, storefront, beats, children, Frame = SceneFrame, nudge, camera: camera2 = false, cameraRelease }) {
+// From the 27 November 2026 source (the mobile-web phone demos, 17m–20m and 28m–33m): when provided, a phone demo
+// swaps its desktop frame for this one and sizes the phone's slot to `slotH`. Null (the default) leaves the desktop
+// visual unchanged.
+/** @type {import("react").Context<{ Frame: import("react").ComponentType<{ children: import("react").ReactNode }>; slotH: number } | null>} */
+const SheetMweb = createContext(null);
+function SheetWindow$1({ brand: brand2, storefront, beats, children, Frame: FrameProp = SceneFrame, nudge, camera: camera2 = false, cameraRelease }) {
   var _a;
+  const mweb = useContext(SheetMweb);
+  const Frame = (mweb == null ? void 0 : mweb.Frame) ?? FrameProp;
+  const slotH = (mweb == null ? void 0 : mweb.slotH) ?? SLOT_H;
+  const slotW = mweb ? PHONE_W * slotH / PHONE_H : SLOT_W;
   const rootRef = useRef(null);
   const transcriptRef = useRef(null);
   const landed = useLandedOnScreen(rootRef);
@@ -4560,9 +4576,9 @@ function SheetWindow$1({ brand: brand2, storefront, beats, children, Frame = Sce
   const inertRef = useRef(null);
   useFollowLatest(camera2 ? inertRef : transcriptRef, t);
   useSmoothFollow(camera2 ? transcriptRef : inertRef, t);
-  const cam = useChatCamera(t, camera2, stage, !!nudge, approach, cameraRelease);
+  const cam = useChatCamera(t, camera2, stage, !!nudge, approach, cameraRelease, { final: !!mweb && t.reached(beats[beats.length - 1].id), phone: !!mweb });
   const name = storeName(brand2);
-  return /* @__PURE__ */ jsx("div", { ref: rootRef, children: /* @__PURE__ */ jsx(Frame, { children: /* @__PURE__ */ jsx("div", { ref: cam.ref, className: cam.className, style: cam.style, onTransitionEnd: cam.onTransitionEnd, children: /* @__PURE__ */ jsx(ScaleToFit, { contentWidth: PHONE_W, contentHeight: PHONE_H, maxWidth: SLOT_W, maxHeight: SLOT_H, children: /* @__PURE__ */ jsxs("div", { className: `gjm-screen gjmm gjmm--${stage} hm2--${stage}`, children: [
+  return /* @__PURE__ */ jsx("div", { ref: rootRef, children: /* @__PURE__ */ jsx(Frame, { children: /* @__PURE__ */ jsx("div", { ref: cam.ref, className: cam.className, style: cam.style, onTransitionEnd: cam.onTransitionEnd, children: /* @__PURE__ */ jsx(ScaleToFit, { contentWidth: PHONE_W, contentHeight: PHONE_H, maxWidth: slotW, maxHeight: slotH, children: /* @__PURE__ */ jsxs("div", { className: `gjm-screen gjmm gjmm--${stage} hm2--${stage}`, children: [
     storefront,
     nudge && /* @__PURE__ */ jsxs("div", { className: "gjm-launcher gjmm-launcher", children: [
       /* @__PURE__ */ jsxs("div", { className: "hm2-nudge", role: "status", children: [
@@ -6544,6 +6560,16 @@ export {
   ComparisonGuidanceMwebMotion,
   CompleteChannelDeploymentMotion,
   ConversationalDiscoveryMotion,
+  // 09–16 without their `data-slug` wrapper (whose desktop canvas and window sizes the source keys on it), for the
+  // mobile-web layouts in ./index.tsx.
+  ConversationalDiscoveryV2Motion,
+  GiftFinderV2Motion,
+  GuidedFinderV2Motion,
+  OutfitBuildingV2Motion,
+  ProductQAV2Motion,
+  SizeFitV2Motion,
+  TryItOnV2Motion,
+  VisualDiscoveryV2Motion,
   CrossSellV2CameraMotion as CrossSellMotion,
   DecisionSupportV2CameraMotion as DecisionSupportMotion,
   GiftFinderMotion,
@@ -6561,6 +6587,7 @@ export {
   ReturnVisitComparisonPolishedMotion as ReturnVisitComparisonMotion,
   ReturnVisitComparisonMwebMotion,
   SellColorContext,
+  SheetMweb,
   SizeFitMotion,
   StockAvailabilityV2CameraMotion as StockAvailabilityMotion,
   TryItOnMotion,

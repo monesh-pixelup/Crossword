@@ -1,10 +1,11 @@
 "use client";
 
 // Built from the "Crossword — AI Assistants V3 motion" source (Crossword-AI-Assistants-V3-Motion/source, the 15 November 2026 update) with Vite,
-// unminified, React external. See ./aia-motion.tsx for the mechanical changes.
+// unminified, React external. See ./aia-motion.tsx for the mechanical changes. From the 27 November 2026 update (the
+// mobile-web layouts) only the phone demos' SheetMweb context is taken; the rest of that build is the same code.
 
 import { jsx, jsxs, Fragment } from "react/jsx-runtime";
-import { useState, useEffect, useRef, useMemo, Fragment as Fragment$1 } from "react";
+import { useState, useEffect, useRef, useMemo, Fragment as Fragment$1, createContext, useLayoutEffect, useContext } from "react";
 const amberChairImage = "/images/shared/amber-oak-lounge-chair-Dc-4UdBJ.webp";
 const amberOpalLampImage = "/images/shared/amber-oak-opal-glass-lamp-CSWTBSbc.webp";
 const amberPleatedLampImage = "/images/shared/amber-oak-pleated-linen-lamp-DU9AZH7n.webp";
@@ -1742,6 +1743,11 @@ function cubicBezier(p1x, p1y, p2x, p2y) {
   return (x) => sampleY(solveT(x));
 }
 const drawerEase = cubicBezier(0.32, 0.72, 0, 1);
+// Site: Safari rounds a scroller's scrollTop inside CSS `zoom` (the phone frames' .85) down to the positions it can
+// draw, so a write can read back a pixel or two short (97 → 96, 96.06 → 95). Each frame here only ever moves the
+// scroller on in the scroll's direction, never back, so a fresh scroll no longer starts with a dip; and
+// useFollowLatest's 2px tolerance stops it chasing a position Safari can't land on. Together these stop the
+// thread bobbing up and down as text arrives on iPhone.
 function animateScrollTo(el, to, durationMs = 320) {
   const from = el.scrollTop;
   const delta = to - from;
@@ -1752,7 +1758,9 @@ function animateScrollTo(el, to, durationMs = 320) {
   const step = (now) => {
     if (cancelled) return;
     const t = Math.min(1, (now - start) / durationMs);
-    el.scrollTop = from + delta * drawerEase(t);
+    const next = from + delta * drawerEase(t);
+    const at = el.scrollTop;
+    if (delta > 0 ? next >= at + 1 : next <= at - 1) el.scrollTop = next;
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -1907,8 +1915,8 @@ function ProductTile({ product: product2, wide = false, media }) {
       /* @__PURE__ */ jsx(Glyph, { name: "gift", size: 14 }),
       /* @__PURE__ */ jsxs("span", { children: [
         /* @__PURE__ */ jsx("strong", { children: promo$1.name }),
-        " • ",
-        promo$1.detail
+        /* @__PURE__ */ jsx("span", { className: "aia-tile__promo-sep", children: " • " }),
+        /* @__PURE__ */ jsx("span", { className: "aia-tile__promo-detail", children: promo$1.detail })
       ] })
     ] })
   ] });
@@ -2012,9 +2020,10 @@ function useFollowLatest(scrollerRef, {
       if (target <= parseFloat(getComputedStyle(scroller).paddingTop) + 1) target = 0;
       const focused = focus ? threadEl.querySelector(focus) : null;
       if (focused) target = Math.max(0, toContent(focused.getBoundingClientRect().top) - 8);
+      target = Math.min(target, Math.max(0, scroller.scrollHeight - scroller.clientHeight));
       const cut = turns.some((turn) => turn.top < target - 1 && turn.bottom > target + 1);
       if (scroller.parentElement) scroller.parentElement.dataset.scrolled = String(cut);
-      if (Math.abs(target - scroller.scrollTop) < 1) return;
+      if (Math.abs(target - scroller.scrollTop) < 2) return;
       cancelScroll == null ? void 0 : cancelScroll();
       if (reducedMotion) scroller.scrollTop = target;
       else cancelScroll = animateScrollTo(scroller, target);
@@ -2411,7 +2420,13 @@ const stream$1 = (runs) => words(runs) * STREAM_MS_PER_WORD$1 + TOKEN_FADE_MS$1;
 function Frame({ t, busy, name, children }) {
   var _a;
   const scrollRef = useRef(null);
-  useFollowLatest(scrollRef, { thread: ".aia-thread", shownOnly: SHOWN_ONLY, index: t.index, reducedMotion: t.reducedMotion });
+  // From the 28 November 2026 source: on the phone (.smw) the thread holds the spotlight card as it rises into view.
+  const [inMweb, setInMweb] = useState(false);
+  useLayoutEffect(() => {
+    var _a2;
+    return setInMweb(!!((_a2 = scrollRef.current) == null ? void 0 : _a2.closest(".smw")));
+  }, []);
+  useFollowLatest(scrollRef, { thread: ".aia-thread", shownOnly: SHOWN_ONLY, focus: inMweb ? ".aiam-rise .aiv3-spot" : void 0, index: t.index, reducedMotion: t.reducedMotion });
   const generating = busy.some(([from, to]) => t.passed(from) && !t.reached(to));
   const typed = (_a = t.composer) == null ? void 0 : _a.value;
   const send = generating ? "stop" : typed ? "send" : "voice";
@@ -2430,7 +2445,13 @@ function Frame({ t, busy, name, children }) {
 function DesktopFrame({ t, busy, name, children }) {
   var _a;
   const scrollRef = useRef(null);
-  useFollowLatest(scrollRef, { thread: ".aia-thread", shownOnly: SHOWN_ONLY, focus: ".aiv3wm-later .aiv3w-update", index: t.index, reducedMotion: t.reducedMotion });
+  // From the 28 November 2026 source: on the phone (.smw) the thread follows its end rather than holding the update card.
+  const [inMweb, setInMweb] = useState(false);
+  useLayoutEffect(() => {
+    var _a2;
+    return setInMweb(!!((_a2 = scrollRef.current) == null ? void 0 : _a2.closest(".smw")));
+  }, []);
+  useFollowLatest(scrollRef, { thread: ".aia-thread", shownOnly: SHOWN_ONLY, focus: inMweb ? void 0 : ".aiv3wm-later .aiv3w-update", index: t.index, reducedMotion: t.reducedMotion });
   const generating = busy.some(([from, to]) => t.passed(from) && !t.reached(to));
   const typed = (_a = t.composer) == null ? void 0 : _a.value;
   const send = generating ? "stop" : typed ? "send" : "voice";
@@ -2717,8 +2738,16 @@ function BrowserSheet({ url, className, children }) {
 const PHONE_W = 390;
 const PHONE_H = 844;
 const SLOT = Math.round(586 * SLOT_H / 680);
+// From the 27 November 2026 source (the mobile-web phone demos, 07m–10m): when provided, a phone demo swaps its
+// desktop frame for this one and sizes the phone's slot to `slotH`. Null (the default) leaves the desktop visual
+// unchanged.
+/** @type {import("react").Context<{ Frame: import("react").ComponentType<{ children: import("react").ReactNode }>; slotH: number } | null>} */
+const SheetMweb = createContext(null);
 function Framed({ children }) {
-  return /* @__PURE__ */ jsx(ConversionAssistanceFrame, { children: /* @__PURE__ */ jsx(ScaleToFit, { contentWidth: PHONE_W, contentHeight: PHONE_H, maxWidth: PHONE_W * SLOT / PHONE_H, maxHeight: SLOT, children }) });
+  const mweb = useContext(SheetMweb);
+  const Frame = (mweb == null ? void 0 : mweb.Frame) ?? ConversionAssistanceFrame;
+  const slot = (mweb == null ? void 0 : mweb.slotH) ?? SLOT;
+  return /* @__PURE__ */ jsx(Frame, { children: /* @__PURE__ */ jsx(ScaleToFit, { contentWidth: PHONE_W, contentHeight: PHONE_H, maxWidth: PHONE_W * slot / PHONE_H, maxHeight: slot, children }) });
 }
 function Screen({ name, sheet, composer, className, scrollRef, children }) {
   return /* @__PURE__ */ jsxs("div", { className: ["mcp", sheet && "mcp--sheet", className].filter(Boolean).join(" "), "data-name": name, children: [
@@ -3964,6 +3993,7 @@ function V3PromoLaunches() {
   ] });
 }
 export {
+  SheetMweb,
   V3AppDetailMotion,
   V3AppDetailMwebMotion,
   V3BackInStockMotion,

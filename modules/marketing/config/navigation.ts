@@ -67,7 +67,16 @@ export const primaryNav: NavItem[] = [
   },
   { label: "Managed Launch", href: "/managed-launch" },
   { label: "Pricing", href: "/pricing" },
-  { label: "Blog", href: "/blog" },
+  {
+    label: "Resources",
+    href: "/blog",
+    hasMenu: true,
+    children: [
+      { label: "Blog", href: "/blog" },
+      { label: "Trust & security", href: "/trust-and-security" },
+      { label: "About us", href: "/about-us" },
+    ],
+  },
 ];
 
 export const ctaLinks = {

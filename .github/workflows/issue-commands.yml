@@ -14,6 +14,8 @@
 # The comment must be just the command (case and a trailing "." or "!" don't matter). Anyone with write access to
 # the repository may use them. If a merge cannot happen (conflicts, a failed preview build), the issue gets the label
 # ai-merge-blocked and the issue watcher fixes the branch and runs this workflow again by hand (workflow_dispatch).
+# A run that fails adds the label "check claude" (stuck: Anant has to look) and says why on the issue; a successful
+# "approved" removes that label.
 name: Issue commands
 
 on:
@@ -83,12 +85,14 @@ jobs:
     needs: parse
     if: needs.parse.outputs.cmd != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 65
     concurrency:
       group: issue-commands-${{ github.event.issue.number || inputs.issue }}
       cancel-in-progress: false
     steps:
       - name: Run the command
+        # The step's own limit leaves the job time to run "Flag the issue" when the command runs too long.
+        timeout-minutes: 60
         env:
           CMD: ${{ needs.parse.outputs.cmd }}
           SCHEDULED: ${{ inputs.scheduled }}
@@ -99,6 +103,8 @@ jobs:
           wait_on_people() { gh issue edit "$N" -R "$REPO" --add-label needs-you >/dev/null 2>&1 || true; }
           working() { gh issue edit "$N" -R "$REPO" --remove-label needs-you >/dev/null 2>&1 || true; }
           handback() { wait_on_people; say "$1"; exit 0; }
+          # A failure explained on the issue. The step "Flag the issue" then adds "check claude" without a second comment.
+          fail() { say "$1 I've added \`check claude\` so Anant knows to look."; touch "$RUNNER_TEMP/said-why"; exit 1; }
           # The watcher fixes blocked merges, except on ai-skip issues, where a person has to.
           block() {
             gh issue edit "$N" -R "$REPO" --add-label ai-merge-blocked >/dev/null 2>&1 || true
@@ -135,7 +141,7 @@ jobs:
             [[ "$prod" =~ ^[0-9a-f]{40}$ ]] || prod=$first_prod
             list=$(gh api "repos/$REPO/compare/$prod...$1" \
               --jq '.commits[].commit.message | split("\n")[0] | (capture("\\(#(?<n>[0-9]+)\\)$") | .n)') \
-              || { say "I couldn't compare production (${prod::7}) with ${1::7}, so nothing went to production."; exit 1; }
+              || fail "I couldn't compare production (${prod::7}) with ${1::7}, so nothing went to production."
             : > "$2"
             for i in $(sort -un <<<"$list"); do
               [ "$(gh api "repos/$REPO/issues/$i" --jq .state)" = open ] && echo "$i" >> "$2"
@@ -208,6 +214,8 @@ jobs:
             [ -n "$run" ] || block "Merged \`$branch\` into main (${sha::7}), but the staging deploy didn't start."
             gh run watch "$run" -R "$REPO" --exit-status --interval 20 >/dev/null \
               || block "Merged \`$branch\` into main (${sha::7}), but the staging deploy failed: $GITHUB_SERVER_URL/$REPO/actions/runs/$run"
+            # Merged and on staging, so nothing is stuck any more.
+            gh issue edit "$N" -R "$REPO" --remove-label "check claude" >/dev/null 2>&1 || true
           }
 
           # Send the newest staging build that contains $sha to production and close every issue it ships.
@@ -219,7 +227,7 @@ jobs:
               if [ "$st" = ahead ] || [ "$st" = identical ]; then run=$cand; break; fi
               sleep 30
             done
-            [ -n "$run" ] || { say "I couldn't find a staging deploy that includes ${sha::7}, so nothing went to production."; exit 1; }
+            [ -n "$run" ] || fail "I couldn't find a staging deploy that includes ${sha::7}, so nothing went to production."
 
             unshipped "$cand_sha" issues.txt
             if ! grep -qx "$N" issues.txt; then
@@ -254,9 +262,9 @@ jobs:
               prun=$(gh api "repos/$REPO/actions/workflows/promote.yml/runs?created=>=$since&per_page=1" --jq '.workflow_runs[0].id // empty')
               [ -n "$prun" ] && break
             done
-            [ -n "$prun" ] || { wait_on_people; say "The production deploy didn't start, so nothing changed on production."; exit 1; }
+            [ -n "$prun" ] || { wait_on_people; fail "The production deploy didn't start, so nothing changed on production."; }
             gh run watch "$prun" -R "$REPO" --exit-status --interval 20 >/dev/null \
-              || { wait_on_people; say "The production deploy failed, so production still serves the previous build: $GITHUB_SERVER_URL/$REPO/actions/runs/$prun"; exit 1; }
+              || { wait_on_people; fail "The production deploy failed, so production still serves the previous build: $GITHUB_SERVER_URL/$REPO/actions/runs/$prun."; }
             if [ -z "$ROUTES" ]; then
               where="Production isn't attached to crossword.ai yet, so the live site hasn't changed."
             else
@@ -336,3 +344,16 @@ jobs:
             say "Got \`ship it\` from @$ACTOR. Checking what's on staging; I'll reply here in a few minutes."
           fi
           do_ship
+
+      # Any failed run, explained or not, flags the issue for Anant with "check claude". A failure that fail() already
+      # explained gets no second comment.
+      - name: Flag the issue
+        if: failure()
+        env:
+          CMD: ${{ needs.parse.outputs.cmd }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue edit "$N" -R "$REPO" --add-label "check claude" >/dev/null 2>&1 || true
+          if [ ! -f "$RUNNER_TEMP/said-why" ]; then
+            gh issue comment "$N" -R "$REPO" --body "$(printf "\`%s\` stopped with an error before it finished: %s. I've added \`check claude\` so Anant knows to look.$FOOTER" "$CMD" "$RUN")" >/dev/null || true
+          fi
