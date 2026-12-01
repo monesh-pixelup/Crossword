@@ -175,6 +175,15 @@ function CardText({ card }: { card: DemoCard }) {
         </div>
       );
     }
+    case "quiz":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {card.options.map((o) => (
+            <p key={o}>{o}</p>
+          ))}
+        </div>
+      );
     default: {
       // Every kind of card needs its words here: a new kind fails the type check until it has them.
       const unwritten: never = card;

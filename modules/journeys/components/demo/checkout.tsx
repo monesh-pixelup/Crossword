@@ -71,7 +71,7 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const subtotal = extras.reduce((sum, p) => sum + p.price, product.price);
   const tax = Math.round(subtotal * (brand.tax ?? 0) * 100) / 100;
   // "Select size (US)" gives "US 10".
-  const system = demo.sizes.label.match(/\(([^)]+)\)/)?.[1];
+  const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
   return { product, extras, subtotal, tax, total: Math.round((subtotal + tax) * 100) / 100, size: `${system ? `${system} ` : "Size "}${view.page.size}` };
 }
 

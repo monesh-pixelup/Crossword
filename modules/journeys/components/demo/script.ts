@@ -67,6 +67,7 @@ const startPage: Required<PdpState> = {
   queue: 0,
   held: "",
   edit: false,
+  ticked: [],
 };
 
 /** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
@@ -289,7 +290,7 @@ function holdFor(step: DemoStep) {
 /**
  * A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its
  * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict; looks to
- * pick from by their names and lines; picks by their title and names.
+ * pick from by their names and lines; picks by their title and names; a quiz by its heading, options and button.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -299,6 +300,7 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "match") return [...card.rows.flat(), card.verdict].join(" ");
   if (card?.type === "styles") return card.options.map((o) => `${o.name} ${o.line}`).join(" ");
   if (card?.type === "picks") return [card.title, ...card.products.map((id) => findProduct(id).product.name)].join(" ");
+  if (card?.type === "quiz") return [card.title, ...card.options, card.button].join(" ");
   return "";
 }
 

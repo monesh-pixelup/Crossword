@@ -45,13 +45,15 @@ const icons = {
 
 function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   const { hover, size, bag } = view.page;
+  const { sizes } = demo;
+  if (!sizes) return null;
   return (
     <div className={cn("grid gap-2", device === "phone" ? "grid-cols-7 gap-1.5" : "grid-cols-7")}>
-      {demo.sizes.options.map((s) => {
+      {sizes.options.map((s) => {
         const selected = size === s;
         // A sold-out size the shopper picks stays struck through while the button offers the waitlist. Set any other
         // way (a pair held for them), the size is theirs.
-        const soldOut = demo.sizes.soldOut?.includes(s) && (!selected || bag === "waitlist");
+        const soldOut = sizes.soldOut?.includes(s) && (!selected || bag === "waitlist");
         const hovered = !selected && hover === s;
         const tapping = isTapping(view, s, "page");
         return (
@@ -79,6 +81,63 @@ function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: 
   );
 }
 
+/**
+ * The ways to buy a product sold by subscription (`demo.plans`), a row each: a round button (filled in the brand's
+ * colour for the one picked, its row ringed), the way's name and the line under it, then its price, with the full
+ * price struck through under it where the way saves.
+ */
+function Plans({ plans, product, device }: { plans: NonNullable<PdpDemo["plans"]>; product: Props["product"]; device: Device }) {
+  const phone = device === "phone";
+  return (
+    <div className="flex flex-col gap-2">
+      {plans.options.map((o) => {
+        const on = o.name === plans.pick;
+        const price = Math.round(product.price * (1 - (o.save ?? 0)) * 100) / 100;
+        return (
+          <span
+            key={o.name}
+            className={cn(
+              "flex items-center gap-3 rounded-[12px] bg-white",
+              phone ? "px-3 py-2.5" : "px-3.5 py-3",
+              on ? "shadow-[0_0_0_1.5px_var(--b-ink)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.12)]",
+            )}
+          >
+            <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full", on ? "bg-(--b-ink)" : "shadow-[inset_0_0_0_1.5px_rgba(0,0,0,0.25)]")}>
+              {on && <span className="size-[7px] rounded-full bg-white" />}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className={cn("font-semibold", phone ? "text-[13px] leading-[17px]" : "text-[14px] leading-[18px]")}>{o.name}</span>
+              <span className={cn("text-(--b-ink)/60", phone ? "text-[11.5px] leading-[15px]" : "text-[12px] leading-4")}>{o.line}</span>
+            </span>
+            <span className="flex shrink-0 flex-col items-end">
+              <span className={cn("font-semibold", phone ? "text-[13.5px] leading-[17px]" : "text-[14.5px] leading-[18px]")}>{formatPrice(price)}</span>
+              {Boolean(o.save) && <span className="text-[11px] leading-[14px] text-(--b-ink)/45 line-through">{formatPrice(product.price)}</span>}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * What the shopper picks before the add-to-bag button: the sizes under their label, with the size guide beside it, or,
+ * for a product sold by subscription, the ways to buy it.
+ */
+function Options({ demo, view, product, device }: { demo: PdpDemo; view: DemoView; product: Props["product"]; device: Device }) {
+  const phone = device === "phone";
+  const { plans } = demo;
+  return (
+    <>
+      <p className={cn("flex items-center justify-between", phone ? "mt-4 mb-2 text-[12.5px]" : "mt-5 mb-2.5 text-[13px]")}>
+        <span className="font-semibold">{plans?.label ?? demo.sizes?.label}</span>
+        {!plans && <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>}
+      </p>
+      {plans ? <Plans plans={plans} product={product} device={device} /> : <Sizes demo={demo} view={view} device={device} />}
+    </>
+  );
+}
+
 /** The Messages app's mark: a white speech bubble on green, for the button that opens a text to the store. */
 export function MessagesGlyph({ className }: { className?: string }) {
   return (
@@ -103,7 +162,7 @@ export function WhatsAppGlyph({ className }: { className?: string }) {
 }
 
 /** A size with its system, as the page's size label names it: "US 10". */
-const sizeName = (demo: PdpDemo, size: string) => [demo.sizes.label.match(/\((\w+)\)/)?.[1], size].filter(Boolean).join(" ");
+const sizeName = (demo: PdpDemo, size: string) => [demo.sizes?.label.match(/\((\w+)\)/)?.[1], size].filter(Boolean).join(" ");
 
 /**
  * The add-to-bag button: dark, the brand's accent once the size is set, or with the Messages mark while it offers a
@@ -220,7 +279,7 @@ function BagDrawer({ demo, view, brand, product, device }: Props & { device: Dev
   const extras = added.map((id) => findProduct(id).product);
   const total = extras.reduce((sum, p) => sum + p.price, product.price);
   // "Select size (US)" gives "US 10".
-  const system = demo.sizes.label.match(/\(([^)]+)\)/)?.[1];
+  const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
   return (
     <>
       {!phone && <div className={cn("absolute inset-0 z-[24] bg-black/30 transition-opacity duration-500", open ? "opacity-100" : "pointer-events-none opacity-0")} />}
@@ -435,6 +494,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
   // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put.
   const below = inlineSpot(demo) === "below";
   const { photo } = view.page;
+  const shoe = product.art.startsWith("sneaker");
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
       <DesktopHeader demo={demo} view={view} brand={brand} />
@@ -469,7 +529,8 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
                         className={cn(
                           "absolute left-1/2 -translate-x-1/2",
                           i === 1 && "-scale-x-100",
-                          i === 2 ? "top-[-20px] w-[200px] translate-x-[-30%]" : "top-0 w-[108px]",
+                          // The close-up: a shoe's upper, or the label of a jar or a bottle.
+                          i === 2 ? (shoe ? "top-[-20px] w-[200px] translate-x-[-30%]" : "top-[-36px] w-[200px]") : "top-0 w-[108px]",
                         )}
                       />
                     )}
@@ -492,11 +553,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
                 <Badges demo={demo} view={view} device="desktop" />
               </div>
               <InlineFit demo={demo} view={view} device="desktop" at="sizes" />
-              <p className="mt-5 mb-2.5 flex items-center justify-between text-[13px]">
-                <span className="font-semibold">{demo.sizes.label}</span>
-                <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>
-              </p>
-              <Sizes demo={demo} view={view} device="desktop" />
+              <Options demo={demo} view={view} product={product} device="desktop" />
               <div className="mt-3.5">
                 <AddToBag demo={demo} view={view} device="desktop" />
               </div>
@@ -593,11 +650,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
               <Badges demo={demo} view={view} device="phone" />
             </div>
             <InlineFit demo={demo} view={view} device="phone" at="sizes" />
-            <p className="mt-4 mb-2 flex items-center justify-between text-[12.5px]">
-              <span className="font-semibold">{demo.sizes.label}</span>
-              <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>
-            </p>
-            <Sizes demo={demo} view={view} device="phone" />
+            <Options demo={demo} view={view} product={product} device="phone" />
             <div className="mt-3">
               <AddToBag demo={demo} view={view} device="phone" />
             </div>

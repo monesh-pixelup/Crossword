@@ -97,7 +97,8 @@ export function ProductTile({ id, pick = false, tag: word, short = false, view, 
           pick ? "shadow-[0_0_0_2px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.05)]",
         )}
       >
-        <ProductArt product={product} fit className="absolute top-[54%] left-1/2 w-[76%] -translate-x-1/2 -translate-y-1/2" />
+        {/* A shoe fills the tile's width; a taller drawing (a jar, a bottle) stops short of its top and foot. */}
+        <ProductArt product={product} fit className="absolute top-[54%] left-1/2 max-h-[80%] w-[76%] -translate-x-1/2 -translate-y-1/2" />
         {tag && (
           <span
             className={cn(

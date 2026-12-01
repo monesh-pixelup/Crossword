@@ -15,9 +15,9 @@ type Props = { demo: PdpDemo; home: Home; view: DemoView; brand: Brand };
 
 /**
  * The store's home page with Crossword on it: desktop (1000 × 600) or phone (360 × 740). The hero leads, its large
- * tile on the store's ink with the smaller ones beside it (under it on the phone), then a row of products, and the pill
- * beside the chat's launcher. Once Crossword has the visitor's answers (`page.edit`), their edit opens at the top of
- * the page and pushes the rest down.
+ * tile on the store's ink with the smaller ones beside it (under it on the phone), then a row of products, and the
+ * proactive message over the chat's launcher. Once Crossword has the visitor's answers (`page.edit`), their edit (where the demo has
+ * one) opens at the top of the page and pushes the rest down.
  */
 export function HomePage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { home } = demo;
@@ -78,11 +78,13 @@ function SideTile({ tile, index, brand, phone }: { tile: Tile; index: number; br
 
 /**
  * The visitor's edit, at the top of the page once Crossword has their answers: its heading and line beside its
- * products (above them on the phone, where they run off the screen's edge, as a carousel's do), each tagged.
+ * products (above them on the phone, where they run off the screen's edge, as a carousel's do), each tagged. A home
+ * page without one (`home.edit`) draws nothing here.
  */
 function Edit({ home, view, brand, device }: Omit<Props, "demo"> & { device: Device }) {
   const phone = device === "phone";
   const { edit } = home;
+  if (!edit) return null;
   return (
     <Reveal shown={view.page.edit} gap="">
       <section className={cn("border-b border-black/[0.06] bg-[color-mix(in_srgb,var(--b-accent2)_16%,var(--b-paper))]", phone ? "px-4 pt-3.5 pb-4" : "flex gap-6 px-8 pt-5 pb-5")}>

@@ -39,6 +39,8 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "care-kit": [96, 18, 252, 220],
   wipes: [76, 52, 248, 172],
   "stain-spray": [128, 14, 144, 222],
+  "gummy-jar": [80, 28, 240, 206],
+  spray: [140, 20, 106, 212],
 };
 
 function hash(text: string) {
@@ -655,7 +657,147 @@ const kits = {
   },
 };
 
-const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: Product) => ReactNode>> = { ...sneakers, ...garments, ...kits };
+/** A small mushroom on a label (the cap over a short stem), for the functional-edibles brand's packs. */
+function Mushroom({ x, y, color, size = 1 }: { x: number; y: number; color: string; size?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${size})`} fill={color}>
+      <path d="M-8 0C-8 -5.5 -4.4 -9 0 -9C4.4 -9 8 -5.5 8 0Z" />
+      <path d="M-2.6 0L2.6 0L2.2 6C2.1 7.2 1.3 8 0 8C-1.3 8 -2.1 7.2 -2.2 6Z" />
+    </g>
+  );
+}
+
+const wellness = {
+  /**
+   * A squat jar of gummies: a ribbed lid, the jar with its label (a small mushroom, the formula's word, two lines of
+   * small print), and two mushroom-shaped gummies on the surface in front of it.
+   */
+  "gummy-jar": (c: Colors, id: string, product: Product) => {
+    const lid = "M142 44C142 39 146 36 151 36L249 36C254 36 258 39 258 44L258 72L142 72Z";
+    const jar = "M136 80L264 80C272 84 278 92 278 104L278 200C278 211 270 218 259 218L141 218C130 218 122 211 122 200L122 104C122 92 128 84 136 80Z";
+    const cap = "M-24 0C-24 -14 -13 -24 0 -24C13 -24 24 -14 24 0C24 2 22 3 20 3L-20 3C-22 3 -24 2 -24 0Z";
+    const stem = "M-9 2L9 2L8 15C7.8 17.5 6 19 3.5 19L-3.5 19C-6 19 -7.8 17.5 -8 15Z";
+    const gummy = (x: number, y: number, r: number, s: number) => (
+      <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+        <path d={stem} fill={c.gummy} />
+        <path d={stem} fill={`url(#${id}-gl)`} />
+        <path d={cap} fill={c.gummy} />
+        <path d={cap} fill={`url(#${id}-gl)`} />
+        {/* The sugar coat: a few white flecks on the cap. */}
+        {[
+          [-12, -10],
+          [-3, -17],
+          [8, -12],
+          [14, -5],
+          [-17, -3],
+          [2, -7],
+        ].map(([fx, fy]) => (
+          <circle key={`${fx},${fy}`} cx={fx} cy={fy} r={1.3} fill="#fff" fillOpacity={0.55} />
+        ))}
+      </g>
+    );
+    return (
+      <>
+        <defs>
+          <linearGradient id={`${id}-cyl`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity={0.14} />
+            <stop offset="0.24" stopColor="#fff" stopOpacity={0.3} />
+            <stop offset="0.5" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.24} />
+          </linearGradient>
+          {/* A gummy's light: bright at the top of the cap, deeper at its foot, as through soft, clear sugar. */}
+          <linearGradient id={`${id}-gl`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.45} />
+            <stop offset="0.5" stopColor="#fff" stopOpacity={0.05} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.18} />
+          </linearGradient>
+        </defs>
+        <Ground id={id} cx={200} cy={220} rx={104} />
+        {/* The lid: grip ribs, then the band where it meets the jar. */}
+        <path d={lid} fill={c.lid} />
+        {Array.from({ length: 13 }, (_, i) => 150 + i * 8.3).map((x) => (
+          <path key={x} d={`M${x} 42L${x} 68`} stroke="#000" strokeOpacity={0.14} strokeWidth={1.4} />
+        ))}
+        <path d={lid} fill={`url(#${id}-cyl)`} />
+        <rect x={138} y={70} width={124} height={10} rx={4} fill={c.lid} />
+        <rect x={138} y={70} width={124} height={10} rx={4} fill="#000" fillOpacity={0.2} />
+        {/* The jar and its label. */}
+        <path d={jar} fill={c.jar} />
+        <path d="M122 114L278 114L278 188L122 188Z" fill={c.label} />
+        <Mushroom x={200} y={130} color={c.ink} size={0.9} />
+        {product.printed && (
+          <text x={200} y={162} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={22} letterSpacing={2.5} fill={c.ink}>
+            {product.printed}
+          </text>
+        )}
+        <path d="M172 172L228 172" stroke={c.ink} strokeOpacity={0.55} strokeWidth={2.2} strokeLinecap="round" />
+        <path d="M182 179L218 179" stroke={c.ink} strokeOpacity={0.35} strokeWidth={2.2} strokeLinecap="round" />
+        <path d={jar} fill={`url(#${id}-cyl)`} />
+        {/* Two gummies in front: one standing, one tipped on its side. */}
+        <Ground id={`${id}-g`} cx={112} cy={222} rx={26} />
+        {gummy(112, 202, -6, 0.95)}
+        {gummy(292, 208, 24, 0.8)}
+      </>
+    );
+  },
+
+  /**
+   * A mouth spray: the pump's head with its nozzle and a little mist, a ribbed collar, then the slim bottle with its
+   * label (a small mushroom, the formula's word and two lines of small print).
+   */
+  spray: (c: Colors, id: string, product: Product) => {
+    const head = "M190 34C190 30 193 27 197 27L211 27C215 27 218 30 218 34L218 50L190 50Z";
+    const nozzle = "M178 35L190 35L190 44L178 44C176.5 44 175.5 43 175.5 41.5L175.5 37.5C175.5 36 176.5 35 178 35Z";
+    const bottle = "M188 72L220 72C224 78 238 82 238 96L238 206C238 211 234 215 229 215L179 215C174 215 170 211 170 206L170 96C170 82 184 78 188 72Z";
+    return (
+      <>
+        <defs>
+          <linearGradient id={`${id}-cyl`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity={0.16} />
+            <stop offset="0.26" stopColor="#fff" stopOpacity={0.34} />
+            <stop offset="0.52" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.26} />
+          </linearGradient>
+        </defs>
+        <Ground id={id} cx={204} cy={218} rx={50} />
+        {/* A little mist, fanning out of the nozzle. */}
+        {[
+          [166, 39.5, 2.2, 0.32],
+          [158, 35, 1.7, 0.24],
+          [157, 44, 1.6, 0.22],
+          [149, 39, 1.4, 0.16],
+          [146, 31, 1.1, 0.12],
+          [145, 48, 1.1, 0.12],
+        ].map(([x, y, r, o]) => (
+          <circle key={`${x},${y}`} cx={x} cy={y} r={r} fill={c.cap} fillOpacity={o} />
+        ))}
+        <path d={nozzle} fill="#ece8df" />
+        <path d={head} fill="#ece8df" />
+        <path d={head} fill={`url(#${id}-cyl)`} />
+        {/* The collar, ribbed for grip. */}
+        <rect x={185} y={50} width={38} height={23} rx={3} fill={c.cap} />
+        {Array.from({ length: 8 }, (_, i) => 189 + i * 4.3).map((x) => (
+          <path key={x} d={`M${x} 53L${x} 70`} stroke="#000" strokeOpacity={0.16} strokeWidth={1.2} />
+        ))}
+        <rect x={185} y={50} width={38} height={23} rx={3} fill={`url(#${id}-cyl)`} />
+        {/* The bottle and its label. */}
+        <path d={bottle} fill={c.bottle} />
+        <path d="M170 114L238 114L238 188L170 188Z" fill={c.label} />
+        <Mushroom x={204} y={130} color={c.ink} size={0.7} />
+        {product.printed && (
+          <text x={204} y={158} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={12} letterSpacing={1.4} fill={c.ink}>
+            {product.printed}
+          </text>
+        )}
+        <path d="M187 169L221 169" stroke={c.ink} strokeOpacity={0.55} strokeWidth={2} strokeLinecap="round" />
+        <path d="M193 176L215 176" stroke={c.ink} strokeOpacity={0.35} strokeWidth={2} strokeLinecap="round" />
+        <path d={bottle} fill={`url(#${id}-cyl)`} />
+      </>
+    );
+  },
+};
+
+const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: Product) => ReactNode>> = { ...sneakers, ...garments, ...kits, ...wellness };
 
 /** Until a kind has its drawing: a soft tile with the product's name, in its first colour. */
 function Placeholder({ product, id }: { product: Product; id: string }) {

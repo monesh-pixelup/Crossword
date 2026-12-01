@@ -105,8 +105,9 @@ function ProductCard({ product, children }: { product: Product; children?: React
 }
 
 /**
- * A card in the chat (or the on-page component). Cards the shopper taps inside (looks to pick from, a row of products)
- * take the `view` and `device` for the pointer, and `picked`, the option the shopper chose after it.
+ * A card in the chat (or the on-page component). Cards the shopper taps inside (looks to pick from, a row of products,
+ * a quiz) take the `view` and `device` for the pointer, and `picked`, the option the shopper chose after it (a quiz
+ * reads its ticks from the view's page, and takes `picked` as its answer sent).
  */
 export function Card({ card, view, device, picked }: { card: DemoCard; view?: DemoView; device?: Device; picked?: string }) {
   const tapping = (name: string) => view && device && isTapping(view, name, "chat") && <Pointer device={device} pressing />;
@@ -162,6 +163,59 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
             {tapping(p.name)}
           </ProductCard>
         ))}
+      </div>
+    );
+  }
+
+  if (card.type === "quiz") {
+    // The kit's card: its heading, a row per option with a tick box (filled in the brand's colour once ticked, its row
+    // ringed), then the button, in the brand's colour once something is ticked. Once the shopper has sent their answer
+    // (a message follows the card), the button grays out, as an answered card's does.
+    const ticked = view?.page.ticked ?? [];
+    const ready = ticked.length > 0 && !picked;
+    return (
+      <div className={kit}>
+        <div className="flex flex-col gap-2 p-[14px]">
+          <span className={label}>{card.title}</span>
+          {card.options.map((o) => {
+            const on = ticked.includes(o);
+            return (
+              <span
+                key={o}
+                className={cn(
+                  "relative flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 transition-[background-color,box-shadow] duration-300",
+                  on ? "bg-[color-mix(in_srgb,var(--b-ink)_6%,white)] shadow-[inset_0_0_0_1.5px_var(--b-ink)]" : "shadow-[inset_0_0_0_1px_#ebebeb]",
+                )}
+              >
+                <span
+                  className={cn(
+                    "grid size-[18px] shrink-0 place-items-center rounded-[5px] transition-colors duration-300",
+                    on ? "bg-(--b-ink) text-white" : "bg-white shadow-[inset_0_0_0_1.5px_#dbdbdb]",
+                  )}
+                >
+                  {on && (
+                    <svg aria-hidden viewBox="0 0 16 16" className="size-3 motion-safe:animate-[jd-pop_450ms_ease-out]" fill="none" stroke="currentColor" strokeWidth={2.4}>
+                      <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </span>
+                <span className={cn(body, "font-medium")}>{o}</span>
+                {tapping(o)}
+              </span>
+            );
+          })}
+        </div>
+        <div className={cn(rule, "p-[14px]")}>
+          <span
+            className={cn(
+              "relative flex h-10 items-center justify-center rounded-full text-[13.12px] leading-[19.68px] font-semibold transition-colors duration-300",
+              ready ? "bg-(--b-ink) text-white" : "bg-[#f0f0f0] text-[#949494]",
+            )}
+          >
+            {card.button}
+            {tapping(card.button)}
+          </span>
+        </div>
       </div>
     );
   }

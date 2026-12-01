@@ -27,7 +27,7 @@ const adColors = (palette: Landing["palette"]) =>
 /** How many pairs are left, in words: in stock, a few left (under 5), or sold out. */
 const stockWord = (left: number) => (left === 0 ? "Sold out" : left < 5 ? `${left} left` : "In stock");
 
-const sizeName = (demo: PdpDemo, size: string) => [demo.sizes.label.match(/\((\w+)\)/)?.[1], size].filter(Boolean).join(" ");
+const sizeName = (demo: PdpDemo, size: string) => [demo.sizes?.label.match(/\((\w+)\)/)?.[1], size].filter(Boolean).join(" ");
 
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* The ad                                                                                                              */

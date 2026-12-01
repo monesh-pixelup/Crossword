@@ -15,7 +15,7 @@ export const wellness: JourneySummary[] = [
     brand: "sunspore",
     title: "Find your goal on the first visit",
     problem: "A first-time visitor wants help with sleep, energy, focus or stress but doesn’t know where to start.",
-    does: "Crossword greets them, says what backs the products and offers a three-tap finder by goal.",
+    does: "Crossword greets them, says what backs the products and finds their match in three quick questions.",
     trigger: "A direct or search visit with no campaign tag and no past visits.",
     goal: "The visitor reaches the right product for their goal.",
     channels: ["on-page", "website-chat"],

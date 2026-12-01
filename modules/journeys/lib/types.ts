@@ -185,7 +185,13 @@ export type DemoCard =
    */
   | { type: "styles"; options: { name: string; product: string; line: string }[] }
   /** Products picked for the shopper, in a row that scrolls sideways, each with its name and price; the title under them. */
-  | { type: "picks"; title: string; products: string[] };
+  | { type: "picks"; title: string; products: string[] }
+  /**
+   * A question the shopper answers with tick boxes, as many as apply: its heading, the options, then the button that
+   * sends what they ticked. The ticks come from the page's state (`page.ticked`), so a step can tick one without a
+   * message; the shopper taps an option, or the button, by its words.
+   */
+  | { type: "quiz"; title: string; options: string[]; button: string };
 
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
@@ -246,6 +252,8 @@ export type PdpState = {
   held?: string;
   /** On the home page (a demo with `home`), the visitor's edit, once Crossword has their answers: it opens at the page's top. */
   edit?: boolean;
+  /** In the chat, the options the shopper has ticked so far on a quiz card (the whole list at each step). */
+  ticked?: string[];
 };
 
 /**
@@ -346,7 +354,13 @@ export type PdpDemo = {
   kind: "pdp";
   /** The product on the page at the start (an id from the brand's products). */
   product: string;
-  sizes: { label: string; options: string[]; soldOut?: string[] };
+  /** The sizes the product page offers, under their label ("Select size (US)"), and any sold out. */
+  sizes?: { label: string; options: string[]; soldOut?: string[] };
+  /**
+   * How a product sold by subscription is bought, in place of the sizes: under the label, a row for each way, with its
+   * name, a line on it and its price (less `save`, a fraction: 0.15 takes 15% off), the one `pick` names chosen.
+   */
+  plans?: { label: string; pick: string; options: { name: string; line: string; save?: number }[] };
   /** Tags beside the price, e.g. "Limited drop". */
   badges: string[];
   /**
@@ -443,14 +457,14 @@ export type PdpDemo = {
   /**
    * The store's home page, for a demo that starts there (`page.screen: "home"`): its hero, a large tile and smaller ones
    * beside it (under it on the phone), each with a kicker, a title, a line and one of the brand's products drawn, the
-   * first with a button (`cta`); then a row of products under its heading. Once Crossword has the visitor's answers
-   * (`page.edit`), their edit opens at the top of the page, over the hero: its heading, a line, and its products, each
-   * tagged (`tag`, "US 10 in stock").
+   * first with a button (`cta`); then a row of products under its heading. With `edit`, once Crossword has the
+   * visitor's answers (`page.edit`), their edit opens at the top of the page, over the hero: its heading, a line, and
+   * its products, each tagged (`tag`, "US 10 in stock").
    */
   home?: {
     hero: { kicker: string; title: string; line: string; product: string; cta?: string }[];
     row: { title: string; products: string[] };
-    edit: { title: string; line: string; products: string[]; tag: string };
+    edit?: { title: string; line: string; products: string[]; tag: string };
   };
   /**
    * The store's ad on Instagram and the page Crossword builds to match it, for a demo that starts in the ad
