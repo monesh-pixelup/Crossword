@@ -192,7 +192,7 @@ export const wellnessAdMatchedLandingPage: JourneyPage = {
       },
       {
         brand: "tendloop",
-        text: "Yes, that’s the Palm Mini from our ad, the massager that fits in one hand. It comes with three heads. Want to see what each one is for?",
+        text: "Yes, that’s the Palm Mini from our ad, the massager that fits in one hand. Want to see where it helps most?",
       },
       {
         brand: "alderday",
