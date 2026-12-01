@@ -2,19 +2,18 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { hub, stageColors } from "../../config/hub";
 import { channelLabel, verticals } from "../../config/taxonomy";
-import type { BrandBadge } from "../../lib/catalog";
 import type { JourneySummary } from "../../lib/types";
-import { BrandMark } from "../art/brand-mark";
 
-export type CardJourney = { summary: JourneySummary; brand: BrandBadge; href?: string };
+export type CardJourney = { summary: JourneySummary; href?: string };
 
 /**
- * One journey in the library: the brand that shows it and its vertical, the journey's name, what the shopper is
- * going through, what Crossword does, the outcome, and where it runs. A card whose journey has a page links to it
- * (the whole card is the link's target). The foot carries the stage's colour.
+ * One journey in the library: its vertical, the journey's name, what the shopper is going through, what Crossword
+ * does, the outcome, and where it runs. The card leaves out the made-up store whose page shows the journey, which
+ * means nothing to a reader choosing a journey. A card whose journey has a page links to it (the whole card is the
+ * link's target). The foot carries the stage's colour.
  */
 export function JourneyCard({ journey, headingLevel = 3, className }: { journey: CardJourney; headingLevel?: 2 | 3; className?: string }) {
-  const { summary, brand, href } = journey;
+  const { summary, href } = journey;
   const Heading = headingLevel === 2 ? "h2" : "h3";
   const vertical = verticals.find((v) => v.id === summary.vertical)!;
   return (
@@ -25,15 +24,7 @@ export function JourneyCard({ journey, headingLevel = 3, className }: { journey:
         className,
       )}
     >
-      <header className="flex items-center justify-between gap-3">
-        <span className="flex min-w-0 items-center gap-2">
-          <BrandMark brand={{ mark: brand.mark, palette: { accent: brand.accent, paper: "#fff" } }} size={22} />
-          <span className="truncate font-sans text-[13px] leading-4 font-medium text-ink-soft">{brand.name}</span>
-        </span>
-        <span className="shrink-0 font-sans text-[11px] leading-4 font-semibold tracking-[0.1em] text-label-olive uppercase">
-          {vertical.short}
-        </span>
-      </header>
+      <header className="font-sans text-[11px] leading-4 font-semibold tracking-[0.1em] text-label-olive uppercase">{vertical.short}</header>
 
       <Heading className="font-serif text-[25px] leading-[1.12] font-light tracking-[-0.02em] text-balance text-ink">
         {href ? (

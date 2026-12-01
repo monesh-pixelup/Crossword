@@ -17,10 +17,9 @@ import type { ReactNode } from "react";
 import { TextLink } from "@/components/ui/text-link";
 import { cn } from "@/lib/cn";
 import { Rails } from "@/modules/marketing/components/rails";
-import { BandDivider } from "@/modules/pricing/components/shared/band-divider";
 import { detail } from "../../config/detail";
 import type { JourneyPage, JourneySummary } from "../../lib/types";
-import { SectionHead } from "./section-head";
+import { bandSectionPad, SectionBand, SectionHead } from "./section-head";
 
 const labels = detail.setup;
 
@@ -33,9 +32,9 @@ const labels = detail.setup;
 export function SetupSection({ summary, page, accent }: { summary: JourneySummary; page: JourneyPage; accent: string }) {
   const { setup, agents } = page;
   return (
-    <section aria-labelledby="journey-setup" className="relative bg-cream pt-[calc(var(--section-pad)+75px)] max-md:pt-[calc(var(--section-pad)+56px)]">
+    <section aria-labelledby="journey-setup" className={cn("relative bg-cream", bandSectionPad)}>
       <Rails />
-      <BandDivider glyph="quill" />
+      <SectionBand glyph="quill" />
       <div className="flex content-width flex-col gap-10 max-md:gap-8">
         <SectionHead id="journey-setup" eyebrow={labels.eyebrow} title={labels.title} intro={labels.intro} accent={accent} />
 

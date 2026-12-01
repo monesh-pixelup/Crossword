@@ -20,7 +20,7 @@ const fold = (text: string) =>
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"');
 
-function haystack({ summary, brand }: CardJourney) {
+function haystack({ summary }: CardJourney) {
   return fold(
     [
       summary.title,
@@ -31,8 +31,6 @@ function haystack({ summary, brand }: CardJourney) {
       summary.agent,
       summary.ref,
       summary.scope ?? "",
-      brand.name,
-      brand.archetype,
       verticalLabel(summary.vertical),
       stageLabel(summary.stage),
       ...summary.channels.map(channelLabel),

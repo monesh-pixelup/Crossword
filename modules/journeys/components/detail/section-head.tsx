@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { cn } from "@/lib/cn";
+import { BandDivider } from "@/modules/pricing/components/shared/band-divider";
 
 type SectionHeadProps = {
   /** The headline's id, which labels the section. */
@@ -47,5 +48,26 @@ export function Label({ children, className }: { children: ReactNode; className?
     <span className={cn("font-sans text-[11.5px] leading-4 font-semibold tracking-[0.12em] text-label-olive uppercase", className)}>
       {children}
     </span>
+  );
+}
+
+/**
+ * The top padding of a section that opens with a divider band (SectionBand): the gap the product pages leave under a
+ * section (--section-pad-bottom, which the sections here leave off), the band's 75px block (56px below 768px), then
+ * the section's own top padding.
+ */
+export const bandSectionPad =
+  "pt-[calc(var(--section-pad-bottom)+75px+var(--section-pad))] max-md:pt-[calc(var(--section-pad-bottom)+56px+var(--section-pad))]";
+
+/**
+ * The stamped divider band that opens a section, as the product pages place one between two sections: clear of the
+ * section above by its bottom padding, so the stamp doesn't touch what ends that section. The section takes
+ * bandSectionPad as its top padding.
+ */
+export function SectionBand({ glyph }: { glyph: Parameters<typeof BandDivider>[0]["glyph"] }) {
+  return (
+    <div className="absolute inset-x-0 top-(--section-pad-bottom)">
+      <BandDivider glyph={glyph} />
+    </div>
   );
 }

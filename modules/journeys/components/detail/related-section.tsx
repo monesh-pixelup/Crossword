@@ -1,7 +1,7 @@
 import { Rails } from "@/modules/marketing/components/rails";
 import { FaqList } from "@/modules/pricing/components/faq/faq-list";
 import { detail } from "../../config/detail";
-import { brandBadge, hasPage } from "../../lib/catalog";
+import { hasPage } from "../../lib/catalog";
 import type { JourneyPage, JourneySummary } from "../../lib/types";
 import { JourneyCard } from "../hub/journey-card";
 import { SectionHead } from "./section-head";
@@ -18,7 +18,7 @@ export function RelatedSection({ related, accent }: { related: JourneySummary[];
           {related.map((summary) => (
             <li key={summary.slug} className="flex">
               <JourneyCard
-                journey={{ summary, brand: brandBadge(summary.brand), ...(hasPage(summary.slug) && { href: `/journeys/${summary.slug}` }) }}
+                journey={{ summary, ...(hasPage(summary.slug) && { href: `/journeys/${summary.slug}` }) }}
                 className="w-full"
               />
             </li>

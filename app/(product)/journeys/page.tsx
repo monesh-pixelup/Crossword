@@ -3,7 +3,7 @@ import { PilotCta } from "@/modules/managed-launch/components/pilot/pilot-cta";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { JourneyFinder } from "@/modules/journeys/components/hub/journey-finder";
 import { hub } from "@/modules/journeys/config/hub";
-import { brandBadge, hasPage, journeys } from "@/modules/journeys/lib/catalog";
+import { hasPage, journeys } from "@/modules/journeys/lib/catalog";
 import { InnerHero } from "@/modules/marketing/components/inner-hero";
 import { Rails } from "@/modules/marketing/components/rails";
 
@@ -18,11 +18,7 @@ export const metadata: Metadata = {
  * grouped by lifecycle stage. A journey with a page of its own links to /journeys/<slug>.
  */
 export default function JourneysPage() {
-  const cards = journeys.map((summary) => ({
-    summary,
-    brand: brandBadge(summary.brand),
-    ...(hasPage(summary.slug) && { href: `/journeys/${summary.slug}` }),
-  }));
+  const cards = journeys.map((summary) => ({ summary, ...(hasPage(summary.slug) && { href: `/journeys/${summary.slug}` }) }));
 
   return (
     <main data-no-curtain>

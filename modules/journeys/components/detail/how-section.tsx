@@ -1,11 +1,10 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 import { Rails } from "@/modules/marketing/components/rails";
-import { BandDivider } from "@/modules/pricing/components/shared/band-divider";
 import { type AgentCluster, agentSetups } from "../../config/agents";
 import { detail } from "../../config/detail";
 import type { JourneyPage, VerticalId } from "../../lib/types";
-import { Label, SectionHead } from "./section-head";
+import { bandSectionPad, Label, SectionBand, SectionHead } from "./section-head";
 
 type Props = { page: JourneyPage; vertical: VerticalId; accent: string };
 
@@ -16,9 +15,9 @@ type Props = { page: JourneyPage; vertical: VerticalId; accent: string };
  */
 export function HowSection({ page, vertical, accent }: Props) {
   return (
-    <section aria-labelledby="journey-how" className="relative bg-cream pt-[calc(var(--section-pad)+75px)] max-md:pt-[calc(var(--section-pad)+56px)]">
+    <section aria-labelledby="journey-how" className={cn("relative bg-cream", bandSectionPad)}>
       <Rails />
-      <BandDivider glyph="gear" />
+      <SectionBand glyph="gear" />
       <div className="flex content-width flex-col gap-12 max-md:gap-10">
         <SectionHead id="journey-how" eyebrow={detail.how.eyebrow} title={detail.how.title} accent={accent} />
 

@@ -1,4 +1,3 @@
-import { brands } from "../config/brands";
 import { pages } from "../config/pages";
 import { apparel } from "../config/summaries/apparel";
 import { beauty } from "../config/summaries/beauty";
@@ -32,11 +31,3 @@ export const hasPage = (slug: string) => pages.has(slug);
 
 export const relatedJourneys = (page: JourneyPage) =>
   page.related.map((slug) => bySlug.get(slug)).filter((j): j is JourneySummary => Boolean(j));
-
-/** What a journey card needs about its brand (the hub passes these to the client). */
-export const brandBadge = (id: JourneySummary["brand"]) => {
-  const b = brands[id];
-  return { name: b.name, archetype: b.archetype, accent: b.palette.accent, ink: b.palette.ink, soft: b.palette.soft, mark: b.mark };
-};
-
-export type BrandBadge = ReturnType<typeof brandBadge>;
