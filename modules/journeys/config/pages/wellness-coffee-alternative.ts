@@ -4,24 +4,27 @@ import type { JourneyPage } from "../../lib/types";
  * Wellness TOFU-04, energy without the coffee crash (the board's "Caffeine-Free Energy & Jitter-Free Search", its
  * "Clean Energy & Coffee-Alternative Specialist", run by its Botanical Energy Specialist, AGENT-ENERGY-01): on a Monday
  * afternoon in Denver's Montclair, someone halfway through a third coffee searches for a coffee alternative without
- * jitters and taps Daygrove's search ad. The page it opens sets the Pause Spray beside a cup of coffee and a can of
- * energy drink. A note picks up the search and asks how much coffee they drink; it answers with the caffeine figures
- * and rings the row that shows what's left at bedtime, then says plainly how cordyceps differs from caffeine. Asked for
- * a plan, the chat keeps their morning cups and swaps the 2 PM one for two sprays, with the doctor line, and they put a
- * bottle in the bag. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
+ * jitters and taps Daygrove's search ad. The page it opens, as Storybook's adaptive page from a search draws it,
+ * repeats the ad and sets the Pause Spray beside a cup of coffee and a can of energy drink, with Daygrove's chat set
+ * into the page under them. The chat picks up the search and asks how much coffee they drink; it answers with the
+ * caffeine figures and rings coffee in the comparison, with what's left of it at bedtime, then says plainly how
+ * cordyceps differs from caffeine. Asked for a plan, it keeps their morning cups and swaps the 2 PM one for two
+ * sprays, with the doctor line, and they put a bottle in the bag. Shown on Daygrove, a Denver brand; every brand,
+ * product and person is made up.
  *
  * The board's trigger (a search for a coffee alternative), its comparison outside the chat window (here against a cup
  * of coffee, since the shopper drinks cups, rather than espresso), its question on the daily caffeine habit, its four
- * chips (the palpitations and spray-or-gummies ones in the setup) and its hand-offs to the format and subscription
- * agents are kept. Its welcome promised the spray would "power your stamina and mental focus", and its answer said
- * coffee borrows "tomorrow's energy" for "an inevitable crash" while cordyceps gives "real, clean physiological
- * stamina" by "supporting ATP production and oxygen uptake": those promises go, since the studies on cordyceps and
- * exercise are small and mixed. Coffee does block the tired signal, which the note says, without calling the crash
- * certain. Its four sprays become two, the dose on all of Daygrove's sprays, and "instant sublingual absorption" goes,
- * since nothing shows the extracts pass through the mouth faster. Its habit note stops mid-sentence on the board; "Give
- * it four weeks before you decide" takes its place. Its goal's "adrenal depletion" goes, as in TOFU-03. Mine alone:
- * Crossword reads the search words from the ad's link, which only a paid search ad carries, and the plan swaps one cup
- * rather than all of them.
+ * chips (on three cups a day and a racing heart in the welcome, on how cordyceps works and spray or gummies with the
+ * answers; the setup answers the heart and the format) and its hand-offs to the format and subscription agents are
+ * kept. Its welcome promised the spray would "power your stamina and mental focus", and its answer said coffee borrows
+ * "tomorrow's energy" for "an inevitable crash" while cordyceps gives "real, clean physiological stamina" by
+ * "supporting ATP production and oxygen uptake": those promises go, since the studies on cordyceps and exercise are
+ * small and mixed. Coffee does block the tired signal, which the chat says, without calling the crash certain. Its four
+ * sprays become two, the dose on all of Daygrove's sprays, and "instant sublingual absorption" goes, since nothing
+ * shows the extracts pass through the mouth faster. Its habit note stops mid-sentence on the board; "Give it four weeks
+ * before you decide" takes its place. Its goal's "adrenal depletion" goes, as in TOFU-03. Mine alone: Crossword reads
+ * the search words from the ad's link, which only a paid search ad carries; the plan swaps one cup rather than all of
+ * them; and the welcome offers One cup too, so its chips answer its question.
  */
 export const wellnessCoffeeAlternative: JourneyPage = {
   slug: "wellness-coffee-alternative",
@@ -32,7 +35,7 @@ export const wellnessCoffeeAlternative: JourneyPage = {
   },
   h1: "Turn a search for a coffee alternative into a one-cup swap",
   answer:
-    "When a coffee drinker taps your search ad for a coffee alternative, Crossword opens a page that sets your product beside coffee and energy drinks, with the caffeine in each and what’s left at bedtime. A note asks about their habit and points to the row that answers it, and the plan swaps a single cup, with the doctor line.",
+    "When a coffee drinker taps your search ad for a coffee alternative, Crossword opens a page that sets your product beside coffee and energy drinks, with the caffeine in each and what’s left at bedtime, and your chat set into the page below. The chat asks about their habit, points to the row that answers it, and plans a swap of a single cup, with the doctor line.",
   moment: {
     trigger:
       "On a Monday afternoon in Denver’s Montclair, someone halfway through a third coffee, hands a little shaky, searches for a coffee alternative without jitters and taps Daygrove’s ad at the top of the results.",
@@ -43,10 +46,7 @@ export const wellnessCoffeeAlternative: JourneyPage = {
     kind: "pdp",
     product: "daygrove-pause-spray",
     badges: ["No caffeine"],
-    inline: {
-      title: "Coffee, compared",
-      at: "landing",
-    },
+    inline: { title: "" },
     landing: {
       // The search ad's words; a search ad has no picture or button, so the handle and button go unused.
       ad: {
@@ -60,27 +60,24 @@ export const wellnessCoffeeAlternative: JourneyPage = {
       palette: { ink: "#3b2a22", accent: "#e7663b", accent2: "#f5b938", paper: "#fff6ea", soft: "#fde2c9" },
       // The keyword the ad matched, which its link carries; the shopper typed "coffee alternative without jitters".
       path: "swap?utm_term=coffee+alternative+no+jitters",
+      // A row for each drink, served at 2 PM, with its caffeine and what's left of it at bedtime.
       compare: {
-        title: "How it compares",
-        columns: [
-          { name: "Pause Spray", sub: "Two sprays", art: "product" },
-          { name: "Coffee", sub: "An 8 oz cup", art: "cup" },
-          { name: "Energy drink", sub: "A 16 oz can", art: "can" },
-        ],
+        heads: ["Caffeine", "Left at 10 PM"],
         rows: [
-          { label: "Caffeine", values: ["None, lab tested", "About 95 mg", "150 to 300 mg"] },
-          { label: "At 10 PM, from a 2 PM serving", values: ["None", "About 30 mg", "50 to 100 mg"] },
-          { label: "Key ingredients", values: ["Cordyceps and rhodiola", "Caffeine", "Caffeine, often with sugar"] },
+          // The no-break spaces keep each figure with its unit where a phone breaks it over two lines.
+          { name: "Pause Spray", sub: "Two sprays at 2 PM", art: "product", values: ["None, lab\u00a0tested", "None"] },
+          { name: "Coffee", sub: "An 8 oz cup at 2 PM", art: "cup", values: ["About 95\u00a0mg", "About 30\u00a0mg"] },
+          { name: "Energy drink", sub: "A 16 oz can at 2 PM", art: "can", values: ["150 to 300\u00a0mg", "50 to 100\u00a0mg"] },
         ],
-        note: "Caffeine: typical US amounts. It takes about 5 hours for half of it to leave most adults, and longer in pregnancy or with some medicines.",
+        note: "Typical US amounts. Half the caffeine leaves most adults in about 5 hours, longer in pregnancy or on some medicines.",
       },
     },
     context: "Skip the third cup · Pause Spray",
     placeholder: "Ask about caffeine or the spray",
     note: "Free shipping over $50, in 2 to 4 business days",
-    // The hero's loop: the note on the page, the answer on the habit, the answer on cordyceps.
+    // The hero's loop: the chat's welcome, the answer on the habit, the answer on cordyceps.
     loop: { steps: [1, 2, 3], pace: 0.8 },
-    // The still frame: the answer on the habit, with the bedtime row ringed.
+    // The still frame: the answer on the habit, with coffee ringed in the comparison.
     poster: 2,
     steps: [
       {
@@ -91,54 +88,55 @@ export const wellnessCoffeeAlternative: JourneyPage = {
         hold: 2600,
       },
       {
-        caption: "A note beside the ad’s words picks up what they searched, points to the comparison and asks how much coffee they drink.",
-        agent: "Searched for a coffee alternative without the jitters? Here’s our **Pause Spray** beside coffee and energy drinks. How much coffee do you drink a day?",
-        chips: ["Three cups a day", "Energy drinks race my heart", "How does cordyceps work?"],
-        page: { fit: "ask" },
+        caption: "Daygrove’s chat, set into the page under the comparison, picks up what they searched and asks how much coffee they drink.",
+        agent: "Hi! Looking for a coffee alternative? Here’s our **Pause Spray** beside coffee and energy drinks. How much coffee do you drink a day?",
+        chips: ["One cup", "Three cups a day", "Energy drinks race my heart"],
+        page: { panel: "open" },
         time: "2:11 PM",
       },
       {
         caption:
-          "They tap Three cups a day. The note says that’s under the FDA’s daily figure, but a third of the 2 PM cup is still in them at 10 PM, and rings that row.",
+          "They tap Three cups a day. The chat says that’s under the FDA’s daily figure, but a third of the 2 PM cup is still in them at 10 PM, and rings coffee in the comparison.",
         tap: "Three cups a day",
         agent:
           "Three 8 oz cups is about 285 mg, under the 400 mg a day the FDA cites for healthy adults. The catch is the 2 PM cup: about **30 mg** of it is still in you at 10 PM. Swap just that one, and keep your mornings.",
         chips: ["How does cordyceps work?", "Plan the swap"],
-        page: { proof: "At 10 PM, from a 2 PM serving" },
+        match: "Plan the swap",
+        page: { proof: "Coffee" },
         time: "2:12 PM",
       },
       {
-        caption: "They tap How does cordyceps work? The note says it doesn’t work like caffeine and the studies are mixed, and rings the row on what’s in each.",
+        caption: "They tap How does cordyceps work? The chat says it doesn’t work like caffeine, so there’s no jolt, and the studies on it are mixed.",
         tap: "How does cordyceps work?",
         agent:
           "Not like caffeine. Caffeine blocks the signal that you’re tired; cordyceps doesn’t, so don’t expect a jolt. It’s been studied for energy during exercise, with **mixed results** so far.",
-        chips: ["Plan the swap", "Spray or gummies?"],
-        page: { proof: "Key ingredients" },
+        chips: ["Spray or gummies?", "Plan the swap"],
+        match: "Plan the swap",
+        page: { proof: "" },
         time: "2:13 PM",
       },
       {
-        caption: "They tap Plan the swap. The chat opens with a day that keeps their morning cups and puts two sprays at 2 PM in place of the third, with the doctor line.",
+        caption: "They tap Plan the swap. The chat lays out a day that keeps their morning cups and puts two sprays at 2 PM in place of the third, with the doctor line.",
         tap: "Plan the swap",
         agent:
-          "Here’s the swap: keep your morning cups, and take two sprays at 2 PM in place of the third. It has no caffeine, so it won’t feel like coffee. Give it four weeks before you decide. Pregnant, nursing or on medication? Check with your doctor first.",
+          "The spray has no caffeine, so it won’t feel like coffee. Give it four weeks before you decide. Pregnant, nursing or on medication? Check with your doctor first.",
         card: {
           type: "routine",
           title: "Your swap",
           rows: [
             { time: "8 AM", habit: "First coffee", icon: "coffee", line: "As usual" },
             { time: "11 AM", habit: "Second coffee", icon: "coffee", line: "Your last cup of the day" },
-            { time: "2 PM", product: "daygrove-pause-spray", line: "Two sprays under the tongue, in place of the third cup" },
+            { time: "2 PM", product: "daygrove-pause-spray", line: "Two sprays, not a third cup" },
           ],
           button: "Add the Pause Spray",
         },
-        page: { panel: "open" },
         time: "2:14 PM",
         hold: 3600,
       },
       {
         caption: "They tap Add the Pause Spray. The bag opens over the page with one bottle, $29.",
         tap: "Add the Pause Spray",
-        page: { cart: "open", panel: "closed", fit: "hidden", items: 1 },
+        page: { cart: "open", panel: "closed", items: 1 },
         time: "2:15 PM",
         hold: 2600,
       },
@@ -163,11 +161,11 @@ export const wellnessCoffeeAlternative: JourneyPage = {
     },
     {
       title: "It compares fairly",
-      body: "The page sets your product beside coffee and energy drinks: the caffeine in each, what’s left at bedtime, and what’s in them, from figures and claims your team approves.",
+      body: "The page sets your product beside coffee and energy drinks: the caffeine in each and what’s left of it at bedtime, from figures your team approves.",
     },
     {
       title: "It asks about the habit",
-      body: "A note (a drawer on phones) asks how much coffee they drink, answers with the numbers, and rings the row on the page that backs up each answer.",
+      body: "Your chat, set into the page under the comparison, asks how much coffee they drink, answers with the numbers, and rings the row that backs up the answer.",
     },
     {
       title: "It plans a swap",
@@ -211,8 +209,8 @@ export const wellnessCoffeeAlternative: JourneyPage = {
       where: "A page Crossword builds for each of your search ads, on desktop and phone",
       when: ["A shopper taps one of your search ads, whose link carries the keyword that matched", "The keyword is about a coffee alternative, caffeine or jitters"],
     },
-    welcome: "Searched for a coffee alternative without the jitters? Here’s our Pause Spray beside coffee and energy drinks. How much coffee do you drink a day?",
-    starters: ["Three cups a day", "Energy drinks race my heart", "How does cordyceps work?"],
+    welcome: "Hi! Looking for a coffee alternative? Here’s our Pause Spray beside coffee and energy drinks. How much coffee do you drink a day?",
+    starters: ["One cup", "Three cups a day", "Energy drinks race my heart"],
     proactive: [
       {
         when: "The shopper taps Energy drinks race my heart",
@@ -230,7 +228,7 @@ export const wellnessCoffeeAlternative: JourneyPage = {
     goal: "The shopper sees how the spray differs from coffee, plans to swap one cup, and buys a first bottle.",
     handoff:
       "Asked spray or gummies, the format advisor takes over with what the shopper asked. A racing heart, or a question about medication or pregnancy, goes to the safety guardrail, and one about refills to the subscription advisor.",
-    platforms: ["A page for each search ad, built from your catalog, on desktop and phone", "A note on that page, in a drawer on phones", "The chat, for the plan"],
+    platforms: ["A page for each search ad, built from your catalog, on desktop and phone", "Your chat, set into that page"],
     data: [
       "Your search ads, and the keyword each link carries",
       "Each product’s label: what’s in it and the directions",

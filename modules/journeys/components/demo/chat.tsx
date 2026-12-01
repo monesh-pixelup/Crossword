@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
@@ -27,6 +27,10 @@ const icons = {
   close:
     "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z",
   send: "M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z",
+  expand:
+    "M216,48V96a8,8,0,0,1-16,0V67.31l-50.34,50.35a8,8,0,0,1-11.32-11.32L188.69,56H160a8,8,0,0,1,0-16h48A8,8,0,0,1,216,48ZM106.34,138.34,56,188.69V160a8,8,0,0,0-16,0v48a8,8,0,0,0,8,8H96a8,8,0,0,0,0-16H67.31l50.35-50.34a8,8,0,0,0-11.32-11.32Z",
+  up: "M234,80.12A24,24,0,0,0,216,72H160V56a40,40,0,0,0-40-40,8,8,0,0,0-7.16,4.42L75.06,96H32a16,16,0,0,0-16,16v88a16,16,0,0,0,16,16H204a24,24,0,0,0,23.82-21l12-96A24,24,0,0,0,234,80.12ZM32,112H72v88H32ZM223.94,97l-12,96a8,8,0,0,1-7.94,7H88V105.89l36.71-73.43A24,24,0,0,1,144,56V80a8,8,0,0,0,8,8h64a8,8,0,0,1,7.94,9Z",
+  down: "M239.82,157l-12-96A24,24,0,0,0,204,40H32A16,16,0,0,0,16,56v88a16,16,0,0,0,16,16H75.06l37.78,75.58A8,8,0,0,0,120,240a40,40,0,0,0,40-40V184h56a24,24,0,0,0,23.82-27ZM72,144H32V56H72Zm150,21.29a7.88,7.88,0,0,1-6,2.71H152a8,8,0,0,0-8,8v24a24,24,0,0,1-19.29,23.54L88,150.11V56H204a8,8,0,0,1,7.94,7l12,96A7.87,7.87,0,0,1,222,165.29Z",
 };
 
 function Phosphor({ d, className }: { d: string; className?: string }) {
@@ -72,9 +76,9 @@ type Props = { demo: PdpDemo; view: DemoView; brand: Brand; device: Device; rais
  * The chat over the page: the orb while it's closed (with the starters or the proactive message over it), the window
  * while it's open. `raised` lifts the phone's orb over a bar fixed at the foot of the screen (the checkout's). The orb
  * steps aside while the on-page component asks, since it would sit on its chips or on the button under it. On a
- * phone's product page it would sit on the sizes and the button (in a story in the journal, on its words), and on a
- * page built from an ad, on either device, on what's under the hero, so there it shows only once the on-page component
- * has done its work, or from the start when the journey begins at the orb.
+ * phone's product page it would sit on the sizes and the button (in a story in the journal, on its words), so there it
+ * shows only once the on-page component has done its work, or from the start when the journey begins at the orb. A
+ * page built from an ad has the chat set into it (PageChat) in place of this.
  */
 export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   const phone = device === "phone";
@@ -84,8 +88,8 @@ export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   // The starters roll over the orb until the shopper does something, and a proactive message takes their place.
   const starters = fresh && !nudge && !view.acted ? demo.starters : undefined;
   const startsHere = Boolean(demo.starters || demo.nudge);
-  // Where it would sit on the page's words, or under a landing page's hero: there it waits for the on-page component.
-  const waits = (phone && (view.page.screen === "site" || view.page.screen === "article")) || view.page.screen === "landing";
+  // Where it would sit on the page's words: there it waits for the on-page component.
+  const waits = phone && (view.page.screen === "site" || view.page.screen === "article");
   // An AI summary asks nothing, so on a desk the orb stays beside it.
   const asks = view.page.fit === "ask" && (phone || demo.inline.kind !== "summary");
   const hidden = open || asks || (waits && view.page.fit !== "done" && !startsHere);
@@ -242,22 +246,8 @@ function Window({ demo, view, brand, device, open }: Props & { open: boolean }) 
         open ? "visible translate-x-0 translate-y-0 opacity-100" : phone ? "invisible translate-y-full" : "invisible -translate-x-full opacity-40",
       )}
     >
-      {phone && (
-        <span className="absolute inset-x-0 top-0 flex justify-center pt-2.5 pb-1.5">
-          <span className="h-[5px] w-10 rounded-full bg-[#9a9ca3]" />
-        </span>
-      )}
-      <header className={cn("absolute inset-x-0 z-[2] flex h-14 items-center justify-between gap-2 px-4 pt-4 pb-1", phone ? "top-[19px]" : "top-0")}>
-        <span className="flex gap-2">
-          <HeadButton d={icons.history} />
-          <HeadButton d={icons.plus} />
-        </span>
-        <span className="mx-1.5 flex h-9 min-w-0 items-center gap-2 rounded-full bg-white pr-3 pl-[5px] shadow-[0_0_0_1px_rgba(22,23,27,0.04),0_3px_12px_rgba(10,10,14,0.03)]">
-          <Logo brand={brand} size={26} mark={17} />
-          <span className="truncate text-[14px] leading-[16.1px] font-medium">{brand.name}</span>
-        </span>
-        <HeadButton d={icons.close} />
-      </header>
+      {phone && <Grab />}
+      <Head brand={brand} phone={phone} />
       {/* Short, the messages start under the head or the card; long, the newest sit just over the composer. */}
       {assessment || notice ? (
         <div className={cn("absolute inset-x-0 bottom-0 flex flex-col", phone ? "top-[79px]" : "top-[60px]")}>
@@ -270,33 +260,118 @@ function Window({ demo, view, brand, device, open }: Props & { open: boolean }) 
           </div>
         </div>
       ) : (
-        <div
-          className={cn(
-            "absolute inset-x-0 bottom-0 flex flex-col justify-end overflow-hidden",
-            "[mask-image:linear-gradient(transparent_56px,black_68px,black_calc(100%-100px),transparent_calc(100%-76px))]",
-            phone ? "top-[21px]" : "top-0",
-          )}
-        >
-          <div className={cn("flex min-h-full shrink-0 flex-col gap-4 px-4", phone ? "pt-[66px] pb-[116px]" : "pt-[68px] pb-[100px]")}>
-            <Messages demo={demo} view={view} brand={brand} device={device} />
-          </div>
-        </div>
+        <Scroll phone={phone}>
+          <Messages demo={demo} view={view} brand={brand} device={device} />
+        </Scroll>
       )}
-      <footer className={cn("absolute inset-x-0 bottom-0 z-[2] bg-white px-4 pt-3", phone ? "pb-7" : "pb-3")}>
-        <div className="flex h-12 items-center gap-2.5 rounded-full bg-[#f8f8f8] p-1.5 shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)]">
-          <span className="min-w-0 flex-1 truncate pl-3 text-[14px] leading-[19.6px] text-[#6f7178]">{demo.placeholder}</span>
-          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#6f7178]">
-            <Phosphor d={icons.send} className="size-4" />
-          </span>
-        </div>
-        <p className="mt-2 flex justify-center gap-2 text-[11px] leading-[16.5px] tracking-[0.11px] text-[#6f7178] opacity-70">
-          <span>AI can make mistakes.</span>
-          <span>
-            Powered by <span className="underline decoration-dotted underline-offset-2">Crossword</span>
-          </span>
-        </p>
-      </footer>
+      <Composer demo={demo} phone={phone} />
     </section>
+  );
+}
+
+/**
+ * Crossword's chat set into a page, as Storybook's adaptive pages draw it (`.nw-win.is-solid.is-head-centered`): a
+ * white window with round corners and a hairline ring, its head (history and new chat, the store's logo and name in
+ * the middle, then expand and close), the conversation and the composer. On the phone it is a sheet across the page,
+ * with a grab handle and no expand. A tap on a chip carries on inside it: the shopper's message sits under the head,
+ * then the answer with its rating buttons and the next chips (on the phone, one under another), the earlier messages
+ * scrolled up out of view. Its size and place come from the page (`className`, which must position it, since its
+ * parts are placed inside it).
+ */
+export function PageChat({ demo, view, brand, device, className }: Omit<Props, "raised"> & { className: string }) {
+  const phone = device === "phone";
+  return (
+    <section
+      aria-label={`${brand.name} chat`}
+      style={font}
+      className={cn(
+        "overflow-hidden bg-white text-[#16171b] shadow-[0_0_0_1px_rgba(23,23,23,0.06),0_1px_2px_rgba(23,23,23,0.04)]",
+        phone ? "rounded-t-[20px]" : "rounded-[32px]",
+        className,
+      )}
+    >
+      {phone && <Grab />}
+      <Head brand={brand} phone={phone} centered />
+      <Scroll phone={phone}>
+        <Messages demo={demo} view={view} brand={brand} device={device} latest />
+      </Scroll>
+      <Composer demo={demo} phone={phone} />
+    </section>
+  );
+}
+
+/** The phone sheet's grab handle, across its top edge. */
+function Grab() {
+  return (
+    <span className="absolute inset-x-0 top-0 flex justify-center pt-2.5 pb-1.5">
+      <span className="h-[5px] w-10 rounded-full bg-[#9a9ca3]" />
+    </span>
+  );
+}
+
+/**
+ * The window's head: history and new chat on the left, the store's logo and name in a pill, and close on the right.
+ * Set into a page (`centered`), the pill stands in the middle, with expand before close on desktop.
+ */
+function Head({ brand, phone, centered }: { brand: Brand; phone: boolean; centered?: boolean }) {
+  return (
+    <header className={cn("absolute inset-x-0 z-[2] flex h-14 items-center justify-between gap-2 px-4 pt-4 pb-1", phone ? "top-[19px]" : "top-0")}>
+      <span className="flex gap-2">
+        <HeadButton d={icons.history} />
+        <HeadButton d={icons.plus} />
+      </span>
+      <span
+        className={cn(
+          "flex h-9 min-w-0 items-center gap-2 rounded-full bg-white pr-3 pl-[5px] shadow-[0_0_0_1px_rgba(22,23,27,0.04),0_3px_12px_rgba(10,10,14,0.03)]",
+          centered ? "absolute bottom-1 left-1/2 -translate-x-1/2" : "mx-1.5",
+        )}
+      >
+        <Logo brand={brand} size={26} mark={17} />
+        <span className="truncate text-[14px] leading-[16.1px] font-medium">{brand.name}</span>
+      </span>
+      <span className="flex gap-2">
+        {centered && !phone && <HeadButton d={icons.expand} />}
+        <HeadButton d={icons.close} />
+      </span>
+    </header>
+  );
+}
+
+/**
+ * The messages under the head, fading out under it and over the composer. Short, they start under the head; long, the
+ * newest sit just over the composer.
+ */
+function Scroll({ phone, children }: { phone: boolean; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "absolute inset-x-0 bottom-0 flex flex-col justify-end overflow-hidden",
+        "[mask-image:linear-gradient(transparent_56px,black_68px,black_calc(100%-100px),transparent_calc(100%-76px))]",
+        phone ? "top-[21px]" : "top-0",
+      )}
+    >
+      <div className={cn("flex min-h-full shrink-0 flex-col gap-4 px-4", phone ? "pt-[66px] pb-[116px]" : "pt-[68px] pb-[100px]")}>{children}</div>
+    </div>
+  );
+}
+
+/** The composer at the window's foot, with its placeholder and send button, and the line under it. */
+function Composer({ demo, phone }: { demo: PdpDemo; phone: boolean }) {
+  return (
+    <footer className={cn("absolute inset-x-0 bottom-0 z-[2] bg-white px-4 pt-3", phone ? "pb-7" : "pb-3")}>
+      <div className="flex h-12 items-center gap-2.5 rounded-full bg-[#f8f8f8] p-1.5 shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)]">
+        <span className="min-w-0 flex-1 truncate pl-3 text-[14px] leading-[19.6px] text-[#6f7178]">{demo.placeholder}</span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-[#6f7178]">
+          <Phosphor d={icons.send} className="size-4" />
+        </span>
+      </div>
+      <p className="mt-2 flex justify-center gap-2 text-[11px] leading-[16.5px] tracking-[0.11px] text-[#6f7178] opacity-70">
+        <span>AI can make mistakes.</span>
+        <span>
+          Powered by <span className="underline decoration-dotted underline-offset-2">Crossword</span>
+        </span>
+      </p>
+    </footer>
   );
 }
 
@@ -384,15 +459,22 @@ function HeadButton({ d }: { d: string }) {
 
 /**
  * The conversation: the line the on-page component passes along, then the messages (the agent's as plain text, the
- * shopper's in grey bubbles on the right), cards, the agent's chips, and its star while it thinks.
+ * shopper's in grey bubbles on the right), cards, the agent's chips (the one that buys, `match`, filled in the brand's
+ * colour) and its star while it thinks. Set into a page (`latest`), it starts at the shopper's latest message, the
+ * earlier ones scrolled up out of view, with the rating buttons under each answer, and on the phone the chips stand
+ * one under another.
  */
-function Messages({ demo, view, device }: Omit<Props, "raised">) {
-  const { entries, chips, thinking } = view.chat;
+function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { latest?: boolean }) {
+  const { entries, chips, match, thinking } = view.chat;
+  const stack = latest && device === "phone";
+  let from = 0;
+  if (latest) entries.forEach((e, i) => e.from === "shopper" && (from = i));
   return (
     <>
-      {demo.context && entries.length > 0 && <p className="self-center text-center text-[12px] leading-4 text-[#6f7178]">{demo.context}</p>}
-      {entries.map((e, i) =>
-        e.from === "shopper" ? (
+      {!latest && demo.context && entries.length > 0 && <p className="self-center text-center text-[12px] leading-4 text-[#6f7178]">{demo.context}</p>}
+      {entries.slice(from).map((e, k) => {
+        const i = from + k;
+        return e.from === "shopper" ? (
           <p key={e.key} className="max-w-[78%] self-end rounded-[18px] bg-[#f5f5f5] p-3 text-[14px] leading-[20.3px] motion-safe:animate-[jd-in_350ms_ease-out]">
             {e.text && keepSizes(e.text)}
           </p>
@@ -408,9 +490,10 @@ function Messages({ demo, view, device }: Omit<Props, "raised">) {
                 <Card card={e.card} view={view} device={device} picked={entries.slice(i + 1).find((n) => n.from === "shopper")?.text} />
               </div>
             )}
+            {latest && entries[i - 1]?.from === "shopper" && <Rating />}
           </Fragment>
-        ),
-      )}
+        );
+      })}
       {thinking && (
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center justify-items-start gap-x-3 self-start motion-safe:animate-[jd-fade_367ms_ease]">
           <span aria-hidden className="jd-star" />
@@ -418,11 +501,16 @@ function Messages({ demo, view, device }: Omit<Props, "raised">) {
         </div>
       )}
       {chips && !thinking && (
-        <div className="-mt-1 flex flex-wrap gap-2.5">
+        <div className={cn("-mt-1 flex", stack ? "flex-col items-start gap-2" : "flex-wrap gap-2.5")}>
           {chips.map((c) => (
             <span
               key={c}
-              className="relative flex h-9 items-center rounded-full bg-[color-mix(in_srgb,var(--b-ink)_8%,white)] px-3 text-[13px] leading-[19.5px] whitespace-nowrap shadow-[0_0_0_1px_color-mix(in_srgb,var(--b-ink)_35%,white)] motion-safe:animate-[jd-chip-in_400ms_cubic-bezier(0.22,1,0.36,1)_400ms_both]"
+              className={cn(
+                "relative flex h-9 items-center rounded-full px-3 text-[13px] leading-[19.5px] whitespace-nowrap motion-safe:animate-[jd-chip-in_400ms_cubic-bezier(0.22,1,0.36,1)_400ms_both]",
+                c === match
+                  ? "bg-(--b-ink) text-white"
+                  : "bg-[color-mix(in_srgb,var(--b-ink)_8%,white)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--b-ink)_35%,white)]",
+              )}
             >
               {c}
               {isTapping(view, c, "chat") && <Pointer device={device} pressing />}
@@ -431,5 +519,18 @@ function Messages({ demo, view, device }: Omit<Props, "raised">) {
         </div>
       )}
     </>
+  );
+}
+
+/** The rating buttons under an answer: helpful and not helpful, as two thumbs on grey squares. */
+function Rating() {
+  return (
+    <span aria-hidden className="-mt-1.5 flex gap-1.5 self-start motion-safe:animate-[jd-in_350ms_ease-out]">
+      {[icons.up, icons.down].map((d) => (
+        <span key={d} className="grid size-7 place-items-center rounded-[10px] bg-[#f5f5f5] text-[#6f7178]">
+          <Phosphor d={d} className="size-[18px]" />
+        </span>
+      ))}
+    </span>
   );
 }

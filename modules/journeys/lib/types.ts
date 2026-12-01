@@ -287,7 +287,8 @@ export type PdpState = {
    * demo with `home`), the store's checkout at its payment step (a demo with `checkout`), the store's page about its
    * shops (a demo with `stores`), a collection's page (a demo with `collection`), a story in the store's journal (a
    * demo with `article`), Messages, the store's texts in the app on a phone and on a Mac on a desktop, or, in a demo
-   * with `landing`, the store's Instagram story ad and then the page Crossword builds to match it.
+   * with `landing`, the store's Instagram story ad and then the page Crossword builds to match it, with its chat set
+   * into the page.
    */
   screen?: "site" | "home" | "checkout" | "stores" | "collection" | "article" | "messages" | "ad" | "landing";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
@@ -303,7 +304,10 @@ export type PdpState = {
   size?: string;
   /** Crossword's on-page component: hidden, a closed badge (for a component that is one), asking, or showing the answer. */
   fit?: "hidden" | "badge" | "ask" | "done";
-  /** Crossword's chat: closed (just its launcher), or open over the page (a sidebar on desktop, a sheet on the phone). */
+  /**
+   * Crossword's chat: closed (just its launcher), or open over the page (a sidebar on desktop, a sheet on the phone).
+   * On the page built from an ad, the chat is set into the page itself, and open means the shopper is talking in it.
+   */
   panel?: "closed" | "open";
   /** The add-to-bag button: idle, highlighted once the size is set, or the demo's waitlist button (a sold-out size picked). */
   bag?: "idle" | "ready" | "waitlist";
@@ -349,10 +353,8 @@ export type PdpState = {
   /** In a demo with `notice`, the notice pinned under the chat's head, from the shopper's first question about their health. */
   notice?: boolean;
   /**
-   * On the page built from an ad (a demo with `landing.lab`, `compare`, `habits` or `clinic`), the part Crossword's
-   * answer points to, by a lab result's test, a comparison's label, a habit's name, the doctors' heading or a row of
-   * what's included: it is ringed, and on the phone the page scrolls past the hero to it. Beside a supplement's label
-   * (a demo with `label`), an ingredient's row, by its name.
+   * The part of the page Crossword's answer points to, which is ringed: beside a supplement's label (a demo with
+   * `label`), an ingredient's row, by its name; on a page built from a search ad, a row of its comparison, by its name.
    */
   proof?: string;
 };
@@ -379,6 +381,11 @@ export type DemoStep = {
   agent?: string;
   /** Quick replies under the agent's message; in Messages, its choices, as a numbered list in the message. */
   chips?: string[];
+  /**
+   * In the chat, the chip that buys, or moves on to buying (Storybook's `is-match`, its "Pick My Bag"): drawn filled in
+   * the brand's colour, with white words.
+   */
+  match?: string;
   /** In Messages, a link after the agent's message, with its preview (the pair's page, back at the store, say). */
   link?: TextLink;
   card?: DemoCard;
@@ -421,16 +428,15 @@ export type WhatsAppWords = {
 };
 
 /**
- * Where the on-page component sits: under the product's name, above the sizes, under the add-to-bag button, below
- * the fold, in a section of its own that the page scrolls down to, in the bag drawer, under what's in the bag, on
- * the checkout's payment step, under one of the payment options (`inline.option`) or above them, in the message the
+ * Where the on-page component sits: under the product's name, above the sizes, under the add-to-bag button, below the
+ * fold, in a section of its own that the page scrolls down to, in the bag drawer, under what's in the bag, on the
+ * checkout's payment step, under one of the payment options (`inline.option`) or above them, in the message the
  * checkout shows when a payment fails (`page.payment: "failed"`), under the heading of the store's page about its
- * shops, in a collection's grid, between two rows of products (first in the grid once the page is sorted), on the
- * page built to match an ad (beside the ad's pair on desktop, in a drawer that slides up on the phone), in a story
+ * shops, in a collection's grid, between two rows of products (first in the grid once the page is sorted), in a story
  * in the store's journal, under one of its paragraphs (`article.after`), or beside a supplement's label (`label`),
  * under it on the phone.
  */
-export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid" | "landing" | "story" | "label";
+export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid" | "story" | "label";
 
 /** A payment option's icon: a card, a phone's wallet (Apple Pay), an account (PayPal), a split plan or a store. */
 export type PayIcon = "card" | "wallet" | "account" | "later" | "store";
@@ -593,59 +599,28 @@ export type PdpDemo = {
    * (`page.screen: "ad"`, a story on the phone and in a browser on desktop) and goes on to the page
    * (`page.screen: "landing"`); a demo that starts on the page (a search ad's, or one a link from elsewhere opens)
    * uses only the ad's kicker, title and line, as the page's own words. The ad shows the store's handle, a kicker, its
-   * title and line over the demo's product, and its button. The page takes the ad's `palette` in place of the brand's
-   * and its words over the same product, at `path` (its address after the store's domain, with the ad's campaign tag).
-   * Below them, for shoes, a short `story` on the style the ad sells and `stock`: each model from the ad, with how many
-   * pairs are left in each of `sizes` (0 is sold out); once the shopper picks a size (`page.size`), each model shows its
-   * stock in that size. For a supplement, `formula` and `lab` instead, `compare` beside what the shopper takes now,
-   * `habits` for a band, or `clinic` for care that doctors lead (see their notes).
+   * title and line over the demo's product, and its button. The page, as Storybook's adaptive pages draw it, takes the
+   * ad's `palette` in place of the brand's, at `path` (its address after the store's domain, with the ad's campaign
+   * tag): its hero repeats the ad (the kicker in a pill, the title, the line, then any `pills`, the first in the ad's
+   * accent), over the product, or for a page built from a search ad, `compare`; under them, Crossword's chat is set
+   * into the page, where the shopper talks to it.
    */
   landing?: {
     ad: { handle: string; kicker: string; title: string; line: string; cta: string };
     palette: Brand["palette"];
     path: string;
-    story?: { kicker: string; title: string; body: string };
-    stock?: { title: string; sizes: string[]; models: { product: string; left: Record<string, number> }[] };
+    /** Short facts under the hero's line, as pills; the first, the ad's promise, in its accent. */
+    pills?: string[];
     /**
-     * What a serving holds: its title, a tag on the format ("60 gummies · 30 days"), each extract with the part of the
-     * mushroom it comes from, its strength as a ratio ("10:1") and how much a serving holds, then a line under them that
-     * explains the ratio.
-     */
-    formula?: { title: string; tag: string; items: { name: string; part: string; ratio: string; amount: string }[]; note: string };
-    /**
-     * The batch's lab results: the title, the batch and who tested it when, then a row per test with its result, and a
-     * link to the full report. The row Crossword points to (`page.proof`) is ringed.
-     */
-    lab?: { title: string; batch: string; rows: { test: string; result: string }[]; link: string };
-    /**
-     * The product beside what the shopper takes now, for a page built from a search ad: its title, three columns (the
-     * product first, then the others, each drawn over its name and a line on the serving: `art` is the product's own
-     * drawing, a cup of coffee or a can), a row per fact with a value for each column, and a line under them on where
-     * the figures come from. The row Crossword points to (`page.proof`, by its label) is ringed.
+     * The product beside what the shopper takes now, in place of the product's picture: a head for each fact, then a
+     * row each for the product and the others, drawn by its name and a line on the serving (`art` is the product's own
+     * drawing, a cup of coffee or a can), with its value for each fact, and a line under them on where the figures
+     * come from. The row Crossword's answer points to (`page.proof`, by its name) is ringed.
      */
     compare?: {
-      title: string;
-      columns: { name: string; sub: string; art: "product" | "cup" | "can" }[];
-      rows: { label: string; values: string[] }[];
+      heads: string[];
+      rows: { name: string; sub: string; art: "product" | "cup" | "can"; values: string[] }[];
       note: string;
-    };
-    /**
-     * The product at work, for a page about habits like hair pulling: its title, then a tile per habit, each a figure
-     * whose hand moves toward `spot` (the hair, the face or the mouth) with the band on its wrist, over the habit's
-     * name and a line on the movement. The tile Crossword points to (`page.proof`, by name) is ringed, and its band
-     * buzzes. A line under them.
-     */
-    habits?: { title: string; tiles: { name: string; line: string; spot: "hair" | "face" | "mouth" }[]; note: string };
-    /**
-     * A clinic's program, for a page about care that doctors lead: its doctors under their title, each with their
-     * initials in a circle, their name and what they practice, and a line under them; then what the program includes, a
-     * row each with a line under it, and the prices under them, the first in bold. With `steps`, the rows are the
-     * patient's next steps: a row that's `done` has a tick in a filled circle, the others their number. The doctors
-     * (`page.proof` naming their title) or the row Crossword points to (`page.proof`, by its label) is ringed.
-     */
-    clinic?: {
-      doctors: { title: string; list: { name: string; line: string }[]; note: string };
-      included: { title: string; rows: { label: string; line: string; done?: boolean }[]; prices: string[]; steps?: boolean };
     };
   };
   /**

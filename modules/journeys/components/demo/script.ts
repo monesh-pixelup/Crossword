@@ -30,7 +30,8 @@ export type DemoView = {
    * they typed in its field.
    */
   inline: { text?: string; card?: DemoCard; chips?: string[]; picked?: string; typed?: string; thinking: boolean };
-  chat: { entries: ChatEntry[]; chips?: string[]; thinking: boolean };
+  /** The chat: its messages, the agent's latest chips with the one that buys (`match`), and whether it's thinking. */
+  chat: { entries: ChatEntry[]; chips?: string[]; match?: string; thinking: boolean };
   /** Whether the shopper has done anything yet (a tap or a message has landed): the starters over the launcher go then. */
   acted: boolean;
   /** The store's texts: their lines, and whether the store is typing. */
@@ -172,6 +173,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
       if (words && where === "chat") {
         view.chat.entries.push({ key: `${j}s`, from: "shopper", text: words });
         view.chat.chips = undefined;
+        view.chat.match = undefined;
       }
       if (words && where === "messages") view.texts.entries.push({ key: `${j}s`, from: "shopper", text: words, time });
     }
@@ -188,6 +190,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
         } else if (where === "chat") {
           view.chat.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card });
           view.chat.chips = step.chips;
+          view.chat.match = step.match;
         } else {
           view.inline = { text: step.agent, card: step.card, chips: step.chips, typed: view.inline.typed, thinking: false };
         }
@@ -217,15 +220,18 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * shops, on the home page the proactive message over the chat's launcher with the hero beside it (on a product page, a
  * collection's or a story, a message that rises once the journey starts, over the launcher), on a collection's page the
  * note among the products (on a look's page, under the band with the look's name), in the store's ad the story itself,
- * on the page built to match the ad its pair and the note beside it, over the live stock (a supplement's pack and the
- * note, over the lab results), in a story in the store's journal the card under its paragraph, or beside a supplement's
- * label the note with the label.
+ * on the page built from an ad its hero over the chat set into the page, in a story in the store's journal the card
+ * under its paragraph, or beside a supplement's label the note with the label.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
     case "pdp": {
       const view = viewAt(demo, step);
       const { page } = view;
+      // On the page built from an ad, the middle of the page under the store's header: the hero over the chat set into
+      // the page, its welcome at the start; once the shopper talks, the hero's foot (or a search ad's comparison) over
+      // their message and the answer.
+      if (page.screen === "landing") return { x: 140, y: 122, width: 720, height: 518 };
       // With the chat open, the sidebar's lower part: its newest messages, just above the composer, and the composer;
       // with a notice pinned under its head, the whole sidebar under the head, from the notice down, and none of the
       // page beside it, whose menu runs level with the notice.
@@ -248,13 +254,6 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
         return page.screen === "article" ? { x: 0, y: 236, width: 820, height: 404 } : { x: 0, y: 200, width: 500, height: 440 };
       // In the store's ad, the story, from its handle down to its button.
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };
-      // On the page built to match the ad, the ad's pair and the note beside it, with the live stock under them; for a
-      // supplement, its pack and the note, with the lab results under them; beside coffee, the whole page under the
-      // store's header, since the comparison runs across it, as the habits and a clinic's doctors do too.
-      if (page.screen === "landing") {
-        if (demo.landing?.compare || demo.landing?.habits || demo.landing?.clinic) return { x: 16, y: 122, width: 968, height: 518 };
-        return demo.landing?.lab ? { x: 340, y: 122, width: 650, height: 478 } : { x: 300, y: 122, width: 690, height: 518 };
-      }
       // In a story in the store's journal, the card with the paragraph it follows above it.
       if (page.screen === "article") return { x: 180, y: 188, width: 640, height: 386 };
       // On a look's page, its band (the look's name and its first two shapes), with the note and a product under it.
