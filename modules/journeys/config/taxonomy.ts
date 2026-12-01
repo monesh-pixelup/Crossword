@@ -12,7 +12,7 @@ export const verticals: { id: VerticalId; label: string; short: string; blurb: s
     id: "wellness",
     label: "Health & wellness",
     short: "Wellness",
-    blurb: "Supplements, health devices and doctor-led care, where proof and safety come first.",
+    blurb: "Supplements and everyday health products, where proof and safety come first.",
   },
   {
     id: "beauty",

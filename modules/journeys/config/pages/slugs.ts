@@ -33,13 +33,9 @@ export const pageSlugs: readonly string[] = [
   "wellness-ad-matched-landing-page",
   "wellness-symptom-search",
   "wellness-coffee-alternative",
-  "wellness-habit-support-welcome",
-  "wellness-doctor-led-weight-care",
   "wellness-routine-builder",
   "wellness-ingredient-proof",
   "wellness-safety-questions",
   "wellness-spray-or-gummies",
   "wellness-morning-and-evening-stack",
-  "wellness-band-size-and-false-alarms",
-  "wellness-medical-intake-and-booking",
 ];

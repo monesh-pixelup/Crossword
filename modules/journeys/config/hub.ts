@@ -5,7 +5,7 @@ export const hub = {
   seo: {
     title: "Shopper journeys",
     description:
-      "Every moment where a shopper hesitates, from the first visit to the next order, and what Crossword does at each one. Search 106 journeys across apparel, wellness, beauty and jewelry.",
+      "Every moment where a shopper hesitates, from the first visit to the next order, and what Crossword does at each one. Search 96 journeys across apparel, wellness, beauty and jewelry.",
   },
   hero: {
     initial: "E",

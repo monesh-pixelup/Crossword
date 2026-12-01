@@ -4,9 +4,9 @@ import type { Brand, BrandId, VerticalId } from "../lib/types";
  * The fictional brands that show the journeys: three per vertical, one for each kind of brand the board's "Brand USP
  * calibration" names. Each journey's demo runs on one of them; the brand-voice section writes the same answer in all
  * three. Ten come from the brand pack Anant sent on 1 Dec 2026 (names, logos, colours and first products), in place
- * of a first set that read too close to Crossword's own customers. The habit band and the weight clinic keep the
- * board's journeys under names of our own, Softcue and Wrenfold Health, as he chose that day, so the pack's Tendloop
- * and Alderday are not used; they have no logo files, so their marks and names are drawn.
+ * of a first set that read too close to Crossword's own customers. Softcue and Wrenfold Health, names of our own for
+ * the board's habit band and weight clinic, are left only in the wellness voice cards: Anant had their journeys left
+ * out the same day, since the pack has no brand for them. They have no logo files, so their marks and names are drawn.
  *
  * Every brand sells in US dollars. Apparel is set in Denver, as Anant asked on 1 Dec 2026 (the board's stores are in
  * India): Stillblock's four stores are in Denver neighborhoods, sizes are US, and its checkout adds Denver's sales tax.

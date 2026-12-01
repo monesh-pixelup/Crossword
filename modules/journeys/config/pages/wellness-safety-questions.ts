@@ -222,7 +222,7 @@ export const wellnessSafetyQuestions: JourneyPage = {
       "What it says when a shopper asks for something safer",
     ],
   },
-  related: ["wellness-ingredient-proof", "wellness-morning-and-evening-stack", "wellness-doctor-led-weight-care"],
+  related: ["wellness-ingredient-proof", "wellness-morning-and-evening-stack", "wellness-symptom-search"],
   faq: [
     {
       q: "Does it ever say a product is safe for someone?",
