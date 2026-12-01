@@ -189,9 +189,17 @@ issue; the comment `preview` builds the newest branch on demand. `approved` and 
 as for the AI's: when an issue has several branches, they use the one pushed to last.
 
 `approved` merges the issue's branch into `main` and deploys staging. `ship it` sends the staging build that contains that
-merge to production, without rebuilding. Production gets everything on staging at once, so if staging also holds other
-issues that aren't live yet, `ship it` lists them all and waits for a second `ship it` on the same issue within 30
-minutes. Once the build is live it closes every issue it shipped. It finds those issues from the commits between the
+merge to production, without rebuilding. Neither happens on the first try: the first `approved` or `ship it` runs the
+**SEO/AEO and speed checks** (the Site checks workflow, `scripts/checks/`) and posts a report on the issue, and the same
+command again goes ahead. The checks measure each page the change reaches (up to six) on the issue's preview, or on
+staging for `ship it` on a merged issue, against production: Lighthouse speed on phone and desktop (middle of 3 runs),
+title, description, canonical and share tags, one H1, structured data, the sitemap, links between pages, the words in
+the HTML before JavaScript runs, and whether robots.txt lets AI crawlers in. Problems production already has are listed
+but not counted. New problems after `approved` go to the issue watcher (label `ai-fix-checks`), which fixes them and
+posts a new report first. Nothing blocks: whoever types the command again decides. A report covers one commit, so a
+new push or a new staging build is checked again. Blog posts skip the checks. Production gets everything on staging at
+once, so the `ship it` report lists every issue the build would ship. Once the build is live it closes every issue it
+shipped. It finds those issues from the commits between the
 `production` tag (moved by Promote to production) and the staging build: each commit whose first line ends in `(#N)`.
 `ship it` also works on an issue that is only in preview: it merges, builds and ships in one go, but only when staging
 holds nothing else that isn't live. Otherwise it names the other issues and asks for `approved` first. Any issue

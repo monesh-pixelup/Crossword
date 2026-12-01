@@ -110,7 +110,7 @@ jobs:
           if [ "$OK" = true ]; then
             body="Preview of \`$GITHUB_REF_NAME\` (commit $sha) is up: **$URL**
 
-          **Next step:** check it, then comment \`approved\` to put it on staging, or \`ship it\` to send it straight to production (that works only when nothing else is waiting on staging)."
+          **Next step:** check it, then comment \`approved\`. The SEO/AEO and speed checks run first and post a report; comment \`approved\` again after it to put this on staging. \`ship it\` works the same way and sends it straight to production (only when nothing else is waiting on staging)."
           else
             body="The preview build of \`$GITHUB_REF_NAME\` (commit $sha) failed, so $URL still shows the last good build. Log: $RUN"
           fi
