@@ -208,7 +208,7 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
         {demo.steps.map((step, i) => {
           const where = surfaceOf(viewAt(demo, i).page);
           const says = said(demo, step);
-          const choices = [...(step.chips ?? []), ...(step.link ? [step.link] : [])];
+          const choices = [...(step.chips ?? []), ...(step.link ? [step.link.title] : [])];
           return (
             <li key={i} className="grid gap-x-6 gap-y-3 border-t-[0.5px] border-line py-5 md:grid-cols-[40px_minmax(0,1fr)]">
               <span className="font-serif text-[22px] leading-6 font-light text-label-olive tabular-nums">{i + 1}</span>
