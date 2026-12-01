@@ -215,7 +215,7 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * over them once the shopper has tapped Pay, on the stores page the heading and the note, with the first column of
  * shops, on the home page the proactive message over the chat's launcher with the hero beside it, on a collection's
  * page the note among the products (on a look's page, under the band with the look's name), in the store's ad the story
- * itself, on the page built to match the ad its pair and the note beside it, over the live stock (a supplement's jar
+ * itself, on the page built to match the ad its pair and the note beside it, over the live stock (a supplement's pack
  * and the note, over the lab results), in a story in the store's journal the card under its paragraph, or beside a
  * supplement's label the note with the label.
  */
@@ -241,7 +241,7 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // In the store's ad, the story, from its handle down to its button.
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };
       // On the page built to match the ad, the ad's pair and the note beside it, with the live stock under them; for a
-      // supplement, its jar and the note, with the lab results under them; beside coffee, the whole page under the
+      // supplement, its pack and the note, with the lab results under them; beside coffee, the whole page under the
       // store's header, since the comparison runs across it, as the habits and a clinic's doctors do too.
       if (page.screen === "landing") {
         if (demo.landing?.compare || demo.landing?.habits || demo.landing?.clinic) return { x: 16, y: 122, width: 968, height: 518 };

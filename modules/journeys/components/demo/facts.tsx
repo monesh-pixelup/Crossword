@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import type { SupplementFacts } from "../../lib/types";
 
 /**
- * The FDA's Supplement Facts panel, as printed on the jar: black on white in a hairline box, its title in heavy type,
+ * The FDA's Supplement Facts panel, as printed on the pack: black on white in a hairline box, its title in heavy type,
  * the serving, a heavy bar, the column heads, a row per nutrient (main ones flush left, the rest set in under them) and
  * a bar, a row per ingredient with the part it comes from, a heavy bar, and the footnotes (the one on % Daily Values
  * only where a nutrient has one); the other ingredients follow under the box. The row Crossword's answer points to

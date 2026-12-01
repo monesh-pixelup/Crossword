@@ -4,23 +4,24 @@ import type { JourneyPage } from "../../lib/types";
  * Wellness TOFU-04, energy without the coffee crash (the board's "Caffeine-Free Energy & Jitter-Free Search", its
  * "Clean Energy & Coffee-Alternative Specialist", run by its Botanical Energy Specialist, AGENT-ENERGY-01): on a Monday
  * afternoon in Denver's Montclair, someone halfway through a third coffee searches for a coffee alternative without
- * jitters and taps Daygrove's search ad. The page it opens sets the Energy Spray beside a cup of coffee and a can of
- * energy drink. A note picks up the search and asks how much coffee they drink; it answers with the caffeine figures and
- * rings the row that shows what's left at bedtime, then says plainly how cordyceps differs from caffeine. Asked for a
- * plan, the chat keeps their morning cups and swaps the 2 PM one for two sprays, with the doctor line, and they put a
+ * jitters and taps Daygrove's search ad. The page it opens sets the Pause Spray beside a cup of coffee and a can of
+ * energy drink. A note picks up the search and asks how much coffee they drink; it answers with the caffeine figures
+ * and rings the row that shows what's left at bedtime, then says plainly how cordyceps differs from caffeine. Asked for
+ * a plan, the chat keeps their morning cups and swaps the 2 PM one for two sprays, with the doctor line, and they put a
  * bottle in the bag. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
  *
  * The board's trigger (a search for a coffee alternative), its comparison outside the chat window (here against a cup
  * of coffee, since the shopper drinks cups, rather than espresso), its question on the daily caffeine habit, its four
  * chips (the palpitations and spray-or-gummies ones in the setup) and its hand-offs to the format and subscription
  * agents are kept. Its welcome promised the spray would "power your stamina and mental focus", and its answer said
- * coffee borrows "tomorrow's energy" for "an inevitable crash" while cordyceps gives "real, clean physiological stamina"
- * by "supporting ATP production and oxygen uptake": those promises go, since the studies on cordyceps and exercise are
- * small and mixed. Coffee does block the tired signal, which the note says, without calling the crash certain. Its four
- * sprays become two, as on the Focus Spray's page, and "instant sublingual absorption" goes, since nothing shows the
- * extracts pass through the mouth faster. Its habit note stops mid-sentence on the board; "Give it four weeks before you
- * decide" takes its place. Its goal's "adrenal depletion" goes, as in TOFU-03. Mine alone: Crossword reads the search
- * words from the ad's link, which only a paid search ad carries, and the plan swaps one cup rather than all of them.
+ * coffee borrows "tomorrow's energy" for "an inevitable crash" while cordyceps gives "real, clean physiological
+ * stamina" by "supporting ATP production and oxygen uptake": those promises go, since the studies on cordyceps and
+ * exercise are small and mixed. Coffee does block the tired signal, which the note says, without calling the crash
+ * certain. Its four sprays become two, the dose on all of Daygrove's sprays, and "instant sublingual absorption" goes,
+ * since nothing shows the extracts pass through the mouth faster. Its habit note stops mid-sentence on the board; "Give
+ * it four weeks before you decide" takes its place. Its goal's "adrenal depletion" goes, as in TOFU-03. Mine alone:
+ * Crossword reads the search words from the ad's link, which only a paid search ad carries, and the plan swaps one cup
+ * rather than all of them.
  */
 export const wellnessCoffeeAlternative: JourneyPage = {
   slug: "wellness-coffee-alternative",
@@ -40,7 +41,7 @@ export const wellnessCoffeeAlternative: JourneyPage = {
   },
   demo: {
     kind: "pdp",
-    product: "daygrove-energy-spray",
+    product: "daygrove-pause-spray",
     badges: ["No caffeine"],
     inline: {
       title: "Coffee, compared",
@@ -55,14 +56,14 @@ export const wellnessCoffeeAlternative: JourneyPage = {
         line: "No caffeine. Two sprays under the tongue, with a taste of vanilla and orange blossom.",
         cta: "Shop now",
       },
-      // The ad's colors: an espresso brown, with the spray's yellow.
-      palette: { ink: "#3b2a22", accent: "#ff7a3d", accent2: "#ffc234", paper: "#fff6e2", soft: "#ffe8ad" },
+      // The ad's colors: an espresso brown, with the spray's coral and its sun's gold.
+      palette: { ink: "#3b2a22", accent: "#e7663b", accent2: "#f5b938", paper: "#fff6ea", soft: "#fde2c9" },
       // The keyword the ad matched, which its link carries; the shopper typed "coffee alternative without jitters".
       path: "swap?utm_term=coffee+alternative+no+jitters",
       compare: {
         title: "How it compares",
         columns: [
-          { name: "Energy Spray", sub: "Two sprays", art: "product" },
+          { name: "Pause Spray", sub: "Two sprays", art: "product" },
           { name: "Coffee", sub: "An 8 oz cup", art: "cup" },
           { name: "Energy drink", sub: "A 16 oz can", art: "can" },
         ],
@@ -74,7 +75,7 @@ export const wellnessCoffeeAlternative: JourneyPage = {
         note: "Caffeine: typical US amounts. It takes about 5 hours for half of it to leave most adults, and longer in pregnancy or with some medicines.",
       },
     },
-    context: "Skip the third cup · Energy Spray",
+    context: "Skip the third cup · Pause Spray",
     placeholder: "Ask about caffeine or the spray",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the note on the page, the answer on the habit, the answer on cordyceps.
@@ -84,14 +85,14 @@ export const wellnessCoffeeAlternative: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Monday afternoon in Denver’s Montclair, someone halfway through a third coffee searches for a coffee alternative without jitters and taps Daygrove’s ad. The page it opens sets the Energy Spray beside coffee and energy drinks.",
+          "On a Monday afternoon in Denver’s Montclair, someone halfway through a third coffee searches for a coffee alternative without jitters and taps Daygrove’s ad. The page it opens sets the Pause Spray beside coffee and energy drinks.",
         page: { screen: "landing", items: 0 },
         time: "2:11 PM",
         hold: 2600,
       },
       {
         caption: "A note beside the ad’s words picks up what they searched, points to the comparison and asks how much coffee they drink.",
-        agent: "Searched for a coffee alternative without the jitters? Here’s our **Energy Spray** beside coffee and energy drinks. How much coffee do you drink a day?",
+        agent: "Searched for a coffee alternative without the jitters? Here’s our **Pause Spray** beside coffee and energy drinks. How much coffee do you drink a day?",
         chips: ["Three cups a day", "Energy drinks race my heart", "How does cordyceps work?"],
         page: { fit: "ask" },
         time: "2:11 PM",
@@ -126,17 +127,17 @@ export const wellnessCoffeeAlternative: JourneyPage = {
           rows: [
             { time: "8 AM", habit: "First coffee", icon: "coffee", line: "As usual" },
             { time: "11 AM", habit: "Second coffee", icon: "coffee", line: "Your last cup of the day" },
-            { time: "2 PM", product: "daygrove-energy-spray", line: "Two sprays under the tongue, in place of the third cup" },
+            { time: "2 PM", product: "daygrove-pause-spray", line: "Two sprays under the tongue, in place of the third cup" },
           ],
-          button: "Add the Energy Spray",
+          button: "Add the Pause Spray",
         },
         page: { panel: "open" },
         time: "2:14 PM",
         hold: 3600,
       },
       {
-        caption: "They tap Add the Energy Spray. The bag opens over the page with one bottle, $29.",
-        tap: "Add the Energy Spray",
+        caption: "They tap Add the Pause Spray. The bag opens over the page with one bottle, $29.",
+        tap: "Add the Pause Spray",
         page: { cart: "open", panel: "closed", fit: "hidden", items: 1 },
         time: "2:15 PM",
         hold: 2600,
@@ -193,7 +194,7 @@ export const wellnessCoffeeAlternative: JourneyPage = {
     replies: [
       {
         brand: "daygrove",
-        text: "Yes. The Energy Spray has no caffeine, so keep your morning cups and swap the afternoon one, the one most likely to cost you sleep.",
+        text: "Yes. The Pause Spray has no caffeine, so keep your morning cups and swap the afternoon one, the one most likely to cost you sleep.",
       },
       {
         brand: "softcue",
@@ -210,7 +211,7 @@ export const wellnessCoffeeAlternative: JourneyPage = {
       where: "A page Crossword builds for each of your search ads, on desktop and phone",
       when: ["A shopper taps one of your search ads, whose link carries the keyword that matched", "The keyword is about a coffee alternative, caffeine or jitters"],
     },
-    welcome: "Searched for a coffee alternative without the jitters? Here’s our Energy Spray beside coffee and energy drinks. How much coffee do you drink a day?",
+    welcome: "Searched for a coffee alternative without the jitters? Here’s our Pause Spray beside coffee and energy drinks. How much coffee do you drink a day?",
     starters: ["Three cups a day", "Energy drinks race my heart", "How does cordyceps work?"],
     proactive: [
       {

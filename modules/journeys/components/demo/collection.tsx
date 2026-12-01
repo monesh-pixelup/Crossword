@@ -147,8 +147,14 @@ function Grid({ demo, collection, view, device }: Props & { device: Device }) {
     );
   }
   const [first, ...more] = (phone && collection.phone) || collection.rows.map((row) => row.slice(0, columns));
+  // The shopper has scrolled down the grid, unless the collection is four products or fewer: a row on desktop and two
+  // on the phone, which fit the screen as they are.
+  const scrolled = collection.count > 4;
   return (
-    <div key="browsing" className={phone ? "-translate-y-[104px] px-4 pt-3" : "-translate-y-[116px] px-8 pt-4"}>
+    <div
+      key="browsing"
+      className={cn(phone ? "px-4 pt-3" : "px-8 pt-4", scrolled && (phone ? "-translate-y-[104px]" : "-translate-y-[116px]"))}
+    >
       <div className={grid}>{first.map((id) => tile(id))}</div>
       <InlineFit demo={demo} view={view} device={device} at="grid" />
       {more.map((row) => (

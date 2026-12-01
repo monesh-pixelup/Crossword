@@ -8,19 +8,21 @@ import type { JourneyPage } from "../../lib/types";
  * tap it, and the chat asks one question at a time: what they'd like help with (they tick low energy and brain fog),
  * when it's worst (around 2 PM), what their day is like (a desk job) and what they take now (coffee). From the first
  * answer to the last, a card pinned under the chat's head keeps them, and on desktop a bar across the top of the page
- * shows how far they've got. The routine, for desk days, sets the Energy Spray at breakfast, the last coffee at noon
- * and the Focus Gummies after lunch, with the doctor line, and they put both products in the bag: $63, which ships
+ * shows how far they've got. The routine, for desk days, sets the Rise Gummies at breakfast, the last coffee at noon
+ * and the Pause Spray after lunch, with the doctor line, and they put both products in the bag: $63, which ships
  * free. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
  *
  * The board's trigger (20 seconds on a page of many products without a tap), its progress bar across the top of the
  * page and its summary card in the chat, the options at each of its three steps, its question on when the fog is
- * worst, its Energy Spray at 8 AM and Focus Gummies at 1:30 PM, and its hand-offs for thyroid medicine and for gummies
- * in place of a spray are kept. Its welcome promised a routine "engineered specifically for your biology" that would
+ * worst, its two doses at 8 AM and 1:30 PM, and its hand-offs for thyroid medicine and for gummies in place of a spray
+ * are kept. Its Energy Spray at 8 AM and Focus Gummies at 1:30 PM become Daygrove's Rise Gummies and Pause Spray, since
+ * Daygrove's gummies are for mornings and evenings and its spray for the afternoon; asked for gummies instead, the chat
+ * keeps Rise and drops the spray. Its welcome promised a routine "engineered specifically for your biology" that would
  * "pinpoint where your body needs targeted support"; the note offers a routine built around their day. "Stress &
  * Anxiety" becomes "Stress", since a supplement may not claim to treat anxiety. Its lines on "cellular oxygenation and
  * mitochondrial ATP", the "circadian cortisol curve" and an adaptogen that works "without touching dopamine or
  * caffeine receptors" go: the chat names the body clock and sleep pressure instead, as the journal does (TOFU-03).
- * "Clear afternoon fog and support memory" becomes when to take the gummies, and "bundle savings" becomes free
+ * "Clear afternoon fog and support memory" becomes when to take the spray, and "bundle savings" becomes free
  * shipping, which the two products pass together, since Daygrove has no bundle price. Mine alone: "All day" among the
  * times, which sends the shopper to a doctor rather than to a product; the routine's row that moves the last coffee to
  * noon; and the card folding away once the last answer is in, to leave the routine room.
@@ -37,13 +39,13 @@ export const wellnessRoutineBuilder: JourneyPage = {
     "When a shopper scrolls a page of products for 20 seconds without opening one, Crossword offers to build them a routine. The chat asks four quick questions, one at a time, while a card at its top keeps their answers and a bar across the page shows how far they’ve got. The routine sets your products at the right times of day beside free fixes, like an earlier last coffee, each product with its safety line, and one tap puts them in the bag.",
   moment: {
     trigger:
-      "On a Wednesday lunch break, someone with a desk job near Denver’s Union Station scrolls everything Daygrove sells, sprays and gummies alike, without opening one.",
-    state: "Flagging by early afternoon, curious, and unsure which of seven products is for them.",
+      "On a Wednesday lunch break, someone with a desk job near Denver’s Union Station scrolls everything Daygrove sells without opening one.",
+    state: "Flagging by early afternoon, curious, and unsure which of the four is for them.",
     step: 1,
   },
   demo: {
     kind: "pdp",
-    product: "daygrove-energy-spray",
+    product: "daygrove-rise-gummies",
     badges: [],
     inline: {
       title: "Your routine",
@@ -51,21 +53,17 @@ export const wellnessRoutineBuilder: JourneyPage = {
     },
     collection: {
       title: "Shop all",
-      count: 7,
+      count: 4,
       unit: "products",
       path: "collections/all",
       filters: [],
       more: ["Goal", "Format", "Price"],
       sort: "Best sellers",
-      rows: [
-        ["daygrove-energy-spray", "daygrove-focus-spray", "daygrove-energy-gummies", "daygrove-focus-gummies"],
-        ["daygrove-calm-gummies", "daygrove-sleep-gummies", "daygrove-immune-gummies"],
-      ],
-      // Two across, every row the phone's screen has room for.
+      rows: [["daygrove-rise-gummies", "daygrove-pause-spray", "daygrove-settle-gummies", "daygrove-daily-ritual-kit"]],
+      // Two across, so the phone shows both rows.
       phone: [
-        ["daygrove-energy-spray", "daygrove-focus-spray"],
-        ["daygrove-energy-gummies", "daygrove-focus-gummies"],
-        ["daygrove-calm-gummies", "daygrove-sleep-gummies"],
+        ["daygrove-rise-gummies", "daygrove-pause-spray"],
+        ["daygrove-settle-gummies", "daygrove-daily-ritual-kit"],
       ],
       picks: [],
       rest: [],
@@ -85,7 +83,7 @@ export const wellnessRoutineBuilder: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Wednesday lunch break, someone with a desk job near Denver’s Union Station scrolls everything Daygrove sells, sprays and gummies alike, without opening one.",
+          "On a Wednesday lunch break, someone with a desk job near Denver’s Union Station scrolls everything Daygrove sells without opening one.",
         page: { screen: "collection", items: 0 },
         time: "12:41 PM",
         hold: 2400,
@@ -143,16 +141,16 @@ export const wellnessRoutineBuilder: JourneyPage = {
       },
       {
         caption:
-          "They tap Coffee or energy drinks. With every answer in, the card folds away, and the chat shows a routine for their day: the Energy Spray with breakfast, the last coffee at noon and the Focus Gummies after lunch, with the line about checking with a doctor.",
+          "They tap Coffee or energy drinks. With every answer in, the card folds away, and the chat shows a routine for their day: the Rise Gummies with breakfast, the last coffee at noon and the Pause Spray after lunch, with the line about checking with a doctor.",
         tap: "Coffee or energy drinks",
         agent: "Here’s a routine built around your 2 PM dip. Pregnant, nursing or on medication? Check with your doctor first.",
         card: {
           type: "routine",
           title: "Your routine for desk days",
           rows: [
-            { time: "8 AM", product: "daygrove-energy-spray", line: "Two sprays under the tongue, with breakfast" },
+            { time: "8 AM", product: "daygrove-rise-gummies", line: "Two gummies, with breakfast" },
             { time: "Noon", habit: "Last coffee", icon: "coffee", line: "So it’s mostly gone by bedtime" },
-            { time: "1:30 PM", product: "daygrove-focus-gummies", line: "One gummy, after lunch" },
+            { time: "1:30 PM", product: "daygrove-pause-spray", line: "Two sprays under the tongue, after lunch" },
           ],
           button: "Add both to bag",
         },
@@ -162,9 +160,9 @@ export const wellnessRoutineBuilder: JourneyPage = {
         hold: 3600,
       },
       {
-        caption: "They tap Add both to bag. The bag opens with the Energy Spray and the Focus Gummies: $63, which ships free.",
+        caption: "They tap Add both to bag. The bag opens with the Rise Gummies and the Pause Spray: $63, which ships free.",
         tap: "Add both to bag",
-        page: { cart: "open", panel: "closed", items: 2, added: ["daygrove-focus-gummies"] },
+        page: { cart: "open", panel: "closed", items: 2, added: ["daygrove-pause-spray"] },
         hold: 2800,
       },
     ],
@@ -249,7 +247,7 @@ export const wellnessRoutineBuilder: JourneyPage = {
       },
       {
         when: "The shopper taps Gummies instead",
-        says: "Sure. The Energy Gummies have cordyceps too, with lion’s mane in place of rhodiola: two with breakfast. Both jars come to $68, which ships free.",
+        says: "Sure. Our gummies are for mornings and evenings, so take two Rise with breakfast and drop the 1:30 PM spray. Rise has cordyceps too, with lion’s mane in place of rhodiola. On its own, it’s $34.",
       },
     ],
     goal: "The shopper gets a routine built from their answers, understands why each product is in it, and puts it in the bag.",
@@ -282,7 +280,7 @@ export const wellnessRoutineBuilder: JourneyPage = {
     },
     {
       q: "What if someone ticks stress or trouble sleeping?",
-      a: "The routine covers what they ticked, with the Calm Gummies or the Sleep Gummies at the right time of day. It never says a product treats anything, and it suggests a doctor to anyone who mentions anxiety or insomnia.",
+      a: "The routine covers what they ticked, with the Settle Gummies after dinner. It never says a product treats anything, and it suggests a doctor to anyone who mentions anxiety or insomnia.",
     },
     {
       q: "Where do the answers go?",

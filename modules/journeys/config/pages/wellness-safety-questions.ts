@@ -3,7 +3,7 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-03, a question about safety (the board's "Statutory Compliance & Contraindication Screening", its
  * "Compliance, Safety & Medical Safety Guardrail", run by its Medical Safety & Compliance Specialist, AGENT-SAFETY-01):
- * on a Thursday afternoon, a retiree in Denver's Bear Valley who takes warfarin reads about Daygrove's Energy Spray and
+ * on a Thursday afternoon, a retiree in Denver's Bear Valley who takes warfarin reads about Daygrove's Pause Spray and
  * taps "Is it safe for me?" over the chat button. A notice unfolds across the chat: what it can share, who decides
  * what's safe, and the FDA's statement. They type that they take warfarin. The safety guardrail names the known
  * caution, that cordyceps may raise the risk of bleeding with it, and asks them not to start until their doctor or
@@ -34,13 +34,13 @@ export const wellnessSafetyQuestions: JourneyPage = {
   answer:
     "When a shopper asks whether a supplement is safe while pregnant, nursing or on a medicine, Crossword pins a notice across the chat and names what’s known about each ingredient, from published sources. It never says a product is safe for them. It sends them to their doctor or pharmacist, with the full label to show.",
   moment: {
-    trigger: "On a Thursday afternoon, a retiree in Denver’s Bear Valley asks Daygrove’s chat whether the Energy Spray is safe for them.",
+    trigger: "On a Thursday afternoon, a retiree in Denver’s Bear Valley asks Daygrove’s chat whether the Pause Spray is safe for them.",
     state: "Takes warfarin, a blood thinner, and knows it doesn’t mix with everything. Wants more energy in the afternoons.",
     step: 1,
   },
   demo: {
     kind: "pdp",
-    product: "daygrove-energy-spray",
+    product: "daygrove-pause-spray",
     plans: {
       label: "Buy once or subscribe",
       pick: "Subscribe and save 15%",
@@ -58,7 +58,7 @@ export const wellnessSafetyQuestions: JourneyPage = {
       text: "I can share what’s known about our ingredients. Only your doctor or pharmacist can say what’s safe for you.",
       fine: "These statements have not been evaluated by the Food and Drug Administration. These products are not intended to diagnose, treat, cure, or prevent any disease.",
     },
-    context: "Health question · Energy Spray",
+    context: "Health question · Pause Spray",
     placeholder: "Ask about an ingredient or a medicine",
     starters: ["How do I take it?", "Is it safe for me?", "Does it have caffeine?"],
     note: "Free shipping over $50, in 2 to 4 business days",
@@ -68,7 +68,7 @@ export const wellnessSafetyQuestions: JourneyPage = {
     poster: 2,
     steps: [
       {
-        caption: "On a Thursday afternoon, a retiree in Denver’s Bear Valley reads about Daygrove’s Energy Spray. They take warfarin, a blood thinner.",
+        caption: "On a Thursday afternoon, a retiree in Denver’s Bear Valley reads about Daygrove’s Pause Spray. They take warfarin, a blood thinner.",
         page: { items: 0 },
         time: "3:10 PM",
         hold: 2400,
@@ -95,7 +95,7 @@ export const wellnessSafetyQuestions: JourneyPage = {
         caption: "They ask whether anything Daygrove sells is OK with warfarin. The chat won’t say any is, and sends them to their pharmacist.",
         tap: "Is anything here OK with warfarin?",
         agent:
-          "I can’t tell you that any of them is. Several of our mushrooms may affect clotting, among them reishi, in both the Calm Gummies and the Sleep Gummies. Your pharmacist can check each label against your medicines.",
+          "I can’t tell you that any of them is. Several of our mushrooms may affect clotting, among them reishi, in the Settle Gummies and the kit’s Settle spray. Your pharmacist can check each label against your medicines.",
         chips: ["Show me the full label"],
         time: "3:12 PM",
         hold: 3600,

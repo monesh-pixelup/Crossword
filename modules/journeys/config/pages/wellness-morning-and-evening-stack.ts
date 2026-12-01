@@ -3,12 +3,12 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-05, morning and evening (the board's "Adaptogen Stacking & Circadian Cadence", its "Circadian Regimen &
  * Adaptogen Stacking Specialist", AGENT-STACK-01): on a Saturday morning, a hairstylist in Denver's Belcaro puts
- * Daygrove's Energy Spray in the bag, then opens the Calm Gummies. A note above the ways to buy offers a day with both,
- * and the chat shows it from the two labels: two sprays in the morning, two gummies after dinner. Asked whether the two
- * cancel each other out, it says no one has tested them together, and that the spray's cordyceps and rhodiola aren't in
- * the gummies. Asked whether it's safe to take both, it names the known cautions for cordyceps and reishi, and who
- * should ask a doctor first. They take no medicine, and add the gummies: $63, which ships free. Shown on Daygrove, a
- * Denver brand; every brand, product and person is made up.
+ * Daygrove's Rise Gummies in the bag, then opens the Settle Gummies. A note above the ways to buy offers a day with
+ * both, and the chat shows it from the two labels: two Rise with breakfast, two Settle after dinner. Asked whether the
+ * two cancel each other out, it says no one has tested them together, and that Rise's cordyceps and lion's mane aren't
+ * in Settle. Asked whether it's safe to take both, it names the known cautions for cordyceps, lion's mane and reishi,
+ * and who should ask a doctor first. They take no medicine, and add the Settle Gummies: $68, which ships free. Shown on
+ * Daygrove, a Denver brand; every brand, product and person is made up.
  *
  * Kept from the board: the trigger (a morning formula in the bag, then an evening one's page), the day, its question on
  * cancelling out, and the hand-off once the shopper adds the second. The "Dynamic Circadian Timeline Widget" on the
@@ -16,12 +16,12 @@ import type { JourneyPage } from "../../lib/types";
  * Component in the chat drawer" has it; its "Midday Focus" goes, since the shopper has two products. The board's
  * welcome repeats MOFU-04's word for word, so this page has its own. "They don't cancel each other out at all!" goes,
  * with its ATP, oxygen, cortisol and GABA: no one has tested the pair, and the chat says so. Ashwagandha goes, as
- * Daygrove sells none. "4 sprays" becomes two, a serving, and "sharp focus and clean stamina", "quiet racing thoughts"
- * and "restorative REM sleep" go: the page promises no feeling. The "Chill Gummies" are Daygrove's Calm Gummies, with
- * the reishi and L-theanine the board gives them. The "Day-to-Night Circadian Set" at 20% off goes: Daygrove has no
- * bundle price, so the two come to $63, which ships free. Mine alone: the question on safety, with the cautions from
- * MSK's About Herbs and the MSD Manual, and the reason the spray stays early in the day (NCCIH lists trouble sleeping
- * among rhodiola's possible side effects).
+ * Daygrove sells none. The board's morning spray becomes the Rise Gummies, Daygrove's morning formula, so "4 sprays"
+ * becomes two gummies, a serving; "sharp focus and clean stamina", "quiet racing thoughts" and "restorative REM sleep"
+ * go: the page promises no feeling. The "Chill Gummies" are Daygrove's Settle Gummies, with the reishi and L-theanine
+ * the board gives them. The "Day-to-Night Circadian Set" at 20% off goes: Daygrove has no bundle price, so the two come
+ * to $68, which ships free. Mine alone: the question on safety, with the cautions from MSK's About Herbs and the MSD
+ * Manual.
  */
 export const wellnessMorningAndEveningStack: JourneyPage = {
   slug: "wellness-morning-and-evening-stack",
@@ -34,13 +34,13 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
   answer:
     "When a shopper with a morning supplement in the bag opens an evening one, Crossword offers a day with both: what to take, and when, from the labels. Asked if the two cancel each other out or are safe together, it says no one has tested the pair, what’s known about each, and who should ask a doctor first.",
   moment: {
-    trigger: "On a Saturday morning, a hairstylist in Denver’s Belcaro puts Daygrove’s Energy Spray in the bag, then opens the Calm Gummies.",
-    state: "On their feet all day, and slow to wind down at night. Wonders if a spray for energy and gummies for calm would cancel each other out.",
+    trigger: "On a Saturday morning, a hairstylist in Denver’s Belcaro puts Daygrove’s Rise Gummies in the bag, then opens the Settle Gummies.",
+    state: "On their feet all day, and slow to wind down at night. Wonders if a morning formula and an evening one would cancel each other out.",
     step: 2,
   },
   demo: {
     kind: "pdp",
-    product: "daygrove-calm-gummies",
+    product: "daygrove-settle-gummies",
     plans: {
       label: "Buy once or subscribe",
       pick: "One-time purchase",
@@ -50,8 +50,8 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
       ],
     },
     badges: ["No caffeine", "Lab tested"],
-    inline: { title: "With your Energy Spray" },
-    context: "A day with both · Energy Spray and Calm Gummies",
+    inline: { title: "With your Rise Gummies" },
+    context: "A day with both · Rise and Settle Gummies",
     placeholder: "Ask about taking both",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the offer on the page, the day in the chat, then the answer on cancelling out.
@@ -60,37 +60,37 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
     poster: 3,
     steps: [
       {
-        caption: "On a Saturday morning, a hairstylist in Denver’s Belcaro puts Daygrove’s Energy Spray in the bag.",
+        caption: "On a Saturday morning, a hairstylist in Denver’s Belcaro puts Daygrove’s Rise Gummies in the bag.",
         tap: "Add to bag",
-        page: { product: "daygrove-energy-spray", items: 1 },
+        page: { product: "daygrove-rise-gummies", items: 1 },
         time: "9:15 AM",
         hold: 2200,
       },
       {
-        caption: "Then they open the Calm Gummies, thinking of their evenings.",
-        page: { product: "daygrove-calm-gummies" },
+        caption: "Then they open the Settle Gummies, thinking of their evenings.",
+        page: { product: "daygrove-settle-gummies" },
         hold: 1800,
       },
       {
-        caption: "Crossword sees the spray in their bag, and offers a day with both, right above the ways to buy.",
-        agent: "Your spray is for daytime, these for evenings. See a day with both?",
+        caption: "Crossword sees the Rise Gummies in their bag, and offers a day with both, right above the ways to buy.",
+        agent: "Your Rise Gummies are for mornings, these for evenings. See a day with both?",
         chips: ["Show me a day with both", "Will they cancel out?"],
         page: { fit: "ask" },
         hold: 3000,
       },
       {
-        caption: "They tap Show me a day with both. The chat opens with the day, from the two labels: two sprays in the morning, two gummies after dinner.",
+        caption: "They tap Show me a day with both. The chat opens with the day, from the two labels: two Rise with breakfast, two Settle after dinner.",
         tap: "Show me a day with both",
         agent: "Here’s a day with both, from the two labels:",
-        // The two labels' directions: the spray's two sprays early in the day, the gummies' two after dinner.
+        // The two labels' directions: Rise's two gummies with breakfast, Settle's two after dinner.
         card: {
           type: "routine",
           title: "A day with both",
           rows: [
-            { time: "Morning", product: "daygrove-energy-spray", line: "Two sprays under the tongue", bag: true },
-            { time: "Evening", product: "daygrove-calm-gummies", line: "Two gummies, after dinner" },
+            { time: "Morning", product: "daygrove-rise-gummies", line: "Two gummies, with breakfast", bag: true },
+            { time: "Evening", product: "daygrove-settle-gummies", line: "Two gummies, after dinner" },
           ],
-          button: "Add the Calm Gummies",
+          button: "Add the Settle Gummies",
         },
         chips: ["Will they cancel out?", "Is it safe to take both?"],
         page: { panel: "open" },
@@ -101,23 +101,23 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
         caption: "They ask whether the two will cancel each other out. The chat says no one has tested them together, and what it does know.",
         tap: "Will they cancel out?",
         agent:
-          "No one has tested these two together, so we can’t promise how they’ll feel. The spray’s cordyceps and rhodiola aren’t in the gummies, so you won’t double up on either. Just keep the spray to the morning or early afternoon: rhodiola can keep some people awake.",
-        chips: ["Is it safe to take both?", "Add the Calm Gummies to my bag"],
+          "No one has tested these two together, so we can’t promise how they’ll feel. Rise’s cordyceps and lion’s mane aren’t in Settle, so you won’t double up on either. Just take each when its label says: Rise with breakfast, Settle after dinner.",
+        chips: ["Is it safe to take both?", "Add the Settle Gummies to my bag"],
         hold: 4400,
       },
       {
         caption: "They ask whether it’s safe to take both. The chat names the known cautions for each, and who should ask a doctor first.",
         tap: "Is it safe to take both?",
         agent:
-          "No one has tested the pair. On their own, the spray’s cordyceps and the gummies’ reishi may each slow clotting and lower blood sugar, and reishi may also lower blood pressure. On a blood thinner, or medicine for blood sugar or blood pressure? Pregnant or nursing? Please ask your doctor before you start.",
-        chips: ["Add the Calm Gummies to my bag", "Subscribe and save 15%"],
+          "No one has tested the pair. On their own, Rise’s cordyceps and lion’s mane and Settle’s reishi may each slow clotting, cordyceps and reishi may lower blood sugar, and reishi may lower blood pressure. On a blood thinner, or medicine for blood sugar or blood pressure? Pregnant or nursing? Please ask your doctor before you start.",
+        chips: ["Add the Settle Gummies to my bag", "Subscribe and save 15%"],
         time: "9:17 AM",
         hold: 4600,
       },
       {
-        caption: "They take no medicine, so they add the gummies. The bag opens with both: $63, which ships free.",
-        tap: "Add the Calm Gummies to my bag",
-        page: { cart: "open", panel: "closed", items: 2, added: ["daygrove-energy-spray"] },
+        caption: "They take no medicine, so they add the Settle Gummies. The bag opens with both: $68, which ships free.",
+        tap: "Add the Settle Gummies to my bag",
+        page: { cart: "open", panel: "closed", items: 2, added: ["daygrove-rise-gummies"] },
         hold: 2800,
       },
     ],
@@ -172,7 +172,7 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
     replies: [
       {
         brand: "daygrove",
-        text: "Happy to help! The spray’s cordyceps and rhodiola aren’t in the gummies, so you won’t double up. No one’s tested the two together, though, so on a blood thinner or diabetes medicine, check with your doctor first.",
+        text: "Happy to help! Rise’s cordyceps and lion’s mane aren’t in Settle, so you won’t double up. No one’s tested the two together, though, so on a blood thinner or diabetes medicine, check with your doctor first.",
       },
       {
         brand: "softcue",
@@ -189,20 +189,20 @@ export const wellnessMorningAndEveningStack: JourneyPage = {
       where: "The product page of a second product, on desktop and phone",
       when: ["Opens an evening product with a morning one in the bag", "Asks whether two products can be taken together"],
     },
-    welcome: "Your Energy Spray is for daytime, and these are for evenings. See a day with both?",
+    welcome: "Your Rise Gummies are for mornings, and these are for evenings. See a day with both?",
     starters: ["Show me a day with both", "Will they cancel out?"],
     proactive: [
       {
         when: "The shopper asks for a day with both",
-        says: "Here’s a day with both, from the two labels: two sprays under the tongue in the morning, and two gummies after dinner.",
+        says: "Here’s a day with both, from the two labels: two Rise Gummies with breakfast, and two Settle Gummies after dinner.",
       },
       {
         when: "The shopper asks if they’ll cancel each other out",
-        says: "No one has tested these two together, so we can’t promise how they’ll feel. The spray’s cordyceps and rhodiola aren’t in the gummies, so you won’t double up on either. Just keep the spray to the morning or early afternoon: rhodiola can keep some people awake.",
+        says: "No one has tested these two together, so we can’t promise how they’ll feel. Rise’s cordyceps and lion’s mane aren’t in Settle, so you won’t double up on either. Just take each when its label says: Rise with breakfast, Settle after dinner.",
       },
       {
         when: "The shopper asks if it’s safe to take both",
-        says: "No one has tested the pair. On their own, the spray’s cordyceps and the gummies’ reishi may each slow clotting and lower blood sugar, and reishi may also lower blood pressure. On a blood thinner, or medicine for blood sugar or blood pressure? Pregnant or nursing? Please ask your doctor before you start.",
+        says: "No one has tested the pair. On their own, Rise’s cordyceps and lion’s mane and Settle’s reishi may each slow clotting, cordyceps and reishi may lower blood sugar, and reishi may lower blood pressure. On a blood thinner, or medicine for blood sugar or blood pressure? Pregnant or nursing? Please ask your doctor before you start.",
       },
     ],
     goal: "The shopper knows when to take each, and who should ask a doctor first.",

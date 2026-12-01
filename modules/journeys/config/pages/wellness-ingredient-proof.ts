@@ -3,13 +3,13 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-02, proof for a skeptic (the board's "Ingredient Sourcing & Bioavailability Deep-Dive", its
  * "Botanical Bioavailability & Lab Validation Specialist", run by its Botanical Extraction & Sourcing Specialist,
- * AGENT-BIOAVAIL-01): on a Sunday evening, a chemistry teacher in Denver's Hilltop reads the label on Daygrove's Energy
+ * AGENT-BIOAVAIL-01): on a Sunday evening, a chemistry teacher in Denver's Hilltop reads the label on Daygrove's Rise
  * Gummies line by line. After 30 seconds on it, a note opens beside the label with three facts (the cordyceps extract's
  * strength, fruiting body only, the batch the lab tested) and offers to explain any line. They ask what fruiting body
  * means and what 10:1 means, and the note's answer rings the cordyceps line on the label; then they open the lab's
  * report for the batch Daygrove is shipping, in the chat. They ask what they came to ask: is there any proof it works?
- * The answer keeps the two apart: the report shows what's in the jar, and the studies on what it does are small, with
- * mixed results. They buy one jar to try. Shown on Daygrove, a Denver brand; every brand, product, lab and person is
+ * The answer keeps the two apart: the report shows what's in the pouch, and the studies on what it does are small, with
+ * mixed results. They buy one pouch to try. Shown on Daygrove, a Denver brand; every brand, product, lab and person is
  * made up.
  *
  * The board's trigger (30 seconds over the label), its note beside the label with three facts, its three chips, its
@@ -26,7 +26,7 @@ import type { JourneyPage } from "../../lib/types";
  * lab results. Its "NSF and GMP-certified USA facility" goes: NSF is a real certifier, whose seal a made-up brand can't
  * carry, and every US supplement maker must follow the FDA's manufacturing rules anyway. "Non-detectable heavy metals"
  * becomes within limits, as a lab report would put it. Mine alone: the question the hub's card names (is there any
- * proof it works?) and its answer, and the one jar they buy.
+ * proof it works?) and its answer, and the one pouch they buy.
  */
 export const wellnessIngredientProof: JourneyPage = {
   slug: "wellness-ingredient-proof",
@@ -39,19 +39,19 @@ export const wellnessIngredientProof: JourneyPage = {
   answer:
     "When a shopper reads a supplement’s label for 30 seconds, Crossword opens a note beside it with three facts and offers to explain any line, from the part of the mushroom used to what an extract’s ratio means. In the chat it shows the lab report for the batch you’re shipping. When the shopper asks whether it works, it says what the studies found, small trials and mixed results included.",
   moment: {
-    trigger: "On a Sunday evening, a chemistry teacher in Denver’s Hilltop reads the label on Daygrove’s Energy Gummies line by line.",
-    state: "Has bought mushroom gummies before that did nothing, and wants to see what’s really in this jar.",
+    trigger: "On a Sunday evening, a chemistry teacher in Denver’s Hilltop reads the label on Daygrove’s Rise Gummies line by line.",
+    state: "Has bought mushroom gummies before that did nothing, and wants to see what’s really in this pouch.",
     step: 1,
   },
   demo: {
     kind: "pdp",
-    product: "daygrove-energy-gummies",
+    product: "daygrove-rise-gummies",
     plans: {
       label: "Buy once or subscribe",
       pick: "One-time purchase",
       options: [
         { name: "Subscribe and save 15%", line: "Every 30 days. Skip or cancel any time.", save: 0.15, short: "Every 30 days" },
-        { name: "One-time purchase", line: "One jar, no subscription." },
+        { name: "One-time purchase", line: "One pouch, no subscription." },
       ],
     },
     badges: ["No caffeine", "Lab tested"],
@@ -64,7 +64,7 @@ export const wellnessIngredientProof: JourneyPage = {
         { value: "2611-B", line: "This batch, lab tested" },
       ],
     },
-    // The label as the jar prints it: 2 g of sugar from honey (TOFU-02), the two extracts and their strengths.
+    // The label as the pouch prints it: 2 g of sugar from honey (TOFU-02), the two extracts and their strengths.
     label: {
       title: "What’s in it",
       line: "Cordyceps and lion’s mane from the fruiting body, with 2 g of sugar from honey.",
@@ -83,12 +83,12 @@ export const wellnessIngredientProof: JourneyPage = {
       ],
       other: "Honey, tapioca fiber, water, pectin, citric acid, natural orange flavor, monk fruit extract, sodium citrate, color (carrot and turmeric).",
       side: [
-        { title: "How to take them", text: "Two gummies with breakfast. One jar lasts 30 days." },
+        { title: "How to take them", text: "Two gummies with breakfast. One pouch lasts 30 days." },
         { title: "Before you start", text: "Pregnant, nursing or on medication? Check with your doctor first." },
         { title: "Tested every batch", text: "An outside lab tests each batch before it ships." },
       ],
     },
-    context: "Energy Gummies · What’s in it",
+    context: "Rise Gummies · What’s in it",
     placeholder: "Ask about an ingredient or a lab test",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the ringed line on the label, the lab report, then the honest answer.
@@ -97,7 +97,7 @@ export const wellnessIngredientProof: JourneyPage = {
     poster: 4,
     steps: [
       {
-        caption: "On a Sunday evening, a chemistry teacher in Denver’s Hilltop scrolls down to the label on Daygrove’s Energy Gummies and reads it line by line.",
+        caption: "On a Sunday evening, a chemistry teacher in Denver’s Hilltop scrolls down to the label on Daygrove’s Rise Gummies and reads it line by line.",
         page: { items: 0 },
         time: "8:12 PM",
         hold: 2400,
@@ -135,7 +135,7 @@ export const wellnessIngredientProof: JourneyPage = {
         card: {
           type: "report",
           title: "Lab report",
-          batch: "Energy Gummies · Batch 2611-B",
+          batch: "Rise Gummies · Batch 2611-B",
           lab: "Tested Nov 12 by an outside lab",
           rows: [
             ["Mushroom species", "Confirmed"],
@@ -152,17 +152,17 @@ export const wellnessIngredientProof: JourneyPage = {
       },
       {
         caption:
-          "They type the question they came with: is there any proof it works? The answer says the report shows what’s in the jar, not what it does, and that the studies are small, with mixed results.",
+          "They type the question they came with: is there any proof it works? The answer says the report shows what’s in the pouch, not what it does, and that the studies are small, with mixed results.",
         shopper: "OK, but is there any proof it works?",
         agent:
-          "Not proof that it’ll work for you. The report shows what’s in the jar, not what it does. Studies of cordyceps for exercise are small, with mixed results, and lion’s mane did better on thinking tests in a few small trials of older adults. If you try them, give them four weeks: one jar lasts 30 days. Pregnant, nursing or on medication? Check with your doctor first.",
-        chips: ["Add one jar to bag", "Subscribe and save 15%"],
+          "Not proof that it’ll work for you. The report shows what’s in the pouch, not what it does. Studies of cordyceps for exercise are small, with mixed results, and lion’s mane did better on thinking tests in a few small trials of older adults. If you try them, give them four weeks: one pouch lasts 30 days. Pregnant, nursing or on medication? Check with your doctor first.",
+        chips: ["Add one pouch to bag", "Subscribe and save 15%"],
         time: "8:14 PM",
         hold: 4400,
       },
       {
-        caption: "They tap Add one jar to bag, to try it first. The bag opens with the Energy Gummies: $34.",
-        tap: "Add one jar to bag",
+        caption: "They tap Add one pouch to bag, to try it first. The bag opens with the Rise Gummies: $34.",
+        tap: "Add one pouch to bag",
         page: { cart: "open", panel: "closed", items: 1 },
         hold: 2800,
       },
@@ -195,7 +195,7 @@ export const wellnessIngredientProof: JourneyPage = {
     },
     {
       title: "It answers honestly",
-      body: "When the shopper asks whether it works, it keeps two things apart: what the lab shows about what’s in the jar, and what the studies found, small trials and mixed results included. Then the shopper picks one jar or a subscription.",
+      body: "When the shopper asks whether it works, it keeps two things apart: what the lab shows about what’s in the pouch, and what the studies found, small trials and mixed results included. Then the shopper picks one pouch or a subscription.",
     },
   ],
   agents: {
@@ -209,7 +209,7 @@ export const wellnessIngredientProof: JourneyPage = {
       },
       {
         name: "Subscription advisor",
-        role: "Once the shopper trusts what’s in the jar, helps them choose one jar or a subscription, and says how to skip or cancel.",
+        role: "Once the shopper trusts what’s in the pouch, helps them choose one pouch or a subscription, and says how to skip or cancel.",
       },
     ],
   },
@@ -248,12 +248,12 @@ export const wellnessIngredientProof: JourneyPage = {
       },
       {
         when: "The shopper taps Subscribe and save 15%",
-        says: "Our subscription advisor can set that up: $28.90 a jar, every 30 days, and you can skip or cancel any time from your account.",
+        says: "Our subscription advisor can set that up: $28.90 a pouch, every 30 days, and you can skip or cancel any time from your account.",
       },
     ],
-    goal: "The shopper understands what’s in the jar and how it’s checked, gets a straight answer on what’s proven, and decides.",
+    goal: "The shopper understands what’s in the pouch and how it’s checked, gets a straight answer on what’s proven, and decides.",
     handoff:
-      "Once the shopper is ready to buy, the subscription advisor helps them choose one jar or a subscription. A question about medication, pregnancy or a condition goes to the safety guardrail.",
+      "Once the shopper is ready to buy, the subscription advisor helps them choose one pouch or a subscription. A question about medication, pregnancy or a condition goes to the safety guardrail.",
     platforms: ["Your product pages, on desktop and phone", "A note beside the label, in your brand’s colors", "The chat, for questions and the lab report"],
     data: [
       "Each product’s label, formula and extract strengths",
@@ -272,7 +272,7 @@ export const wellnessIngredientProof: JourneyPage = {
   faq: [
     {
       q: "Where do the lab reports come from?",
-      a: "From the lab that tests each batch, uploaded by your team or picked up from a shared folder. The chat shows the report for the batch you’re shipping now, and an older one if a shopper gives the batch number on their jar.",
+      a: "From the lab that tests each batch, uploaded by your team or picked up from a shared folder. The chat shows the report for the batch you’re shipping now, and an older one if a shopper gives the batch number on their pouch.",
     },
     {
       q: "Can it compare us with other brands?",
@@ -280,7 +280,7 @@ export const wellnessIngredientProof: JourneyPage = {
     },
     {
       q: "Can it say a supplement works?",
-      a: "Only what your approved claims allow. When a shopper asks for proof, it keeps what the lab shows, what’s in the jar, apart from what the studies found, and names their limits: small trials, mixed results.",
+      a: "Only what your approved claims allow. When a shopper asks for proof, it keeps what the lab shows, what’s in the pouch, apart from what the studies found, and names their limits: small trials, mixed results.",
     },
     {
       q: "What if a batch fails a test?",

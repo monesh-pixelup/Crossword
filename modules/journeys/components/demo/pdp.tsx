@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
-import type { Brand, PdpDemo } from "../../lib/types";
+import type { Brand, PdpDemo, Product } from "../../lib/types";
 import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
@@ -523,8 +523,15 @@ export function PhoneHeader({ demo, view, brand }: { demo: PdpDemo; view: DemoVi
   );
 }
 
-/** The main picture for each photo in the gallery: the first as drawn, the other side, a close-up of the upper. */
+/**
+ * The main picture for each photo in the gallery: the first as drawn, the other side, a close-up of the upper. A pack
+ * with words or a logo on it can't be turned around, so its second photo comes in a little closer instead.
+ */
 const photoArt = ["", "-scale-x-100", "origin-[45%_38%] scale-[1.5]", ""];
+const packArt = ["", "origin-[50%_30%] scale-[1.2]", "origin-[45%_38%] scale-[1.5]", ""];
+
+/** Whether a product's drawing carries words or a logo, which a mirrored photo would print backwards. */
+const isPack = (product: Product) => Boolean(product.printed || product.logo);
 
 function PdpDesktop({ demo, view, brand, product }: Props) {
   // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put. A
@@ -533,6 +540,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
   const label = inlineSpot(demo) === "label";
   const { photo } = view.page;
   const shoe = product.art.startsWith("sneaker");
+  const pack = isPack(product);
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
       <DesktopHeader demo={demo} view={view} brand={brand} />
@@ -545,7 +553,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
                 {demo.video && photo === 3 ? (
                   <VideoStill product={product} channel={demo.video.channel} at={demo.video.length} className="size-full" />
                 ) : (
-                  <ProductArt product={product} className={cn("absolute top-[64px] left-1/2 w-[420px] -translate-x-1/2 transition-[scale] duration-700 ease-in-out", photoArt[photo])} />
+                  <ProductArt product={product} className={cn("absolute top-[64px] left-1/2 w-[420px] -translate-x-1/2 transition-[scale] duration-700 ease-in-out", (pack ? packArt : photoArt)[photo])} />
                 )}
                 <span className="absolute top-4 left-4 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-(--b-ink)">{demo.badges[0]}</span>
               </div>
@@ -566,9 +574,16 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
                         product={product}
                         className={cn(
                           "absolute left-1/2 -translate-x-1/2",
-                          i === 1 && "-scale-x-100",
-                          // The close-up: a shoe's upper, or the label of a jar or a bottle.
-                          i === 2 ? (shoe ? "top-[-20px] w-[200px] translate-x-[-30%]" : "top-[-36px] w-[200px]") : "top-0 w-[108px]",
+                          i === 1 && !pack && "-scale-x-100",
+                          // The close-up: a shoe's upper, or the label of a pack or a bottle. A pack's second
+                          // picture sits between the two.
+                          i === 2
+                            ? shoe
+                              ? "top-[-20px] w-[200px] translate-x-[-30%]"
+                              : "top-[-36px] w-[200px]"
+                            : i === 1 && pack
+                              ? "top-[-14px] w-[136px]"
+                              : "top-0 w-[108px]",
                         )}
                       />
                     )}
@@ -680,7 +695,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             {demo.video && photo === 3 ? (
               <VideoStill product={product} channel={demo.video.channel} at={demo.video.length} className="size-full" />
             ) : (
-              <ProductArt product={product} className={cn("absolute top-[52px] left-1/2 w-[330px] -translate-x-1/2 transition-[scale] duration-700 ease-in-out", photoArt[photo])} />
+              <ProductArt product={product} className={cn("absolute top-[52px] left-1/2 w-[330px] -translate-x-1/2 transition-[scale] duration-700 ease-in-out", (isPack(product) ? packArt : photoArt)[photo])} />
             )}
             <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold">{demo.badges[0]}</span>
             <span className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">

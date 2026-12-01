@@ -110,7 +110,10 @@ function Edit({ home, view, brand, device }: Omit<Props, "demo"> & { device: Dev
   );
 }
 
-/** The row under the hero: its heading and products, five across on desktop, running off the screen's edge on the phone. */
+/**
+ * The row under the hero: its heading and products, five across on desktop (four for a brand with four products),
+ * running off the screen's edge on the phone.
+ */
 function Row({ home, view, brand, device }: Omit<Props, "demo"> & { device: Device }) {
   const phone = device === "phone";
   return (
@@ -121,7 +124,7 @@ function Row({ home, view, brand, device }: Omit<Props, "demo"> & { device: Devi
         </span>
         <span className={cn("text-(--b-ink)/65 underline underline-offset-2", phone ? "text-[12px]" : "text-[13px]")}>See all</span>
       </p>
-      <div className={phone ? "mt-2.5 flex w-max gap-3 px-4" : "mt-3 grid grid-cols-5 gap-4"}>
+      <div className={phone ? "mt-2.5 flex w-max gap-3 px-4" : cn("mt-3 grid gap-4", home.row.products.length === 4 ? "grid-cols-4" : "grid-cols-5")}>
         {home.row.products.map((id) => (
           <div key={id} className={cn("min-w-0", phone && "w-[140px]")}>
             <ProductTile id={id} short view={view} device={device} />

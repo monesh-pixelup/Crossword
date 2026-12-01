@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Product } from "../../lib/types";
+import { brandFile } from "./brand-mark";
 
 /**
  * The demo brands' products, drawn: flat shapes with soft light and a shadow, so every fictional store has
@@ -43,6 +44,9 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "stain-spray": [128, 14, 144, 222],
   "gummy-jar": [80, 28, 240, 206],
   spray: [140, 20, 106, 212],
+  pouch: [72, 18, 256, 218],
+  mist: [146, 16, 108, 218],
+  "ritual-kit": [80, 12, 240, 228],
   "habit-band": [74, 44, 252, 168],
   "test-kit": [64, 66, 278, 162],
 };
@@ -853,6 +857,53 @@ function Mushroom({ x, y, color, size = 1 }: { x: number; y: number; color: stri
   );
 }
 
+/**
+ * Daygrove's pack art: a half sun (`colors.sun`) rising with its rays, and below it two rolling hills, the far one in
+ * `colors.hill2` and the near one in `colors.hill`, wide enough to be cut to any pack by a clip path. `y` is the sun's
+ * base, `r` its radius.
+ */
+function Sunrise({ x, y, r, c, hills = true }: { x: number; y: number; r: number; c: Colors; hills?: boolean }) {
+  const rays = [-72, -48, -24, 0, 24, 48, 72].map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    const [s, k] = [Math.sin(a), -Math.cos(a)];
+    const at = (d: number) => `${Math.round((x + s * d) * 10) / 10} ${Math.round((y + k * d) * 10) / 10}`;
+    return `M${at(r * 1.28)}L${at(r * 1.62)}`;
+  });
+  return (
+    <>
+      <path d={rays.join("")} stroke={c.sun} strokeWidth={r * 0.17} strokeLinecap="round" />
+      <path d={`M${x - r} ${y}A${r} ${r} 0 0 1 ${x + r} ${y}Z`} fill={c.sun} />
+      {hills && (
+        <>
+          <path d={`M${x - 130} ${y + 2}C${x - 80} ${y - 14} ${x - 36} ${y - 8} ${x} ${y + 1}C${x + 36} ${y + 10} ${x + 76} ${y - 2} ${x + 130} ${y - 12}L${x + 130} ${y + 70}L${x - 130} ${y + 70}Z`} fill={c.hill2} />
+          <path d={`M${x - 130} ${y + 18}C${x - 84} ${y + 4} ${x - 40} ${y + 8} ${x - 6} ${y + 17}C${x + 30} ${y + 26} ${x + 80} ${y + 18} ${x + 130} ${y + 5}L${x + 130} ${y + 70}L${x - 130} ${y + 70}Z`} fill={c.hill} />
+        </>
+      )}
+    </>
+  );
+}
+
+/** A soft gummy, domed like a pastille, with its gloss (`gloss`, a gradient's id) and a dusting of sugar. */
+function Pastille({ x, y, r = 0, s = 1, color, gloss }: { x: number; y: number; r?: number; s?: number; color: string; gloss: string }) {
+  const dome = "M-16 8C-17 -3 -10 -12 0 -12C10 -12 17 -3 16 8C15.6 10 14 11 12 11L-12 11C-14 11 -15.6 10 -16 8Z";
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+      <path d={dome} fill={color} />
+      <path d={dome} fill={`url(#${gloss})`} />
+      {[
+        [-9, -6],
+        [-2, -9],
+        [6, -7],
+        [11, -1],
+        [-12, 2],
+        [2, -2],
+      ].map(([fx, fy]) => (
+        <circle key={`${fx},${fy}`} cx={fx} cy={fy} r={1.2} fill="#fff" fillOpacity={0.5} />
+      ))}
+    </g>
+  );
+}
+
 const wellness = {
   /**
    * A squat jar of gummies: a ribbed lid, the jar with its label (a small mushroom, the formula's word, two lines of
@@ -978,6 +1029,182 @@ const wellness = {
         <path d="M187 169L221 169" stroke={c.ink} strokeOpacity={0.55} strokeWidth={2} strokeLinecap="round" />
         <path d="M193 176L215 176" stroke={c.ink} strokeOpacity={0.35} strokeWidth={2} strokeLinecap="round" />
         <path d={bottle} fill={`url(#${id}-cyl)`} />
+      </>
+    );
+  },
+
+  /**
+   * A stand-up pouch of gummies: the crimped seal and the zip across the top, the brand's logo (`logo`) and the
+   * formula's word (`printed`) over "Mushroom gummies", a sunrise at its foot, soft crinkles in the film, and three
+   * gummies (`colors.gummy`) on the surface in front.
+   */
+  pouch: (c: Colors, id: string, product: Product) => {
+    const bag =
+      "M134 26L266 26C269 26 271 28 271 31L273 66C277 104 277 160 275 212C275 218 271 222 265 222C228 227 172 227 135 222C129 222 125 218 125 212C123 160 123 104 127 66L129 31C129 28 131 26 134 26Z";
+    return (
+      <>
+        <defs>
+          <clipPath id={`${id}-bag`}>
+            <path d={bag} />
+          </clipPath>
+          <linearGradient id={`${id}-cyl`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity={0.18} />
+            <stop offset="0.2" stopColor="#fff" stopOpacity={0.16} />
+            <stop offset="0.5" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.22} />
+          </linearGradient>
+          <linearGradient id={`${id}-gl`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.45} />
+            <stop offset="0.5" stopColor="#fff" stopOpacity={0.05} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.18} />
+          </linearGradient>
+        </defs>
+        <Ground id={id} cx={200} cy={222} rx={100} />
+        <path d={bag} fill={c.body} />
+        <g clipPath={`url(#${id}-bag)`}>
+          <Sunrise x={200} y={194} r={24} c={c} />
+          {/* The seal, crimped, then the zip. */}
+          <rect x={120} y={26} width={160} height={14} fill="#fff" fillOpacity={0.14} />
+          <path d={Array.from({ length: 47 }, (_, i) => `M${131 + i * 3} 27.5L${131 + i * 3} 38.5`).join("")} stroke="#000" strokeOpacity={0.08} strokeWidth={1} />
+          <path d="M120 48L280 48" stroke="#000" strokeOpacity={0.16} strokeWidth={1.4} />
+          <path d="M120 50.5L280 50.5" stroke="#fff" strokeOpacity={0.24} strokeWidth={1} />
+          {/* Crinkles in the film: a band of light down the left, a soft fold of shade on the right. */}
+          <path d="M152 40C148 90 151 150 147 224" stroke="#fff" strokeOpacity={0.12} strokeWidth={7} fill="none" />
+          <path d="M246 44C251 100 248 160 253 224" stroke="#000" strokeOpacity={0.06} strokeWidth={6} fill="none" />
+        </g>
+        {product.logo && <image href={brandFile({ id: product.logo }, "logo-white")} x={165} y={58} width={70} height={28.2} />}
+        {product.printed && (
+          <text x={200} y={119} textAnchor="middle" fontFamily="var(--font-crimson-pro)" fontWeight={700} {...fitWord(product.printed, 31, 1.6, 118)} fill={c.ink}>
+            {product.printed}
+          </text>
+        )}
+        <text x={200} y={133} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={600} fontSize={7} letterSpacing={1.3} fill={c.ink}>
+          MUSHROOM GUMMIES
+        </text>
+        <path d={bag} fill={`url(#${id}-cyl)`} />
+        {/* Gummies in front: two at the left, one at the right. */}
+        <Ground id={`${id}-g`} cx={114} cy={224} rx={30} />
+        <Pastille x={102} y={212} r={-4} color={c.gummy} gloss={`${id}-gl`} />
+        <Pastille x={130} y={217} r={6} s={0.82} color={c.gummy} gloss={`${id}-gl`} />
+        <Pastille x={298} y={214} r={3} s={0.9} color={c.gummy} gloss={`${id}-gl`} />
+      </>
+    );
+  },
+
+  /**
+   * A pocket mouth spray: a clear overcap over the white pump, a white collar, then the slim bottle (`colors.body`)
+   * with the brand's logo (`logo`), the formula's word (`printed`) and a sun rising at its foot.
+   */
+  mist: (c: Colors, id: string, product: Product) => {
+    const cap = "M181 30C181 25 184 22 189 22L211 22C216 22 219 25 219 30L219 74L181 74Z";
+    const bottle = "M174 92C174 86 178 82 184 82L216 82C222 82 226 86 226 92L227 212C227 218 223 222 217 222L183 222C177 222 173 218 173 212Z";
+    return (
+      <>
+        <defs>
+          <clipPath id={`${id}-bt`}>
+            <path d={bottle} />
+          </clipPath>
+          <linearGradient id={`${id}-cyl`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity={0.16} />
+            <stop offset="0.26" stopColor="#fff" stopOpacity={0.3} />
+            <stop offset="0.52" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.24} />
+          </linearGradient>
+        </defs>
+        <Ground id={id} cx={200} cy={220} rx={44} />
+        {/* The pump inside the clear cap: its head and nozzle, then the collar. */}
+        <path d="M195 34C195 32.5 196 31.5 197.5 31.5L204.5 31.5C206 31.5 207 32.5 207 34L207 58L195 58Z" fill="#ece8df" />
+        <path d="M189 37L195 37L195 43L189 43C188 43 187.5 42.4 187.5 41.5L187.5 38.5C187.5 37.6 188 37 189 37Z" fill="#ece8df" />
+        <rect x={186} y={56} width={28} height={27} rx={3} fill="#f7f4ee" />
+        <path d={Array.from({ length: 6 }, (_, i) => `M${191 + i * 3.6} 59L${191 + i * 3.6} 80`).join("")} stroke="#000" strokeOpacity={0.12} strokeWidth={1} />
+        <path d={cap} fill="#fff" fillOpacity={0.18} stroke="#000" strokeOpacity={0.18} strokeWidth={1.2} />
+        <path d="M187 31L187 68" stroke="#fff" strokeOpacity={0.8} strokeWidth={2.4} strokeLinecap="round" />
+        <path d={cap} fill={`url(#${id}-cyl)`} />
+        {/* The bottle: its sunrise, logo and word. */}
+        <path d={bottle} fill={c.body} />
+        <g clipPath={`url(#${id}-bt)`}>
+          <Sunrise x={200} y={213} r={15} c={c} hills={false} />
+        </g>
+        {product.logo && <image href={brandFile({ id: product.logo }, "logo-white")} x={179} y={104} width={42} height={16.9} />}
+        {product.printed && (
+          <text x={200} y={152} textAnchor="middle" fontFamily="var(--font-crimson-pro)" fontWeight={700} {...fitWord(product.printed, 17, 0.8, 46)} fill={c.ink}>
+            {product.printed}
+          </text>
+        )}
+        <path d={bottle} fill={`url(#${id}-cyl)`} />
+      </>
+    );
+  },
+
+  /**
+   * A tin kit, open: its lid stands behind (the brand's logo, the kit's name in `printed` and a sunrise on its inside)
+   * and its tray holds a small pouch and two small sprays, seen over the tray's front wall. `colors.tin` is the tin,
+   * `colors.pouch`, `colors.spray` and `colors.spray2` the pieces inside.
+   */
+  "ritual-kit": (c: Colors, id: string, product: Product) => {
+    const lid = "M102 30C102 24 106 20 112 20L288 20C294 20 298 24 298 30L298 122L102 122Z";
+    const face = "M110 32C110 29 112 27 115 27L285 27C288 27 290 29 290 32L290 118L110 118Z";
+    const wall = "M92 188L308 188L308 216C308 222 304 226 298 226L102 226C96 226 92 222 92 216Z";
+    const mini = (x: number, color: string, word: string) => (
+      <g key={word}>
+        <rect x={x + 5} y={124} width={8} height={10} rx={1.5} fill="#f4f1ea" />
+        <rect x={x + 3} y={132} width={12} height={8} rx={1.5} fill="#f7f4ee" />
+        <path d={`M${x} 144C${x} 141 ${x + 2} 139 ${x + 5} 139L${x + 13} 139C${x + 16} 139 ${x + 18} 141 ${x + 18} 144L${x + 18} 196L${x} 196Z`} fill={color} />
+        <text x={x + 9} y={170} textAnchor="middle" fontFamily="var(--font-crimson-pro)" fontWeight={700} fontSize={4.6} letterSpacing={0.2} fill={c.ink2}>
+          {word}
+        </text>
+        <path d={`M${x} 144C${x} 141 ${x + 2} 139 ${x + 5} 139L${x + 13} 139C${x + 16} 139 ${x + 18} 141 ${x + 18} 144L${x + 18} 196L${x} 196Z`} fill={`url(#${id}-cyl)`} />
+      </g>
+    );
+    return (
+      <>
+        <defs>
+          <clipPath id={`${id}-face`}>
+            <path d={face} />
+          </clipPath>
+          <clipPath id={`${id}-mp`}>
+            <rect x={120} y={130} width={74} height={70} rx={4} />
+          </clipPath>
+          <linearGradient id={`${id}-cyl`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity={0.14} />
+            <stop offset="0.26" stopColor="#fff" stopOpacity={0.26} />
+            <stop offset="0.52" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.22} />
+          </linearGradient>
+          <Sheen id={`${id}-sh`} from={0.3} to={0.12} />
+        </defs>
+        <Ground id={id} cx={200} cy={226} rx={118} />
+        {/* The lid, standing open behind the tray, and what's printed inside it. */}
+        <path d={lid} fill={c.tin} />
+        <path d={lid} fill="#000" fillOpacity={0.08} />
+        <path d={face} fill={c.tin} />
+        <path d={face} fill="#fff" fillOpacity={0.3} />
+        <g clipPath={`url(#${id}-face)`}>
+          <Sunrise x={200} y={109} r={14} c={c} />
+        </g>
+        {product.logo && <image href={brandFile({ id: product.logo }, "logo")} x={164} y={36} width={72} height={29} />}
+        {product.printed && (
+          <text x={200} y={77} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={600} {...fitWord(product.printed, 8.4, 1.6, 120)} fill={c.ink}>
+            {product.printed}
+          </text>
+        )}
+        {/* The tray: its inside in shade, the three pieces standing in it, then its front wall. */}
+        <rect x={96} y={120} width={208} height={72} rx={6} fill={c.tin} />
+        <rect x={96} y={120} width={208} height={72} rx={6} fill="#8a4b00" fillOpacity={0.1} />
+        <g clipPath={`url(#${id}-mp)`}>
+          <rect x={120} y={130} width={74} height={70} fill={c.pouch} />
+          <Sunrise x={157} y={186} r={10} c={c} hills={false} />
+          {product.logo && <image href={brandFile({ id: product.logo }, "logo-white")} x={143} y={136} width={28} height={11.3} />}
+          <text x={157} y={164} textAnchor="middle" fontFamily="var(--font-crimson-pro)" fontWeight={700} fontSize={12} letterSpacing={0.6} fill={c.ink2}>
+            RISE
+          </text>
+          <rect x={120} y={130} width={74} height={70} fill={`url(#${id}-cyl)`} />
+        </g>
+        {mini(222, c.spray, "PAUSE")}
+        {mini(260, c.spray2, "SETTLE")}
+        <path d={wall} fill={c.tin} />
+        <path d="M92 188L308 188" stroke="#fff" strokeOpacity={0.5} strokeWidth={2} />
+        <path d={wall} fill={`url(#${id}-sh)`} />
       </>
     );
   },

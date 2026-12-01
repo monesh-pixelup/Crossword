@@ -77,6 +77,9 @@ export type ArtKind =
   | "stain-spray"
   | "gummy-jar"
   | "spray"
+  | "pouch"
+  | "mist"
+  | "ritual-kit"
   | "habit-band"
   | "test-kit"
   | "blush-stick"
@@ -109,6 +112,8 @@ export type Product = {
   colors: Record<string, string>;
   /** A word or two printed on packaging drawings (jar labels, tubes). */
   printed?: string;
+  /** A brand whose logo file (see brandFile) is printed on the pack: Daygrove's pouches, sprays and kit. */
+  logo?: BrandId;
   /**
    * A shoe whose upper is suede or nubuck (`suede`): drawn matte, with a fine nap. A leather shoe with suede overlays
    * (`suede-trim`) has the nap on its toe, eyestay and heel only.

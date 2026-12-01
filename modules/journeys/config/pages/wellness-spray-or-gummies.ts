@@ -3,7 +3,7 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Wellness MOFU-04, spray or gummies (the board's "Delivery Format Dilemma (Mouth Spray vs. Gummies)", its
  * "Bioavailability & Delivery Format Advisor", AGENT-FORMAT-01): on a Monday evening, a dental hygienist in Denver's
- * Cory-Merrill flips between Daygrove's Energy Gummies and Energy Spray. A note above the ways to buy offers to set the
+ * Cory-Merrill flips between Daygrove's Rise Gummies and Pause Spray. A note above the ways to buy offers to set the
  * two side by side, and the chat shows both in one card: the cordyceps in a serving, what else is in each, the sugar
  * and the taste. Asked whether the spray works faster, it says Daygrove hasn't measured that and knows of no study that
  * shows it. Asked which is easier on teeth, it names the spray, with what it gives up, and the hygienist buys one
@@ -18,8 +18,9 @@ import type { JourneyPage } from "../../lib/types";
  * goes: the two hold different amounts, and each has something the other doesn't (cordyceps 100 mg with rhodiola in the
  * spray, 500 mg with lion's mane in the gummies), and a made-up brand can't carry the USDA's organic seal. The
  * "immediate pocket-sized energy lift" and "instant 4-spray top-ups" go: no promise of a lift, and two sprays is a
- * serving. "2 daily focus gummies" goes, since the Focus Gummies are one a day; taking both forms becomes a chip whose
- * answer says they share cordyceps. Mine alone: the shopper's reason, their teeth.
+ * serving. "2 daily focus gummies" goes, since Daygrove sells none; taking both forms becomes a chip whose
+ * answer says they share cordyceps, and how the Daily Ritual Kit spaces them. Mine alone: the shopper's reason, their
+ * teeth.
  */
 export const wellnessSprayOrGummies: JourneyPage = {
   slug: "wellness-spray-or-gummies",
@@ -32,13 +33,13 @@ export const wellnessSprayOrGummies: JourneyPage = {
   answer:
     "When a shopper flips between the spray and the gummies, Crossword offers to set them side by side: what’s in a serving of each, the sugar and the taste. Asked which works faster, it says the brand hasn’t measured that and knows of no study that has. Then it adds the one they pick to the bag.",
   moment: {
-    trigger: "On a Monday evening, a dental hygienist in Denver’s Cory-Merrill keeps flipping between Daygrove’s Energy Spray and Energy Gummies.",
+    trigger: "On a Monday evening, a dental hygienist in Denver’s Cory-Merrill keeps flipping between Daygrove’s Pause Spray and Rise Gummies.",
     state: "Tells patients all day to go easy on sugar. Has heard that sprays work faster under the tongue, and wants to know if it’s true.",
     step: 2,
   },
   demo: {
     kind: "pdp",
-    product: "daygrove-energy-gummies",
+    product: "daygrove-rise-gummies",
     plans: {
       label: "Buy once or subscribe",
       pick: "One-time purchase",
@@ -49,7 +50,7 @@ export const wellnessSprayOrGummies: JourneyPage = {
     },
     badges: ["No caffeine", "Lab tested"],
     inline: { title: "Spray or gummies?" },
-    context: "Comparing · Energy Spray and Energy Gummies",
+    context: "Comparing · Pause Spray and Rise Gummies",
     placeholder: "Ask about the spray or the gummies",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the offer on the page, the two side by side, then the answer on speed.
@@ -58,14 +59,14 @@ export const wellnessSprayOrGummies: JourneyPage = {
     poster: 3,
     steps: [
       {
-        caption: "On a Monday evening, a dental hygienist in Denver’s Cory-Merrill reads about Daygrove’s Energy Gummies.",
+        caption: "On a Monday evening, a dental hygienist in Denver’s Cory-Merrill reads about Daygrove’s Rise Gummies.",
         page: { items: 0 },
         time: "7:40 PM",
         hold: 2000,
       },
       {
-        caption: "They open the Energy Spray, then flip back to the gummies and back again.",
-        page: { product: "daygrove-energy-spray" },
+        caption: "They open the Pause Spray, then flip back to the gummies and back again.",
+        page: { product: "daygrove-pause-spray" },
         hold: 1800,
       },
       {
@@ -82,7 +83,7 @@ export const wellnessSprayOrGummies: JourneyPage = {
         // A serving of each, from the two labels (MOFU-03's spray, MOFU-02's gummies).
         card: {
           type: "compare",
-          products: ["daygrove-energy-spray", "daygrove-energy-gummies"],
+          products: ["daygrove-pause-spray", "daygrove-rise-gummies"],
           rows: [
             { label: "Cordyceps", values: ["100 mg", "500 mg"] },
             { label: "Also in it", values: ["Rhodiola", "Lion’s mane"] },
@@ -113,7 +114,7 @@ export const wellnessSprayOrGummies: JourneyPage = {
         hold: 4400,
       },
       {
-        caption: "They add one bottle to try. The bag opens with the Energy Spray: $29.",
+        caption: "They add one bottle to try. The bag opens with the Pause Spray: $29.",
         tap: "Add the spray to my bag",
         page: { cart: "open", panel: "closed", items: 1 },
         hold: 2800,
@@ -200,7 +201,7 @@ export const wellnessSprayOrGummies: JourneyPage = {
       },
       {
         when: "The shopper asks to take both",
-        says: "Both have cordyceps, so you’d take it twice. We suggest one or the other. If you want both, ask your doctor first.",
+        says: "Both have cordyceps, so you’d take it twice. Our Daily Ritual Kit spaces them out: Rise with breakfast, Pause in the afternoon. On a medicine, pregnant or nursing? Ask your doctor first.",
       },
     ],
     goal: "The shopper picks the form that suits them, knowing what it gives up.",
@@ -235,7 +236,7 @@ export const wellnessSprayOrGummies: JourneyPage = {
     },
     {
       q: "What if a shopper wants to take both?",
-      a: "It says what the two share, such as cordyceps, and suggests one or the other. If they still want both, it suggests they ask their doctor first.",
+      a: "It says what the two share, such as cordyceps, and, if you sell them together, when your labels say to take each. It sends anyone on a medicine, pregnant or nursing to their doctor first.",
     },
     {
       q: "Does it push the pricier one?",

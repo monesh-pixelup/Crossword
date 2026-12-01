@@ -6,18 +6,21 @@ import type { JourneyPage } from "../../lib/types";
  * afternoon, a visitor in Denver's Bonnie Brae types daygrove.co after a friend mentioned it, with no campaign tag and
  * no past visits. The hero leads with goals and the lab that tests every batch, and a message over the chat button
  * offers to help them start. They tap Find my routine, then Energy and focus; the guide asks when they need a lift, on
- * a card where they tick slow mornings and midday focus dips, then asks spray or gummies. They pick spray, and it shows
- * the two caffeine-free sprays in stock, with the line to check with a doctor first. They open the Focus Spray, whose
- * page has a note from the ingredient and lab specialist on how to take it. Shown on Daygrove, a Denver brand; every
- * brand, product and person is made up.
+ * a card where they tick slow mornings and midday focus dips, then asks whether they'd rather start with a spray or a
+ * gummy. They pick spray, and it shows the Pause Spray, in stock, and the Daily Ritual Kit to try mornings too, with
+ * the line to check with a doctor first. They open the Pause Spray, whose page has a note from the ingredient and lab
+ * specialist on how to take it. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
  *
  * The board's trigger (a direct visit with no campaign tag and no past session), its hero headline ("Targeted Wellness
  * Powered by Real Science", made plainer), its "Find Your Routine" pill (the message's button, over the chat's launcher
- * on the left, where Storybook puts it), its welcome, its four goals, its multi-select question, its spray-or-gummies
- * question, its carousel of formulas in stock in the chat, its statutory line and both hand-offs are kept. Its
- * 12-second wait and its hand-off to the safety agent are in the setup (the hand-off in How it works too), not the
- * demo, which shows only the chip. SuperMush and its products become Daygrove's; its service-first branch (routing to
- * clinicians) doesn't apply to a brand with none, so the safety guardrail suggests a doctor instead.
+ * on the left, where Storybook puts it), its welcome, its goals, its multi-select question, its spray-or-gummies
+ * question, its carousel of formulas in stock in the chat, its statutory line and both hand-offs are kept. Of the
+ * goals, "Immune Defense & Gut Health" gives way to "Not sure yet", since Daygrove sells nothing for it, and "Deep
+ * Sleep & Evening Calm" becomes "Winding down": no product here promises sleep. Daygrove makes one spray, for the
+ * midday dip, and gummies for mornings, so the spray-or-gummies question asks which to start with. Its 12-second wait
+ * and its hand-off to the safety agent are in the setup (the hand-off in How it works too), not the demo, which shows
+ * only the chip. SuperMush and its products become Daygrove's; its service-first branch (routing to clinicians) doesn't
+ * apply to a brand with none, so the safety guardrail suggests a doctor instead.
  */
 export const wellnessGoalFinder: JourneyPage = {
   slug: "wellness-goal-finder",
@@ -36,7 +39,7 @@ export const wellnessGoalFinder: JourneyPage = {
   },
   demo: {
     kind: "pdp",
-    product: "daygrove-focus-spray",
+    product: "daygrove-pause-spray",
     plans: {
       label: "Buy once or subscribe",
       pick: "Subscribe and save 15%",
@@ -52,22 +55,22 @@ export const wellnessGoalFinder: JourneyPage = {
         {
           kicker: "Tested by an outside lab",
           title: "Real science for your goal",
-          line: "Gummies and sprays for energy, focus, calm and sleep.",
-          product: "daygrove-focus-gummies",
+          line: "Gummies and a spray for each part of your day.",
+          product: "daygrove-daily-ritual-kit",
           cta: "Find my routine",
         },
-        { kicker: "Best seller", title: "Sleep Gummies", line: "Reishi and chamomile, $34", product: "daygrove-sleep-gummies" },
-        { kicker: "Subscribe and save", title: "15% off every refill", line: "Skip or cancel any time", product: "daygrove-energy-spray" },
+        { kicker: "Best seller", title: "Settle Gummies", line: "Reishi and L-theanine, $34", product: "daygrove-settle-gummies" },
+        { kicker: "Subscribe and save", title: "15% off every refill", line: "Skip or cancel any time", product: "daygrove-rise-gummies" },
       ],
       row: {
         title: "Best sellers",
-        products: ["daygrove-calm-gummies", "daygrove-focus-spray", "daygrove-sleep-gummies", "daygrove-energy-spray", "daygrove-immune-gummies"],
+        products: ["daygrove-settle-gummies", "daygrove-pause-spray", "daygrove-rise-gummies", "daygrove-daily-ritual-kit"],
       },
     },
     nudge: { text: "Hi!\nNot sure where to start? Tell me your goal, and I’ll show you what fits.", ctas: ["Find my routine", "Shop best sellers"] },
     placeholder: "Try ‘afternoon slump, no caffeine’",
     note: "Free shipping over $50, in 2 to 4 business days",
-    // The hero's loop: the question card, both ticks, spray or gummies, then the sprays in stock.
+    // The hero's loop: the question card, both ticks, spray or gummies, then the picks in stock.
     loop: { steps: [2, 3, 4, 5, 6], pace: 0.75 },
     steps: [
       {
@@ -81,13 +84,13 @@ export const wellnessGoalFinder: JourneyPage = {
         caption: "They tap Find my routine. The chat opens with a welcome and four goals to choose from.",
         tap: "Find my routine",
         agent: "Welcome to Daygrove! Our gummies and sprays use mushroom extracts, and an outside lab tests every batch. What would you like help with?",
-        chips: ["Energy and focus", "Sleep and calm", "Immune and gut", "Build a daily routine"],
+        chips: ["Energy and focus", "Winding down", "Not sure yet", "Build a daily routine"],
         page: { panel: "open" },
       },
       {
         caption: "They tap Energy and focus. The guide asks when they need a lift, on a card where they can tick more than one answer.",
         tap: "Energy and focus",
-        agent: "When do you need the lift most? I’ll match the mushrooms to it.",
+        agent: "When do you need the lift most? I’ll match a formula to it.",
         card: { type: "quiz", title: "Tick all that apply", options: ["Slow mornings", "Midday focus dips", "Tired after workouts"], button: "Next" },
       },
       {
@@ -103,33 +106,33 @@ export const wellnessGoalFinder: JourneyPage = {
         hold: 800,
       },
       {
-        caption: "They tap Next. The guide asks how they’d like to take it: a spray under the tongue, or a gummy.",
+        caption: "They tap Next. The guide asks how they’d rather start: a spray under the tongue, or a gummy with breakfast.",
         tap: "Next",
         shopper: "Slow mornings and midday focus dips",
-        agent: "Got it. Would you rather take a quick spray under the tongue, easy to keep in a pocket, or a gummy you chew each day?",
+        agent: "Got it. Would you rather start with a quick spray under the tongue, easy to keep in a pocket, or a gummy you chew with breakfast?",
         card: {
           type: "styles",
           options: [
-            { name: "Spray", product: "daygrove-focus-spray", line: "Two sprays under the tongue" },
-            { name: "Gummies", product: "daygrove-focus-gummies", line: "One fruit gummy a day" },
+            { name: "Spray", product: "daygrove-pause-spray", line: "Two sprays under the tongue" },
+            { name: "Gummies", product: "daygrove-rise-gummies", line: "Two gummies with breakfast" },
           ],
         },
       },
       {
         caption:
-          "They pick Spray. The guide shows the two sprays in stock that fit, and says to check with a doctor first if they’re pregnant, nursing or on medication.",
+          "They pick Spray. The guide shows the spray in stock that fits, and a kit with a gummy for mornings too, and says to check with a doctor first if they’re pregnant, nursing or on medication.",
         tap: "Spray",
         shopper: "Spray",
         agent:
-          "The **Energy Spray** for slow mornings, the **Focus Spray** for midday dips, both in stock. Pregnant, nursing or on medication? Check with your doctor first.",
-        card: { type: "picks", title: "Energy and focus · Sprays · In stock", products: ["daygrove-energy-spray", "daygrove-focus-spray"] },
+          "The **Pause Spray** for midday dips, or the **Daily Ritual Kit**, with Rise for mornings too. Pregnant, nursing or on medication? Check with your doctor first.",
+        card: { type: "picks", title: "Energy and focus · In stock", products: ["daygrove-pause-spray", "daygrove-daily-ritual-kit"] },
         chips: ["See the lab reports", "I take medication"],
       },
       {
-        caption: "They tap the Focus Spray. Its page opens, and the ingredient and lab specialist adds how to take it, from their answers.",
-        tap: "Focus Spray",
+        caption: "They tap the Pause Spray. Its page opens, and the ingredient and lab specialist adds how to take it, from their answers.",
+        tap: "Pause Spray",
         agent:
-          "You said midday dips, so take **two sprays under the tongue** around noon. It’s lion’s mane, with no caffeine, and an outside lab tests every batch: the report is further down this page.",
+          "You said midday dips, so take **two sprays under the tongue** around 1 PM. It’s cordyceps and rhodiola, with no caffeine, and an outside lab tests every batch: the report is further down this page.",
         page: { screen: "site", panel: "closed", fit: "ask" },
         hold: 3400,
       },
@@ -154,7 +157,7 @@ export const wellnessGoalFinder: JourneyPage = {
     },
     {
       title: "It asks what they want help with",
-      body: "A tap opens the chat with four goals to choose from: energy and focus, sleep and calm, immune and gut, or a full daily routine.",
+      body: "A tap opens the chat with four choices: energy and focus, winding down, not sure yet, or a full daily routine.",
     },
     {
       title: "It narrows in two questions",
@@ -185,7 +188,7 @@ export const wellnessGoalFinder: JourneyPage = {
     replies: [
       {
         brand: "daygrove",
-        text: "Start with your goal, like energy or sleep. Two quick questions, and I’ll show you the gummies or sprays that fit, all tested by an outside lab.",
+        text: "Start with your goal, like more energy or winding down. Two quick questions, and I’ll show you what fits, all tested by an outside lab.",
       },
       {
         brand: "softcue",
@@ -203,7 +206,7 @@ export const wellnessGoalFinder: JourneyPage = {
       when: ["Lands on the home page for the first time, and not from one of your ads", "Taps the message over the chat button, or the hero’s button"],
     },
     welcome: "Welcome to Daygrove! Our gummies and sprays use mushroom extracts, and an outside lab tests every batch. What would you like help with?",
-    starters: ["Energy and focus", "Sleep and calm", "Immune and gut", "Build a daily routine"],
+    starters: ["Energy and focus", "Winding down", "Not sure yet", "Build a daily routine"],
     proactive: [
       {
         when: "The visitor stays 12 seconds without a scroll or a click",
@@ -215,7 +218,7 @@ export const wellnessGoalFinder: JourneyPage = {
       },
       {
         when: "The visitor sends their answer",
-        says: "Would you rather take a quick spray under the tongue, easy to keep in a pocket, or a gummy you chew each day?",
+        says: "Would you rather start with a quick spray under the tongue, easy to keep in a pocket, or a gummy you chew with breakfast?",
       },
     ],
     goal: "The visitor reaches the right product for their goal in three quick questions, without medical words.",

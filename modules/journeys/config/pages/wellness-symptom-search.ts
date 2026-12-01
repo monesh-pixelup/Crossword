@@ -2,26 +2,28 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Wellness TOFU-03, an honest answer to a symptom search (the board's "Condition / Problem-Aware Search Inbound", its
- * "Problem-Resolution & Scientific Mechanism Advisor", run by its Functional Science Educator, AGENT-SCIENCE-01): on
- * a Thursday afternoon, someone working from home in Denver's Virginia Village searches how to stop afternoon brain
- * fog and opens "Why your brain fogs up after lunch" in Daygrove's journal. Under the part on what helps, Crossword's
- * card shows a chart of how alert most people feel through the day, with a dot at the reader's time, and offers to
- * explain what mushrooms and herbs can and can't do. They ask; in the chart's place the card shows what each
- * ingredient was studied for and what the studies found, and says they're small. They ask for a plan; the routine
- * builder opens the chat with a plan that sets the free fixes beside two sprays, with the doctor line, and they put
- * both in the bag. Shown on Daygrove, a Denver brand; every brand, product, story and person is made up.
+ * "Problem-Resolution & Scientific Mechanism Advisor", run by its Functional Science Educator, AGENT-SCIENCE-01): on a
+ * Thursday afternoon, someone working from home in Denver's Virginia Village searches how to stop afternoon brain fog
+ * and opens "Why your brain fogs up after lunch" in Daygrove's journal. Under the part on what helps, Crossword's card
+ * shows a chart of how alert most people feel through the day, with a dot at the reader's time, and offers to explain
+ * what mushrooms and herbs can and can't do. They ask; in the chart's place the card shows what each ingredient was
+ * studied for and what the studies found, and says they're small. They ask for a plan; the routine builder opens the
+ * chat with a plan that sets the free fixes beside Rise Gummies with breakfast and Pause Spray after lunch, with the
+ * doctor line, and they put both in the bag. Shown on Daygrove, a Denver brand; every brand, product, story and person
+ * is made up.
  *
- * The board's trigger (a search about a symptom), its story page with a diagram that changes as Crossword answers,
- * its three chips, its purity point (the fruiting body, not mycelium grown on grain), its morning and midday starter
- * set and its hand-off for medication questions are kept, as is its rule that the warning on claims stays constant
- * (here the FDA's line, at the foot of the card). Its welcome blamed the dip on "cortisol fluctuations and adenosine
+ * The board's trigger (a search about a symptom), its story page with a diagram that changes as Crossword answers, its
+ * three chips, its purity point (the fruiting body, not mycelium grown on grain), its morning and midday starter set
+ * and its hand-off for medication questions are kept, as is its rule that the warning on claims stays constant (here
+ * the FDA's line, at the foot of the card). Its welcome blamed the dip on "cortisol fluctuations and adenosine
  * buildup"; cortisol peaks soon after waking and falls through the day, so the story names the body clock and sleep
  * pressure (adenosine) instead. Its "adrenal fatigue" goes, since the Endocrine Society doesn't count it as a real
  * condition, and so do its claims that adaptogens "modulate your HPA axis" and "restore balance naturally" and its
  * promise to "eliminate brain fog permanently": the card shows what the studies found instead, small as they are. Its
- * four sprays of Energy become two, as on the Focus Spray's page (TOFU-01). Mine alone: Crossword can't see the words
- * searched for, only the piece and that the visit came from a search; anyone whose fog lasts all day is sent to a
- * doctor, not to a product; and the coffee chip is offered but not followed, since TOFU-04 is about caffeine.
+ * four sprays of Energy become two, a serving, and its morning and midday set is Daygrove's Rise and Pause. Mine alone:
+ * Crossword can't see the words searched for, only the piece and that the visit came from a search; anyone whose fog
+ * lasts all day is sent to a doctor, not to a product; and the coffee chip is offered but not followed, since TOFU-04
+ * is about caffeine.
  */
 export const wellnessSymptomSearch: JourneyPage = {
   slug: "wellness-symptom-search",
@@ -41,7 +43,7 @@ export const wellnessSymptomSearch: JourneyPage = {
   },
   demo: {
     kind: "pdp",
-    product: "daygrove-energy-spray",
+    product: "daygrove-rise-gummies",
     badges: [],
     inline: {
       title: "Plain answers",
@@ -82,7 +84,7 @@ export const wellnessSymptomSearch: JourneyPage = {
       },
     },
     context: "Journal · Why your brain fogs up after lunch",
-    placeholder: "Ask about the slump or our sprays",
+    placeholder: "Ask about the slump or our products",
     note: "Free shipping over $50, in 2 to 4 business days",
     // The hero's loop: the card with the chart, what the studies found, the plan.
     loop: { steps: [1, 2, 3], pace: 0.85 },
@@ -116,28 +118,28 @@ export const wellnessSymptomSearch: JourneyPage = {
         hold: 3400,
       },
       {
-        caption: "They tap Plan my afternoon. The chat opens with a plan that sets the free fixes beside two sprays, with the line about checking with a doctor.",
+        caption: "They tap Plan my afternoon. The chat opens with a plan that sets the free fixes beside Rise and Pause, with the line about checking with a doctor.",
         tap: "Plan my afternoon",
-        agent: "Here’s a plan for the slump: the free fixes, plus two sprays. Give it four weeks before you decide. Pregnant, nursing or on medication? Check with your doctor first.",
+        agent: "Here’s a plan: the free fixes, plus Rise and Pause. Give it four weeks before you decide. Pregnant, nursing or on medication? Check with your doctor first.",
         card: {
           type: "routine",
           title: "Your plan for the slump",
           rows: [
-            { time: "8 AM", product: "daygrove-energy-spray", line: "Two sprays under the tongue, with breakfast" },
+            { time: "8 AM", product: "daygrove-rise-gummies", line: "Two gummies, with breakfast" },
             { time: "Noon", habit: "Last coffee", icon: "coffee", line: "So it’s mostly gone by bedtime" },
             { time: "12:30 PM", habit: "Lunch, then a walk", icon: "sun", line: "A lighter plate, then ten minutes outside" },
-            { time: "1 PM", product: "daygrove-focus-spray", line: "Two sprays under the tongue" },
+            { time: "1 PM", product: "daygrove-pause-spray", line: "Two sprays under the tongue" },
           ],
-          button: "Add both sprays",
+          button: "Add Rise and Pause",
         },
         page: { panel: "open" },
         time: "2:45 PM",
         hold: 3600,
       },
       {
-        caption: "They tap Add both sprays. The bag opens over the story with the Energy Spray and the Focus Spray: $58, which ships free.",
-        tap: "Add both sprays",
-        page: { cart: "open", panel: "closed", items: 2, added: ["daygrove-focus-spray"] },
+        caption: "They tap Add Rise and Pause. The bag opens over the story with the Rise Gummies and the Pause Spray: $63, which ships free.",
+        tap: "Add Rise and Pause",
+        page: { cart: "open", panel: "closed", items: 2, added: ["daygrove-pause-spray"] },
         time: "2:46 PM",
         hold: 2800,
       },

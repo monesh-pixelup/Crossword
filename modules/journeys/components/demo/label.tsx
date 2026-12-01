@@ -13,7 +13,7 @@ type Label = NonNullable<PdpDemo["label"]>;
  * The part of a supplement's product page that holds its label (`demo.label`), which the page opens scrolled down to:
  * its heading and the line under it, then the FDA's Supplement Facts panel, with the other ingredients under it. On
  * desktop, Crossword's component (`inline.at: "label"`) and the label's notes sit to the panel's left, where the chat
- * covers them once it opens and leaves the label in view, and the jar to its right; on the phone the component sits
+ * covers them once it opens and leaves the label in view, and the pack to its right; on the phone the component sits
  * under the panel.
  */
 export function LabelSection({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
