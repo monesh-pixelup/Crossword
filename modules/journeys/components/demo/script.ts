@@ -73,7 +73,6 @@ const startPage: Required<PdpState> = {
   answers: [],
   notice: false,
   proof: "",
-  explain: "chart",
 };
 
 /** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
@@ -215,12 +214,12 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * has scrolled down to it, the bag drawer when it's open, the chat's messages when the chat is open (from its notice
  * down, with one), the conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message
  * over them once the shopper has tapped Pay, on the stores page the heading and the note, with the first column of
- * shops, on the home page the proactive message over the chat's launcher with the hero beside it (on a product page
- * or a collection's, a message that rises once the journey starts, over the launcher), on a collection's page the
- * note among the products (on a look's page, under the band with the look's name), in the store's ad the story
- * itself, on the page built to match the ad its pair and the note beside it, over the live stock (a supplement's pack
- * and the note, over the lab results), in a story in the store's journal the card under its paragraph, or beside a
- * supplement's label the note with the label.
+ * shops, on the home page the proactive message over the chat's launcher with the hero beside it (on a product page, a
+ * collection's or a story, a message that rises once the journey starts, over the launcher), on a collection's page the
+ * note among the products (on a look's page, under the band with the look's name), in the store's ad the story itself,
+ * on the page built to match the ad its pair and the note beside it, over the live stock (a supplement's pack and the
+ * note, over the lab results), in a story in the store's journal the card under its paragraph, or beside a supplement's
+ * label the note with the label.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -242,9 +241,11 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "stores") return { x: 12, y: 124, width: 680, height: 490 };
       // On the home page, the proactive message over the chat's launcher, with the hero beside and above it.
       if (page.screen === "home") return { x: 0, y: 128, width: 670, height: 512 };
-      // On a product page or a collection's, a proactive message that rose as the journey starts, over the chat's
-      // launcher, with the pictures above it, up to the gap before the buying column (or the third product).
-      if (demo.nudge?.at !== undefined && step >= demo.nudge.at && view.chat.entries.length === 0) return { x: 0, y: 200, width: 500, height: 440 };
+      // A proactive message that rose as the journey starts, over the chat's launcher: in a story in the store's
+      // journal, with the part the reader has reached above it, across the story's column; on a product page or a
+      // collection's, with the pictures above it, up to the gap before the buying column (or the third product).
+      if (demo.nudge?.at !== undefined && step >= demo.nudge.at && view.chat.entries.length === 0)
+        return page.screen === "article" ? { x: 0, y: 236, width: 820, height: 404 } : { x: 0, y: 200, width: 500, height: 440 };
       // In the store's ad, the story, from its handle down to its button.
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };
       // On the page built to match the ad, the ad's pair and the note beside it, with the live stock under them; for a
@@ -254,9 +255,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
         if (demo.landing?.compare || demo.landing?.habits || demo.landing?.clinic) return { x: 16, y: 122, width: 968, height: 518 };
         return demo.landing?.lab ? { x: 340, y: 122, width: 650, height: 478 } : { x: 300, y: 122, width: 690, height: 518 };
       }
-      // In a story in the store's journal, the card with the paragraph it follows above it; in a story about a symptom,
-      // whose card is taller, the card alone, with its chart.
-      if (page.screen === "article") return demo.article?.science ? { x: 180, y: 242, width: 640, height: 394 } : { x: 180, y: 188, width: 640, height: 386 };
+      // In a story in the store's journal, the card with the paragraph it follows above it.
+      if (page.screen === "article") return { x: 180, y: 188, width: 640, height: 386 };
       // On a look's page, its band (the look's name and its first two shapes), with the note and a product under it.
       if (page.screen === "collection" && demo.collection?.mood) return { x: 16, y: 124, width: 760, height: 480 };
       // On a collection's page, the note between its rows, with the products around it.
@@ -316,7 +316,8 @@ function holdFor(step: DemoStep) {
  * pick from by their names and lines; picks by their title and names; a quiz by its heading, options and button; a plan
  * for the day by its heading, its rows and button; a lab's report by its heading, its rows and button; a label by its
  * serving, its ingredients and the other ingredients; a video by its title and line; times to book by its title, line
- * and each time with who it's with.
+ * and each time with who it's with; a chart of the day by its title and names; what the studies found by its title,
+ * its rows and the line under them (the FDA's line is fine print).
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -332,6 +333,8 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "clip") return [card.title, card.line].join(" ");
   if (card?.type === "slots") return [card.title, card.line, ...card.slots.map((t) => `${t.time} ${t.who}`)].join(" ");
   if (card?.type === "label") return [card.facts.serving, ...card.facts.ingredients.map((g) => `${g.name} ${g.part} ${g.amount}`), card.facts.other].join(" ");
+  if (card?.type === "chart") return [card.title, card.label, card.here].join(" ");
+  if (card?.type === "studies") return [card.title, ...card.rows.map((r) => `${r.name} ${r.studied} ${r.found}`), card.note].join(" ");
   return "";
 }
 

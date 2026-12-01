@@ -3,6 +3,7 @@ import { Rails } from "@/modules/marketing/components/rails";
 import { findProduct, formatPrice } from "../../config/brands";
 import { detail } from "../../config/detail";
 import type { AppId, Brand, DemoCard, JourneyDemo } from "../../lib/types";
+import { hourName, timeName } from "../demo/day-chart";
 import { DemoStepper } from "../demo/journey-demo";
 import { boldParts, forApp, hasMessages, linkButton, routineName, routineTotal, said, surfaceOf, viewAt } from "../demo/script";
 import { Label, SectionHead } from "./section-head";
@@ -252,6 +253,28 @@ function CardText({ card }: { card: DemoCard }) {
             </p>
           ))}
           <p>Other ingredients: {card.facts.other}</p>
+        </div>
+      );
+    case "chart":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">Chart: {card.title}</p>
+          <p>
+            {card.label}: {hourName(card.slump[0])} to {hourName(card.slump[1])}. {card.here}: {timeName(card.now)}.
+          </p>
+        </div>
+      );
+    case "studies":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {card.rows.map((r) => (
+            <p key={r.name}>
+              <span className="font-semibold text-ink">{r.name}</span>, studied for {r.studied}: {r.found}.
+            </p>
+          ))}
+          <p>{card.note}</p>
+          <p className="text-[13px] text-ink-muted">{card.warning}</p>
         </div>
       );
     default: {

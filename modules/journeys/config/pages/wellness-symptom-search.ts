@@ -4,26 +4,27 @@ import type { JourneyPage } from "../../lib/types";
  * Wellness TOFU-03, an honest answer to a symptom search (the board's "Condition / Problem-Aware Search Inbound", its
  * "Problem-Resolution & Scientific Mechanism Advisor", run by its Functional Science Educator, AGENT-SCIENCE-01): on a
  * Thursday afternoon, someone working from home in Denver's Virginia Village searches how to stop afternoon brain fog
- * and opens "Why your brain fogs up after lunch" in Daygrove's journal. Under the part on what helps, Crossword's card
- * shows a chart of how alert most people feel through the day, with a dot at the reader's time, and offers to explain
- * what mushrooms and herbs can and can't do. They ask; in the chart's place the card shows what each ingredient was
- * studied for and what the studies found, and says they're small. They ask for a plan; the routine builder opens the
- * chat with a plan that sets the free fixes beside Rise Gummies with breakfast and Pause Spray after lunch, with the
- * doctor line, and they put both in the bag. Shown on Daygrove, a Denver brand; every brand, product, story and person
- * is made up.
+ * and opens "Why your brain fogs up after lunch" in Daygrove's journal. Once they've read to the part on what helps, a
+ * message rises over the chat button: it's 2:43, right in the slump, and it offers to show them why. The chat opens on
+ * a chart of how alert most people feel through the day, with a dot at the reader's time, and offers to explain what
+ * mushrooms and herbs can and can't do. They ask; a card shows what each ingredient was studied for and what the
+ * studies found, and says they're small. They ask for a plan; the routine builder answers with one that sets the free
+ * fixes beside Rise Gummies with breakfast and Pause Spray after lunch, with the doctor line, and they put both in the
+ * bag. Shown on Daygrove, a Denver brand; every brand, product, story and person is made up.
  *
- * The board's trigger (a search about a symptom), its story page with a diagram that changes as Crossword answers, its
- * three chips, its purity point (the fruiting body, not mycelium grown on grain), its morning and midday starter set
- * and its hand-off for medication questions are kept, as is its rule that the warning on claims stays constant (here
- * the FDA's line, at the foot of the card). Its welcome blamed the dip on "cortisol fluctuations and adenosine
- * buildup"; cortisol peaks soon after waking and falls through the day, so the story names the body clock and sleep
- * pressure (adenosine) instead. Its "adrenal fatigue" goes, since the Endocrine Society doesn't count it as a real
- * condition, and so do its claims that adaptogens "modulate your HPA axis" and "restore balance naturally" and its
- * promise to "eliminate brain fog permanently": the card shows what the studies found instead, small as they are. Its
- * four sprays of Energy become two, a serving, and its morning and midday set is Daygrove's Rise and Pause. Mine alone:
- * Crossword can't see the words searched for, only the piece and that the visit came from a search; anyone whose fog
- * lasts all day is sent to a doctor, not to a product; and the coffee chip is offered but not followed, since TOFU-04
- * is about caffeine.
+ * The board's trigger (a search about a symptom), its three chips, its purity point (the fruiting body, not mycelium
+ * grown on grain), its morning and midday starter set and its hand-off for medication questions are kept, as is its
+ * rule that the warning on claims stays constant (here the FDA's line, at the foot of the card with the studies). Its
+ * story page "with a diagram that changes as Crossword answers" becomes Crossword's proactive message over the chat
+ * button, as Storybook shows one for what a shopper does on a page, with the chart and the studies as cards in the
+ * chat. Its welcome blamed the dip on "cortisol fluctuations and adenosine buildup"; cortisol peaks soon after waking
+ * and falls through the day, so the story names the body clock and sleep pressure (adenosine) instead. Its "adrenal
+ * fatigue" goes, since the Endocrine Society doesn't count it as a real condition, and so do its claims that adaptogens
+ * "modulate your HPA axis" and "restore balance naturally" and its promise to "eliminate brain fog permanently": the
+ * card shows what the studies found instead, small as they are. Its four sprays of Energy become two, a serving, and
+ * its morning and midday set is Daygrove's Rise and Pause. Mine alone: Crossword can't see the words searched for, only
+ * the piece and that the visit came from a search; anyone whose fog lasts all day is sent to a doctor, not to a
+ * product; and the coffee chip is offered but not followed, since TOFU-04 is about caffeine.
  */
 export const wellnessSymptomSearch: JourneyPage = {
   slug: "wellness-symptom-search",
@@ -34,7 +35,7 @@ export const wellnessSymptomSearch: JourneyPage = {
   },
   h1: "Answer a symptom search with plain science before any product",
   answer:
-    "When a visitor lands on one of your journal’s science pieces from a search, Crossword adds a card that explains the symptom with a chart, then what each ingredient was studied for and what the studies found. A plan comes only when they ask: the free fixes beside your products, each product with its safety line.",
+    "When a visitor lands on one of your journal’s science pieces from a search, Crossword offers to explain the symptom once they reach the part on what helps. In the chat it shows a chart of it, then what each ingredient was studied for and what the studies found. A plan comes only when they ask: the free fixes beside your products, each product with its safety line.",
   moment: {
     trigger:
       "On a Thursday afternoon, someone working from home in Denver’s Virginia Village, reading the same email for the third time, searches how to stop afternoon brain fog and opens a piece in Daygrove’s journal.",
@@ -45,10 +46,9 @@ export const wellnessSymptomSearch: JourneyPage = {
     kind: "pdp",
     product: "daygrove-rise-gummies",
     badges: [],
-    inline: {
-      title: "Plain answers",
-      at: "story",
-    },
+    inline: { title: "" },
+    // Once they've read to the part on what helps, a message over the chat button, at the reader's time.
+    nudge: { text: "Hi!\nIt’s 2:43, right in the slump. Want to see why?", ctas: ["Ask me anything", "Show me why"], at: 1 },
     article: {
       path: "journal/brain-fog-after-lunch",
       section: "Journal · The science",
@@ -63,33 +63,18 @@ export const wellnessSymptomSearch: JourneyPage = {
         "If the fog lasts all day, comes back after good nights or arrived with other changes, talk to a doctor. Poor sleep, low iron, an underactive thyroid and some medicines can all cause it.",
         "Where do mushrooms and herbs come in? Some people add lion’s mane or rhodiola to the basics. The studies on both are small, so we tell you what they found and how big they were, and let you judge.",
       ],
-      after: 3,
-      // The card is taller than the shoe story's, so the story scrolls further: on desktop the third paragraph and the
-      // card sit centered in the window; on the phone the card clears the fade at the foot, under the paragraph's end.
-      scroll: { desktop: 719, phone: 782 },
-      science: {
-        figure: "When most people feel the slump, whether or not they’ve had lunch.",
-        chart: { title: "How alert most people feel through the day", slump: [13, 16], label: "The slump", now: 14.72, here: "Now" },
-        studies: {
-          title: "What the studies found",
-          rows: [
-            { name: "Rhodiola", studied: "tiredness under stress", found: "Less tiredness in some small trials" },
-            { name: "Lion’s mane", studied: "memory", found: "Better scores on thinking tests in small trials of older adults" },
-            { name: "Cordyceps", studied: "energy for exercise", found: "Mixed results so far" },
-          ],
-          note: "Our mushrooms are the fruiting body, not mycelium grown on grain, and an outside lab tests every batch.",
-        },
-        warning:
-          "These statements have not been evaluated by the Food and Drug Administration. These products are not intended to diagnose, treat, cure, or prevent any disease.",
-      },
+      // Once the message rises, the story has scrolled to the part on what helps: on desktop it sits clear above the
+      // message, and on the phone the next one runs under it.
+      scroll: { desktop: 596, phone: 600 },
+      science: { figure: "When most people feel the slump, whether or not they’ve had lunch.", slump: [13, 16] },
     },
     context: "Journal · Why your brain fogs up after lunch",
     placeholder: "Ask about the slump or our products",
     note: "Free shipping over $50, in 2 to 4 business days",
-    // The hero's loop: the card with the chart, what the studies found, the plan.
+    // The hero's loop: the message over the chat button, the chart in the chat, what the studies found.
     loop: { steps: [1, 2, 3], pace: 0.85 },
-    // The still frame: the card under the part on what helps, with the chart and the reader's dot.
-    poster: 1,
+    // The still frame: the chart in the chat, with the reader's dot.
+    poster: 2,
     steps: [
       {
         caption:
@@ -100,25 +85,44 @@ export const wellnessSymptomSearch: JourneyPage = {
       },
       {
         caption:
-          "They read on. Under the part on what helps, a card shows how alert most people feel through the day, with a dot at the time they’re reading, and offers to explain what mushrooms and herbs can and can’t do.",
-        agent: "Here from a search? It’s 2:43, right in the slump most people feel. Before you look at anything to buy, I can explain what mushrooms and herbs can and can’t do for it.",
-        chips: ["What can they do?", "Is coffee making it worse?", "Plan my afternoon"],
-        page: { fit: "ask" },
+          "They read on to the part on what helps. It’s 2:43, right in the slump, and Crossword’s message rises over the chat button, offering to show them why.",
         time: "2:43 PM",
-        hold: 3400,
+        hold: 3000,
       },
       {
         caption:
-          "They tap What can they do? In the chart’s place, the card shows what each ingredient was studied for and what the studies found, and says plainly that they’re small.",
-        tap: "What can they do?",
-        agent: "None of them is a stimulant, so don’t expect a jolt like coffee’s. The studies are small and early: worth a few weeks’ try, not a promise.",
-        chips: ["Plan my afternoon", "Is it safe with my meds?"],
-        page: { explain: "studies" },
-        time: "2:44 PM",
-        hold: 3400,
+          "They tap Show me why. The chat opens on a chart of how alert most people feel through the day, with a dot at the time they’re reading, and offers to explain what mushrooms and herbs can and can’t do.",
+        tap: "Show me why",
+        agent:
+          "Two things meet after midday: sleep pressure builds and your body clock dips, lunch or no lunch. Before you look at anything to buy, I can explain what mushrooms and herbs can and can’t do for it.",
+        card: { type: "chart", title: "How alert most people feel through the day", slump: [13, 16], label: "The slump", now: 14.72, here: "Now" },
+        chips: ["What can they do?", "Is coffee making it worse?", "Plan my afternoon"],
+        page: { panel: "open" },
+        time: "2:43 PM",
+        hold: 3800,
       },
       {
-        caption: "They tap Plan my afternoon. The chat opens with a plan that sets the free fixes beside Rise and Pause, with the line about checking with a doctor.",
+        caption: "They tap What can they do? A card shows what each ingredient was studied for and what the studies found, and the chat says plainly that they’re small.",
+        tap: "What can they do?",
+        agent: "None is a stimulant, and the studies are small: worth a few weeks’ try, not a promise.",
+        card: {
+          type: "studies",
+          title: "What the studies found",
+          rows: [
+            { name: "Rhodiola", studied: "tiredness under stress", found: "Less tiredness in some small trials" },
+            { name: "Lion’s mane", studied: "memory", found: "Better scores on thinking tests in small trials of older adults" },
+            { name: "Cordyceps", studied: "energy for exercise", found: "Mixed results so far" },
+          ],
+          note: "Our mushrooms are the fruiting body, not mycelium grown on grain, and an outside lab tests every batch.",
+          warning:
+            "These statements have not been evaluated by the Food and Drug Administration. These products are not intended to diagnose, treat, cure, or prevent any disease.",
+        },
+        chips: ["Plan my afternoon", "Is it safe with my meds?"],
+        time: "2:44 PM",
+        hold: 4400,
+      },
+      {
+        caption: "They tap Plan my afternoon. The routine builder answers with a plan that sets the free fixes beside Rise and Pause, with the line about checking with a doctor.",
         tap: "Plan my afternoon",
         agent: "Here’s a plan: the free fixes, plus Rise and Pause. Give it four weeks before you decide. Pregnant, nursing or on medication? Check with your doctor first.",
         card: {
@@ -132,7 +136,6 @@ export const wellnessSymptomSearch: JourneyPage = {
           ],
           button: "Add Rise and Pause",
         },
-        page: { panel: "open" },
         time: "2:45 PM",
         hold: 3600,
       },
@@ -164,11 +167,11 @@ export const wellnessSymptomSearch: JourneyPage = {
     },
     {
       title: "It explains first",
-      body: "Once the visitor has read to the part on what helps, a card under it shows a chart of the symptom and offers to explain what each ingredient can and can’t do.",
+      body: "Once the visitor has read to the part on what helps, a message rises over the chat button. A tap opens the chat on a chart of the symptom, with an offer to explain what each ingredient can and can’t do.",
     },
     {
       title: "It shows the evidence",
-      body: "Asked what the ingredients do, the card shows what each was studied for and what was found, from summaries your team approves, and says how small the studies were. It never promises a result.",
+      body: "Asked what the ingredients do, it shows a card with what each was studied for and what was found, from summaries your team approves, and says how small the studies were. It never promises a result.",
     },
     {
       title: "It hands over",
@@ -212,9 +215,13 @@ export const wellnessSymptomSearch: JourneyPage = {
       where: "Your journal’s science pieces, on desktop and phone",
       when: ["A visitor arrives from a search engine on a piece about a symptom", "They have read to the part on what helps"],
     },
-    welcome: "Here from a search? It’s 2:43, right in the slump most people feel. Before you look at anything to buy, I can explain what mushrooms and herbs can and can’t do for it.",
+    welcome: "Hi! It’s 2:43, right in the slump most people feel. Before you look at anything to buy, I can explain it, and what mushrooms and herbs can and can’t do for it.",
     starters: ["What can they do?", "Is coffee making it worse?", "Plan my afternoon"],
     proactive: [
+      {
+        when: "The visitor reads to the part on what helps, in the afternoon slump",
+        says: "It’s 2:43, right in the slump. Want to see why?",
+      },
       {
         when: "The visitor taps Is coffee making it worse?",
         says: "Coffee hides the slump more than it clears it: it blocks the tired signal for a few hours. About half of a 2 PM cup is still in you at 7, which can cost you sleep, and a short night makes tomorrow’s slump worse. Before noon is kinder.",
@@ -231,7 +238,7 @@ export const wellnessSymptomSearch: JourneyPage = {
     goal: "The visitor understands the slump, learns what each ingredient can and can’t do, and tries a plan that includes the free fixes.",
     handoff:
       "Once the visitor asks for a plan, the routine builder takes over in the chat with the piece they read and what they asked. A question about medication or pregnancy, or a symptom that needs a doctor, goes to the safety guardrail.",
-    platforms: ["Your journal, on desktop and phone", "A card in each science piece, in your brand’s colors", "The chat, for the plan"],
+    platforms: ["Your journal, on desktop and phone", "A message over the chat button, in your brand’s colors", "The chat, with the chart, the studies and the plan"],
     data: [
       "Your journal pieces, and the symptom each one covers",
       "A summary of the studies on each ingredient, approved by your team",
@@ -239,7 +246,7 @@ export const wellnessSymptomSearch: JourneyPage = {
       "Your approved claims, and the warnings each product needs",
     ],
     controls: [
-      "Which pieces get a card, and where it sits",
+      "Which pieces get a message, and the part of each it waits for",
       "The chart for each piece, and its words",
       "How it sums up the studies on each ingredient",
       "The claims it may make, word for word",
@@ -254,7 +261,7 @@ export const wellnessSymptomSearch: JourneyPage = {
     },
     {
       q: "Where does the chart come from?",
-      a: "Your team picks the chart for each piece and approves its words. Crossword only adds the dot at the visitor’s time of day, from their device’s clock.",
+      a: "Your team picks the chart for each piece and approves its words. Crossword only adds the visitor’s time of day, from their device’s clock: in its message, and as a dot on the chart.",
     },
     {
       q: "How does it sum up the studies?",
@@ -266,7 +273,7 @@ export const wellnessSymptomSearch: JourneyPage = {
     },
     {
       q: "What about the FDA’s warning?",
-      a: "The card carries it the whole time: these statements have not been evaluated by the Food and Drug Administration, and the products are not intended to diagnose, treat, cure or prevent any disease. Every product in a plan comes with its safety line too.",
+      a: "The card with the studies carries it at its foot: these statements have not been evaluated by the Food and Drug Administration, and the products are not intended to diagnose, treat, cure or prevent any disease. Every product in a plan comes with its safety line too.",
     },
     {
       q: "How much work is setup for my team?",

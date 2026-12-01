@@ -253,7 +253,18 @@ export type DemoCard =
    * A product's label in the chat, as the bottle prints it, for the shopper to show a doctor or pharmacist: the FDA's
    * Supplement Facts panel, with the other ingredients under it.
    */
-  | { type: "label"; facts: SupplementFacts };
+  | { type: "label"; facts: SupplementFacts }
+  /**
+   * A chart of the day: its title, then how alert most people feel from 7 AM to 11 PM, with the slump's hours (`slump`,
+   * from and to on a 24-hour clock) shaded and named (`label`), and a dot at the shopper's time (`now`, the hour with
+   * its fraction: 14.7 is 2:42 PM) named `here`.
+   */
+  | { type: "chart"; title: string; slump: [number, number]; label: string; now: number; here: string }
+  /**
+   * What the studies on each ingredient found: its title, a row per ingredient with what it was studied for and what
+   * was found, a line under them, and the FDA's line (`warning`) at its foot.
+   */
+  | { type: "studies"; title: string; rows: { name: string; studied: string; found: string }[]; note: string; warning: string };
 
 /**
  * A supplement's label, as the FDA's Supplement Facts panel sets it out: the serving and how many a container holds, a
@@ -344,11 +355,6 @@ export type PdpState = {
    * (a demo with `label`), an ingredient's row, by its name.
    */
   proof?: string;
-  /**
-   * In a story about a symptom (`article.science`), what Crossword's card shows above its words: the chart of the day,
-   * or, once the reader asks what the ingredients do, what the studies found.
-   */
-  explain?: "chart" | "studies";
 };
 
 /**
@@ -646,9 +652,10 @@ export type PdpDemo = {
    * A story in the store's journal, for a demo that starts there (`page.screen: "article"`): its address after the
    * store's domain, its section, its title and the line under it, its byline and reading time, then its paragraphs.
    * Under paragraph `after` (counted from 1), Crossword's card (`inline.at: "story"`); once it shows, the story has
-   * scrolled down to it. After the byline, a picture. A story that follows products (`products`, ids from the brand's
-   * products) shows them on a football ground's terraces, and the card shows them too. A story about a symptom
-   * (`science`) shows a clock with the slump's hours shaded, and the card a chart, then what the studies found.
+   * scrolled down to it. A story with no card has scrolled on once a proactive message rises (`nudge.at`), since the
+   * reader has read to what sets it off. After the byline, a picture. A story that follows products (`products`, ids
+   * from the brand's products) shows them on a football ground's terraces, and the card shows them too. A story about a
+   * symptom (`science`) shows a clock with the slump's hours shaded.
    */
   article?: {
     path: string;
@@ -658,24 +665,17 @@ export type PdpDemo = {
     byline: string;
     read: string;
     paragraphs: string[];
-    after: number;
+    after?: number;
     products?: string[];
     /**
-     * A story about a symptom. Its picture: a clock at 3:00 with the slump's hours shaded, and those hours beside it
-     * over `figure`. What Crossword's card shows above its words: first a chart of how alert most people feel from
-     * 7 AM to 11 PM, its title over it, with the hours of the slump (`slump`, from and to on a 24-hour clock) shaded
-     * and named (`label`), and a dot at the reader's time (`now`, the hour with its fraction: 14.7 is 2:42 PM) named
-     * `here`. Once the reader asks what the ingredients do (`page.explain: "studies"`), what the studies found in its
-     * place: its title, a row per ingredient with what it was studied for and what was found, and a line under them.
-     * The warning (the FDA's line) stays at the card's foot whatever it shows.
+     * A story about a symptom. Its picture: a clock at 3:00 with the slump's hours (`slump`, from and to on a 24-hour
+     * clock) shaded, and those hours beside it over `figure`.
      */
-    science?: {
-      figure: string;
-      chart: { title: string; slump: [number, number]; label: string; now: number; here: string };
-      studies: { title: string; rows: { name: string; studied: string; found: string }[]; note: string };
-      warning: string;
-    };
-    /** How far the story scrolls once the card shows, where it differs from the shoe story's (desktop 626, phone 628). */
+    science?: { figure: string; slump: [number, number] };
+    /**
+     * How far the story scrolls once the card shows (or the proactive message rises), where it differs from the shoe
+     * story's (desktop 626, phone 628).
+     */
     scroll?: { desktop: number; phone: number };
   };
   /**

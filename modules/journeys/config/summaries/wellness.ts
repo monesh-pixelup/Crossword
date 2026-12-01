@@ -48,7 +48,7 @@ export const wellness: JourneySummary[] = [
     does: "Crossword explains the slump with a chart, then what each ingredient can and can’t do, before showing any product.",
     trigger: "A visit from a search about a symptom, like afternoon brain fog.",
     goal: "The visitor trusts the brand enough to read on and try it.",
-    channels: ["on-page", "website-chat"],
+    channels: ["website-chat"],
     agent: "Ingredient educator",
     scope: "All wellness brands",
   },

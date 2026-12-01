@@ -6,6 +6,7 @@ import { HabitFigure } from "../art/habit-figure";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
+import { DayChart } from "./day-chart";
 import { Facts } from "./facts";
 import { type Device, Pointer } from "./parts";
 import { type DemoView, isTapping, keepSizes, routineTotal } from "./script";
@@ -384,6 +385,43 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
               </span>
             );
           })}
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "chart") {
+    // The kit's card: its title, then the chart of the day under it.
+    return (
+      <div className={kit}>
+        <div className="flex flex-col gap-2.5 p-[14px]">
+          <span className={label}>{card.title}</span>
+          <DayChart slump={card.slump} label={card.label} now={card.now} here={card.here} />
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "studies") {
+    // The kit's card: its title, then a row per ingredient (its name and what it was studied for, then what was found),
+    // split by the kit's rules; under them the line, then the FDA's line in the kit's lighter grey.
+    return (
+      <div className={kit}>
+        <div className="flex flex-col px-[14px] pt-[14px] pb-1">
+          <span className={label}>{card.title}</span>
+          {card.rows.map((r, i) => (
+            <p key={r.name} className={cn("flex flex-col py-1.5", i > 0 && rule)}>
+              <span className={body}>
+                <span className="font-medium">{r.name}</span>
+                <span className="text-[#737373]"> · {r.studied}</span>
+              </span>
+              <span className={body}>{r.found}</span>
+            </p>
+          ))}
+        </div>
+        <div className={cn(rule, "flex flex-col gap-1.5 px-[14px] py-2.5")}>
+          <p className={small}>{card.note}</p>
+          <p className="text-[10.5px] leading-[14px] text-[#949494]">{card.warning}</p>
         </div>
       </div>
     );
