@@ -209,8 +209,9 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message over them once the shopper has
  * tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page the
  * proactive message over the chat's launcher with the hero beside it, on a collection's page the note among the
- * products (on a look's page, under the band with the look's name), in the store's ad the story itself, or on the page
- * built to match the ad its pair and the note beside it, over the live stock.
+ * products (on a look's page, under the band with the look's name), in the store's ad the story itself, on the page
+ * built to match the ad its pair and the note beside it, over the live stock, or in a story in the store's journal the
+ * card under its paragraph.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -233,6 +234,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };
       // On the page built to match the ad, the ad's pair and the note beside it, with the live stock under them.
       if (page.screen === "landing") return { x: 300, y: 122, width: 690, height: 518 };
+      // In a story in the store's journal, the card with the paragraph it follows above it.
+      if (page.screen === "article") return { x: 180, y: 188, width: 640, height: 386 };
       // On a look's page, its band (the look's name and its first two shapes), with the note and a product under it.
       if (page.screen === "collection" && demo.collection?.mood) return { x: 16, y: 124, width: 760, height: 480 };
       // On a collection's page, the note between its rows, with the products around it.

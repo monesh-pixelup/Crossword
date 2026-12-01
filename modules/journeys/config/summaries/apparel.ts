@@ -45,7 +45,7 @@ export const apparel: JourneySummary[] = [
     does: "Below the third paragraph, a quiet card shows the shoes the story mentions that are in stock, and opens them without leaving the page.",
     trigger: "A reader spends 30 seconds or more on an article.",
     goal: "Readers who care about the culture find the pieces in it, on their own terms.",
-    channels: ["on-page"],
+    channels: ["on-page", "website-chat", "whatsapp", "texts"],
     agent: "Story curator",
   },
   {

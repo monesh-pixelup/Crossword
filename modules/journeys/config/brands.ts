@@ -272,6 +272,15 @@ export const brands: Record<BrandId, Brand> = {
         colors: { body: "#cdbf9f", stitch: "#a39577", button: "#5b4a33" },
       },
       {
+        id: "kite-poplin-trouser",
+        label: "Kite Club Studio",
+        name: "Relaxed Poplin Trouser",
+        variant: "Washed Navy",
+        price: 95,
+        art: "trousers",
+        colors: { body: "#2f3a56", stitch: "#4a5573", button: "#c9a44c" },
+      },
+      {
         id: "kite-crew-socks",
         label: "Kite Club Studio",
         name: "Crew Socks, 3 pack",

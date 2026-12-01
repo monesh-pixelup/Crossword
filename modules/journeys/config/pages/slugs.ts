@@ -28,4 +28,5 @@ export const pageSlugs: readonly string[] = [
   "apparel-drop-day-queue",
   "apparel-first-visit-taste-finder",
   "apparel-ad-matched-landing-page",
+  "apparel-shop-the-story",
 ];

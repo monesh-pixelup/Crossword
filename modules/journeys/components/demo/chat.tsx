@@ -51,8 +51,9 @@ type Props = { demo: PdpDemo; view: DemoView; brand: Brand; device: Device; rais
  * The chat over the page: the launcher while it's closed (with the starters or the proactive message over it), the
  * window while it's open. `raised` lifts the phone's launcher over a bar fixed at the foot of the screen (the
  * checkout's). The launcher steps aside while the on-page component asks, since it would sit on its chips or on the
- * button under it. On a phone's product page it would sit on the sizes and the button, so there it shows only once the
- * on-page component has done its work, or from the start when the journey begins at the launcher.
+ * button under it. On a phone's product page it would sit on the sizes and the button (in a story in the journal, on
+ * its words), so there it shows only once the on-page component has done its work, or from the start when the journey
+ * begins at the launcher.
  */
 export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   const phone = device === "phone";
@@ -62,7 +63,8 @@ export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   // Storybook stacks the starters over the launcher on desktop only, and a proactive message takes their place.
   const starters = !phone && fresh && !nudge && !view.acted ? demo.starters : undefined;
   const startsHere = Boolean(demo.starters || demo.nudge);
-  const hidden = open || view.page.fit === "ask" || (phone && view.page.screen === "site" && view.page.fit !== "done" && !startsHere);
+  const onWords = view.page.screen === "site" || view.page.screen === "article";
+  const hidden = open || view.page.fit === "ask" || (phone && onWords && view.page.fit !== "done" && !startsHere);
   // The launcher itself, or a starter where none show (on the phone).
   const tapped = view.tapping?.in === "page" && (view.tapping.label === launcher || (!starters && Boolean(demo.starters?.includes(view.tapping.label))));
   return (

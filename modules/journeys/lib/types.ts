@@ -192,11 +192,11 @@ export type PdpState = {
   /**
    * The screen in front of the shopper: the store's site (the default, its product page), the store's home page (a
    * demo with `home`), the store's checkout at its payment step (a demo with `checkout`), the store's page about its
-   * shops (a demo with `stores`), a collection's page (a demo with `collection`), Messages, the store's texts in the
-   * app on a phone and on a Mac on a desktop, or, in a demo with `landing`, the store's Instagram story ad and then the
-   * page Crossword builds to match it.
+   * shops (a demo with `stores`), a collection's page (a demo with `collection`), a story in the store's journal (a
+   * demo with `article`), Messages, the store's texts in the app on a phone and on a Mac on a desktop, or, in a demo
+   * with `landing`, the store's Instagram story ad and then the page Crossword builds to match it.
    */
-  screen?: "site" | "home" | "checkout" | "stores" | "collection" | "messages" | "ad" | "landing";
+  screen?: "site" | "home" | "checkout" | "stores" | "collection" | "article" | "messages" | "ad" | "landing";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
   product?: string;
   /** The size under the shopper's pointer. */
@@ -316,10 +316,11 @@ export type WhatsAppWords = {
  * the fold, in a section of its own that the page scrolls down to, in the bag drawer, under what's in the bag, on
  * the checkout's payment step, under one of the payment options (`inline.option`) or above them, in the message the
  * checkout shows when a payment fails (`page.payment: "failed"`), under the heading of the store's page about its
- * shops, in a collection's grid, between two rows of products (first in the grid once the page is sorted), or on the
- * page built to match an ad (beside the ad's pair on desktop, in a drawer that slides up on the phone).
+ * shops, in a collection's grid, between two rows of products (first in the grid once the page is sorted), on the
+ * page built to match an ad (beside the ad's pair on desktop, in a drawer that slides up on the phone), or in a story
+ * in the store's journal, under one of its paragraphs (`article.after`).
  */
-export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid" | "landing";
+export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid" | "landing" | "story";
 
 /** A payment option's icon: a card, a phone's wallet (Apple Pay), an account (PayPal), a split plan or a store. */
 export type PayIcon = "card" | "wallet" | "account" | "later" | "store";
@@ -466,6 +467,24 @@ export type PdpDemo = {
     path: string;
     story: { kicker: string; title: string; body: string };
     stock: { title: string; sizes: string[]; models: { product: string; left: Record<string, number> }[] };
+  };
+  /**
+   * A story in the store's journal, for a demo that starts there (`page.screen: "article"`): its address after the
+   * store's domain, its section, its title and the line under it, its byline and reading time, then its paragraphs.
+   * After the byline, a picture of the products the story follows (`products`, ids from the brand's products) on a
+   * football ground's terraces; under paragraph `after` (counted from 1), Crossword's card (`inline.at: "story"`) with
+   * the same products. Once the card shows, the story has scrolled down to it.
+   */
+  article?: {
+    path: string;
+    section: string;
+    title: string;
+    dek: string;
+    byline: string;
+    read: string;
+    paragraphs: string[];
+    after: number;
+    products: string[];
   };
   /**
    * A proactive message over the chat's launcher, until the shopper opens the chat: its words (the first line a

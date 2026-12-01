@@ -7,6 +7,7 @@ import { brands } from "../../config/brands";
 import { detail, stepOf } from "../../config/detail";
 import type { AppId, BrandId, JourneyDemo as Demo } from "../../lib/types";
 import "./demo.css";
+import { ArticlePage } from "./article";
 import { CheckoutPage } from "./checkout";
 import { CollectionPage } from "./collection";
 import { AppFrame, BrowserFrame, DESKTOP, PHONE, PhoneFrame } from "./frames";
@@ -37,8 +38,8 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
     "--b-soft": brand.palette.soft,
   } as CSSProperties;
   const { screen: on } = view.page;
-  // Switching to Messages, the checkout, the stores page, a collection, the home page, the ad or the page built to match
-  // it (or to the product page) is a new screen, so it comes in as one.
+  // Switching to Messages, the checkout, the stores page, a collection, the home page, a story in the journal, the ad
+  // or the page built to match it (or to the product page) is a new screen, so it comes in as one.
   const screen = (
     <div key={on} className="motion-safe:animate-[jd-in_400ms_ease-out]">
       {on === "ad" ? (
@@ -53,6 +54,8 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
         )
       ) : on === "home" ? (
         <HomePage demo={demo} view={view} brand={brand} device={device} />
+      ) : on === "article" ? (
+        <ArticlePage demo={demo} view={view} brand={brand} device={device} />
       ) : on === "checkout" ? (
         <CheckoutPage demo={demo} view={view} brand={brand} device={device} />
       ) : on === "stores" ? (
@@ -65,7 +68,7 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
     </div>
   );
   const collection = demo.collection && (demo.collection.path ?? `collections/${demo.collection.title.toLowerCase()}`);
-  const path = on === "site" ? `products/${shownProduct(demo, view)}` : on === "collection" ? collection : on === "landing" ? demo.landing?.path : on;
+  const path = on === "site" ? `products/${shownProduct(demo, view)}` : on === "collection" ? collection : on === "landing" ? demo.landing?.path : on === "article" ? demo.article?.path : on;
   const whatsapp = on === "messages" && demo.app === "whatsapp";
   // The ad is on Instagram, at the store's stories; WhatsApp on a desktop is WhatsApp Web.
   const address = on === "home" ? brand.domain : on === "ad" ? `instagram.com/stories/${demo.landing?.ad.handle}` : whatsapp ? "web.whatsapp.com" : `${brand.domain}/${path}`;
