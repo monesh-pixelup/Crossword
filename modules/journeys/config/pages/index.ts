@@ -30,6 +30,7 @@ import { wellnessCoffeeAlternative } from "./wellness-coffee-alternative";
 import { wellnessDoctorLedWeightCare } from "./wellness-doctor-led-weight-care";
 import { wellnessGoalFinder } from "./wellness-goal-finder";
 import { wellnessHabitSupportWelcome } from "./wellness-habit-support-welcome";
+import { wellnessIngredientProof } from "./wellness-ingredient-proof";
 import { wellnessRoutineBuilder } from "./wellness-routine-builder";
 import { wellnessSymptomSearch } from "./wellness-symptom-search";
 
@@ -67,6 +68,7 @@ const written: JourneyPage[] = [
   wellnessHabitSupportWelcome,
   wellnessDoctorLedWeightCare,
   wellnessRoutineBuilder,
+  wellnessIngredientProof,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

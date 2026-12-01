@@ -197,7 +197,12 @@ export type DemoCard =
    * id) with how to take it, or a habit (`habit`, with its `icon`) with a line on why. Under them, the button that puts
    * the plan's products in the bag, with what they cost together; the shopper taps it by its words.
    */
-  | { type: "routine"; title: string; rows: { time: string; product?: string; habit?: string; icon?: "coffee" | "sun"; line: string }[]; button: string };
+  | { type: "routine"; title: string; rows: { time: string; product?: string; habit?: string; icon?: "coffee" | "sun"; line: string }[]; button: string }
+  /**
+   * A lab's report on a batch, as the chat shows a document: what it is, the product and batch, who tested it and
+   * when, then a row per test with its result, ticked, and the button that opens the whole report.
+   */
+  | { type: "report"; title: string; batch: string; lab: string; rows: [string, string][]; button: string };
 
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
@@ -268,7 +273,8 @@ export type PdpState = {
   /**
    * On the page built from an ad (a demo with `landing.lab`, `compare`, `habits` or `clinic`), the part Crossword's
    * answer points to, by a lab result's test, a comparison's label, a habit's name, the doctors' heading or a row of
-   * what's included: it is ringed, and on the phone the page scrolls past the hero to it.
+   * what's included: it is ringed, and on the phone the page scrolls past the hero to it. Beside a supplement's label
+   * (a demo with `label`), an ingredient's row, by its name.
    */
   proof?: string;
   /**
@@ -347,10 +353,11 @@ export type WhatsAppWords = {
  * the checkout's payment step, under one of the payment options (`inline.option`) or above them, in the message the
  * checkout shows when a payment fails (`page.payment: "failed"`), under the heading of the store's page about its
  * shops, in a collection's grid, between two rows of products (first in the grid once the page is sorted), on the
- * page built to match an ad (beside the ad's pair on desktop, in a drawer that slides up on the phone), or in a story
- * in the store's journal, under one of its paragraphs (`article.after`).
+ * page built to match an ad (beside the ad's pair on desktop, in a drawer that slides up on the phone), in a story
+ * in the store's journal, under one of its paragraphs (`article.after`), or beside a supplement's label (`label`),
+ * under it on the phone.
  */
-export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid" | "landing" | "story";
+export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid" | "landing" | "story" | "label";
 
 /** A payment option's icon: a card, a phone's wallet (Apple Pay), an account (PayPal), a split plan or a store. */
 export type PayIcon = "card" | "wallet" | "account" | "later" | "store";
@@ -414,6 +421,11 @@ export type PdpDemo = {
     zip?: { placeholder: string; button: string };
     /** On the checkout (`at: "pay"`), the payment option the component opens under, by its label; above the options without one. */
     option?: string;
+    /**
+     * Beside a supplement's label (`at: "label"`), the facts over the component's note, side by side: each a short
+     * value ("10:1") over a line on it ("Cordyceps extract").
+     */
+    facts?: { value: string; line: string }[];
   };
   /**
    * The store's checkout, at its payment step, for a demo that goes there (`page.screen: "checkout"`): the delivery
@@ -592,6 +604,25 @@ export type PdpDemo = {
     };
     /** How far the story scrolls once the card shows, where it differs from the shoe story's (desktop 626, phone 628). */
     scroll?: { desktop: number; phone: number };
+  };
+  /**
+   * A supplement's label, for a demo that starts with the shopper reading it (`inline.at: "label"`): the product page
+   * opens scrolled down to the section that holds it, under its heading and the line under that. The label is drawn as
+   * the FDA's Supplement Facts panel: the serving and how many a container holds, a row per nutrient with its amount
+   * and % Daily Value (`indent` sets a row under the one above it, once or twice), then a row per ingredient with the
+   * part it comes from and its amount, its Daily Value not set, and the other ingredients under the panel. Beside it,
+   * `side`, short notes under their titles (on desktop only). Crossword's component sits beside the label (under it on
+   * the phone); a row its answer points to (`page.proof`, by its name) is ringed.
+   */
+  label?: {
+    title: string;
+    line: string;
+    serving: string;
+    servings: string;
+    nutrients: { name: string; amount: string; dv?: string; indent?: 1 | 2 }[];
+    ingredients: { name: string; part: string; amount: string }[];
+    other: string;
+    side: { title: string; text: string }[];
   };
   /**
    * A proactive message over the chat's launcher, until the shopper opens the chat: its words (the first line a

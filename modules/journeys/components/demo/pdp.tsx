@@ -7,6 +7,7 @@ import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
 import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
 import { ChatPanel } from "./chat";
+import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
 import { BagOffer, InlineFit, LookSection, Sparkle } from "./widget";
 
@@ -531,8 +532,10 @@ export function PhoneHeader({ demo, view, brand }: { demo: PdpDemo; view: DemoVi
 const photoArt = ["", "-scale-x-100", "origin-[45%_38%] scale-[1.5]", ""];
 
 function PdpDesktop({ demo, view, brand, product }: Props) {
-  // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put.
+  // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put. A
+  // supplement's label is below the fold too, and the page opens scrolled down to it.
   const below = inlineSpot(demo) === "below";
+  const label = inlineSpot(demo) === "label";
   const { photo } = view.page;
   const shoe = product.art.startsWith("sneaker");
   return (
@@ -540,7 +543,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
       <DesktopHeader demo={demo} view={view} brand={brand} />
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        <div className={cn(below && "transition-transform duration-700 ease-in-out", below && view.page.fit !== "hidden" && "-translate-y-[500px]")}>
+        <div className={cn(below && "transition-transform duration-700 ease-in-out", ((below && view.page.fit !== "hidden") || label) && "-translate-y-[500px]")}>
           <div className="flex gap-9 px-8 pt-6">
             <div className="flex w-[452px] shrink-0 flex-col gap-3">
               <div className="relative h-[392px] overflow-hidden rounded-[18px] bg-(--b-soft)">
@@ -610,6 +613,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
               <MoreDetails device="desktop" />
             </>
           )}
+          {label && <LabelSection demo={demo} view={view} brand={brand} device="desktop" />}
         </div>
       </div>
 
@@ -624,12 +628,15 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // A styling section below the fold takes the page down to it.
 // How far the phone's page has scrolled. A journey that starts at the chat's launcher scrolls just enough ("launcher")
 // for the button and the delivery line to clear it.
+// A supplement's label opens in view ("label"), and the page goes on down to the note under it once it opens ("note").
 const phoneScroll = {
   none: "translate-y-0",
   launcher: "-translate-y-[64px]",
   badge: "-translate-y-[64px]",
   open: "-translate-y-[232px]",
   below: "-translate-y-[626px]",
+  label: "-translate-y-[704px]",
+  note: "-translate-y-[786px]",
 };
 
 function PdpPhone({ demo, view, brand, product }: Props) {
@@ -637,21 +644,25 @@ function PdpPhone({ demo, view, brand, product }: Props) {
   const spot = inlineSpot(demo);
   // A note under the name shows with the pictures above it, until a size is set.
   const scroll =
-    fit === "hidden"
-      ? demo.starters || demo.nudge
-        ? "launcher"
-        : "none"
-      : spot === "below"
-        ? "below"
-        : spot === "name" && !demo.inline.badge
-          ? size
-            ? "open"
-            : "none"
-          : fit !== "badge"
-            ? "open"
-            : spot === "bag"
-              ? "badge"
-              : "none";
+    spot === "label"
+      ? fit === "hidden"
+        ? "label"
+        : "note"
+      : fit === "hidden"
+        ? demo.starters || demo.nudge
+          ? "launcher"
+          : "none"
+        : spot === "below"
+          ? "below"
+          : spot === "name" && !demo.inline.badge
+            ? size
+              ? "open"
+              : "none"
+            : fit !== "badge"
+              ? "open"
+              : spot === "bag"
+                ? "badge"
+                : "none";
   return (
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
       <PhoneHeader demo={demo} view={view} brand={brand} />
@@ -706,6 +717,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
               <MoreDetails device="phone" />
             </>
           )}
+          {spot === "label" && <LabelSection demo={demo} view={view} brand={brand} device="phone" />}
         </div>
       </div>
 

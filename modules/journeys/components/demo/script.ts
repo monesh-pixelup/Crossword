@@ -215,7 +215,8 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * proactive message over the chat's launcher with the hero beside it, on a collection's page the note among the
  * products (on a look's page, under the band with the look's name), in the store's ad the story itself, on the page
  * built to match the ad its pair and the note beside it, over the live stock (a supplement's jar and the note, over
- * the lab results), or in a story in the store's journal the card under its paragraph.
+ * the lab results), in a story in the store's journal the card under its paragraph, or beside a supplement's label
+ * the note with the label.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -259,6 +260,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (demo.video) return { x: 290, y: 40, width: 700, height: 470 };
       // Scrolled down to the styling section: its heading, the note and the first look.
       if (inlineSpot(demo) === "below" && page.fit !== "hidden") return { x: 20, y: 130, width: 518, height: 380 };
+      // Scrolled down to a supplement's label: the section's heading, the note with its facts, and the label beside it.
+      if (inlineSpot(demo) === "label") return { x: 16, y: 128, width: 780, height: 440 };
       return { x: 500, y: 128, width: 490, height: 348 };
     }
   }
@@ -300,7 +303,7 @@ function holdFor(step: DemoStep) {
  * A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its
  * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict; looks to
  * pick from by their names and lines; picks by their title and names; a quiz by its heading, options and button; a
- * plan for the day by its heading, its rows and button.
+ * plan for the day by its heading, its rows and button; a lab's report by its heading, its rows and button.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -312,6 +315,7 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "picks") return [card.title, ...card.products.map((id) => findProduct(id).product.name)].join(" ");
   if (card?.type === "quiz") return [card.title, ...card.options, card.button].join(" ");
   if (card?.type === "routine") return [card.title, ...card.rows.map((r) => [r.time, r.product ? findProduct(r.product).product.name : r.habit, r.line].join(" ")), card.button].join(" ");
+  if (card?.type === "report") return [card.title, card.batch, card.lab, ...card.rows.flat(), card.button].join(" ");
   return "";
 }
 

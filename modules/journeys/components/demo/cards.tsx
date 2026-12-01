@@ -57,6 +57,15 @@ function Habit({ icon, className }: { icon?: "coffee" | "sun"; className?: strin
   );
 }
 
+/** A page with its corner folded and lines of text on it, for a document the chat shows (a lab's report). */
+function Doc({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z M14 3v5h5 M9 12.5h6 M9 16h6 M9 9h2" />
+    </svg>
+  );
+}
+
 /** Lines under a card's heading, each after a small grey dot. */
 function Lines({ lines, className }: { lines: string[]; className?: string }) {
   return (
@@ -264,6 +273,42 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
         <div className={cn(rule, "p-[14px]")}>
           <span className="relative flex h-10 items-center justify-center rounded-full bg-(--b-ink) text-[13.12px] leading-[19.68px] font-semibold text-white">
             {card.button} · {formatPrice(total)}
+            {tapping(card.button)}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "report") {
+    // A document, as the kit draws a file: a page on the grey tile, what it is, the product and batch, and who tested
+    // it when; then a row per test with its result, ticked; then the button that opens the whole report.
+    return (
+      <div className={kit}>
+        <div className="flex items-center gap-3 p-[14px]">
+          <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-[#f0f0f0] text-(--b-ink)">
+            <Doc className="size-[22px]" />
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className={label}>{card.title}</span>
+            <span className={cn(body, "truncate font-medium")}>{card.batch}</span>
+            <span className={cn(small, "truncate")}>{card.lab}</span>
+          </span>
+        </div>
+        <dl className={cn(rule, "flex flex-col gap-1.5 p-[14px]")}>
+          {card.rows.map(([test, result]) => (
+            <div key={test} className="flex items-center justify-between gap-3">
+              <dt className={cn(body, "text-[#737373]")}>{test}</dt>
+              <dd className={cn(body, "flex items-center gap-2 text-right font-medium")}>
+                {result}
+                <Check className="size-4" />
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className={cn(rule, "p-[14px]")}>
+          <span className="relative flex h-10 items-center justify-center rounded-full bg-(--b-ink) text-[13.12px] leading-[19.68px] font-semibold text-white">
+            {card.button}
             {tapping(card.button)}
           </span>
         </div>

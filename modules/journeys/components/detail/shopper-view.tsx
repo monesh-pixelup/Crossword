@@ -200,6 +200,23 @@ function CardText({ card }: { card: DemoCard }) {
         </div>
       );
     }
+    case "report":
+      return (
+        <div className="flex flex-col gap-1.5 bg-cream px-4 py-3 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+          <p className="font-sans text-[13px] font-semibold text-ink">
+            {card.title}: {card.batch}
+          </p>
+          <p className="font-sans text-[13px] text-ink-muted">{card.lab}</p>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 font-sans text-[14px] leading-5">
+            {card.rows.map(([k, v]) => (
+              <Fragment key={k}>
+                <dt className="text-ink-muted">{k}</dt>
+                <dd className="text-ink-soft">{v}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        </div>
+      );
     default: {
       // Every kind of card needs its words here: a new kind fails the type check until it has them.
       const unwritten: never = card;
