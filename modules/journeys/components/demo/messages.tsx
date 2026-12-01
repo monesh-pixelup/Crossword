@@ -5,6 +5,7 @@ import type { Brand, DemoCard, TextLink } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
+import { hourName, timeName } from "./day-chart";
 import { StatusBar } from "./frames";
 import { type DemoView, isTapping, keepSizes, plain, routineName, type TextEntry } from "./script";
 import { type Device, Pointer } from "./parts";
@@ -140,6 +141,10 @@ export function cardLines(card: DemoCard): { title: string; lines: string[] } | 
         title: `Supplement Facts: ${card.facts.serving} a serving, ${card.facts.servings} servings`,
         lines: [...card.facts.ingredients.map((g) => `${g.name} ${g.part}: ${g.amount}`), `Other ingredients: ${card.facts.other}`],
       };
+    case "chart":
+      return { title: card.title, lines: [`${card.label}: ${hourName(card.slump[0])} to ${hourName(card.slump[1])}`, `${card.here}: ${timeName(card.now)}`] };
+    case "studies":
+      return { title: card.title, lines: [...card.rows.map((r) => `${r.name}, studied for ${r.studied}: ${r.found}`), card.note, card.warning] };
     case "product":
       return undefined;
   }
