@@ -4,7 +4,7 @@ import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { Card } from "./cards";
 import { type Device, Pointer, Text, widgetFont } from "./parts";
-import { type DemoView, isTapping, keepSizes, launcher } from "./script";
+import { type DemoView, isTapping, keepSizes, launcher, nudgeStands } from "./script";
 import { Reveal } from "./widget";
 
 /**
@@ -84,7 +84,7 @@ export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   const phone = device === "phone";
   const open = view.page.panel !== "closed";
   const fresh = !open && view.chat.entries.length === 0;
-  const nudge = fresh && view.step >= (demo.nudge?.at ?? 0) ? demo.nudge : undefined;
+  const nudge = nudgeStands(demo, view) ? demo.nudge : undefined;
   // The starters roll over the orb until the shopper does something, and a proactive message takes their place.
   const starters = fresh && !nudge && !view.acted ? demo.starters : undefined;
   const startsHere = Boolean(demo.starters || demo.nudge);

@@ -2,8 +2,10 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel MOFU-03, the authenticity badge (the board's "Provenance & Trust Specialist", AGENT-TRUST-01): a first-time
- * visitor lingers on an expensive pair, and a badge under the product name shows where the stock comes from. Shown
- * on Stillblock with a Rimside high-top; every brand, shoe, warranty and price is made up.
+ * visitor lingers on an expensive pair, and a message over the chat button says where the stock comes from, as
+ * Storybook answers a long look at a product page (its Long PDP Dwell trigger). The board's badge stays as the store's
+ * own line under the name, which neither opens nor speaks. Shown on Stillblock with a Rimside high-top; every brand,
+ * shoe, warranty and price is made up.
  */
 export const apparelAuthenticityProof: JourneyPage = {
   slug: "apparel-authenticity-proof",
@@ -14,11 +16,11 @@ export const apparelAuthenticityProof: JourneyPage = {
   },
   h1: "Help shoppers trust that an expensive sneaker is genuine",
   answer:
-    "When a first-time visitor lingers on an expensive pair, Crossword shows a badge under the product name: the store buys straight from the brand. Tapped, it explains the sealed box, the receipt and the maker’s warranty, answers questions about fakes and resellers, and passes the shopper on when they ask about fit.",
+    "When a first-time visitor lingers on an expensive pair, Crossword’s message over the chat button says the store buys straight from the brand. Tapped, the chat explains the sealed box, the receipt and the maker’s warranty, answers questions about fakes and resellers, and passes the shopper on when they ask about fit.",
   moment: {
     trigger: "A first-time visitor in Denver spends half a minute on the Aero 1 High OG, a $180 pair, reading the details and the returns link.",
     state: "Wants the pair, has seen fakes sold online, and isn’t sure this store is any different.",
-    step: 0,
+    step: 1,
   },
   demo: {
     kind: "pdp",
@@ -29,44 +31,34 @@ export const apparelAuthenticityProof: JourneyPage = {
       soldOut: ["7", "12"],
     },
     badges: ["New release"],
-    inline: {
-      title: "Authorized Rimside retailer",
-      badge: true,
-      done: "From Rimside, sealed, with its 6-month warranty. **US 10** is selected.",
-    },
+    storeLine: { text: "Authorized Rimside retailer", icon: "shield", at: "name" },
+    inline: { title: "" },
+    // After half a minute on the page, Crossword's message rises over the chat's orb.
+    nudge: { text: "Hi!\nEvery pair here comes straight from Rimside, sealed.", ctas: ["Ask me anything", "See the proof"], at: 1 },
     context: "Authenticity · Aero 1 High OG",
     placeholder: "Ask about fit, delivery or drops",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the badge, the badge opened, the warranty in the chat, the size set.
-    loop: { steps: [1, 2, 3, 7], pace: 0.8 },
+    // The hero's loop: the message over the orb, the proof in the chat, the size set, the chat stepping aside.
+    loop: { steps: [1, 2, 5, 6], pace: 0.8 },
     steps: [
       {
-        caption: "A first-time visitor in Denver opens the Rimside Aero 1 High OG, a $180 pair.",
-        hold: 1800,
+        caption: "A first-time visitor in Denver opens the Rimside Aero 1 High OG, a $180 pair. Under its name, the store says it’s an authorized Rimside retailer.",
+        hold: 2000,
       },
       {
-        caption: "After half a minute on the photos, the details and the returns link, a badge appears under the name.",
-        page: { fit: "badge" },
-        hold: 2200,
+        caption: "After half a minute on the photos, the details and the returns link, Crossword’s message rises over the chat button: every pair comes straight from Rimside.",
+        hold: 3000,
       },
       {
-        caption: "They tap it. It opens to say where the stock comes from, with the questions shoppers ask most.",
-        tap: "Authorized Rimside retailer",
-        agent: "Every pair here comes **straight from Rimside**, sealed in its original box. Any questions about it?",
-        chips: ["How do you know it’s real?", "Is there a warranty?", "Why is it cheaper than resellers?"],
-        page: { fit: "ask" },
-      },
-      {
-        caption: "They ask about the warranty. The chat opens with the answer and what comes in the box.",
-        tap: "Is there a warranty?",
-        shopper: "Does it come with Rimside’s warranty?",
-        agent: "Yes. We’re an authorized Rimside retailer, so your pair has **Rimside’s 6-month warranty**. Resellers can’t offer that.",
+        caption: "They tap See the proof. The chat opens with what comes in the box, and Rimside’s warranty.",
+        tap: "See the proof",
+        agent: "We’re an authorized Rimside retailer, so your pair comes sealed, with **Rimside’s 6-month warranty**. Resellers can’t offer that.",
         card: {
           type: "note",
           title: "In the box",
           lines: ["The original box, sealed at the factory", "Factory tags and the size label", "An itemized receipt in your name", "Rimside’s 6-month warranty card"],
         },
-        chips: ["Why is it cheaper than resellers?"],
+        chips: ["How do you know it’s real?", "Why is it cheaper than resellers?"],
         page: { panel: "open" },
         hold: 4000,
       },
@@ -90,7 +82,7 @@ export const apparelAuthenticityProof: JourneyPage = {
       },
       {
         caption: "The chat steps aside with the size set. The checkout agent takes over, with the questions already answered.",
-        page: { panel: "closed", fit: "done", bag: "ready" },
+        page: { panel: "closed", bag: "ready" },
         hold: 3000,
       },
     ],
@@ -114,7 +106,7 @@ export const apparelAuthenticityProof: JourneyPage = {
     },
     {
       title: "It shows where the stock comes from",
-      body: "A badge under the product name says the store buys straight from the brand. A tap opens it, with the questions shoppers ask most.",
+      body: "A message over the chat button says the store buys straight from the brand. A tap opens the chat on the proof, with the questions shoppers ask most.",
     },
     {
       title: "It answers from your proof",
@@ -162,12 +154,12 @@ export const apparelAuthenticityProof: JourneyPage = {
       where: "Product pages over $120",
       when: ["First visit to the store", "Stays 30 seconds on the page", "Opens the returns or authenticity link"],
     },
-    welcome: "Every pair here comes straight from Rimside, sealed in its original box. Any questions about it?",
+    welcome: "Hi! Every pair here comes straight from Rimside, sealed in its original box. What would you like to know?",
     starters: ["How do you know it’s real?", "Is there a warranty?", "Why is it cheaper than resellers?"],
     proactive: [
       {
         when: "The visitor stays on the photos and details without adding to bag",
-        says: "Hyped pairs come with a lot of fakes online. Every pair we sell ships in its original box, with factory tags and an itemized receipt.",
+        says: "Every pair here comes straight from Rimside, sealed.",
       },
       {
         when: "The shopper asks about the warranty",
@@ -180,15 +172,15 @@ export const apparelAuthenticityProof: JourneyPage = {
     ],
     goal: "The shopper trusts the store enough to buy an expensive pair.",
     handoff: "Fit questions go to the fit specialist. When the shopper is ready to pay, the checkout agent takes the pair.",
-    platforms: ["A badge under the product name on product pages", "Crossword’s chat on your site"],
+    platforms: ["A message over the chat button, on product pages", "Crossword’s chat on your site"],
     data: [
       "Your catalog, with prices and live stock",
       "Where each label’s stock comes from: the brand itself or its authorized distributor",
       "Each brand’s warranty terms, and what ships in the box",
     ],
     controls: [
-      "Which products show the badge, and the price it starts at",
-      "The badge’s words, and the proof it may quote",
+      "Which products get the message, and the price it starts at",
+      "The message’s words, and the proof it may quote",
       "What it may say about resellers and other stores",
       "Its tone, and the words it uses and avoids",
     ],
@@ -200,8 +192,8 @@ export const apparelAuthenticityProof: JourneyPage = {
       a: "From records your team gives Crossword: which brands you buy from directly or through their authorized distributors, each brand’s warranty, and what ships in the box. Crossword quotes those and adds nothing they don’t say.",
     },
     {
-      q: "Which products show the badge?",
-      a: "The ones you choose, usually pairs above a price where fakes are common, such as $120. It appears for first-time visitors who stay on the page, so regular customers don’t see it on every visit.",
+      q: "Which products get the message?",
+      a: "The ones you choose, usually pairs above a price where fakes are common, such as $120. It rises for first-time visitors who stay on the page, so regular customers don’t see it on every visit.",
     },
     {
       q: "Can it tell whether a pair a shopper already owns is fake?",

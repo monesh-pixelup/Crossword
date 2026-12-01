@@ -34,6 +34,8 @@ export type DemoView = {
   chat: { entries: ChatEntry[]; chips?: string[]; match?: string; thinking: boolean };
   /** Whether the shopper has done anything yet (a tap or a message has landed): the starters over the launcher go then. */
   acted: boolean;
+  /** Whether the shopper has tapped a button on the proactive message: it has done its work and doesn't rise again. */
+  answered: boolean;
   /** The store's texts: their lines, and whether the store is typing. */
   texts: { entries: TextEntry[]; typing: boolean };
   /** The phone's clock, where the demo keeps time (its texts carry times): "6:42". */
@@ -43,6 +45,17 @@ export type DemoView = {
   /** The step this view shows, by its index in the demo's steps. */
   step: number;
 };
+
+/**
+ * Whether the proactive message stands over the chat's orb: from the start, or from its step once that step's tap has
+ * landed (the shopper taps a size, then it rises), while the chat is closed and empty, until the shopper taps one of
+ * its buttons.
+ */
+export function nudgeStands(demo: JourneyDemo, view: DemoView) {
+  const at = demo.nudge?.at;
+  if (!demo.nudge || view.page.panel !== "closed" || view.chat.entries.length > 0 || view.answered) return false;
+  return at === undefined || view.step > at || (view.step === at && !view.tapping);
+}
 
 /** What a step taps to open the chat at its orb, rather than at a starter or a chip. */
 export const launcher = "launcher";
@@ -144,7 +157,7 @@ export function forApp(demo: JourneyDemo, app: AppId = demo.app ?? "texts"): Jou
 /** What the demo shows at `index`, in `phase` of that step (every earlier step is done). */
 export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"): DemoView {
   let page = { ...startPage };
-  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false }, texts: { entries: [], typing: false }, acted: false, step: index };
+  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false }, texts: { entries: [], typing: false }, acted: false, answered: false, step: index };
   let time = "";
 
   demo.steps.slice(0, index + 1).forEach((step, j) => {
@@ -167,6 +180,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
 
     if (acts(step) && reached("shopper")) {
       view.acted = true;
+      if (step.tap && demo.nudge?.ctas.includes(step.tap)) view.answered = true;
       // A chip tapped in the on-page component stays marked there, even when the tap opens the chat.
       if (step.tap && tapIn === "page" && view.inline.chips?.includes(step.tap)) view.inline.picked = step.tap;
       const words = said(demo, step);
@@ -250,7 +264,7 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // A proactive message that rose as the journey starts, over the chat's launcher: in a story in the store's
       // journal, with the part the reader has reached above it, across the story's column; on a product page or a
       // collection's, with the pictures above it, up to the gap before the buying column (or the third product).
-      if (demo.nudge?.at !== undefined && step >= demo.nudge.at && view.chat.entries.length === 0)
+      if (demo.nudge?.at !== undefined && nudgeStands(demo, view))
         return page.screen === "article" ? { x: 0, y: 236, width: 820, height: 404 } : { x: 0, y: 200, width: 500, height: 440 };
       // In the store's ad, the story, from its handle down to its button.
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };

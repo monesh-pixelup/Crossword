@@ -2,12 +2,13 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel MOFU-06, the waitlist for a sold-out size (the board's "Drop Allocation & Restock Specialist",
- * AGENT-WAITLIST-01): a shopper taps their sold-out size on a release, joins a waitlist with one message, by text or
- * WhatsApp, and hears first when a pair comes back. Shown on Stillblock with the Rimside high-top; every brand, shoe,
- * store and time is made up. The board asks for the number in a form; here the shopper sends one message (iMessage or
- * WhatsApp) instead, which gives the store the same number with their consent, and no phone number appears on screen.
- * The board's WhatsApp alert plays beside a text, as on every Stillblock page that messages shoppers; in a text, its
- * buttons become a numbered list, since texts have no buttons.
+ * AGENT-WAITLIST-01): a shopper taps their sold-out size on a release, and a message over the chat button says pairs
+ * come back, as Storybook's Size Sold Out trigger answers. They join a waitlist with one message, by text or WhatsApp,
+ * and hear first when a pair comes back. Shown on Stillblock with the Rimside high-top; every brand, shoe, store and
+ * time is made up. The board asks for the number in a form; here the shopper sends one message (iMessage or WhatsApp)
+ * instead, which gives the store the same number with their consent, and no phone number appears on screen. The board's
+ * WhatsApp alert plays beside a text, as on every Stillblock page that messages shoppers; in a text, its buttons become
+ * a numbered list, since texts have no buttons.
  */
 export const apparelSoldOutSizeWaitlist: JourneyPage = {
   slug: "apparel-sold-out-size-waitlist",
@@ -22,7 +23,7 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
   moment: {
     trigger: "A shopper in Denver taps US 10 on the Aero 1 High OG, a $180 release, an hour after it drops. It’s sold out.",
     state: "Wants this pair, not another, and is one search away from paying a reseller’s markup.",
-    step: 0,
+    step: 1,
   },
   demo: {
     kind: "pdp",
@@ -33,10 +34,9 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
       soldOut: ["8", "9", "10", "11"],
     },
     badges: ["Just dropped"],
-    inline: {
-      title: "US 10 is sold out",
-      done: "**US 10** is held for you until 11:23 AM, ready for checkout.",
-    },
+    inline: { title: "" },
+    // Once the shopper taps the sold-out size, Crossword's message rises over the chat's orb.
+    nudge: { text: "Hi!\nDon’t pay a reseller yet: pairs in US 10 come back.", ctas: ["Ask me anything", "Tell me first"], at: 1 },
     waitlist: "Join the waitlist by text",
     placeholder: "Ask about fit, delivery or drops",
     note: "Free shipping over $75, in 2 to 4 business days",
@@ -47,10 +47,9 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
       waitlist: "Join the waitlist on WhatsApp",
       steps: {
         1: {
-          caption: "They tap US 10 anyway. The add-to-bag button turns into a waitlist on WhatsApp, and a note opens above the sizes.",
-          agent: "Pairs come back from canceled orders and store holds, so don’t pay a reseller yet. Join the waitlist below and you’ll hear on WhatsApp first.",
+          caption: "They tap US 10 anyway. The add-to-bag button turns into a waitlist on WhatsApp, and Crossword’s message rises over the chat button: pairs come back, so don’t pay a reseller yet.",
         },
-        2: { caption: "They tap the button. WhatsApp opens with the message written, and they send it.", tap: "Join the waitlist on WhatsApp" },
+        2: { caption: "They tap Tell me first. WhatsApp opens with the message written, and they send it." },
         // WhatsApp allows 20 characters on a reply button.
         3: { chips: ["Show me the Low", "Wait for the High"] },
         4: { caption: "They tap Wait for the High, and keep their place in line.", agent: "Got it, your spot is saved. We’ll message you here the moment a pair frees up." },
@@ -64,15 +63,14 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "They tap US 10 anyway. The add-to-bag button turns into a waitlist by text, and a note opens above the sizes.",
+        caption: "They tap US 10 anyway. The add-to-bag button turns into a waitlist by text, and Crossword’s message rises over the chat button: pairs come back, so don’t pay a reseller yet.",
         tap: "10",
-        agent: "Pairs come back from canceled orders and store holds, so don’t pay a reseller yet. Join the waitlist below and you’ll get a text first.",
-        chips: ["Show pairs in US 10", "Check the stores"],
-        page: { size: "10", fit: "ask", bag: "waitlist" },
+        page: { size: "10", bag: "waitlist" },
+        hold: 3000,
       },
       {
-        caption: "They tap the button. Messages opens with the text written, and they send it.",
-        tap: "Join the waitlist by text",
+        caption: "They tap Tell me first. Messages opens with the text written, and they send it.",
+        tap: "Tell me first",
         shopper: "Add me to the waitlist: Aero 1 High OG, US 10",
         // No-break spaces keep the pair's name whole in the texts.
         agent: "You’re on the list for the **Aero\u00a01\u00a0High\u00a0OG in US 10**. All four of our Denver stores are checking for unclaimed holds too. You’ll hear here first.",
@@ -103,7 +101,7 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
       {
         caption: "They tap the link and land on the product page with US 10 held for them. The checkout agent takes over from there.",
         tap: "Rimside Aero 1 High OG",
-        page: { screen: "site", fit: "done", bag: "ready" },
+        page: { screen: "site", bag: "ready" },
         hold: 3000,
       },
     ],
@@ -123,11 +121,11 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
   steps: [
     {
       title: "It notices the sold-out tap",
-      body: "Crossword sees the shopper tap a size that has sold out on a release, and turns the add-to-bag button into a waitlist by text or WhatsApp.",
+      body: "Crossword sees the shopper tap a size that has sold out on a release. It turns the add-to-bag button into a waitlist by text or WhatsApp, and its message over the chat button says pairs come back.",
     },
     {
       title: "It signs them up in one message",
-      body: "The button opens Messages or WhatsApp with the message written. The restock specialist confirms their place, asks your stores to look for unclaimed holds and logs the product and size in your CRM.",
+      body: "The button, or the message’s Tell me first, opens Messages or WhatsApp with the message written. The restock specialist confirms their place, asks your stores to look for unclaimed holds and logs the product and size in your CRM.",
     },
     {
       title: "It offers a pair in stock",
@@ -173,11 +171,15 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
   setup: {
     entry: {
       where: "Releases and limited drops with sizes sold out",
-      when: ["Taps a sold-out size", "Asks when a size is coming back"],
+      when: ["Taps a sold-out size", "Taps the message over the chat button, or asks when a size is coming back"],
     },
-    welcome: "US 10 is sold out. Pairs come back from canceled orders and store holds, so don’t pay a reseller yet. Join the waitlist below and you’ll get a text first.",
+    welcome: "Hi! US 10 is sold out for now, but pairs come back from canceled orders and store holds. What would you like to know?",
     starters: ["Show pairs in US 10", "Check the stores"],
     proactive: [
+      {
+        when: "The shopper taps a sold-out size",
+        says: "Don’t pay a reseller yet: pairs in US 10 come back.",
+      },
       {
         when: "The shopper writes to join the waitlist",
         says: "You’re on the list for the Aero 1 High OG in US 10. All four of our Denver stores are checking for unclaimed holds too. You’ll hear here first.",
@@ -193,7 +195,7 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
     ],
     goal: "The shopper buys the pair from the store, not from a reseller.",
     handoff: "If the shopper picks the pair in stock, the fit specialist takes over. When they claim a held pair, the checkout agent takes it to payment.",
-    platforms: ["The add-to-bag button and a note above the sizes", "iMessage and WhatsApp, from your business number"],
+    platforms: ["The add-to-bag button, and a message over the chat button", "iMessage and WhatsApp, from your business number"],
     data: [
       "Live stock by size, with canceled orders and store holds as they happen",
       "Which products are releases or limited drops",
@@ -210,7 +212,7 @@ export const apparelSoldOutSizeWaitlist: JourneyPage = {
   faq: [
     {
       q: "Does the shopper have to type their number?",
-      a: "No. The button opens Messages or WhatsApp with the message written, so joining takes one tap on send. That message gives you their number and their permission to write to them, and it can’t come from a mistyped number.",
+      a: "No. The button, or Tell me first in the message over the chat button, opens Messages or WhatsApp with the message written, so joining takes one tap on send. That message gives you their number and their permission to write to them, and it can’t come from a mistyped number.",
     },
     {
       q: "Where do the freed pairs come from?",

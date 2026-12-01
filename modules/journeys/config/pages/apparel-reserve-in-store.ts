@@ -3,11 +3,12 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel MOFU-04, try it on at the nearest store (the board's "Flagship Boutique Concierge & Counter Reserve",
  * AGENT-OMNI-01): a shopper in Denver's Baker, near Stillblock's South Broadway store, sees the pair is in stock there,
- * and holds their size for a four-hour try-on. Shown on Stillblock with the Velo Nine 9K Cloud; every brand, shoe,
- * store, pass and time is made up. The hold ends this journey; sending the pass by text (iMessage) or WhatsApp, the
- * reminder and the extension belong to the four-hour hold (OMNI-01). The shopper gives no number here, so the hold
- * carries a pass number for the counter. Holding two sizes for a shopper between sizes is ours, from the board's note
- * on shoppers who switch between two.
+ * and holds their size for a four-hour try-on. The board's badge under the add-to-bag button stays as the store's own
+ * line, which neither opens nor speaks; Crossword speaks first in a message over the chat button, as Storybook does for
+ * its triggers. Shown on Stillblock with the Velo Nine 9K Cloud; every brand, shoe, store, pass and time is made up.
+ * The hold ends this journey; sending the pass by text (iMessage) or WhatsApp, the reminder and the extension belong to
+ * the four-hour hold (OMNI-01). The shopper gives no number here, so the hold carries a pass number for the counter.
+ * Holding two sizes for a shopper between sizes is ours, from the board's note on shoppers who switch between two.
  */
 export const apparelReserveInStore: JourneyPage = {
   slug: "apparel-reserve-in-store",
@@ -18,11 +19,11 @@ export const apparelReserveInStore: JourneyPage = {
   },
   h1: "Let shoppers try the pair on at your nearest store",
   answer:
-    "When a shopper near one of your stores opens a product page, Crossword shows that the pair is in stock there. Three taps hold their size for four hours, or two sizes when they are between them, and they pay at the store for the pair they keep.",
+    "When a shopper near one of your stores opens a product page, Crossword’s message over the chat button says the pair is on the shelf there. Two taps hold their size for four hours, or two sizes when they are between them, and they pay at the store for the pair they keep.",
   moment: {
     trigger: "A shopper in Denver’s Baker opens the Velo Nine 9K Cloud, a $160 runner. Stillblock’s South Broadway store has the pair in stock.",
     state: "Likes the pair, but wants to feel the cushioning and try the size before paying that much online.",
-    step: 0,
+    step: 1,
   },
   demo: {
     kind: "pdp",
@@ -33,36 +34,29 @@ export const apparelReserveInStore: JourneyPage = {
       soldOut: ["13"],
     },
     badges: ["Bestseller"],
-    inline: {
-      title: "In stock at Stillblock South Broadway",
-      badge: true,
-      at: "bag",
-      icon: "pin",
-      done: "**US 10 and US 11** are held at South Broadway until 6:30 PM. Show pass KC4821 at the counter.",
-    },
+    storeLine: { text: "In stock at Stillblock South Broadway", icon: "pin", at: "bag" },
+    inline: { title: "" },
+    // Once Crossword sees the shopper is near the store, its message rises over the chat's orb.
+    nudge: { text: "Hi!\nThis pair is on the shelf at South Broadway, near you.", ctas: ["Ask me anything", "Hold my size"], at: 1 },
     context: "Try on in store · 9K Cloud",
     placeholder: "Ask about fit, delivery or stores",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the badge opened, the size question, both sizes held.
+    // The hero's loop: the message over the orb, the size question, both sizes held.
     loop: { steps: [1, 2, 3], pace: 0.8 },
     steps: [
       {
-        caption: "A shopper in Denver’s Baker opens the Velo Nine 9K Cloud. Under the add-to-bag button, a badge says the pair is in stock at the South Broadway store.",
-        page: { fit: "badge" },
+        caption: "A shopper in Denver’s Baker opens the Velo Nine 9K Cloud. Under the add-to-bag button, the store says the pair is in stock at its South Broadway store.",
         time: "2:30 PM",
         hold: 2200,
       },
       {
-        caption: "They tap the badge. It opens to offer a try-on, with the questions shoppers ask most.",
-        tap: "In stock at Stillblock South Broadway",
-        agent: "Want to feel the cushioning first? This pair is on the floor at our **South Broadway** store, and we can hold your size for **4 hours**.",
-        chips: ["Hold my size for 4 hours", "Address and hours", "Check another store"],
-        page: { fit: "ask" },
+        caption: "Crossword sees they’re a few blocks from South Broadway, which has the pair on its shelf. Its message rises over the chat button, offering a try-on.",
+        hold: 3000,
       },
       {
-        caption: "They ask for a hold. The chat opens, and the store concierge asks which size.",
-        tap: "Hold my size for 4 hours",
-        agent: "Happy to. Which size should we hold? If you’re between two, we can hold both, and you pay only for the pair you keep.",
+        caption: "They tap Hold my size. The chat opens, and the store concierge asks which size.",
+        tap: "Hold my size",
+        agent: "Happy to: we can hold it for **4 hours**. Which size? If you’re between two, we can hold both, and you pay only for the pair you keep.",
         chips: ["US 10", "Between 9 and 10"],
         page: { panel: "open" },
       },
@@ -87,7 +81,7 @@ export const apparelReserveInStore: JourneyPage = {
       },
       {
         caption: "The chat steps aside with both sizes on hold. Crossword sends the hold to the store, and the team sets the pairs aside.",
-        page: { panel: "closed", fit: "done" },
+        page: { panel: "closed" },
         hold: 3000,
       },
     ],
@@ -111,7 +105,7 @@ export const apparelReserveInStore: JourneyPage = {
     },
     {
       title: "It offers the try-on",
-      body: "A badge under the add-to-bag button says the pair is in stock at the nearest store. A tap opens it, with the questions shoppers ask most.",
+      body: "A message over the chat button says the pair is on the shelf at the nearest store, and offers to hold the shopper’s size.",
     },
     {
       title: "It holds the size",
@@ -157,11 +151,15 @@ export const apparelReserveInStore: JourneyPage = {
   setup: {
     entry: {
       where: "Product pages, for visitors in a city with one of your stores",
-      when: ["Opens a product page that a nearby store has in stock", "Asks about trying a pair on"],
+      when: ["Opens a product page that a nearby store has in stock", "Taps the message over the chat button, or asks about trying a pair on"],
     },
-    welcome: "Want to feel the cushioning first? This pair is on the floor at our South Broadway store, and we can hold your size for 4 hours.",
+    welcome: "Hi! Want to feel the cushioning first? This pair is on the floor at our South Broadway store, and we can hold your size for 4 hours.",
     starters: ["Hold my size for 4 hours", "Address and hours", "Check another store"],
     proactive: [
+      {
+        when: "A shopper near a store that has the pair opens its page",
+        says: "This pair is on the shelf at South Broadway, near you.",
+      },
       {
         when: "The shopper asks for a hold",
         says: "Happy to. Which size should we hold? If you’re between two, we can hold both, and you pay only for the pair you keep.",
@@ -177,7 +175,7 @@ export const apparelReserveInStore: JourneyPage = {
     ],
     goal: "The shopper visits the store the same day and buys the pair.",
     handoff: "Crossword sends the hold to the store. The reservations specialist sends the pass by text or WhatsApp when the shopper asks, and looks after the hold. If the store runs out, the checkout agent takes the order for delivery.",
-    platforms: ["A badge under the add-to-bag button", "Crossword’s chat on your site"],
+    platforms: ["A message over the chat button, on product pages", "Crossword’s chat on your site"],
     data: [
       "Your stores, with addresses and opening hours",
       "Live stock by size in each store",
@@ -187,7 +185,7 @@ export const apparelReserveInStore: JourneyPage = {
     controls: [
       "Which stores and products offer a try-on",
       "How long a hold lasts, and how many sizes one shopper can hold",
-      "The badge’s words",
+      "The message’s words",
       "Its tone, and the words it uses and avoids",
     ],
   },
@@ -215,7 +213,7 @@ export const apparelReserveInStore: JourneyPage = {
     },
     {
       q: "What if the store sells out of the shopper’s size?",
-      a: "The badge shows only while the store has the pair. If the shopper’s size has gone, the concierge offers delivery or another store.",
+      a: "The message rises only while the store has the pair. If the shopper’s size has gone, the concierge offers delivery or another store.",
     },
     {
       q: "How much work is setup for my team?",

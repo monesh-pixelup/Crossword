@@ -2,8 +2,9 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel MOFU-05, the comparison drawer (the board's "Sneaker Comparison Consultant", AGENT-COMPARE-01): a shopper
- * flips between two product pages and Crossword sets the pairs side by side. Shown on Stillblock with two of its court
- * sneakers; every brand, shoe and stock count is made up.
+ * flips between two product pages, and a message over the chat button offers to set the pairs side by side, as
+ * Storybook's Bouncing Between PDPs trigger answers. Shown on Stillblock with two of its court sneakers; every brand,
+ * shoe and stock count is made up. The board's drawer is a card in the chat.
  */
 export const apparelCompareTwoSneakers: JourneyPage = {
   slug: "apparel-compare-two-sneakers",
@@ -18,7 +19,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
   moment: {
     trigger: "The shopper picks US 10 on the Court Low ’07, opens the Aero 1 Low, and keeps going back and forth.",
     state: "Likes both pairs, can’t tell which will feel better day to day, and doesn’t want to buy twice.",
-    step: 1,
+    step: 2,
   },
   demo: {
     kind: "pdp",
@@ -29,14 +30,13 @@ export const apparelCompareTwoSneakers: JourneyPage = {
       soldOut: ["13"],
     },
     badges: ["Bestseller"],
-    inline: {
-      title: "Compare these two",
-      done: "Chosen side by side with the Aero 1 Low: **US 10** is selected.",
-    },
+    inline: { title: "" },
+    // Once the shopper has flipped between the two, Crossword's message rises over the chat's orb.
+    nudge: { text: "Hi!\nAero 1 or Court Low ’07? I can set them side by side.", ctas: ["Ask me anything", "Compare them"], at: 2 },
     context: "Comparing · Aero 1 Low and Court Low ’07",
     placeholder: "Ask about fit, delivery or drops",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the second page, the offer, the side-by-side, the chosen pair.
+    // The hero's loop: the second page, the message over the orb, the side-by-side, the chosen pair.
     loop: { steps: [1, 2, 3, 6], pace: 0.8 },
     // Its still frame: the two pairs side by side.
     poster: 3,
@@ -52,16 +52,14 @@ export const apparelCompareTwoSneakers: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "Crossword offers to compare the two pairs, right above the sizes.",
-        agent: "Torn between the **Aero 1 Low** and the **Court Low ’07**? They fit quite differently. Want a quick side-by-side?",
-        chips: ["Compare comfort", "Compare leather", "Which is easier to style?"],
-        page: { fit: "ask", hover: "" },
+        caption: "Crossword sees the back and forth. Its message rises over the chat button, offering to set the two side by side.",
+        page: { hover: "" },
+        hold: 3000,
       },
       {
-        caption: "They tap Compare comfort. The chat opens with both pairs side by side.",
-        tap: "Compare comfort",
-        shopper: "How do they compare for comfort?",
-        agent: "Here’s how they feel on foot.",
+        caption: "They tap Compare them. The chat opens with both pairs side by side: how each fits, what cushions it, the upper and the look.",
+        tap: "Compare them",
+        agent: "They fit quite differently. Here’s how they feel on foot.",
         card: {
           type: "compare",
           products: ["rimside-aero-1-low", "courtside-low-07"],
@@ -103,7 +101,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
       },
       {
         caption: "The chat steps aside. The size is set, and the checkout agent gets the comparison.",
-        page: { panel: "closed", fit: "done", bag: "ready" },
+        page: { panel: "closed", bag: "ready" },
         hold: 3000,
       },
     ],
@@ -123,7 +121,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
   steps: [
     {
       title: "It notices the back and forth",
-      body: "Crossword sees the shopper move between two product pages in one visit, and offers a comparison above the sizes.",
+      body: "Crossword sees the shopper move between two product pages in one visit, and offers a comparison in a message over the chat button.",
     },
     {
       title: "It sets them side by side",
@@ -173,14 +171,14 @@ export const apparelCompareTwoSneakers: JourneyPage = {
   setup: {
     entry: {
       where: "Sneaker product pages",
-      when: ["Moves between two product pages", "Returns to a pair they viewed", "Asks which of two to buy"],
+      when: ["Moves between two product pages", "Returns to a pair they viewed", "Taps the message over the chat button, or asks which of two to buy"],
     },
-    welcome: "Torn between the Aero 1 Low and the Court Low ’07? They fit quite differently. Want a quick side-by-side?",
+    welcome: "Hi! The Aero 1 Low and the Court Low ’07 fit quite differently. What would you like to know?",
     starters: ["Compare comfort", "Compare leather", "Which is easier to style?"],
     proactive: [
       {
-        when: "The comparison opens",
-        says: "Here’s how they feel on foot: the Aero 1 is slimmer with an air pod in the heel, and the Court Low ’07 is wider with firmer foam.",
+        when: "The shopper moves between the two product pages",
+        says: "Aero 1 or Court Low ’07? I can set them side by side.",
       },
       {
         when: "The shopper mentions fit or wide feet",
@@ -193,7 +191,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
     ],
     goal: "The shopper settles on one pair and goes on to buy it.",
     handoff: "When the shopper picks a pair, Crossword opens its page with their size selected, and the checkout agent takes over.",
-    platforms: ["A compare note above the sizes on product pages", "Crossword’s chat on your site, with both pairs in one card"],
+    platforms: ["A message over the chat button, on both product pages", "Crossword’s chat on your site, with both pairs in one card"],
     data: [
       "Your catalog, with live stock by size",
       "Product notes for each model: fit, cushioning, the upper and the shape",

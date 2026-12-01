@@ -5,11 +5,11 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
-import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
+import { type DemoView, inlineSpot, isTapping, nudgeStands, shownProduct } from "./script";
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
-import { BagOffer, InlineFit, LookSection, Sparkle } from "./widget";
+import { BagOffer, InlineFit, LookSection, Sparkle, badgeIcons } from "./widget";
 
 /**
  * The brand's product page with Crossword on it: desktop (1000 × 600, gallery beside the details) or phone
@@ -349,6 +349,26 @@ function Badges({ demo, view, device }: { demo: PdpDemo; view: DemoView; device:
 }
 
 /**
+ * The store's own line (`demo.storeLine`), where its `at` puts it: under the name, where the stock comes from, or under
+ * the add-to-bag button, a nearby store that has the pair. Plain words beside an icon, as a store prints them: it
+ * neither opens nor speaks, since Crossword speaks in its message over the chat button.
+ */
+function StoreLine({ demo, at, device }: { demo: PdpDemo; at: "name" | "bag"; device: Device }) {
+  const line = demo.storeLine;
+  if (!line || line.at !== at) return null;
+  return (
+    <p className={cn("flex items-center gap-1.5 font-medium text-(--b-ink)/80", device === "phone" ? "text-[12px] leading-4" : "text-[12.5px] leading-[17px]", at === "bag" ? "mt-3" : "mt-2")}>
+      <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0 text-(--b-ink)/70" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+        {badgeIcons[line.icon].map((d) => (
+          <path key={d} d={d} />
+        ))}
+      </svg>
+      {line.text}
+    </p>
+  );
+}
+
+/**
  * The banner a visitor from the store's video sees across the top of the product page (`demo.video`): a frame of the
  * video, then the channel and the pair it shows, by maker, name and colour. On desktop it takes the promo line's
  * place; on the phone it sits under the store's header, the maker left out.
@@ -598,6 +618,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
                 {product.name}
               </p>
               {product.variant && <p className="mt-0.5 text-[14px] text-(--b-ink)/60">{product.variant}</p>}
+              <StoreLine demo={demo} at="name" device="desktop" />
               <InlineFit demo={demo} view={view} device="desktop" at="name" />
               <div className="mt-3 flex items-center justify-between gap-3">
                 <p className="flex items-baseline gap-2">
@@ -610,6 +631,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
               <div className="mt-3.5">
                 <AddToBag demo={demo} view={view} device="desktop" />
               </div>
+              <StoreLine demo={demo} at="bag" device="desktop" />
               <InlineFit demo={demo} view={view} device="desktop" at="bag" />
               <p className="mt-2.5 flex items-center gap-2 text-[12.5px] text-(--b-ink)/60">
                 <Icon d={icons.truck} className="size-4" />
@@ -641,9 +663,13 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // supplement's two plans, which stand taller ("plans").
 // A supplement's label opens in view ("label"), and the page goes on down to the note under it once it opens ("note"),
 // or opens a little further down, to the Ask Block under it ("ask").
+// The store's own line under the name or the button takes the delivery line lower, so a journey that starts at the orb
+// scrolls a little further for it ("line"). A proactive message that rises once the shopper picks a size would sit on
+// the sizes and the button, so the page scrolls them clear of it, as far as an open note takes it ("open").
 const phoneScroll = {
   none: "translate-y-0",
   launcher: "-translate-y-[64px]",
+  line: "-translate-y-[92px]",
   roller: "-translate-y-[112px]",
   plans: "-translate-y-[168px]",
   badge: "-translate-y-[64px]",
@@ -671,7 +697,11 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             ? "plans"
             : "roller"
           : demo.nudge
-            ? "launcher"
+            ? size && nudgeStands(demo, view)
+              ? "open"
+              : demo.storeLine
+                ? "line"
+                : "launcher"
             : "none"
         : spot === "below"
           ? "below"
@@ -714,6 +744,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
               {product.name}
             </p>
             {product.variant && <p className="text-[13px] text-(--b-ink)/60">{product.variant}</p>}
+            <StoreLine demo={demo} at="name" device="phone" />
             <InlineFit demo={demo} view={view} device="phone" at="name" />
             <p className="mt-2 flex items-baseline gap-2">
               <span className="text-[19px] font-semibold">{formatPrice(product.price)}</span>
@@ -726,6 +757,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             <div className="mt-3">
               <AddToBag demo={demo} view={view} device="phone" />
             </div>
+            <StoreLine demo={demo} at="bag" device="phone" />
             <InlineFit demo={demo} view={view} device="phone" at="bag" />
             <p className="mt-2.5 flex items-center gap-2 text-[11.5px] text-(--b-ink)/60">
               <Icon d={icons.truck} className="size-4" />

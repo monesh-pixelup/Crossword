@@ -7,13 +7,14 @@ import type { JourneyPage } from "../../lib/types";
  * drop, Sunday's run club, Stillblock's own Court 01), and a message over the chat button asks what they're after. They
  * tap it, then Build my style; the guide shows four looks, they pick Clean court and US 10, and it answers with the
  * four clean court pairs that ship today in US 10, which also open as their edit at the top of the home page. They open
- * the Baseline, whose page has US 10 set and a note from the fit specialist. Shown on Stillblock; every brand and shoe
- * is made up (the Baseline, the Set Point and the Court Low ’07 in Sail / Gum for this page). The board's hero of new
- * arrivals and culture, its message and its words, its greeting (made Stillblock's own), its three starters, its four
- * looks, its size question, its row of pairs in the chat and its hand-off to the fit specialist are kept. Its real
- * brands and models (Jordan, New Balance, Samba, Salomon and the rest) become made-up ones; its 12-second prompt and
- * its hand-off to the store concierge are in the setup (the hand-off in How it works too), not the demo, which shows
- * only the store chip.
+ * the Baseline, whose page has US 10 set, and Storybook's AI summary under the price says how it fits, from their
+ * answers (in place of the drawn note from the fit specialist). Shown on Stillblock; every brand and shoe is made up
+ * (the Baseline, the Set Point and the Court Low ’07 in Sail / Gum for this page). The board's hero of new arrivals and
+ * culture, its message and its words, its greeting (made Stillblock's own), its three starters, its four looks, its
+ * size question, its row of pairs in the chat and its hand-off to the fit specialist are kept. Its real brands and
+ * models (Jordan, New Balance, Samba, Salomon and the rest) become made-up ones; its 12-second prompt and its hand-off
+ * to the store concierge are in the setup (the hand-off in How it works too), not the demo, which shows only the store
+ * chip.
  */
 export const apparelFirstVisitTasteFinder: JourneyPage = {
   slug: "apparel-first-visit-taste-finder",
@@ -38,7 +39,8 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
       options: ["7", "8", "9", "10", "11", "12", "13"],
     },
     badges: ["New in"],
-    inline: { title: "Your size" },
+    // On the product page at the end, Storybook's AI summary under the price, from their answers.
+    inline: { title: "Your size", kind: "summary" },
     home: {
       hero: [
         { kicker: "The drop · Friday 8 PM", title: "Aero 1 High OG", line: "Saffron / Midnight, one pair each", product: "rimside-aero-1-high", cta: "Set a reminder" },
@@ -114,9 +116,9 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
         hold: 2400,
       },
       {
-        caption: "They tap the Baseline. Its page opens with US 10 already set, and the fit specialist adds a note on how it fits.",
+        caption: "They tap the Baseline. Its page opens with US 10 already set, and the AI summary under the price says how it fits, from their answers.",
         tap: "Baseline",
-        agent: "**US 10** is set from your answer. The Baseline runs true to size, and its soft leather gives a little after a few wears.",
+        agent: "A clean court pair in soft leather, set in **US 10** from your answer. It runs true to size, and the leather gives a little after a few wears.",
         page: { screen: "site", size: "10", fit: "ask", bag: "ready" },
         hold: 3200,
       },
@@ -204,7 +206,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
     goal: "The visitor finds a look they like, and pairs in their size, in a few taps instead of leaving.",
     handoff:
       "When the visitor opens a pair, the fit specialist takes over on its page, with their size already set. When they ask for a store near them, the store concierge takes over.",
-    platforms: ["Your home page’s hero, and a section for the visitor’s edit", "A message over the chat button, on desktop and phone", "Your site’s chat"],
+    platforms: ["Your home page’s hero, and a section for the visitor’s edit", "A message over the chat button, on desktop and phone", "Your site’s chat", "An AI summary under each product’s price"],
     data: ["Your catalog, with the look each pair belongs to", "Live stock by size, and what can ship today", "Your drops, events and new arrivals, for the hero"],
     controls: ["The looks it offers, and the pair that shows each", "What the hero shows first-time visitors", "The message’s words, and how long it waits before it shows", "Its tone, and the words it uses and avoids"],
   },

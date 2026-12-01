@@ -478,6 +478,12 @@ export type PdpDemo = {
   /** Tags beside the price, e.g. "Limited drop". */
   badges: string[];
   /**
+   * A line of the store's own on the product page, beside its icon, not Crossword's: under the product's name (where
+   * the stock comes from, `at: "name"`) or under the add-to-bag button (a store near the shopper with the pair on its
+   * shelf, `at: "bag"`).
+   */
+  storeLine?: { text: string; icon: "shield" | "pin"; at: "name" | "bag" };
+  /**
    * The on-page component: its heading, and its closing line. It sits above the sizes; with `badge`, it is a badge (the
    * heading, with `icon`) that opens into the component when the shopper taps it, under the product's name unless `at`
    * puts it elsewhere ("bag": under the add-to-bag button). Below the fold (`at: "below"`), it is a styling section:
@@ -700,7 +706,7 @@ export type PdpDemo = {
    * words, says it (`shopper`) and opens the chat (`page.panel`).
    */
   askBlock?: string[];
-  /** The chat's first line when the on-page component opens it (what it passes along). */
+  /** The chat's first line when the on-page component or the proactive message opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */
   placeholder: string;

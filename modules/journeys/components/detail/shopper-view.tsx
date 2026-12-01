@@ -297,6 +297,8 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   // The step where it first offers add-ons, each with its price.
   const offer = demo.inline.addons ? demo.steps.findIndex((s) => s.page?.fit === "ask") : -1;
   const addons = (demo.inline.addons ?? []).map((id) => findProduct(id).product);
+  // The step where a proactive message rises over the chat button, read with its two buttons.
+  const rises = demo.nudge ? (demo.nudge.at ?? 0) : -1;
   return (
     <details className="group bg-[#fffdf6] shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-7 py-5 font-serif text-[21px] leading-6 tracking-[-0.03em] text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon max-md:px-5 [&::-webkit-details-marker]:hidden">
@@ -318,6 +320,18 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
               <span className="font-serif text-[22px] leading-6 font-light text-label-olive tabular-nums">{i + 1}</span>
               <div className="flex flex-col gap-3">
                 <p className="font-sans text-[14px] leading-5 text-ink-muted italic">{step.caption}</p>
+                {i === rises && demo.nudge && (
+                  <>
+                    <p className="flex flex-col gap-1">
+                      <Label>{`${brand.name} ${labels.overChat}`}</Label>
+                      <span className="font-sans text-[15.5px] leading-6 text-ink-soft">{demo.nudge.text.replace(/\n/g, " ")}</span>
+                    </p>
+                    <p className="flex flex-col gap-1">
+                      <Label>{labels.choices}</Label>
+                      <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.nudge.ctas.join(" · ")}</span>
+                    </p>
+                  </>
+                )}
                 {says && (
                   <p className="flex flex-col gap-1">
                     <Label>{labels.you}</Label>

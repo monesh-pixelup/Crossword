@@ -137,7 +137,7 @@ export function InlineFit({ demo, view, device, at, cell }: { demo: PdpDemo; vie
   );
 }
 
-const badgeIcons = {
+export const badgeIcons = {
   shield: ["M8 1.8 13 3.6v4c0 3-2.1 5.3-5 6.6-2.9-1.3-5-3.6-5-6.6v-4Z", "m5.8 8 1.6 1.6 2.9-3.1"],
   pin: ["M8 14.4s-4.6-4-4.6-7.6a4.6 4.6 0 0 1 9.2 0c0 3.6-4.6 7.6-4.6 7.6Z", "M8 8.6a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6Z"],
 };

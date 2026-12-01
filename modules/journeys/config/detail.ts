@@ -31,6 +31,8 @@ export const detail = {
     byText: "by text",
     onWhatsApp: "on WhatsApp",
     choices: "Choices offered",
+    /** After the store's name, for its proactive message over the chat button. */
+    overChat: "over the chat button",
     /** Products an on-page component offers to add to the bag, each with its price. */
     addons: "Add-ons offered",
   },

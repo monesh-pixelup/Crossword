@@ -1,8 +1,9 @@
 import type { JourneyPage } from "../../lib/types";
 
 /**
- * Apparel MOFU-02, the fit advisor (the board's "Silhouette Fit Specialist", AGENT-FIT-01), the page Anant set out
- * on #32 as the model for the rest. Shown on Stillblock with its sneakers; every brand, shoe and policy is made up.
+ * Apparel MOFU-02, the fit advisor (the board's "Silhouette Fit Specialist", AGENT-FIT-01), the page Anant set out on
+ * #32 as the model for the rest. Shown on Stillblock with its sneakers; every brand, shoe and policy is made up. Its
+ * fit note above the sizes is now a message over the chat button, as Storybook's Size Selector Engaged trigger answers.
  */
 export const apparelSizeFitAdvisor: JourneyPage = {
   slug: "apparel-size-fit-advisor",
@@ -13,11 +14,11 @@ export const apparelSizeFitAdvisor: JourneyPage = {
   },
   h1: "Help shoppers pick the right sneaker size before they buy",
   answer:
-    "When a shopper switches between two sizes or opens the size guide, Crossword shows a short fit note above the sizes and asks which shoes they already wear. It compares how those run with this one, recommends a size, explains the return rules, and selects the size on the page, so the shopper buys once.",
+    "When a shopper switches between two sizes or opens the size guide, Crossword’s message over the chat button offers to check their size, and the chat asks which shoes they already wear. It compares how those run with this one, recommends a size, explains the return rules, and selects the size on the page, so the shopper buys once.",
   moment: {
     trigger: "The shopper switches between US 9 and US 9.5, then opens the size guide.",
     state: "Keen on the shoe, unsure of the size, and wary, because this drop is final sale.",
-    step: 1,
+    step: 2,
   },
   demo: {
     kind: "pdp",
@@ -28,15 +29,14 @@ export const apparelSizeFitAdvisor: JourneyPage = {
       soldOut: ["11"],
     },
     badges: ["Limited drop", "Final sale"],
-    inline: {
-      title: "How this one fits",
-      done: "**US 9.5** for you: half a size up from your Court Low ’07.",
-    },
+    inline: { title: "" },
+    // Once the shopper switches between two sizes, Crossword's message rises over the chat's orb.
+    nudge: { text: "Hi!\nThis one runs narrow. Want me to check your size?", ctas: ["Ask me anything", "Find my size"], at: 2 },
     context: "Fit check · Terrace 78",
     placeholder: "Ask about fit, delivery or drops",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the doubt, the fit note, the comparison, the size set, the bag ready.
-    loop: { steps: [1, 2, 4, 6, 7], pace: 0.72 },
+    // The hero's loop: the doubt, the message over the orb, the comparison, the size set, the bag ready.
+    loop: { steps: [1, 2, 5, 7, 8], pace: 0.72 },
     steps: [
       {
         caption: "A shopper opens the Halcyon Terrace 78, a limited drop that is final sale.",
@@ -48,18 +48,23 @@ export const apparelSizeFitAdvisor: JourneyPage = {
         hold: 1600,
       },
       {
-        caption: "Crossword shows a fit note above the sizes and asks what they wear most.",
-        agent: "This one is cut **narrow through the midfoot**. Tell us a pair you wear a lot and we’ll match your size.",
-        chips: ["Court Low ’07", "Ridge XT", "I have wide feet", "Not sure"],
-        page: { fit: "ask", hover: "" },
+        caption: "Crossword sees the doubt. Its message rises over the chat button, offering to check their size.",
+        page: { hover: "" },
+        hold: 3000,
       },
       {
-        caption: "They tap the pair they own. The chat opens, already knowing which shoe they’re on.",
+        caption: "They tap Find my size. The chat opens, already knowing which shoe they’re on, and asks what they wear most.",
+        tap: "Find my size",
+        agent: "This one is cut **narrow through the midfoot**. Tell me a pair you wear a lot, and I’ll match your size.",
+        chips: ["Court Low ’07", "Ridge XT", "I have wide feet", "Not sure"],
+        page: { panel: "open" },
+      },
+      {
+        caption: "They tap the pair they own, and Crossword asks their size in it.",
         tap: "Court Low ’07",
         shopper: "I wear the Court Low ’07 most days.",
         agent: "Good one to compare with. What size do you take in it?",
         chips: ["US 8.5", "US 9", "US 9.5"],
-        page: { panel: "open" },
       },
       {
         caption: "They give their size. Crossword compares how the two shoes are cut.",
@@ -90,7 +95,7 @@ export const apparelSizeFitAdvisor: JourneyPage = {
       },
       {
         caption: "The chat steps aside. The size is set, and the checkout agent gets the fit notes.",
-        page: { panel: "closed", fit: "done", bag: "ready" },
+        page: { panel: "closed", bag: "ready" },
         hold: 3000,
       },
     ],
@@ -114,7 +119,7 @@ export const apparelSizeFitAdvisor: JourneyPage = {
     },
     {
       title: "It asks what they own",
-      body: "A short note above the sizes asks which pair the shopper wears most, with the store’s best-known shoes as one-tap answers.",
+      body: "Its message over the chat button offers to check their size, and the chat asks which pair the shopper wears most, with the store’s best-known shoes as one-tap answers.",
     },
     {
       title: "It compares the cuts",
@@ -160,14 +165,14 @@ export const apparelSizeFitAdvisor: JourneyPage = {
   setup: {
     entry: {
       where: "Shoe product pages",
-      when: ["Switches between two sizes", "Opens the size guide", "Asks about fit"],
+      when: ["Switches between two sizes", "Opens the size guide", "Taps the message over the chat button, or asks about fit"],
     },
-    welcome: "This one is cut narrow through the midfoot. Tell us a pair you wear a lot and we’ll match your size.",
+    welcome: "Hi! This one is cut narrow through the midfoot. Tell me a pair you wear a lot, and I’ll match your size.",
     starters: ["I wear the Court Low ’07", "I wear the Ridge XT", "I have wide feet", "I’m not sure of my size"],
     proactive: [
       {
         when: "The shopper switches between two sizes",
-        says: "Sizes can differ from shoe to shoe. Want me to check yours before you choose?",
+        says: "This one runs narrow. Want me to check your size?",
       },
       {
         when: "They name a pair that runs roomy",
@@ -184,14 +189,14 @@ export const apparelSizeFitAdvisor: JourneyPage = {
     ],
     goal: "The shopper picks a size they’re sure of, so the order doesn’t come back for fit.",
     handoff: "Once the size is set, the checkout agent takes over in the cart, with the fit notes.",
-    platforms: ["A note above the sizes on product pages", "Crossword’s chat on your site"],
+    platforms: ["A message over the chat button, on product pages", "Crossword’s chat on your site"],
     data: [
       "Your catalog, with sizes and live stock",
       "Fit notes for each model: how it runs, and how it compares with your other shoes",
       "Your return, exchange and final-sale rules",
     ],
     controls: [
-      "Which product pages show the fit note, and when it appears",
+      "Which product pages offer a size check, and when the message appears",
       "The shoes offered as comparisons",
       "What the agent may promise about exchanges",
       "Its tone, and the words it uses and avoids",
@@ -221,7 +226,7 @@ export const apparelSizeFitAdvisor: JourneyPage = {
     },
     {
       q: "Where does the journey run?",
-      a: "On the product page, as a short note above the sizes, and in Crossword’s chat on your site. The fit notes carry on to the cart and to support.",
+      a: "On the product page, as a message over the chat button, and in Crossword’s chat on your site. The fit notes carry on to the cart and to support.",
     },
     {
       q: "How much work is setup for my team?",

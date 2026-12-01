@@ -2,9 +2,9 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel TOFU-04, a viewer from a video review (the board's "Exact SKU & Provenance Verifier", AGENT-VERIFY-01): a
- * viewer in Denver's Highland taps the link under Stillblock TV’s unboxing of the 9K Cloud and lands on its page. A
- * banner names the video, and a note under the pair’s name says this is the pair from it. After 15 seconds on the
- * photos, the note points out what the video showed; then the chat sets the video’s frame beside the store’s photo,
+ * viewer in Denver's Highland taps the link under Stillblock TV’s unboxing of the 9K Cloud and lands on its page, where
+ * a banner names the video. After 15 seconds on the photos, a message over the chat button says it’s the same pair (as
+ * Storybook answers a long look at a product page); then the chat sets the video’s frame beside the store’s photo,
  * sizes the pair against one the viewer owns, gives a delivery day for their ZIP code and, since they live near a
  * Stillblock store, offers a try-on there first. Shown on Stillblock; every brand, shoe, channel and video is made up.
  * The board’s banner, welcome, three chips, the 15-second photo trigger, the fit line against another pair, the hub
@@ -23,11 +23,11 @@ export const apparelVideoReviewToProduct: JourneyPage = {
   },
   h1: "Help viewers from your videos buy the exact pair they saw",
   answer:
-    "When a viewer taps the link under one of your videos, Crossword puts a banner on the pair’s page naming the video, and a note confirms it’s the same pair. It sets the video’s frame beside your photo, sizes the pair against one they own, and gives a delivery day for their ZIP code.",
+    "When a viewer taps the link under one of your videos, Crossword puts a banner on the pair’s page naming the video. Once they’ve looked at the photos, its message over the chat button says it’s the same pair. The chat sets the video’s frame beside your photo, sizes the pair against one they own, and gives a delivery day for their ZIP code.",
   moment: {
-    trigger: "On a Tuesday lunch break, a viewer in Denver’s Highland taps the link under Stillblock TV’s unboxing of the 9K Cloud.",
+    trigger: "On a Tuesday lunch break, a viewer in Denver’s Highland taps the link under Stillblock TV’s unboxing of the 9K Cloud, then spends 15 seconds on the photos.",
     state: "Wants the pair from the video, but needs to know it’s the same one, genuine, and how soon it can come.",
-    step: 0,
+    step: 1,
   },
   demo: {
     kind: "pdp",
@@ -37,38 +37,34 @@ export const apparelVideoReviewToProduct: JourneyPage = {
       options: ["7", "8", "9", "10", "11", "12", "13"],
     },
     badges: ["Bestseller"],
-    inline: {
-      title: "Video match",
-      at: "name",
-      done: "The pair from the video, in **US 9**, is in your bag. It reaches 80211 **tomorrow**.",
-    },
+    inline: { title: "" },
+    // After 15 seconds on the photos, Crossword's message rises over the chat's orb.
+    nudge: { text: "Hi!\nSame pair as the unboxing, down to the style code.", ctas: ["Ask me anything", "See the match"], at: 1 },
     video: { channel: "Stillblock TV", length: "11:32" },
     context: "Stillblock TV unboxing · 9K Cloud · Rain Cloud",
     placeholder: "Ask about the pair from the video",
     note: "Free shipping over $75, in 2 to 4 business days",
     // The still frame where the demo can't play: the frame from the video beside the store's photo.
     poster: 2,
-    // The hero's loop: the note under the name, the photos and what the video showed, the side-by-side in the chat.
+    // The hero's loop: the banner naming the video, the message over the orb, the side-by-side in the chat.
     loop: { steps: [0, 1, 2], pace: 0.95 },
     steps: [
       {
         caption:
-          "On a Tuesday lunch break, a viewer in Denver’s Highland taps the link under Stillblock TV’s unboxing of the 9K Cloud. The pair’s page opens with a banner naming the video, and a note under the name.",
-        agent: "Looking for the 9K Cloud from the unboxing? You’re in the right place: genuine pairs, straight from Velo Nine.",
-        chips: ["Check the fit", "Materials and box", "Delivery to my ZIP code"],
-        page: { fit: "ask", items: 0 },
+          "On a Tuesday lunch break, a viewer in Denver’s Highland taps the link under Stillblock TV’s unboxing of the 9K Cloud. The pair’s page opens with a banner naming the video.",
+        page: { items: 0 },
         time: "1:05 PM",
+        hold: 2400,
       },
       {
-        caption: "They spend 15 seconds on the photos, zoomed in on the upper. The note points out what the video showed.",
-        agent: "Just like in the video: **two-texture mesh**, a thick **foam sole** and gray **suede**. It ships in Velo Nine’s box, tags on.",
-        chips: ["Compare with the video", "Check the fit", "See reviews"],
+        caption: "They spend 15 seconds on the photos, zoomed in on the upper. Crossword’s message rises over the chat button: it’s the pair from the video.",
         page: { photo: 2 },
+        hold: 3000,
       },
       {
-        caption: "They tap Compare with the video. The chat opens and sets the frame from the video beside the store’s photo.",
-        tap: "Compare with the video",
-        agent: "Same pair as the unboxing, down to the **style code**:",
+        caption: "They tap See the match. The chat opens and sets the frame from the video beside the store’s photo.",
+        tap: "See the match",
+        agent: "Just like in the video: **two-texture mesh**, a thick **foam sole** and gray **suede**, down to the **style code**:",
         card: {
           type: "match",
           product: "velo-nine-9k",
@@ -118,7 +114,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
       {
         caption: "They’d rather have it delivered and add US 9 to the bag. The chat steps aside, and the checkout agent takes over with the size and ZIP code filled in.",
         tap: "Add US 9 to bag",
-        page: { panel: "closed", fit: "done", items: 1, bag: "idle" },
+        page: { panel: "closed", items: 1, bag: "idle" },
         hold: 3000,
       },
     ],
@@ -142,7 +138,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
     },
     {
       title: "It shows it’s the same pair",
-      body: "A note under the name says so. When the viewer asks, the chat sets the frame from the video beside your photo, with the style code, color and box.",
+      body: "Once the viewer has looked at the photos, a message over the chat button says so. When they tap it, the chat sets the frame from the video beside your photo, with the style code, color and box.",
     },
     {
       title: "It answers what the video didn’t",
@@ -188,14 +184,14 @@ export const apparelVideoReviewToProduct: JourneyPage = {
   setup: {
     entry: {
       where: "The product page, for visitors from a link under one of your videos",
-      when: ["Arrives from a link under one of your videos", "Asks the chat if a pair is the one from a video"],
+      when: ["Arrives from a link under one of your videos, and looks at the photos", "Taps the message over the chat button, or asks the chat if a pair is the one from a video"],
     },
-    welcome: "Looking for the 9K Cloud from the unboxing? You’re in the right place: genuine pairs, straight from Velo Nine.",
+    welcome: "Hi! Looking for the 9K Cloud from the unboxing? You’re in the right place: genuine pairs, straight from Velo Nine.",
     starters: ["Check the fit", "Materials and box", "Delivery to my ZIP code"],
     proactive: [
       {
         when: "The viewer spends 15 seconds on the photos",
-        says: "Just like in the video: two-texture mesh, a thick foam sole and gray suede. It ships in Velo Nine’s box, tags on.",
+        says: "Same pair as the unboxing, down to the style code.",
       },
       {
         when: "The viewer asks about fit",
@@ -209,7 +205,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
     goal: "The viewer buys the exact pair they saw, sure it is genuine.",
     handoff:
       "When the viewer wants to try the pair first, the reservations specialist holds it at the nearest store for 4 hours and sends the pass by text or WhatsApp. When they’re ready to buy, the checkout agent takes over with the size and ZIP code filled in.",
-    platforms: ["A banner on the product page, for visitors from your videos", "A note under the product’s name, on desktop and phone", "Your site’s chat"],
+    platforms: ["A banner on the product page, for visitors from your videos", "A message over the chat button, on desktop and phone", "Your site’s chat"],
     data: [
       "Your catalog, with each product’s style code, materials and what comes in the box",
       "Your videos: the pairs each one shows, and when",
@@ -222,7 +218,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
   faq: [
     {
       q: "How does it know which video a viewer came from?",
-      a: "Each video’s link carries the pair’s code and the video’s name. Crossword reads both, so the banner names the right video and the note talks about the right pair.",
+      a: "Each video’s link carries the pair’s code and the video’s name. Crossword reads both, so the banner names the right video and the message talks about the right pair.",
     },
     {
       q: "Where does the side-by-side come from?",
@@ -242,7 +238,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team links your videos to their pairs with you, writes the banner and the note with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team links your videos to their pairs with you, writes the banner and the message with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
     },
   ],
 };

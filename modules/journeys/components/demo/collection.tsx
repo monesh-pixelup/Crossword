@@ -4,7 +4,7 @@ import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { ProductArt } from "../art/product-art";
 import { BagDrawer, DesktopHeader, Icon, PhoneHeader } from "./pdp";
-import { type DemoView, isTapping } from "./script";
+import { type DemoView, inlineSpot, isTapping } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
 import { InlineFit, Sparkle } from "./widget";
@@ -375,7 +375,9 @@ function LookToolbar({ collection, view, phone }: { collection: Collection; view
 
 /**
  * A look's grid: Crossword's note first, two products wide (the whole row on the phone), then the products: the edit's
- * own, those that pass the note's filter, or its picks, ringed, then the rest.
+ * own, those that pass the note's filter, or its picks, ringed, then the rest. A look whose chat does the narrowing has
+ * no note: its products start the grid, and on desktop, while the chat is open over its first two columns, they move
+ * over to start beside it, where the shopper sees them change.
  */
 function LookGrid({ demo, collection, view, device }: Props & { device: Device }) {
   const phone = device === "phone";
@@ -383,11 +385,16 @@ function LookGrid({ demo, collection, view, device }: Props & { device: Device }
   const ids = sorted ? [...collection.picks, ...collection.rest] : filtered && collection.filter ? collection.filter.products : collection.rows.flat();
   // Each change to what the grid holds brings its products in afresh.
   const holds = sorted ? "sorted" : filtered ? "filtered" : "edit";
+  const beside = !phone && view.page.panel !== "closed";
   return (
     <div className={cn("grid", phone ? "grid-cols-2 gap-3 px-4 pt-3" : "grid-cols-4 gap-4 px-8 pt-4")}>
-      <div className="col-span-2">
-        <InlineFit demo={demo} view={view} device={device} at="grid" cell />
-      </div>
+      {inlineSpot(demo) === "grid" ? (
+        <div className="col-span-2">
+          <InlineFit demo={demo} view={view} device={device} at="grid" cell />
+        </div>
+      ) : (
+        beside && <div aria-hidden className="col-span-2" />
+      )}
       {ids.map((id) => (
         <div key={`${holds}-${id}`} className="min-w-0 motion-safe:animate-[jd-in_400ms_ease-out]">
           <ProductTile id={id} pick={sorted && collection.picks.includes(id)} tag={collection.tags?.[id]} view={view} device={device} />

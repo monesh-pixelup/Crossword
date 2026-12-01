@@ -4,14 +4,16 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel TOFU-05, a search for a look (the board's "Aesthetic Translator & Intent Clarifier", AGENT-STYLIST-01): a
  * shopper in Denver's Golden Triangle searches for "gorpcore sneakers Denver" and lands on Stillblock's page for that
  * look, which Crossword built for the search: a band on what the look means and the three shapes it comes in, then the
- * pairs, with a note beside them. The note's budget chip filters the page and splits the look two ways; a question on
- * how they'll wear the pair puts two waterproof pairs first; the fit specialist sets them side by side. Shown on
- * Stillblock, a made-up store; the Ridge Lite, Ridge Storm, Tarn Scree and 7K Cloud are made up for this page. The
- * board's moodboard banner and silhouette cards, its welcome (made Stillblock's own), its chips, its split of the look
- * into two directions, its question on how the pair will be worn and its hand-off to the fit specialist are kept. Its
- * real brands and shoes (Salomon, Asics, New Balance, Roa and their models) become made-up ones, "Gore-Tex" becomes
- * "waterproof", its line on Instagram resellers becomes a plain promise of the brands' own prices, and its split-pay
- * hand-off for pairs over $200 is in the setup, not the demo. Its monsoon becomes Denver's snow.
+ * pairs. A message over the chat button offers to narrow it down, as Storybook greets a shopper from a search (its
+ * Search Top Picks message), in place of the drawn note beside the pairs. In the chat, the budget chip filters the page
+ * and splits the look two ways; a question on how they'll wear the pair puts two waterproof pairs first; the fit
+ * specialist sets them side by side. Shown on Stillblock, a made-up store; the Ridge Lite, Ridge Storm, Tarn Scree and
+ * 7K Cloud are made up for this page. The board's moodboard banner and silhouette cards, its welcome (made Stillblock's
+ * own), its chips, its split of the look into two directions, its question on how the pair will be worn and its
+ * hand-off to the fit specialist are kept. Its real brands and shoes (Salomon, Asics, New Balance, Roa and their
+ * models) become made-up ones, "Gore-Tex" becomes "waterproof", its line on Instagram resellers becomes a plain promise
+ * of the brands' own prices, and its split-pay hand-off for pairs over $200 is in the setup, not the demo. Its monsoon
+ * becomes Denver's snow.
  */
 export const apparelShopByAesthetic: JourneyPage = {
   slug: "apparel-shop-by-aesthetic",
@@ -22,7 +24,7 @@ export const apparelShopByAesthetic: JourneyPage = {
   },
   h1: "Help shoppers who search by look find their pair",
   answer:
-    "When a shopper searches for a look, like gorpcore sneakers, Crossword turns your collection into a page for that look. A band says what the look means and shows the shapes it comes in. A note asks about budget and how they’ll wear the pair, then puts the pairs that fit first.",
+    "When a shopper searches for a look, like gorpcore sneakers, Crossword turns your collection into a page for that look. A band says what the look means and shows the shapes it comes in. A message over the chat button offers to narrow it down, and the chat asks about budget and how they’ll wear the pair, then puts the pairs that fit first.",
   moment: {
     trigger: "On a snowy evening, a shopper in Denver’s Golden Triangle searches for ‘gorpcore sneakers Denver’ and lands on Stillblock.",
     state: "Knows the look they want, but not which shoes have it.",
@@ -36,10 +38,9 @@ export const apparelShopByAesthetic: JourneyPage = {
       options: ["7", "8", "9", "10", "11", "12", "13"],
     },
     badges: ["Waterproof"],
-    inline: {
-      title: "Narrow it down",
-      at: "grid",
-    },
+    inline: { title: "" },
+    // A shopper from a search for a look: Crossword's message stands over the chat's orb from the start.
+    nudge: { text: "Hi!\nHere for the trail look? I’ll narrow it to what you need.", ctas: ["Ask me anything", "Narrow it down"] },
     collection: {
       title: "Sneakers",
       count: 16,
@@ -71,36 +72,42 @@ export const apparelShopByAesthetic: JourneyPage = {
       },
       filter: { label: "Under $125", products: ["northpaw-ridge-lite", "velo-nine-7k", "tarn-scree", "northpaw-ridge-storm"], count: 4 },
     },
-    context: "Gorpcore edit · Under $125 · Snowy commutes",
+    context: "Gorpcore edit",
     placeholder: "Tell me how you’ll style them",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The still frame where the demo can't play: the page under $125, the note splitting the look two ways.
-    poster: 1,
+    // The still frame where the demo can't play: the chat splitting the look two ways, the page under $125 beside it.
+    poster: 2,
     // The hero's loop: the budget tap, the question on how they'll wear the pair, then the two waterproof pairs first.
-    loop: { steps: [1, 2, 3], pace: 0.9 },
+    loop: { steps: [2, 3, 4], pace: 0.9 },
     steps: [
       {
-        caption: "On a snowy evening, a shopper in Denver’s Golden Triangle searches for ‘gorpcore sneakers Denver’. Stillblock’s page for the look opens, with a note beside its first pairs.",
-        agent: "Here for the trail look? These are the best trail and tech runners we stock, all at the brands’ own prices.",
-        chips: ["Under $125", "Waterproof", "All-day comfort"],
-        page: { screen: "collection", fit: "ask" },
+        caption: "On a snowy evening, a shopper in Denver’s Golden Triangle searches for ‘gorpcore sneakers Denver’. Stillblock’s page for the look opens, and Crossword’s message over the chat button offers to narrow it down.",
+        page: { screen: "collection" },
         time: "7:05 PM",
+        hold: 3000,
       },
       {
-        caption: "They tap Under $125. The page drops to four pairs, and the note splits the look two ways.",
+        caption: "They tap Narrow it down. The chat opens on what matters most to them.",
+        tap: "Narrow it down",
+        agent: "These are the best trail and tech runners we stock, all at the brands’ own prices. What matters most?",
+        chips: ["Under $125", "Waterproof", "All-day comfort"],
+        page: { panel: "open" },
+      },
+      {
+        caption: "They tap Under $125. The page drops to four pairs, and the chat splits the look two ways.",
         tap: "Under $125",
         agent: "Under $125, the look goes two ways: rugged, like the **Ridge Lite**, or a 2000s tech runner, like the **7K Cloud**. Which way are you leaning?",
         chips: ["Rugged trail", "2000s tech runner"],
         page: { filtered: true },
       },
       {
-        caption: "They tap Rugged trail. The note asks how they’ll wear the pair.",
+        caption: "They tap Rugged trail. The chat asks how they’ll wear the pair.",
         tap: "Rugged trail",
         agent: "Good call. How will you wear them most?",
         chips: ["City walks", "Snowy commutes", "With baggy fits"],
       },
       {
-        caption: "They tap Snowy commutes. Two waterproof pairs under $125 move to the top.",
+        caption: "They tap Snowy commutes. Two waterproof pairs under $125 move to the top of the page.",
         tap: "Snowy commutes",
         agent: "Then go waterproof. The **Ridge Storm** and the **Tarn Scree** keep the snow out and grip icy sidewalks, both under $125.",
         chips: ["How do they fit?", "Start over"],
@@ -108,7 +115,7 @@ export const apparelShopByAesthetic: JourneyPage = {
         hold: 3000,
       },
       {
-        caption: "They ask how the two fit. The chat opens, and the fit specialist sets them side by side.",
+        caption: "They ask how the two fit, and the fit specialist sets them side by side.",
         tap: "How do they fit?",
         agent: "The Storm runs narrow through the middle of the foot, so go a size up if yours are wide. The Scree is true to size.",
         card: {
@@ -121,7 +128,11 @@ export const apparelShopByAesthetic: JourneyPage = {
           ],
         },
         chips: ["Open the Ridge Storm", "Open the Scree"],
-        page: { panel: "open" },
+      },
+      {
+        caption: "They close the chat to look the two over. They lead the page, ringed, with the rest of the look after them.",
+        page: { panel: "closed" },
+        hold: 2400,
       },
     ],
   },
@@ -148,7 +159,7 @@ export const apparelShopByAesthetic: JourneyPage = {
     },
     {
       title: "It asks two questions",
-      body: "A note beside the pairs asks about budget, then how they’ll wear them. Each answer is one tap, and the page narrows with it.",
+      body: "A message over the chat button offers to narrow the page. The chat asks about budget, then how they’ll wear them; each answer is one tap, and the page narrows with it.",
     },
     {
       title: "It hands over",
@@ -190,11 +201,15 @@ export const apparelShopByAesthetic: JourneyPage = {
   setup: {
     entry: {
       where: "A page for each look you choose, opened from search",
-      when: ["Lands from a search for a look, like ‘gorpcore sneakers’", "Asks the chat which shoes have a look"],
+      when: ["Lands from a search for a look, like ‘gorpcore sneakers’", "Taps the message over the chat button, or asks the chat which shoes have a look"],
     },
-    welcome: "Here for the trail look? These are the best trail and tech runners we stock, all at the brands’ own prices.",
+    welcome: "Hi! Here for the trail look? These are the best trail and tech runners we stock, all at the brands’ own prices.",
     starters: ["Under $125", "Waterproof", "All-day comfort", "Describe how you’ll style them"],
     proactive: [
+      {
+        when: "A shopper lands on a look’s page from a search",
+        says: "Here for the trail look? I’ll narrow it to what you need.",
+      },
       {
         when: "The shopper filters the page without opening a pair",
         says: "Under $125, the look goes two ways: rugged, like the Ridge Lite, or a 2000s tech runner, like the 7K Cloud. Which way are you leaning?",
@@ -211,7 +226,7 @@ export const apparelShopByAesthetic: JourneyPage = {
     goal: "The shopper learns which models have the look and shortlists the ones that suit them.",
     handoff:
       "When the shopper asks how a pick fits, the fit specialist answers for each pair. When a pair costs more than they planned, the payment advisor shows how to split it into three monthly payments.",
-    platforms: ["A page for each look, built from your catalog", "A note in its grid, on desktop and phone", "Your site’s chat"],
+    platforms: ["A page for each look, built from your catalog", "A message over the chat button, on desktop and phone", "Your site’s chat"],
     data: ["Your catalog, with each product’s style, materials and price", "The looks shoppers search for, and the words for them", "Live stock by size"],
     controls: ["Which looks get a page, and the words on it", "The shapes each look shows", "The questions and their answers", "Its tone, and the words it uses and avoids"],
   },
@@ -227,7 +242,7 @@ export const apparelShopByAesthetic: JourneyPage = {
     },
     {
       q: "Where do the prices come from?",
-      a: "From your catalog, so they match your product pages. If every pair you sell is at the brand’s own price, with its warranty, the note can say so.",
+      a: "From your catalog, so they match your product pages. If every pair you sell is at the brand’s own price, with its warranty, the chat can say so.",
     },
     {
       q: "What if a pair costs more than the shopper planned?",
@@ -239,7 +254,7 @@ export const apparelShopByAesthetic: JourneyPage = {
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team picks the looks with you, writes each page and the note’s questions with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team picks the looks with you, writes each page and the chat’s questions with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
     },
   ],
 };

@@ -4,7 +4,9 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel MOFU-08, final sale explained (the board's "Policy & Order Clarity Specialist", AGENT-POLICY-01): a shopper
  * taps the final-sale label on a limited drop, and Crossword explains the rule, what is still covered, and checks the
  * size before checkout. Shown on Stillblock with a store collab; every brand, shoe and policy is made up, and the terms
- * follow Stillblock's own (no refunds on drops, a size swap while stock lasts).
+ * follow Stillblock's own (no refunds on drops, a size swap while stock lasts). The tap on the label is a behaviour, so
+ * Crossword answers it with a message over the chat button, as Storybook answers its triggers; the note above the sizes
+ * is gone.
  */
 export const apparelFinalSaleExplained: JourneyPage = {
   slug: "apparel-final-sale-explained",
@@ -15,11 +17,11 @@ export const apparelFinalSaleExplained: JourneyPage = {
   },
   h1: "Explain final sale to shoppers before they leave",
   answer:
-    "When a shopper taps the final-sale label on a limited drop, Crossword opens a short note above the sizes. It explains why drops can’t be refunded and what is still covered, such as a size swap while stock lasts or a faulty pair, then checks the shopper’s size before they pay, so they buy once and keep the pair.",
+    "When a shopper taps the final-sale label on a limited drop, Crossword’s message over the chat button says they’re still covered. The chat explains why drops can’t be refunded and what is still covered, such as a size swap while stock lasts or a faulty pair, then checks the shopper’s size before they pay, so they buy once and keep the pair.",
   moment: {
     trigger: "A shopper in Denver taps the Final sale label on the 9K Cloud Nightfall, a $175 collab.",
     state: "Wants the pair, but a wrong size could mean $175 they can’t get back.",
-    step: 0,
+    step: 1,
   },
   demo: {
     kind: "pdp",
@@ -30,14 +32,13 @@ export const apparelFinalSaleExplained: JourneyPage = {
       soldOut: ["8", "13"],
     },
     badges: ["Limited drop", "Final sale"],
-    inline: {
-      title: "About final sale",
-      done: "Terms clear and size checked: **US 10** is selected.",
-    },
+    inline: { title: "" },
+    // Once the shopper taps the Final sale label, Crossword's message rises over the chat's orb.
+    nudge: { text: "Hi!\nNo refunds on drops, but you’re still covered.", ctas: ["Ask me anything", "What’s covered?"], at: 1 },
     context: "Final sale · 9K Cloud Nightfall",
     placeholder: "Ask about fit, delivery or drops",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the label tapped, the reason in the chat, the size set.
+    // The hero's loop: the label tapped and the message over the orb, the reason in the chat, the size set.
     loop: { steps: [1, 2, 7], pace: 0.85 },
     steps: [
       {
@@ -45,16 +46,14 @@ export const apparelFinalSaleExplained: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "They tap the Final sale label. A short note opens above the sizes.",
+        caption: "They tap the Final sale label. Crossword’s message rises over the chat button, offering to say what is still covered.",
         tap: "Final sale",
-        agent: "This pair is a **limited drop**, so it’s final sale. Let’s make sure the size is right before you check out.",
-        chips: ["Why is it final sale?", "Check my size now", "What if it’s faulty?"],
-        page: { fit: "ask" },
+        hold: 3000,
       },
       {
-        caption: "They ask why. The chat opens with the reason and what is still covered.",
-        tap: "Why is it final sale?",
-        agent: "So resellers can’t buy in bulk and send back what they can’t sell. No refunds on drops, but you’re still covered:",
+        caption: "They tap What’s covered? The chat opens with why drops are final sale, and what is still covered.",
+        tap: "What’s covered?",
+        agent: "This pair is a **limited drop**, so it’s final sale: that way resellers can’t buy in bulk and send back what they can’t sell. You’re still covered:",
         card: {
           type: "note",
           title: "Still covered on drops",
@@ -89,7 +88,7 @@ export const apparelFinalSaleExplained: JourneyPage = {
       },
       {
         caption: "The chat steps aside with the size set. The checkout agent takes over, the terms already explained.",
-        page: { panel: "closed", fit: "done", bag: "ready" },
+        page: { panel: "closed", bag: "ready" },
         hold: 3000,
       },
     ],
@@ -113,7 +112,7 @@ export const apparelFinalSaleExplained: JourneyPage = {
     },
     {
       title: "It explains the rule",
-      body: "A short note above the sizes says why drops are final sale, in the brand’s words, with the questions shoppers ask most.",
+      body: "Its message over the chat button says the shopper is still covered, and the chat says why drops are final sale, in the brand’s words, with the questions shoppers ask most.",
     },
     {
       title: "It says what is still covered",
@@ -159,11 +158,15 @@ export const apparelFinalSaleExplained: JourneyPage = {
   setup: {
     entry: {
       where: "Limited drops and collaborations",
-      when: ["Taps or hovers on the final-sale label", "Arrives from the returns page", "Asks about returns"],
+      when: ["Taps or hovers on the final-sale label", "Arrives from the returns page", "Taps the message over the chat button, or asks about returns"],
     },
-    welcome: "This pair is a limited drop, so it’s final sale. Let’s make sure the size is right before you check out.",
+    welcome: "Hi! This pair is a limited drop, so it’s final sale. Let’s make sure the size is right before you check out.",
     starters: ["Why is it final sale?", "Check my size now", "What if it’s faulty?"],
     proactive: [
+      {
+        when: "The shopper taps the final-sale label",
+        says: "No refunds on drops, but you’re still covered.",
+      },
       {
         when: "The shopper asks why it’s final sale",
         says: "So resellers can’t buy in bulk and send back what they can’t sell. No refunds on drops, but a size swap is possible while stock lasts.",
@@ -179,7 +182,7 @@ export const apparelFinalSaleExplained: JourneyPage = {
     ],
     goal: "The shopper checks out in the right size, knowing the terms.",
     handoff: "Size questions go to the fit specialist. Once the size is set, the checkout agent takes over with the terms already explained.",
-    platforms: ["A note above the sizes on limited-drop pages", "Crossword’s chat on your site"],
+    platforms: ["A message over the chat button, on limited-drop pages", "Crossword’s chat on your site"],
     data: [
       "Your final-sale, exchange and fault policies, as written",
       "Which products are limited drops or collaborations",
@@ -200,7 +203,7 @@ export const apparelFinalSaleExplained: JourneyPage = {
     },
     {
       q: "Won’t explaining final sale put shoppers off?",
-      a: "Shoppers see the label either way. A reason and a list of what is still covered give them terms they can accept, where a bare warning leaves them guessing. The note opens only when they tap the label or ask.",
+      a: "Shoppers see the label either way. A reason and a list of what is still covered give them terms they can accept, where a bare warning leaves them guessing. The message rises only when they tap the label, and the chat opens only when they tap the message or ask.",
     },
     {
       q: "What does it say about faulty pairs?",
