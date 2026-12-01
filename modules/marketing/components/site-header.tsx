@@ -420,7 +420,8 @@ function PlatformPanel({ light, fullBleed, open, onChoose }: { light: boolean; f
  * The Resources list (laid out as the old Figma "Navbar" Company menu, as v2 doesn't draw it): a
  * 235px list, its links 24px in so they line up under the trigger's label, 12px apart. Over a dark bar it hangs from the bar in the same translucent fill (2px corners,
  * 32px under the last link); under the cream bar it floats 16px below as a cream card (5px corners,
- * 24px under). The top padding of the wrapper bridges that gap for the pointer.
+ * 24px under) edged in a 0.5px rail hairline, so it stands apart from the cream page. The top padding of the
+ * wrapper bridges that gap for the pointer.
  */
 function ListPanel({ links, light, open, onChoose }: { links: NavLink[]; light: boolean; open: boolean; onChoose: () => void }) {
   return (
@@ -428,7 +429,7 @@ function ListPanel({ links, light, open, onChoose }: { links: NavLink[]; light: 
       <ul
         className={cn(
           "flex w-[235px] flex-col gap-3 px-6 pt-4",
-          light ? "rounded-[2px] bg-[rgba(9,9,9,0.71)] pb-8 backdrop-blur-[16px]" : "rounded-[5px] bg-cream pb-6",
+          light ? "rounded-[2px] bg-[rgba(9,9,9,0.71)] pb-8 backdrop-blur-[16px]" : "rounded-[5px] bg-cream pb-6 hairline-[0.5px] outline-rail",
         )}
       >
         {links.map((link) => (
