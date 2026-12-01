@@ -35,11 +35,9 @@ export const apparelCartReminderText: JourneyPage = {
       soldOut: ["9"],
     },
     badges: ["Low stock"],
-    inline: {
-      title: "Held for you",
-      at: "cart",
-      done: "Your **US 10** is held until **8:40\u00a0PM**. Your details are filled in at checkout.",
-    },
+    inline: { title: "" },
+    // Back in the bag from the link, Storybook's Idle Cart message: the size is still held.
+    nudge: { text: "Hi!\nYour US 10 is still held, until 8:40\u00a0PM.", ctas: ["Ask me anything", "Check out"], at: 4 },
     placeholder: "Ask about fit, delivery or returns",
     note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the reminder, the size answer, then the hold and the link to checkout.
@@ -50,7 +48,7 @@ export const apparelCartReminderText: JourneyPage = {
         1: { caption: "45 minutes later, Stillblock messages them on WhatsApp: the pair, the size and three buttons." },
         2: { caption: "They tap Confirm my size. The answer comes from the store’s fit notes, with an offer to hold the pair." },
         3: { caption: "They say yes. The pair is held, and a button opens checkout with their details filled in." },
-        4: { caption: "They tap Complete checkout. Stillblock opens with the pair in the bag, and the checkout agent takes it from there." },
+        4: { caption: "They tap Complete checkout. Stillblock opens with the pair in the bag, and Crossword’s message over the chat button says their US 10 is still held." },
       },
     },
     steps: [
@@ -85,9 +83,9 @@ export const apparelCartReminderText: JourneyPage = {
         time: "8:10 PM",
       },
       {
-        caption: "They tap the link. Stillblock opens with the pair in the bag, and the checkout agent takes it from there.",
+        caption: "They tap the link. Stillblock opens with the pair in the bag, and Crossword’s message over the chat button says their US 10 is still held.",
         tap: "Your bag: Aero 1 Low, US 10",
-        page: { screen: "site", cart: "open", fit: "done" },
+        page: { screen: "site", cart: "open" },
         hold: 3000,
       },
     ],
@@ -174,7 +172,7 @@ export const apparelCartReminderText: JourneyPage = {
     goal: "The shopper comes back and checks out.",
     handoff:
       "When the shopper opens the link, the checkout agent takes the order. Asking for the store team passes the conversation, with the bag, to a person in your team’s inbox.",
-    platforms: ["iMessage and WhatsApp, from your business number", "Your site’s checkout, opened from the link"],
+    platforms: ["iMessage and WhatsApp, from your business number", "Your site’s bag, opened from the link, with a message over the chat button"],
     data: ["Bags left with a phone number, and the shopper’s consent to texts or WhatsApp messages", "Live stock by size", "Fit notes for each product"],
     controls: [
       "How long after a shopper leaves the message goes out",

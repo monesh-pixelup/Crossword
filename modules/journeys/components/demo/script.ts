@@ -254,6 +254,13 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // In Messages on a Mac, the conversation beside the list, from under its header down to just above its field;
       // in WhatsApp Web, the conversation beside the chat list, down to just above its composer.
       if (surfaceOf(page) === "messages") return demo.app === "whatsapp" ? { x: 394, y: 108, width: 606, height: 468 } : { x: 290, y: 52, width: 710, height: 534 };
+      // A proactive message that rose over the bag drawer or the checkout, over the chat's launcher: on the checkout,
+      // with the payment options above it, or once a payment has failed, across the page with the checkout's message
+      // above it; over the bag, the whole page, so the pair in the bag shows beside it.
+      if (demo.nudge?.at !== undefined && nudgeStands(demo, view) && (page.screen === "checkout" || page.cart === "open")) {
+        if (page.screen !== "checkout") return { x: 0, y: 40, width: 1000, height: 600 };
+        return page.payment !== "none" ? { x: 0, y: 190, width: 1000, height: 440 } : { x: 0, y: 164, width: 620, height: 470 };
+      }
       // On the checkout, the message over it while a payment is under way or has failed, with the note in it.
       if (page.screen === "checkout" && page.payment !== "none") return { x: 250, y: 150, width: 500, height: 380 };
       // Otherwise the payment options with the note among them, down to the Pay button.

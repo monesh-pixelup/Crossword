@@ -2,13 +2,13 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel BOFU-02, the care kit in the bag (the board's "Sneaker Maintenance & Care Advisor", AGENT-CARE-UPSELL): a
- * shopper in Denver's Lowry adds a nubuck pair to the bag, and a note under it suggests the care kit made for nubuck,
- * answers how to clean it and adds the kit in one tap. Shown on Stillblock with the Rimside Aero 1 High in Desert Clay
- * nubuck and Stillblock's own care range; every brand, shoe, product and price is made up. The board's three add-ons
- * and their prices (wipes ₹1,299, suede kit ₹1,899, water and stain spray ₹1,999; here $12, $24 and $18), its "No
- * thanks, just the shoes", the material detection, the care tip and the same-box shipping are kept. The board's welcome
- * line asks for a pin code, which belongs to the delivery journey (BOFU-01), so the note opens with the material
- * instead.
+ * shopper in Denver's Lowry adds a nubuck pair to the bag, and Crossword's message rises over the chat button. A tap
+ * opens the chat on the care kit made for nubuck, with two more care products; it answers how to clean the pair and
+ * adds the kit in one tap. Shown on Stillblock with the Rimside Aero 1 High in Desert Clay nubuck and Stillblock's own
+ * care range; every brand, shoe, product and price is made up. The board's three add-ons and their prices (wipes
+ * ₹1,299, suede kit ₹1,899, water and stain spray ₹1,999; here $12, $24 and $18), its "No thanks, just the shoes", the
+ * material detection, the care tip and the same-box shipping are kept. The board's welcome line asks for a pin code,
+ * which belongs to the delivery journey (BOFU-01), so the message opens with the material instead.
  */
 export const apparelSneakerCareAddOn: JourneyPage = {
   slug: "apparel-sneaker-care-add-on",
@@ -19,7 +19,7 @@ export const apparelSneakerCareAddOn: JourneyPage = {
   },
   h1: "Offer the right care kit with every suede or nubuck pair",
   answer:
-    "When a shopper adds a suede, nubuck or light canvas pair to the bag, Crossword suggests the care product that suits it, right under the pair. It answers how to clean it in two lines, and one tap adds the kit to ship in the same box.",
+    "When a shopper adds a suede, nubuck or light canvas pair to the bag, Crossword’s message names what the material needs, and a tap opens the care product that suits it. It answers how to clean the pair in two lines, and one tap adds the kit to ship in the same box.",
   moment: {
     trigger: "A shopper in Denver’s Lowry adds the Rimside Aero 1 High in Desert Clay nubuck, a $190 high-top, to the bag.",
     state: "Loves the color, but has heard nubuck marks easily.",
@@ -34,16 +34,14 @@ export const apparelSneakerCareAddOn: JourneyPage = {
       soldOut: ["13"],
     },
     badges: ["New color"],
-    inline: {
-      title: "Care for nubuck",
-      at: "cart",
-      addons: ["stillblock-suede-care-kit", "stillblock-quick-wipes", "stillblock-stain-spray"],
-      done: "The **care kit** is in your bag. It ships in the same box as your pair, at no extra shipping cost.",
-    },
+    inline: { title: "" },
+    // The pair goes in the bag, and the store speaks first: the message rises once the bag opens.
+    nudge: { text: "Hi!\nThat’s nubuck. It marks easily in snow and rain.", ctas: ["Ask me anything", "Show me the kit"], at: 1 },
+    context: "Care for nubuck · Aero 1 High",
     placeholder: "Ask about care, sizes or delivery",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the size picked, the bag with the note, the care question, the kit added.
-    loop: { steps: [0, 1, 2, 3], pace: 0.8 },
+    // The hero's loop: the message over the bag, the care products in the chat, the care question, the kit added.
+    loop: { steps: [1, 2, 3, 4], pace: 0.8 },
     steps: [
       {
         caption: "A shopper in Denver’s Lowry opens the Rimside Aero 1 High in Desert Clay nubuck, a $190 high-top, and picks US 9.",
@@ -52,23 +50,37 @@ export const apparelSneakerCareAddOn: JourneyPage = {
         hold: 1200,
       },
       {
-        caption: "They add it to the bag. The bag opens with the pair, and under it a note from the care advisor with three care products.",
+        caption: "They add it to the bag. The bag opens with the pair, and Crossword’s message rises over the chat button: nubuck marks easily.",
         tap: "Add to bag",
-        agent: "That’s **nubuck**, which marks easily in snow and rain. This kit cleans it without soaking: a brush, an eraser and a foam cleaner.",
-        chips: ["How do I clean it?", "No thanks, just the shoes"],
-        page: { cart: "open", items: 1, fit: "ask" },
+        page: { cart: "open", items: 1 },
+        hold: 2400,
+      },
+      {
+        caption: "They tap Show me the kit. The chat opens on the care advisor’s pick for nubuck, with two more care products beside it.",
+        tap: "Show me the kit",
+        // One line and two chips, so the answer's start stays in view over the tall row of products.
+        agent: "This kit cleans nubuck without soaking it.",
+        card: { type: "picks", title: "Care for nubuck", products: ["stillblock-suede-care-kit", "stillblock-stain-spray", "stillblock-quick-wipes"] },
+        chips: ["Add the kit", "How do I clean it?"],
+        page: { panel: "open" },
+        hold: 3400,
       },
       {
         caption: "They ask how to clean it. The advisor answers in two lines, from the store’s care guide.",
         tap: "How do I clean it?",
         agent: "Brush it dry, then rub marks out with the eraser. Never soak nubuck: water stiffens it and leaves rings. The kit has both tools.",
-        chips: ["No thanks, just the shoes"],
+        chips: ["Add the kit", "No thanks, just the shoes"],
       },
       {
-        caption: "They add the kit. It joins the pair in the bag, to ship in the same box, and they go on to checkout.",
-        tap: "Suede & Nubuck Kit",
-        page: { added: ["stillblock-suede-care-kit"], items: 2, fit: "done" },
-        hold: 3200,
+        caption: "They add the kit. It joins the pair in the bag, to ship in the same box.",
+        tap: "Add the kit",
+        agent: "Done. The **care kit** is in your bag. It ships in the same box as your pair, at no extra shipping cost.",
+        page: { added: ["stillblock-suede-care-kit"], items: 2 },
+      },
+      {
+        caption: "The chat steps aside. The bag shows the pair and the kit, and they go on to checkout.",
+        page: { panel: "closed" },
+        hold: 2400,
       },
     ],
   },
@@ -91,7 +103,7 @@ export const apparelSneakerCareAddOn: JourneyPage = {
     },
     {
       title: "It picks the right care",
-      body: "The care advisor suggests the product made for that material, from the care range you sell, with the others beside it.",
+      body: "Its message names what the material needs, and a tap opens the care advisor’s pick for it in the chat, from the care range you sell, with the others beside it.",
     },
     {
       title: "It answers care questions",
@@ -136,12 +148,16 @@ export const apparelSneakerCareAddOn: JourneyPage = {
   },
   setup: {
     entry: {
-      where: "The bag, under the pairs in it",
+      where: "A message over the chat button once the bag opens",
       when: ["A suede, nubuck or light canvas pair goes in the bag", "Asks how to clean a pair"],
     },
-    welcome: "That’s nubuck, which marks easily in snow and rain. This kit cleans it without soaking: a brush, an eraser and a foam cleaner.",
-    starters: ["How do I clean it?", "No thanks, just the shoes"],
+    welcome: "That’s nubuck. It marks easily in snow and rain.",
+    starters: ["Show me the kit", "How do I clean it?"],
     proactive: [
+      {
+        when: "The shopper taps Show me the kit",
+        says: "This kit cleans nubuck without soaking it. The stain spray and the quick wipes are here too.",
+      },
       {
         when: "The shopper asks how to clean the pair",
         says: "Brush it dry, then rub marks out with the eraser. Never soak nubuck: water stiffens it and leaves rings. The kit has both tools.",
@@ -153,11 +169,11 @@ export const apparelSneakerCareAddOn: JourneyPage = {
     ],
     goal: "The shopper adds a care product that suits the pair.",
     handoff: "When the shopper goes to checkout, the checkout agent takes the order with the pair and the kit. Questions about when it will arrive go to the delivery concierge.",
-    platforms: ["A note in the bag on your site, on desktop and phone"],
+    platforms: ["A message over the chat button on your site, on desktop and phone", "Crossword’s chat on your site"],
     data: ["What each product is made of", "Your care range, with prices and live stock", "Your care guides for each material"],
     controls: [
       "Which materials get a suggestion, and which product each one gets",
-      "How many care products the note shows",
+      "How many care products the chat shows",
       "Its tone, and the words it uses and avoids",
     ],
   },
@@ -165,11 +181,11 @@ export const apparelSneakerCareAddOn: JourneyPage = {
   faq: [
     {
       q: "Will it suggest care products on every order?",
-      a: "No. The note shows only when the bag holds a pair that needs care, such as suede, nubuck or light canvas, and you choose which materials count.",
+      a: "No. The message shows only when the bag holds a pair that needs care, such as suede, nubuck or light canvas, and you choose which materials count.",
     },
     {
       q: "How does it know what a pair is made of?",
-      a: "From your catalog: the material in each product’s details. Where a product lists none, the note doesn’t show.",
+      a: "From your catalog: the material in each product’s details. Where a product lists none, the message doesn’t show.",
     },
     {
       q: "Which products can it suggest?",
@@ -185,7 +201,7 @@ export const apparelSneakerCareAddOn: JourneyPage = {
     },
     {
       q: "What if the shopper says no?",
-      a: "The note closes and stays closed for that bag. Nothing goes in the bag unless the shopper taps Add.",
+      a: "The chat leaves it there, and the message doesn’t come back for that bag. Nothing goes in the bag unless the shopper asks.",
     },
     {
       q: "Does it work for more than sneakers?",
@@ -193,7 +209,7 @@ export const apparelSneakerCareAddOn: JourneyPage = {
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team connects your catalog and care range, writes the care notes with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team connects your catalog and care range, writes the care answers with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
     },
   ],
 };

@@ -16,8 +16,9 @@ type Props = { demo: PdpDemo; checkout: Checkout; view: DemoView; brand: Brand }
 
 /**
  * The store's checkout at its payment step, with Crossword on it: desktop (1000 × 600, the delivery address and the
- * payment options beside the order summary) or phone (360 × 740, the summary folded into a bar and the Pay button fixed
- * at the foot). The options come from the demo's `checkout`: the one the shopper picks (`page.pay`) is marked, one the
+ * payment options beside the order summary, with the Pay button at the summary's foot, clear of the chat's orb and its
+ * proactive message at the left) or phone (360 × 740, the summary folded into a bar and the Pay button fixed at the
+ * foot). The options come from the demo's `checkout`: the one the shopper picks (`page.pay`) is marked, one the
  * order can't use is greyed, and Crossword's note opens under the option it's about. Once the shopper taps Pay, a
  * message over the page waits for the payment and says if it fails (`page.payment`), with Crossword's note in it for a
  * demo whose note sits there; once the shopper pays (`page.placed`), the order's confirmation takes the payment step's place.
@@ -232,6 +233,7 @@ function ConfirmationLines({ lines }: { lines: string[] }) {
 function Summary({ demo, checkout, view, brand }: Props) {
   const { product, price, extras, subtotal, shipping, tax, total, size } = orderOf(demo, view, brand);
   const due = dueToday(checkout, view);
+  const label = payLabel(checkout, view, total);
   const row = "flex items-baseline justify-between";
   return (
     <aside className="flex w-[336px] shrink-0 flex-col self-start rounded-[16px] bg-white px-5 pt-4 pb-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
@@ -265,6 +267,11 @@ function Summary({ demo, checkout, view, brand }: Props) {
           <span className="text-[13px] font-semibold">Due today</span>
           <span className="text-[15px] font-semibold">{formatPrice(due)}</span>
         </p>
+      )}
+      {!view.page.placed && (
+        <div className="mt-4">
+          <PayButton view={view} label={label} device="desktop" />
+        </div>
       )}
     </aside>
   );
@@ -319,9 +326,7 @@ function PaymentStatus({ demo, checkout, view, brand, device }: Props & { device
 const dim = "absolute inset-0 z-[25] bg-[rgb(20_18_40/0.4)] motion-safe:animate-[jd-fade_300ms_ease-out]";
 
 function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
-  const { total } = orderOf(demo, view, brand);
   const { placed } = view.page;
-  const label = payLabel(checkout, view, total);
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
       {holding(demo, view) && <QueueBanner demo={demo} view={view} device="desktop" />}
@@ -358,9 +363,6 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
               <div className="rounded-[16px] bg-white px-5 pt-3.5 pb-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
                 <p className="text-[15px] leading-5 font-semibold">Payment</p>
                 <Options demo={demo} checkout={checkout} view={view} device="desktop" />
-                <div className="mt-3.5">
-                  <PayButton view={view} label={label} device="desktop" />
-                </div>
               </div>
             </>
           )}
@@ -368,8 +370,9 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
         <Summary demo={demo} checkout={checkout} view={view} brand={brand} />
       </div>
 
+      {/* A little over the middle, so the chat's proactive message at the foot of the left edge stays clear of it. */}
       {view.page.payment !== "none" && (
-        <div className={cn(dim, "grid place-items-center")}>
+        <div className={cn(dim, "grid place-items-center pb-16")}>
           <div className="relative w-[460px] rounded-[20px] bg-white px-7 pt-7 pb-6 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.45)]">
             <Icon d={icons.close} className="absolute top-4 right-4 size-[18px] text-(--b-ink)/40" />
             <PaymentStatus demo={demo} checkout={checkout} view={view} brand={brand} device="desktop" />

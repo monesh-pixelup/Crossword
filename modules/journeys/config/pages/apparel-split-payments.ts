@@ -3,14 +3,15 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel BOFU-03, split payments on big carts (the board's "Checkout & Payment Advisory Concierge",
  * AGENT-CHK-FINANCE): a shopper in Denver's Capitol Hill with a $174.64 order (the $160 9K Cloud with Denver's sales
- * tax) waits on the payment step without picking an option, and a note above the options offers four interest-free
- * payments or monthly payments. The chat shows the plan and the monthly terms, then selects the split plan, and the
- * shopper pays the first part. Shown on Stillblock with the Velo Nine 9K Cloud; every brand, shoe and plan is made up.
- * The board's note above the options, its three chips and its example (₹15,999 in three payments of ₹5,333, here
- * $174.64 in four of $43.66, as US pay-later plans split it) are kept; its card EMI becomes monthly payments, and its
- * UPI question becomes the one US shoppers ask, whether the plan checks their credit. The real pay-later providers and
- * gateways it names are left out; the plan is simply "Pay in 4", and the chat says the provider checks eligibility
- * first. Pay at pickup isn't listed, since the order ships to the shopper's home.
+ * tax) waits on the payment step without picking an option, and Crossword's message rises over the chat button to offer
+ * four interest-free payments or monthly payments. The chat shows the plan and the monthly terms, then selects the
+ * split plan, and the shopper pays the first part. Shown on Stillblock with the Velo Nine 9K Cloud; every brand, shoe
+ * and plan is made up. The board's offer, its three chips and its example (₹15,999 in three payments of ₹5,333, here
+ * $174.64 in four of $43.66, as US pay-later plans split it) are kept, the offer moving from a note above the options
+ * to the message; its card EMI becomes monthly payments, and its UPI question becomes the one US shoppers ask, whether
+ * the plan checks their credit. The real pay-later providers and gateways it names are left out; the plan is simply
+ * "Pay in 4", and the chat says the provider checks eligibility first. Pay at pickup isn't listed, since the order
+ * ships to the shopper's home.
  */
 export const apparelSplitPayments: JourneyPage = {
   slug: "apparel-split-payments",
@@ -21,7 +22,7 @@ export const apparelSplitPayments: JourneyPage = {
   },
   h1: "Help shoppers pay for a big order over time",
   answer:
-    "When a shopper waits on the payment step of a large order, Crossword opens a note above the payment options. It offers the store’s own plans, such as four interest-free payments or monthly payments, shows what each payment comes to, and selects the one the shopper picks, so the order goes through.",
+    "When a shopper waits on the payment step of a large order, Crossword’s message rises over the chat button. It offers the store’s own plans, such as four interest-free payments or monthly payments, shows what each payment comes to, and selects the one the shopper picks, so the order goes through.",
   moment: {
     trigger: "A shopper in Denver’s Capitol Hill has spent a minute on the payment step for the 9K Cloud, $174.64 with tax, without picking an option.",
     state: "Wants the pair, but would rather not pay $174.64 in one go.",
@@ -35,11 +36,9 @@ export const apparelSplitPayments: JourneyPage = {
       options: ["7", "8", "9", "10", "11", "12", "13"],
     },
     badges: ["Bestseller"],
-    inline: {
-      title: "Pay over time",
-      at: "pay",
-      done: "Paying with **Pay in 4**: **$43.66** today, then three more, 2 weeks apart.",
-    },
+    inline: { title: "" },
+    // A minute on the payment step with no option picked, and the store speaks first.
+    nudge: { text: "Hi!\nRather not pay $174.64 at once? Split it in four.", ctas: ["Ask me anything", "See the split"], at: 1 },
     checkout: {
       address: "Home · Capitol Hill, Denver 80218",
       options: [
@@ -53,7 +52,7 @@ export const apparelSplitPayments: JourneyPage = {
     context: "Paying over time · 9K Cloud",
     placeholder: "Ask about payment or delivery",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the note above the options, the Pay in 4 plan, the plan selected, the first payment made.
+    // The hero's loop: the message over the checkout, the Pay in 4 plan, the plan selected, the first payment made.
     loop: { steps: [1, 2, 5, 6], pace: 0.86 },
     steps: [
       {
@@ -62,14 +61,12 @@ export const apparelSplitPayments: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "A minute passes with no option picked. A note opens above the payment options.",
-        agent: "Prefer not to pay **$174.64** at once? Split it into **4 payments** with no interest, or pay monthly.",
-        chips: ["How Pay in 4 works", "Monthly payments", "Does it check my credit?"],
-        page: { fit: "ask" },
+        caption: "A minute passes with no option picked. Crossword’s message rises over the chat button and offers to split the payment.",
+        hold: 2400,
       },
       {
-        caption: "They tap How Pay in 4 works. The chat opens with what they’d pay, and when.",
-        tap: "How Pay in 4 works",
+        caption: "They tap See the split. The chat opens with what they’d pay, and when.",
+        tap: "See the split",
         agent: "Here’s how **$174.64** splits, with no interest:",
         card: {
           type: "fit",
@@ -82,7 +79,7 @@ export const apparelSplitPayments: JourneyPage = {
           ],
           verdict: "$174.64 in all, no interest",
         },
-        chips: ["Pay in 4", "Monthly payments"],
+        chips: ["Pay in 4", "Monthly payments", "Does it check my credit?"],
         page: { panel: "open" },
         hold: 3400,
       },
@@ -100,7 +97,7 @@ export const apparelSplitPayments: JourneyPage = {
       },
       {
         caption: "The chat steps aside. The Pay button now asks for $43.66, the first of four payments.",
-        page: { panel: "closed", fit: "done" },
+        page: { panel: "closed" },
         hold: 2000,
       },
       {
@@ -126,11 +123,11 @@ export const apparelSplitPayments: JourneyPage = {
   steps: [
     {
       title: "It notices the pause",
-      body: "When a shopper with a large order stays on the payment step for a minute without picking an option, Crossword opens a note above the options.",
+      body: "When a shopper with a large order stays on the payment step for a minute without picking an option, Crossword’s message rises over the chat button.",
     },
     {
       title: "It offers ways to pay over time",
-      body: "The note names the plans your checkout has, such as four interest-free payments or monthly payments, for this order’s total.",
+      body: "The message and the chat name the plans your checkout has, such as four interest-free payments or monthly payments, for this order’s total.",
     },
     {
       title: "It works out the amounts",
@@ -175,11 +172,11 @@ export const apparelSplitPayments: JourneyPage = {
   },
   setup: {
     entry: {
-      where: "The checkout’s payment step, above the payment options",
+      where: "A message over the chat button on the checkout’s payment step",
       when: ["A minute on the payment step, on an order over $120, with no option picked", "Asks about paying later in the chat"],
     },
-    welcome: "Prefer not to pay $174.64 at once? Split it into 4 payments with no interest, or pay monthly.",
-    starters: ["How Pay in 4 works", "Monthly payments", "Does it check my credit?"],
+    welcome: "Rather not pay $174.64 at once? Split it in four.",
+    starters: ["See the split", "Monthly payments", "Does it check my credit?"],
     proactive: [
       {
         when: "The shopper asks if it checks their credit",
@@ -197,14 +194,14 @@ export const apparelSplitPayments: JourneyPage = {
     goal: "The shopper completes a large order, paying over time if they prefer.",
     handoff:
       "If a payment fails, the payment recovery specialist takes over with the pair held. Questions about paying at pickup go to the payment policy advisor.",
-    platforms: ["A note on your checkout’s payment step, on desktop and phone", "Your site’s chat"],
+    platforms: ["A message over the chat button on your checkout’s payment step, on desktop and phone", "Your site’s chat"],
     data: [
       "The order total, and how long the shopper has been on the payment step",
       "The pay-over-time plans your checkout offers",
       "Your payment options at checkout",
     ],
     controls: [
-      "The order total, and the wait, before the note shows",
+      "The order total, and the wait, before the message shows",
       "Which plans it offers, and in what order",
       "Whether it shows the amounts of each payment",
       "Its tone, and the words it uses and avoids",
@@ -217,7 +214,7 @@ export const apparelSplitPayments: JourneyPage = {
       a: "From your checkout. Crossword offers only the pay-over-time plans your payment provider already gives your shoppers, with the amounts worked out for each order.",
     },
     {
-      q: "When does the note show?",
+      q: "When does the message show?",
       a: "On orders over an amount you choose, such as $120, when the shopper spends a minute on the payment step without picking an option. A shopper who picks an option right away never sees it.",
     },
     {
@@ -238,7 +235,7 @@ export const apparelSplitPayments: JourneyPage = {
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team reads your payment options and plans, writes the note and replies with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team reads your payment options and plans, writes the message and replies with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
     },
   ],
 };

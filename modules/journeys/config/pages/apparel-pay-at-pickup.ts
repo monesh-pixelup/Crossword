@@ -3,13 +3,14 @@ import type { JourneyPage } from "../../lib/types";
 /**
  * Apparel BOFU-05, paying at pickup explained (the board's "Payment Policy Advisor", AGENT-PAY-ADVISOR, on cash on
  * delivery): a shopper in Denver's Sunnyside, collecting at Stillblock's LoHi store, taps pay at pickup on a limited
- * drop over $150, and a note under the option says why it's off. The chat answers whether paying first is safe and why
- * drops are prepaid, then selects Apple Pay, and the shopper pays. Shown on Stillblock with the 9K Cloud Nightfall, the
- * collab from the final-sale page (MOFU-08); every brand, shoe and policy is made up. The board's cash on delivery
- * becomes pay at pickup, which US shoppers meet far more often, and its UPI becomes Apple Pay. Its limit (limited drops
- * and large orders), its note under the option, its three chips, the reason and the move to another way to pay are
- * kept. Its welcome line (a failed payment) belongs to BOFU-04, so the note opens with the limit instead; its
- * "Tier-Zero retail partner" becomes the store's own rule that every pair comes from the brand or its distributor.
+ * drop over $150, and Crossword's message rises over the chat button with the rule. The chat answers whether paying
+ * first is safe and why drops are prepaid, then selects Apple Pay, and the shopper pays. Shown on Stillblock with the
+ * 9K Cloud Nightfall, the collab from the final-sale page (MOFU-08); every brand, shoe and policy is made up. The
+ * board's cash on delivery becomes pay at pickup, which US shoppers meet far more often, and its UPI becomes Apple Pay.
+ * Its limit (limited drops and large orders), its three chips, the reason and the move to another way to pay are kept;
+ * its note under the option becomes the message, since the store speaks first there. Its welcome line (a failed
+ * payment) belongs to BOFU-04, so the message opens with the limit instead; its "Tier-Zero retail partner" becomes the
+ * store's own rule that every pair comes from the brand or its distributor.
  */
 export const apparelPayAtPickup: JourneyPage = {
   slug: "apparel-pay-at-pickup",
@@ -20,7 +21,7 @@ export const apparelPayAtPickup: JourneyPage = {
   },
   h1: "Keep the order when pay at pickup isn’t an option",
   answer:
-    "When a shopper picks pay at pickup on a limited drop or a large order, Crossword opens a short note under the option. It explains the limit and shows what covers a prepaid order: a receipt at once, a message when the pair is ready, and a size swap at the store if one is in stock. One tap selects Apple Pay, so the shopper pays instead of leaving.",
+    "When a shopper picks pay at pickup on a limited drop or a large order, Crossword’s message rises over the chat button with the limit. The chat shows what covers a prepaid order: a receipt at once, a message when the pair is ready, and a size swap at the store if one is in stock. One tap selects Apple Pay, so the shopper pays instead of leaving.",
   moment: {
     trigger: "A shopper in Denver’s Sunnyside taps Pay at pickup at checkout for the 9K Cloud Nightfall, a $175 limited collab.",
     state: "Would rather pay at the store, and isn’t sure paying first is safe.",
@@ -35,12 +36,9 @@ export const apparelPayAtPickup: JourneyPage = {
       soldOut: ["8", "13"],
     },
     badges: ["Limited drop", "Final sale"],
-    inline: {
-      title: "About pay at pickup",
-      at: "pay",
-      option: "Pay at pickup",
-      done: "Paying with **Apple Pay**. Tap Pay, then confirm **$191.01** with Face ID or Touch ID.",
-    },
+    inline: { title: "" },
+    // Once the shopper taps the grayed-out pay at pickup, Crossword's message rises over the chat's orb.
+    nudge: { text: "Hi!\nDrops and orders over $150 are prepaid only.", ctas: ["Ask me anything", "Is it safe?"], at: 1 },
     checkout: {
       address: "Stillblock LoHi, 15th & Central",
       pickup: true,
@@ -55,7 +53,7 @@ export const apparelPayAtPickup: JourneyPage = {
     context: "Pay at pickup · 9K Cloud Nightfall",
     placeholder: "Ask about payment or pickup",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the note under pay at pickup, what covers a prepaid order, Apple Pay selected, the order placed.
+    // The hero's loop: the message over the checkout, what covers a prepaid order, Apple Pay picked, the order placed.
     loop: { steps: [1, 2, 5, 6], pace: 0.78 },
     steps: [
       {
@@ -64,15 +62,13 @@ export const apparelPayAtPickup: JourneyPage = {
         hold: 1800,
       },
       {
-        caption: "They tap Pay at pickup, which is grayed out. A note opens under it to say why.",
+        caption: "They tap Pay at pickup, which is grayed out. Crossword’s message rises over the chat button: drops and orders over $150 are prepaid only.",
         tap: "Pay at pickup",
-        agent: "Pay at pickup isn’t available on limited drops or orders over **$150**. This pair is both, so it’s prepaid only.",
-        chips: ["Is paying first safe?", "Why prepaid only?", "Pay with Apple Pay"],
-        page: { fit: "ask" },
+        hold: 2600,
       },
       {
-        caption: "They ask if paying first is safe. The chat opens with what covers every prepaid order.",
-        tap: "Is paying first safe?",
+        caption: "They tap Is it safe? The chat opens with what covers every prepaid order.",
+        tap: "Is it safe?",
         agent: "Yes, it’s safe. Here’s what you get when you pay first:",
         card: {
           type: "note",
@@ -102,7 +98,7 @@ export const apparelPayAtPickup: JourneyPage = {
       },
       {
         caption: "The chat steps aside, with Apple Pay selected and the Pay button ready.",
-        page: { panel: "closed", fit: "done" },
+        page: { panel: "closed" },
         hold: 2000,
       },
       {
@@ -115,7 +111,7 @@ export const apparelPayAtPickup: JourneyPage = {
   },
   value: {
     shopper: [
-      "The reason pay at pickup is off, under the option itself.",
+      "The reason pay at pickup is off, the moment they tap it.",
       "What covers a prepaid order: the receipt, the message at pickup time and a size swap at the store.",
       "Apple Pay selected in one tap, without starting checkout again.",
     ],
@@ -128,11 +124,11 @@ export const apparelPayAtPickup: JourneyPage = {
   steps: [
     {
       title: "It notices the tap",
-      body: "When a shopper taps pay at pickup on an order that doesn’t qualify, or asks about it in the chat, Crossword opens a note under the option.",
+      body: "When a shopper taps pay at pickup on an order that doesn’t qualify, Crossword’s message rises over the chat button. A shopper can also ask in the chat.",
     },
     {
       title: "It explains the limit",
-      body: "The note gives your rule in a line, such as no pay at pickup on drops or over $150, and says which part this order meets.",
+      body: "The message gives your rule in a line, such as no pay at pickup on drops or over $150, and the chat says which part this order meets.",
     },
     {
       title: "It answers the doubt",
@@ -177,11 +173,11 @@ export const apparelPayAtPickup: JourneyPage = {
   },
   setup: {
     entry: {
-      where: "The checkout’s payment step, under the pay-at-pickup option",
+      where: "A message over the chat button on the checkout’s payment step",
       when: ["Taps pay at pickup on an order that doesn’t qualify", "Asks about paying at pickup in the chat"],
     },
-    welcome: "Pay at pickup isn’t available on limited drops or orders over $150. This pair is both, so it’s prepaid only.",
-    starters: ["Is paying first safe?", "Why prepaid only?", "Pay with Apple Pay"],
+    welcome: "Drops and orders over $150 are prepaid only.",
+    starters: ["Is it safe?", "Why prepaid only?", "Pay with Apple Pay"],
     proactive: [
       {
         when: "The order is over $150 but not a drop",
@@ -199,7 +195,7 @@ export const apparelPayAtPickup: JourneyPage = {
     goal: "The shopper pays by card, Apple Pay or PayPal instead of leaving the checkout.",
     handoff:
       "Once the shopper pays, the order tracking specialist tells them by text or WhatsApp when the order is ready to pick up. If the payment fails, the payment recovery specialist takes over and holds the pair while the shopper tries again.",
-    platforms: ["A note on your checkout’s payment step, on desktop and phone", "Your site’s chat"],
+    platforms: ["A message over the chat button on your checkout’s payment step, on desktop and phone", "Your site’s chat"],
     data: [
       "Your pay-at-pickup rules: the order limit, and the products it doesn’t cover",
       "Which products are limited drops or collaborations",
@@ -220,12 +216,12 @@ export const apparelPayAtPickup: JourneyPage = {
       a: "No. Your rules decide, such as an order limit or a list of products. Crossword reads them, explains them to the shopper, and never offers pay at pickup where your checkout doesn’t.",
     },
     {
-      q: "When does the note show?",
-      a: "When a shopper taps pay at pickup on an order that doesn’t qualify, or asks about it in the chat. A shopper whose order can be paid at pickup never sees it.",
+      q: "When does the message show?",
+      a: "When a shopper taps pay at pickup on an order that doesn’t qualify. A shopper whose order can be paid at pickup never sees it, and anyone can ask about it in the chat.",
     },
     {
       q: "Does it cover large orders that aren’t drops?",
-      a: "Yes. The note names the rule the order meets, such as an order over $150, and offers the same ways to pay first.",
+      a: "Yes. The message names the rule the order meets, such as an order over $150, and the chat offers the same ways to pay first.",
     },
     {
       q: "What does it say about paying first?",
@@ -241,7 +237,7 @@ export const apparelPayAtPickup: JourneyPage = {
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team reads your pay-at-pickup rules and payment options, writes the note and replies with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team reads your pay-at-pickup rules and payment options, writes the message and replies with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
     },
   ],
 };

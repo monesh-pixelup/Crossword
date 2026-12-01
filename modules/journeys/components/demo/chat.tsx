@@ -74,11 +74,13 @@ type Props = { demo: PdpDemo; view: DemoView; brand: Brand; device: Device; rais
 
 /**
  * The chat over the page: the orb while it's closed (with the starters or the proactive message over it), the window
- * while it's open. `raised` lifts the phone's orb over a bar fixed at the foot of the screen (the checkout's). The orb
- * steps aside while the on-page component asks, since it would sit on its chips or on the button under it. On a
- * phone's product page it would sit on the sizes and the button (in a story in the journal, on its words), so there it
- * shows only once the on-page component has done its work, or from the start when the journey begins at the orb. A
- * page built from an ad has the chat set into it (PageChat) in place of this.
+ * while it's open. `raised` lifts the phone's orb over a bar fixed at the foot of the screen (the checkout's). The orb,
+ * its starters and a proactive message stand over the bag drawer's dim and the checkout's, as the widget stands over
+ * the store's own layers; on the phone they rise over the drawer's foot or the checkout's message. The orb steps aside
+ * while the on-page component asks, since it would sit on its chips or on the button under it. On a phone's product
+ * page it would sit on the sizes and the button (in a story in the journal, on its words), so there it shows only once
+ * the on-page component has done its work, or from the start when the journey begins at the orb. A page built from an
+ * ad has the chat set into it (PageChat) in place of this.
  */
 export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   const phone = device === "phone";
@@ -95,17 +97,25 @@ export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   const hidden = open || asks || (waits && view.page.fit !== "done" && !startsHere);
   // The orb itself, or a starter where none show.
   const tapped = view.tapping?.in === "page" && (view.tapping.label === launcher || (!starters && Boolean(demo.starters?.includes(view.tapping.label))));
+  // Over the bag drawer or the checkout's message, as the widget stands over the store's own layers.
+  const over = view.page.cart === "open" || view.page.payment !== "none";
+  // What the phone's orb stands over: the checkout's message (a sheet), the drawer's subtotal and Checkout button, the
+  // checkout's Pay button, or nothing.
+  const lift = !phone ? "none" : over ? (view.page.payment !== "none" ? "sheet" : "bag") : raised ? "bar" : "none";
+  const foot = { none: "bottom-6", bar: "bottom-[100px]", bag: "bottom-[164px]", sheet: "bottom-[196px]" }[lift];
+  const layer = over ? "z-[27]" : "z-20";
   // The shelf over the orb, where the starters and a proactive message stand: the orb's foot, its height and a breath.
-  const shelf = raised ? "bottom-[168px]" : "bottom-[92px]";
+  const shelf = cn(layer, { none: "bottom-[92px]", bar: "bottom-[168px]", bag: "bottom-[232px]", sheet: "bottom-[264px]" }[lift]);
   return (
     <>
       <Window demo={demo} view={view} brand={brand} device={device} open={open} />
       <span
         style={font}
         className={cn(
-          "absolute left-6 z-20 flex h-14 items-center rounded-full bg-(--b-ink) px-6 text-white transition-[scale,opacity] duration-300",
+          "absolute left-6 flex h-14 items-center rounded-full bg-(--b-ink) px-6 text-white transition-[scale,opacity] duration-300",
           "shadow-[0_0_0_1px_rgba(18,23,20,0.09),0_1px_2px_rgba(22,23,27,0.06),0_6px_16px_rgba(22,23,27,0.08),0_18px_30px_-6px_rgba(22,23,27,0.18)]",
-          raised ? "bottom-[100px]" : "bottom-6",
+          layer,
+          foot,
           hidden ? "pointer-events-none scale-75 opacity-0" : "scale-100 opacity-100",
         )}
       >
@@ -140,7 +150,7 @@ const frontOf = (demo: PdpDemo, starters: string[]) => Math.max(0, starters.inde
  */
 function Roller({ starters, front, view, device, shelf }: { starters: string[]; front: number; view: DemoView; device: Device; shelf: string }) {
   return (
-    <div role="group" aria-label="Suggested questions" style={font} className={cn("absolute left-6 z-20 h-9 w-[min(30rem,calc(100%-3rem))] [clip-path:inset(-8px_-12px_-16px)]", shelf)}>
+    <div role="group" aria-label="Suggested questions" style={font} className={cn("absolute left-6 h-9 w-[min(30rem,calc(100%-3rem))] [clip-path:inset(-8px_-12px_-16px)]", shelf)}>
       {starters.map((s, i) => {
         const at = i === front;
         return (
@@ -185,7 +195,7 @@ function Nudge({ nudge, view, device, shelf }: { nudge: NonNullable<PdpDemo["nud
     <div
       style={font}
       className={cn(
-        "absolute z-20 grid grid-cols-[44px_minmax(0,1fr)] gap-3 rounded-[16px] bg-(--b-ink) p-3 text-white",
+        "absolute grid grid-cols-[44px_minmax(0,1fr)] gap-3 rounded-[16px] bg-(--b-ink) p-3 text-white",
         "shadow-[0_2px_8px_color-mix(in_srgb,var(--b-ink)_8%,transparent),0_10px_32px_color-mix(in_srgb,var(--b-ink)_10%,transparent)]",
         "origin-bottom-left motion-safe:animate-[jd-nudge-in_450ms_cubic-bezier(0.22,1,0.36,1)_both]",
         device === "phone" ? "inset-x-6" : "left-6 w-80",
