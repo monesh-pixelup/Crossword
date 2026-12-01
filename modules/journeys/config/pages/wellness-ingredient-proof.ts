@@ -122,6 +122,8 @@ export const wellnessIngredientProof: JourneyPage = {
         caption: "They tap See the lab report. The chat shows the report for the batch Daygrove is shipping now, and offers a copy by email.",
         tap: "See the lab report",
         agent: "Here’s the report for the batch we’re shipping now. Want a copy by email?",
+        // Its card fills the demo's window: rating buttons under it would push the answer's start under the head.
+        rating: false,
         card: {
           type: "report",
           title: "Lab report",

@@ -461,10 +461,11 @@ function HeadButton({ d }: { d: string }) {
 
 /**
  * The conversation: the line the on-page component passes along, then the messages (the agent's as plain text, the
- * shopper's in grey bubbles on the right), cards, the agent's chips (the one that buys, `match`, filled in the brand's
- * colour) and its star while it thinks. Set into a page (`latest`), it starts at the shopper's latest message, the
- * earlier ones scrolled up out of view, with the rating buttons under each answer, and on the phone the chips stand
- * one under another.
+ * shopper's in grey bubbles on the right), cards, Storybook's rating buttons under each answer (none under a message
+ * the shopper didn't ask for, such as the welcome, or where the step says `rating: false`), the agent's chips (the one
+ * that buys, `match`, filled in the brand's colour) and its star while it thinks. Set into a page (`latest`), it starts
+ * at the shopper's latest message, the earlier ones scrolled up out of view, and on the phone the chips stand one under
+ * another.
  */
 function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { latest?: boolean }) {
   const { entries, chips, match, thinking } = view.chat;
@@ -492,7 +493,7 @@ function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { late
                 <Card card={e.card} view={view} device={device} picked={entries.slice(i + 1).find((n) => n.from === "shopper")?.text} />
               </div>
             )}
-            {latest && entries[i - 1]?.from === "shopper" && <Rating />}
+            {e.rating !== false && entries[i - 1]?.from === "shopper" && <Rating />}
           </Fragment>
         );
       })}

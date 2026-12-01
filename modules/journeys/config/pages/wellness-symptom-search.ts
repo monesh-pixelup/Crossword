@@ -105,6 +105,8 @@ export const wellnessSymptomSearch: JourneyPage = {
         caption: "They tap What can they do? A card shows what each ingredient was studied for and what the studies found, and the chat says plainly that they’re small.",
         tap: "What can they do?",
         agent: "None is a stimulant, and the studies are small: worth a few weeks’ try, not a promise.",
+        // Its card fills the demo's window: rating buttons under it would push the answer's start under the head.
+        rating: false,
         card: {
           type: "studies",
           title: "What the studies found",
@@ -125,6 +127,8 @@ export const wellnessSymptomSearch: JourneyPage = {
         caption: "They tap Plan my afternoon. The routine builder answers with a plan that sets the free fixes beside Rise and Pause, with the line about checking with a doctor.",
         tap: "Plan my afternoon",
         agent: "Here’s a plan: the free fixes, plus Rise and Pause. Give it four weeks before you decide. Pregnant, nursing or on medication? Check with your doctor first.",
+        // Its card fills the demo's window: rating buttons under it would push the answer's start under the head.
+        rating: false,
         card: {
           type: "routine",
           title: "Your plan for the slump",

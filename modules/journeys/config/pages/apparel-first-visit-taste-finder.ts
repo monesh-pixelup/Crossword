@@ -101,6 +101,8 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
         caption: "They tap US 10. The guide shows the four clean court pairs that ship today in US 10, and the home page opens with the same four at its top, as their edit.",
         tap: "US 10",
         agent: "Here’s your clean court edit in **US 10**: four pairs, all ready to ship today.",
+        // Its card fills the demo's window: rating buttons under it would push the answer's start under the head.
+        rating: false,
         card: { type: "picks", title: "Clean court · US 10 · Ships today", products: ["courtside-low-07", "loma-baseline", "halcyon-set-point", "courtside-low-07-sail"] },
         chips: ["See all 4", "Find a store near me"],
         page: { edit: true },

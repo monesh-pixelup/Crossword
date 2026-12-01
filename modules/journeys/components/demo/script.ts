@@ -9,7 +9,7 @@ export type Phase = "tap" | "shopper" | "thinking" | "agent" | "done";
 
 const phaseOrder: Record<Phase, number> = { tap: 0, shopper: 1, thinking: 2, agent: 3, done: 4 };
 
-export type ChatEntry = { key: string; from: "shopper" | "agent"; text?: string; card?: DemoCard };
+export type ChatEntry = { key: string; from: "shopper" | "agent"; text?: string; card?: DemoCard; rating?: boolean };
 
 /**
  * A line in the store's texts (Messages), with the time it was sent: a day line, the shopper's message, or the
@@ -188,7 +188,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
         if (where === "messages") {
           view.texts.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card, chips: step.chips, link: step.link, time });
         } else if (where === "chat") {
-          view.chat.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card });
+          view.chat.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card, rating: step.rating });
           view.chat.chips = step.chips;
           view.chat.match = step.match;
         } else {
@@ -214,14 +214,14 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
  * buying column (the name and price, the sizes and the button), with the banner over it for a visitor from the store's
  * video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when the page
- * has scrolled down to it, the bag drawer when it's open, the chat's messages when the chat is open (from its notice
- * down, with one), the conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message
- * over them once the shopper has tapped Pay, on the stores page the heading and the note, with the first column of
- * shops, on the home page the proactive message over the chat's launcher with the hero beside it (on a product page, a
- * collection's or a story, a message that rises once the journey starts, over the launcher), on a collection's page the
- * note among the products (on a look's page, under the band with the look's name), in the store's ad the story itself,
- * on the page built from an ad its hero over the chat set into the page, in a story in the store's journal the card
- * under its paragraph, or beside a supplement's label the note with the label.
+ * has scrolled down to it, the bag drawer when it's open, the chat under its head when the chat is open, the
+ * conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message over them once the
+ * shopper has tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page
+ * the proactive message over the chat's launcher with the hero beside it (on a product page, a collection's or a story,
+ * a message that rises once the journey starts, over the launcher), on a collection's page the note among the products
+ * (on a look's page, under the band with the look's name), in the store's ad the story itself, on the page built from
+ * an ad its hero over the chat set into the page, in a story in the store's journal the card under its paragraph, or
+ * beside a supplement's label the note with the label.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -232,10 +232,10 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // the page, its welcome at the start; once the shopper talks, the hero's foot (or a search ad's comparison) over
       // their message and the answer.
       if (page.screen === "landing") return { x: 140, y: 122, width: 720, height: 518 };
-      // With the chat open, the sidebar's lower part: its newest messages, just above the composer, and the composer;
-      // with a notice pinned under its head, the whole sidebar under the head, from the notice down, and none of the
-      // page beside it, whose menu runs level with the notice.
-      if (surfaceOf(page) === "chat") return page.notice ? { x: 0, y: 96, width: 400, height: 544 } : { x: 0, y: 236, width: 420, height: 404 };
+      // With the chat open, the whole sidebar under its head, down to the composer: a short conversation sits at its
+      // top, a long one's newest messages just over the composer, and a notice pinned under the head comes first. None
+      // of the page beside it, whose menu runs level with the top of the messages.
+      if (surfaceOf(page) === "chat") return { x: 0, y: 96, width: 400, height: 544 };
       // In Messages on a Mac, the conversation beside the list, from under its header down to just above its field;
       // in WhatsApp Web, the conversation beside the chat list, down to just above its composer.
       if (surfaceOf(page) === "messages") return demo.app === "whatsapp" ? { x: 394, y: 108, width: 606, height: 468 } : { x: 290, y: 52, width: 710, height: 534 };

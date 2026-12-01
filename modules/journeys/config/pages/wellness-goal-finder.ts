@@ -126,6 +126,8 @@ export const wellnessGoalFinder: JourneyPage = {
         shopper: "Spray",
         agent:
           "The **Pause Spray** for midday dips, or the **Daily Ritual Kit**, with Rise for mornings too. Pregnant, nursing or on medication? Check with your doctor first.",
+        // Its card fills the demo's window: rating buttons under it would push the answer's start under the head.
+        rating: false,
         card: { type: "picks", title: "Energy and focus · In stock", products: ["daygrove-pause-spray", "daygrove-daily-ritual-kit"] },
         chips: ["See the lab reports", "I take medication"],
       },

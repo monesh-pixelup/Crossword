@@ -386,6 +386,11 @@ export type DemoStep = {
    * the brand's colour, with white words.
    */
   match?: string;
+  /**
+   * False leaves Storybook's rating buttons out under this step's answer in the sidebar chat: where its card fills the
+   * demo's window, which is shorter than a real browser's, they would push the answer's first lines under the head.
+   */
+  rating?: boolean;
   /** In Messages, a link after the agent's message, with its preview (the pair's page, back at the store, say). */
   link?: TextLink;
   card?: DemoCard;

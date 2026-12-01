@@ -100,6 +100,8 @@ export const apparelShopTheStory: JourneyPage = {
         caption: "They tap See the three in stock. The chat opens over the story, shows the three pairs and asks which one they lean toward.",
         tap: "See the three in stock",
         agent: "Here they are: the **Terrace 78** in chalk leather, the **Matchday** in burgundy suede and the **Handball 79** in sky suede. Which one do you lean toward?",
+        // Its card fills the demo's window: rating buttons under it would push the answer's start under the head.
+        rating: false,
         card: { type: "picks", title: "In this story", products: ["halcyon-terrace-78", "halcyon-matchday", "halcyon-handball-79"] },
         page: { panel: "open" },
       },

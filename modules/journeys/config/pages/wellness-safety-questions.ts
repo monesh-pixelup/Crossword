@@ -105,6 +105,8 @@ export const wellnessSafetyQuestions: JourneyPage = {
         tap: "Show me the full label",
         agent: "Here’s the full label, to show your pharmacist:",
         // The label as the bottle prints it: two sprays a serving, a bottle a month, and no nutrients worth a line.
+        // Its card fills the demo's window: rating buttons under it would push the answer's start under the head.
+        rating: false,
         card: {
           type: "label",
           facts: {
