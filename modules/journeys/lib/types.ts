@@ -261,8 +261,9 @@ export type PdpState = {
   /** In the chat, the options the shopper has ticked so far on a quiz card (the whole list at each step). */
   ticked?: string[];
   /**
-   * On the page built from an ad (a demo with `landing.lab`), the lab result Crossword's answer points to, by its test:
-   * its row is ringed, and on the phone the page scrolls past the hero, to the formula and the results under it.
+   * On the page built from an ad (a demo with `landing.lab` or `landing.compare`), the row Crossword's answer points
+   * to, by a lab result's test or a comparison's label: it is ringed, and on the phone the page scrolls past the hero,
+   * to the formula and the results under it, or to the comparison.
    */
   proof?: string;
   /**
@@ -512,6 +513,18 @@ export type PdpDemo = {
      * link to the full report. The row Crossword points to (`page.proof`) is ringed.
      */
     lab?: { title: string; batch: string; rows: { test: string; result: string }[]; link: string };
+    /**
+     * The product beside what the shopper takes now, for a page built from a search ad: its title, three columns (the
+     * product first, then the others, each drawn over its name and a line on the serving: `art` is the product's own
+     * drawing, a cup of coffee or a can), a row per fact with a value for each column, and a line under them on where
+     * the figures come from. The row Crossword points to (`page.proof`, by its label) is ringed.
+     */
+    compare?: {
+      title: string;
+      columns: { name: string; sub: string; art: "product" | "cup" | "can" }[];
+      rows: { label: string; values: string[] }[];
+      note: string;
+    };
   };
   /**
    * A story in the store's journal, for a demo that starts there (`page.screen: "article"`): its address after the
@@ -519,7 +532,7 @@ export type PdpDemo = {
    * Under paragraph `after` (counted from 1), Crossword's card (`inline.at: "story"`); once it shows, the story has
    * scrolled down to it. After the byline, a picture. A story that follows products (`products`, ids from the brand's
    * products) shows them on a football ground's terraces, and the card shows them too. A story about a symptom
-   * (`science`) shows the sun's arc over a day, and the card a chart, then what the studies found.
+   * (`science`) shows a clock with the slump's hours shaded, and the card a chart, then what the studies found.
    */
   article?: {
     path: string;

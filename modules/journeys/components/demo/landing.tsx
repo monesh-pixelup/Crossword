@@ -5,7 +5,7 @@ import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
-import { DesktopHeader, PhoneHeader } from "./pdp";
+import { BagDrawer, DesktopHeader, PhoneHeader } from "./pdp";
 import { type DemoView, isTapping } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
@@ -153,7 +153,9 @@ function Story({ demo, landing, view, brand, device }: Props & { device: Device 
  * Crossword's note beside them (on the phone, in a drawer that slides up from the foot of the screen). Below them, for
  * shoes, live stock of each model in the ad and a short piece on the style (the phone shows the stock first, and once
  * the shopper picks a size, the page scrolls to it); for a supplement, what a serving holds and the batch's lab
- * results (on the phone, once Crossword points to a result, the page scrolls past the hero to show both).
+ * results (on the phone, once Crossword points to a result, the page scrolls past the hero to show both); for a page
+ * built from a search ad, the product beside what the shopper takes now (on the phone, once Crossword points to a
+ * row, the page scrolls to it). The bag opens over the page, as on a product page.
  */
 export function LandingPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { landing } = demo;
@@ -365,12 +367,127 @@ function Lab({ lab, view, phone }: { lab: NonNullable<Landing["lab"]>; view: Dem
   );
 }
 
+/**
+ * The product beside what the shopper takes now (`landing.compare`): its title, then a column for each, headed by its
+ * drawing, its name and a line on the serving, and a row per fact; the product's column is tinted on desktop and set
+ * in bold. The row Crossword's answer points to (`page.proof`, by its label) is ringed. On the phone each row's label
+ * sits over its three values.
+ */
+function Compare({ demo, compare, view, phone }: { demo: PdpDemo; compare: NonNullable<Landing["compare"]>; view: DemoView; phone?: boolean }) {
+  const { product } = findProduct(demo.product);
+  const columns = phone ? "grid grid-cols-3 gap-x-2" : "grid grid-cols-[208px_repeat(3,minmax(0,1fr))] gap-x-3";
+  return (
+    <section className={phone ? "px-4 pt-5 pb-8" : "min-w-0"}>
+      <p className="text-[16px] leading-[22px] font-semibold">{compare.title}</p>
+      <div className="relative mt-2.5 rounded-[14px] bg-white p-1.5 shadow-[0_0_0_1px_rgba(0,0,0,0.06)]">
+        {/* The product's column, tinted from its drawing to the last row, on the same grid as the rows. */}
+        {!phone && (
+          <div aria-hidden className={cn("pointer-events-none absolute inset-1.5 px-2.5", columns)}>
+            <span />
+            <span className="-mx-1.5 rounded-[10px] bg-[color-mix(in_srgb,var(--b-soft)_55%,transparent)]" />
+          </div>
+        )}
+        <div className={cn("relative items-end px-2.5 pt-1.5 pb-2", columns)}>
+          {!phone && <span />}
+          {compare.columns.map((column, i) => (
+            <span key={column.name} className={cn("flex min-w-0", phone ? "flex-col items-start gap-1.5" : "items-center gap-2.5")}>
+              <ColumnArt art={column.art} product={product} />
+              <span className="flex min-w-0 flex-col">
+                <span className={cn("text-[13px] leading-[17px]", i === 0 ? "font-semibold" : "font-medium")}>{column.name}</span>
+                <span className="text-[11.5px] leading-[15px] text-(--b-ink)/60">{column.sub}</span>
+              </span>
+            </span>
+          ))}
+        </div>
+        {compare.rows.map((row) => (
+          <div
+            key={row.label}
+            className={cn(
+              "relative rounded-[10px] px-2.5 text-[13px] leading-[17px] transition-[background-color,box-shadow] duration-300",
+              phone ? "py-2" : cn("items-center py-[7px]", columns),
+              view.page.proof === row.label && "bg-[color-mix(in_srgb,var(--b-ink)_6%,transparent)] shadow-[inset_0_0_0_1.5px_var(--b-ink)]",
+            )}
+          >
+            <span className={cn("text-(--b-ink)/70", phone && "mb-1 block text-[12px] leading-4")}>{row.label}</span>
+            <span className={phone ? columns : "contents"}>
+              {row.values.map((value, i) => (
+                <span key={i} className={cn("min-w-0", i === 0 && "font-semibold")}>
+                  {value}
+                </span>
+              ))}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 text-[12px] leading-4 text-(--b-ink)/60">{compare.note}</p>
+    </section>
+  );
+}
+
+/** A column's drawing in the comparison: the product's own, a cup of coffee or a can. */
+function ColumnArt({ art, product }: { art: NonNullable<Landing["compare"]>["columns"][number]["art"]; product: ReturnType<typeof findProduct>["product"] }) {
+  if (art === "cup") return <CupArt />;
+  if (art === "can") return <CanArt />;
+  return <ProductArt product={product} fit className="h-10 w-5 shrink-0" />;
+}
+
+/** The light that rounds a cup or a can: dark at the edges, a soft shine left of the middle. */
+function Rounding({ id }: { id: string }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stopColor="#000" stopOpacity={0.14} />
+      <stop offset="0.28" stopColor="#fff" stopOpacity={0.32} />
+      <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
+      <stop offset="1" stopColor="#000" stopOpacity={0.22} />
+    </linearGradient>
+  );
+}
+
+/** A paper cup of coffee with no maker's marks: the lid with its sip hole, then the cup, narrowing, in a card sleeve. */
+function CupArt() {
+  const cup = "M11 22L49 22L44 94L16 94Z";
+  return (
+    <svg aria-hidden viewBox="0 0 60 100" className="h-10 w-6 shrink-0">
+      <defs>
+        <Rounding id="jd-cup-light" />
+      </defs>
+      <ellipse cx={30} cy={95} rx={16} ry={3} fill="#000" fillOpacity={0.12} />
+      <path d={cup} fill="#fbf8f2" />
+      <path d="M13.4 45L46.6 45L44.7 71L15.3 71Z" fill="#c4935f" />
+      <path d={cup} fill="url(#jd-cup-light)" />
+      <path d="M13 15L15 8.5C15.5 7 16.6 6 18.2 6L41.8 6C43.4 6 44.5 7 45 8.5L47 15Z" fill="#4a362c" />
+      <rect x={8} y={14} width={44} height={8} rx={3} fill="#3b2a22" />
+      <rect x={34} y={9} width={6} height={2.4} rx={1.2} fill="#1d1410" />
+    </svg>
+  );
+}
+
+/** A can of energy drink with no maker's marks: silver rims, a slate body, and a band with a bolt on it. */
+function CanArt() {
+  return (
+    <svg aria-hidden viewBox="0 0 60 100" className="h-10 w-6 shrink-0">
+      <defs>
+        <Rounding id="jd-can-light" />
+      </defs>
+      <ellipse cx={30} cy={96} rx={15} ry={2.6} fill="#000" fillOpacity={0.12} />
+      <rect x={16} y={4} width={28} height={5} rx={2.5} fill="#c9ced6" />
+      <path d="M16 9L44 9L48 17L12 17Z" fill="#b3bac4" />
+      <rect x={12} y={17} width={36} height={72} fill="#3a4157" />
+      <rect x={12} y={44} width={36} height={22} fill="#2fb5a5" />
+      <path d="M32.5 47L24.5 57.5L29.6 57.5L27.5 64L35.5 53.5L30.4 53.5Z" fill="#fff" />
+      <path d="M12 89L48 89L45 94L15 94Z" fill="#b3bac4" />
+      <path d="M16 9L44 9L48 17L48 89L45 94L15 94L12 89L12 17Z" fill="url(#jd-can-light)" />
+    </svg>
+  );
+}
+
 function LandingDesktop({ demo, landing, view, brand }: Props) {
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)" style={adColors(landing.palette)}>
       <DesktopHeader demo={demo} view={view} brand={brand} />
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        <section className="relative h-[250px] overflow-hidden bg-(--b-ink) text-white">
+        {/* With the comparison under it the banner is 20 px taller, so the note's longest answer clears its foot. */}
+        <section className={cn("relative overflow-hidden bg-(--b-ink) text-white", landing.compare ? "h-[270px]" : "h-[250px]")}>
           <HeroPair demo={demo} className="top-1/2 left-[470px] size-[236px] -translate-x-1/2 -translate-y-1/2" art="h-[160px] w-[324px]" />
           <div className="relative flex h-full w-[290px] flex-col justify-center pl-8">
             <HeroWords demo={demo} landing={landing} brand={brand} />
@@ -388,6 +505,10 @@ function LandingDesktop({ demo, landing, view, brand }: Props) {
             {landing.story ? <StoryPiece story={landing.story} brand={brand} /> : <span />}
             <Stock demo={demo} stock={landing.stock} view={view} />
           </div>
+        ) : landing.compare ? (
+          <div className="px-8 pt-5">
+            <Compare demo={demo} compare={landing.compare} view={view} />
+          </div>
         ) : (
           // The formula in a narrow column, so the lab results take the right of the page, under the note.
           <div className="grid grid-cols-[300px_minmax(0,1fr)] gap-6 px-8 pt-5">
@@ -396,15 +517,17 @@ function LandingDesktop({ demo, landing, view, brand }: Props) {
           </div>
         )}
       </div>
+      <BagDrawer demo={demo} view={view} brand={brand} product={findProduct(demo.product).product} device="desktop" />
       <ChatPanel demo={demo} view={view} brand={brand} device="desktop" />
     </div>
   );
 }
 
 /**
- * How far the phone's page scrolls under the drawer, once the shopper picks a size or Crossword points to a lab result:
- * past the hero (318 px), to the live stock, or to the formula with the lab results under it. With two extracts the
- * formula is 220 px tall, so all four results stay in view above the drawer.
+ * How far the phone's page scrolls under the drawer, once the shopper picks a size or Crossword points to a lab result
+ * or a row of the comparison: past the hero (318 px), to the live stock, to the formula with the lab results under it,
+ * or to the comparison. With two extracts the formula is 220 px tall, so all four results stay in view above the
+ * drawer.
  */
 const phoneScroll = 318;
 
@@ -426,6 +549,7 @@ function LandingPhone({ demo, landing, view, brand }: Props) {
           {landing.story && <StoryPiece story={landing.story} brand={brand} phone />}
           {landing.formula && <Formula formula={landing.formula} phone />}
           {landing.lab && <Lab lab={landing.lab} view={view} phone />}
+          {landing.compare && <Compare demo={demo} compare={landing.compare} view={view} phone />}
         </div>
       </div>
       <div
@@ -439,6 +563,7 @@ function LandingPhone({ demo, landing, view, brand }: Props) {
           <NoteBody demo={demo} view={view} device="phone" />
         </div>
       </div>
+      <BagDrawer demo={demo} view={view} brand={brand} product={findProduct(demo.product).product} device="phone" />
       <ChatPanel demo={demo} view={view} brand={brand} device="phone" />
       <span className="absolute bottom-2 left-1/2 z-40 h-[5px] w-[120px] -translate-x-1/2 rounded-full bg-black/80" />
     </div>

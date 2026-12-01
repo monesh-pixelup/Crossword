@@ -26,6 +26,7 @@ import { apparelStoreEventsAndCafe } from "./apparel-store-events-and-cafe";
 import { apparelVideoReviewToProduct } from "./apparel-video-review-to-product";
 import { pageSlugs } from "./slugs";
 import { wellnessAdMatchedLandingPage } from "./wellness-ad-matched-landing-page";
+import { wellnessCoffeeAlternative } from "./wellness-coffee-alternative";
 import { wellnessGoalFinder } from "./wellness-goal-finder";
 import { wellnessSymptomSearch } from "./wellness-symptom-search";
 
@@ -59,6 +60,7 @@ const written: JourneyPage[] = [
   wellnessGoalFinder,
   wellnessAdMatchedLandingPage,
   wellnessSymptomSearch,
+  wellnessCoffeeAlternative,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

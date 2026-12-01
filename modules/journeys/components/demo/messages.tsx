@@ -125,6 +125,10 @@ export function cardLines(card: DemoCard): { title: string; lines: string[] } | 
     case "pass":
       // The pass comes as a picture above the words; its lines follow them.
       return { title: "", lines: card.lines };
+    case "quiz":
+      return { title: card.title, lines: card.options };
+    case "routine":
+      return { title: card.title, lines: card.rows.map((r) => `${r.time}: ${r.product ? findProduct(r.product).product.name : r.habit}. ${r.line}`) };
     case "product":
       return undefined;
   }

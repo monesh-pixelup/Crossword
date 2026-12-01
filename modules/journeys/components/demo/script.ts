@@ -236,8 +236,12 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // In the store's ad, the story, from its handle down to its button.
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };
       // On the page built to match the ad, the ad's pair and the note beside it, with the live stock under them; for a
-      // supplement, its jar and the note, with the lab results under them.
-      if (page.screen === "landing") return demo.landing?.lab ? { x: 340, y: 122, width: 650, height: 478 } : { x: 300, y: 122, width: 690, height: 518 };
+      // supplement, its jar and the note, with the lab results under them; beside coffee, the whole page under the
+      // store's header, since the comparison runs across it.
+      if (page.screen === "landing") {
+        if (demo.landing?.compare) return { x: 16, y: 122, width: 968, height: 518 };
+        return demo.landing?.lab ? { x: 340, y: 122, width: 650, height: 478 } : { x: 300, y: 122, width: 690, height: 518 };
+      }
       // In a story in the store's journal, the card with the paragraph it follows above it; in a story about a symptom,
       // whose card is taller, the card alone, with its chart.
       if (page.screen === "article") return demo.article?.science ? { x: 180, y: 242, width: 640, height: 394 } : { x: 180, y: 188, width: 640, height: 386 };
@@ -294,7 +298,8 @@ function holdFor(step: DemoStep) {
 /**
  * A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its
  * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict; looks to
- * pick from by their names and lines; picks by their title and names; a quiz by its heading, options and button.
+ * pick from by their names and lines; picks by their title and names; a quiz by its heading, options and button; a
+ * plan for the day by its heading, its rows and button.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -305,6 +310,7 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "styles") return card.options.map((o) => `${o.name} ${o.line}`).join(" ");
   if (card?.type === "picks") return [card.title, ...card.products.map((id) => findProduct(id).product.name)].join(" ");
   if (card?.type === "quiz") return [card.title, ...card.options, card.button].join(" ");
+  if (card?.type === "routine") return [card.title, ...card.rows.map((r) => [r.time, r.product ? findProduct(r.product).product.name : r.habit, r.line].join(" ")), card.button].join(" ");
   return "";
 }
 
