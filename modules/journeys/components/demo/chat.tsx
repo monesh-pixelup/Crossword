@@ -280,6 +280,8 @@ function Window({ demo, view, brand, device, open }: Props & { open: boolean }) 
  */
 export function PageChat({ demo, view, brand, device, className }: Omit<Props, "raised"> & { className: string }) {
   const phone = device === "phone";
+  // Until its welcome, the window shows its star thinking, as it writes the welcome from the ad or the search.
+  const chat = view.chat.entries.length ? view.chat : { ...view.chat, thinking: true };
   return (
     <section
       aria-label={`${brand.name} chat`}
@@ -293,7 +295,7 @@ export function PageChat({ demo, view, brand, device, className }: Omit<Props, "
       {phone && <Grab />}
       <Head brand={brand} phone={phone} centered />
       <Scroll phone={phone}>
-        <Messages demo={demo} view={view} brand={brand} device={device} latest />
+        <Messages demo={demo} view={{ ...view, chat }} brand={brand} device={device} latest />
       </Scroll>
       <Composer demo={demo} phone={phone} />
     </section>
