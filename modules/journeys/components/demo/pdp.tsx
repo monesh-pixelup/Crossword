@@ -3,6 +3,7 @@ import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandMark, Wordmark } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
+import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
 import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
 import { BagOffer, ChatPanel, type Device, InlineFit, LookSection, Pointer } from "./widget";
@@ -253,11 +254,38 @@ function Badges({ demo, view, device }: { demo: PdpDemo; view: DemoView; device:
   );
 }
 
-/** The store's header on desktop: the promo line, then the logo, the menu (`active` marked) and the icons. */
+/**
+ * The banner a visitor from the store's video sees across the top of the product page (`demo.video`): a frame of the
+ * video, then the channel and the pair it shows, by maker, name and colour. On desktop it takes the promo line's
+ * place; on the phone it sits under the store's header, the maker left out.
+ */
+function VideoBanner({ demo, device }: { demo: PdpDemo; device: Device }) {
+  if (!demo.video) return null;
+  const { product } = findProduct(demo.product);
+  const phone = device === "phone";
+  return (
+    <p className={cn("flex shrink-0 items-center justify-center bg-(--b-ink) text-white", phone ? "h-9 gap-2 px-4 text-[11.5px]" : "h-9 gap-2.5 text-[12.5px]")}>
+      <VideoStill product={product} small className={cn("shrink-0 rounded-[4px] shadow-[0_0_0_1px_rgba(255,255,255,0.18)]", phone ? "h-[22px] w-[36px]" : "h-6 w-10")} />
+      <span className="truncate">
+        <span className="text-white/70">As seen on {demo.video.channel}:</span>{" "}
+        <span className="font-semibold">
+          {!phone && product.label && `${product.label} `}
+          {product.name} ‘{product.variant}’
+        </span>
+      </span>
+    </p>
+  );
+}
+
+/** The store's header on desktop: the promo line (or the banner for a visitor from a video), then the logo, the menu (`active` marked) and the icons. */
 export function DesktopHeader({ demo, view, brand, active }: { demo: PdpDemo; view: DemoView; brand: Brand; active?: string }) {
   return (
     <>
-      {brand.promo && <p className="grid h-[26px] shrink-0 place-items-center bg-(--b-ink) text-[11.5px] tracking-[0.02em] text-white/90">{brand.promo}</p>}
+      {demo.video ? (
+        <VideoBanner demo={demo} device="desktop" />
+      ) : (
+        brand.promo && <p className="grid h-[26px] shrink-0 place-items-center bg-(--b-ink) text-[11.5px] tracking-[0.02em] text-white/90">{brand.promo}</p>
+      )}
       <nav className="flex h-14 shrink-0 items-center justify-between border-b border-black/[0.06] bg-white px-8">
         <span className="flex items-center gap-2.5">
           <BrandMark brand={brand} size={26} />
@@ -297,9 +325,13 @@ export function PhoneHeader({ demo, view, brand }: { demo: PdpDemo; view: DemoVi
   );
 }
 
+/** The main picture for each photo in the gallery: the first as drawn, the other side, a close-up of the upper. */
+const photoArt = ["", "-scale-x-100", "origin-[45%_38%] scale-[1.5]", ""];
+
 function PdpDesktop({ demo, view, brand, product }: Props) {
   // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put.
   const below = inlineSpot(demo) === "below";
+  const { photo } = view.page;
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
       <DesktopHeader demo={demo} view={view} brand={brand} />
@@ -309,27 +341,35 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
           <div className="flex gap-9 px-8 pt-6">
             <div className="flex w-[452px] shrink-0 flex-col gap-3">
               <div className="relative h-[392px] overflow-hidden rounded-[18px] bg-(--b-soft)">
+                {demo.video && photo === 3 ? (
+                  <VideoStill product={product} channel={demo.video.channel} at={demo.video.length} className="size-full" />
+                ) : (
+                  <ProductArt product={product} className={cn("absolute top-[64px] left-1/2 w-[420px] -translate-x-1/2 transition-[scale] duration-700 ease-in-out", photoArt[photo])} />
+                )}
                 <span className="absolute top-4 left-4 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-(--b-ink)">{demo.badges[0]}</span>
-                <ProductArt product={product} className="absolute top-[64px] left-1/2 w-[420px] -translate-x-1/2" />
               </div>
               <div className="grid grid-cols-4 gap-3">
                 {[0, 1, 2, 3].map((i) => (
                   <span
                     key={i}
                     className={cn(
-                      "relative h-16 overflow-hidden rounded-[12px]",
+                      "relative h-16 overflow-hidden rounded-[12px] transition-shadow duration-300",
                       i === 3 ? "bg-(--b-accent)" : "bg-(--b-soft)",
-                      i === 0 && "shadow-[0_0_0_2px_var(--b-ink)]",
+                      i === photo && "shadow-[0_0_0_2px_var(--b-ink)]",
                     )}
                   >
-                    <ProductArt
-                      product={product}
-                      className={cn(
-                        "absolute left-1/2 -translate-x-1/2",
-                        i === 1 && "-scale-x-100",
-                        i === 2 ? "top-[-20px] w-[200px] translate-x-[-30%]" : "top-0 w-[108px]",
-                      )}
-                    />
+                    {demo.video && i === 3 ? (
+                      <VideoStill product={product} at={demo.video.length} className="size-full" />
+                    ) : (
+                      <ProductArt
+                        product={product}
+                        className={cn(
+                          "absolute left-1/2 -translate-x-1/2",
+                          i === 1 && "-scale-x-100",
+                          i === 2 ? "top-[-20px] w-[200px] translate-x-[-30%]" : "top-0 w-[108px]",
+                        )}
+                      />
+                    )}
                   </span>
                 ))}
               </div>
@@ -386,22 +426,41 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 const phoneScroll = { none: "translate-y-0", badge: "-translate-y-[64px]", open: "-translate-y-[232px]", below: "-translate-y-[626px]" };
 
 function PdpPhone({ demo, view, brand, product }: Props) {
-  const { fit } = view.page;
+  const { fit, photo, size } = view.page;
   const spot = inlineSpot(demo);
-  const scroll = fit === "hidden" ? "none" : spot === "below" ? "below" : fit !== "badge" ? "open" : spot === "bag" ? "badge" : "none";
+  // A note under the name shows with the pictures above it, until a size is set.
+  const scroll =
+    fit === "hidden"
+      ? "none"
+      : spot === "below"
+        ? "below"
+        : spot === "name" && !demo.inline.badge
+          ? size
+            ? "open"
+            : "none"
+          : fit !== "badge"
+            ? "open"
+            : spot === "bag"
+              ? "badge"
+              : "none";
   return (
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
       <PhoneHeader demo={demo} view={view} brand={brand} />
+      <VideoBanner demo={demo} device="phone" />
 
-      <div className="absolute inset-x-0 top-[94px] bottom-0 overflow-hidden bg-(--b-paper)">
+      <div className={cn("absolute inset-x-0 bottom-0 overflow-hidden bg-(--b-paper)", demo.video ? "top-[130px]" : "top-[94px]")}>
         <div className={cn("transition-transform duration-700 ease-in-out", phoneScroll[scroll])}>
-          {brand.promo && <p className="grid h-7 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>}
-          <div className="relative h-[268px] bg-(--b-soft)">
+          {brand.promo && !demo.video && <p className="grid h-7 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>}
+          <div className="relative h-[268px] overflow-hidden bg-(--b-soft)">
+            {demo.video && photo === 3 ? (
+              <VideoStill product={product} channel={demo.video.channel} at={demo.video.length} className="size-full" />
+            ) : (
+              <ProductArt product={product} className={cn("absolute top-[52px] left-1/2 w-[330px] -translate-x-1/2 transition-[scale] duration-700 ease-in-out", photoArt[photo])} />
+            )}
             <span className="absolute top-3 left-3 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold">{demo.badges[0]}</span>
-            <ProductArt product={product} className="absolute top-[52px] left-1/2 w-[330px] -translate-x-1/2" />
             <span className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
               {[0, 1, 2, 3].map((i) => (
-                <span key={i} className={cn("size-1.5 rounded-full", i === 0 ? "bg-(--b-ink)" : "bg-(--b-ink)/25")} />
+                <span key={i} className={cn("size-1.5 rounded-full transition-colors duration-300", i === photo ? "bg-(--b-ink)" : "bg-(--b-ink)/25")} />
               ))}
             </span>
           </div>

@@ -174,7 +174,12 @@ export type DemoCard =
    * each step with when it happened or is due. Steps before `at` are done, `at` is where the order is now; a line per
    * detail (the courier, the tracking number) follows.
    */
-  | { type: "track"; title: string; product: string; note?: string; steps: [string, string][]; at: number; lines: string[] };
+  | { type: "track"; title: string; product: string; note?: string; steps: [string, string][]; at: number; lines: string[] }
+  /**
+   * The pair on the page beside the frame of the store's video that shows it: the channel and the frame's time in the
+   * video, the product (an id from the brand's products), then a row per point the two share and the verdict.
+   */
+  | { type: "match"; product: string; channel: string; at: string; rows: [string, string][]; verdict: string };
 
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
@@ -188,6 +193,11 @@ export type PdpState = {
   product?: string;
   /** The size under the shopper's pointer. */
   hover?: string;
+  /**
+   * The picture the product page's gallery shows, counted along its thumbnails from 0 (the first, where it opens): 1
+   * is the other side, 2 a close-up of the upper, 3 the last tile (the store's video, in a demo with `video`).
+   */
+  photo?: number;
   /** The size selected on the page. */
   size?: string;
   /** Crossword's on-page component: hidden, a closed badge (for a component that is one), asking, or showing the answer. */
@@ -369,6 +379,12 @@ export type PdpDemo = {
     mood?: { title: string; line: string; meta: string; tone: string; styles: { name: string; product: string; line: string }[] };
     filter?: { label: string; products: string[]; count: number };
   };
+  /**
+   * The store's video the visitor came from, for a demo that starts with a link under it: a banner across the top of
+   * the product page names the channel and the pair (on the phone, under the store's header, where it stays as the
+   * page scrolls), and the gallery's last tile is the video, with its length.
+   */
+  video?: { channel: string; length: string };
   /** The chat's first line when the on-page component opens it (what it passes along). */
   context?: string;
   /** The chat composer's placeholder. */

@@ -19,6 +19,7 @@ import { apparelSneakerCareAddOn } from "./apparel-sneaker-care-add-on";
 import { apparelSoldOutSizeWaitlist } from "./apparel-sold-out-size-waitlist";
 import { apparelSplitPayments } from "./apparel-split-payments";
 import { apparelStoreEventsAndCafe } from "./apparel-store-events-and-cafe";
+import { apparelVideoReviewToProduct } from "./apparel-video-review-to-product";
 import { pageSlugs } from "./slugs";
 
 // Each page is written and checked on its own, then added here and to slugs.ts.
@@ -43,6 +44,7 @@ const written: JourneyPage[] = [
   apparelStoreEventsAndCafe,
   apparelNarrowTheCollection,
   apparelShopByAesthetic,
+  apparelVideoReviewToProduct,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

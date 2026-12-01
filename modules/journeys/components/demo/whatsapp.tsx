@@ -171,6 +171,10 @@ function cardLines(card: DemoCard, brand: Brand): { title: string; lines: string
       const steps = card.steps.map(([step, when], i) => `${step}: ${when}${i === card.at ? " (now)" : ""}`);
       return { title: `${card.title}, ${product.name}${card.note ? ` in ${card.note}` : ""}`, lines: [...steps, ...card.lines] };
     }
+    case "match": {
+      const { product } = findProduct(card.product);
+      return { title: `${product.name}, as at ${card.at} in ${card.channel}’s video`, lines: [...card.rows.map(([k, v]) => `${k}: ${v}`), card.verdict] };
+    }
     case "product":
       return undefined;
   }

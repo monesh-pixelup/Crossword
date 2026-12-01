@@ -6,6 +6,7 @@ import { BrandMark } from "../art/brand-mark";
 import { FlatLay } from "../art/look-art";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
+import { VideoStill } from "../art/video-still";
 import { boldParts, type DemoView, inlineSpot, isTapping, keepSizes, shownProduct } from "./script";
 
 /**
@@ -518,6 +519,44 @@ function Card({ card, brand }: { card: DemoCard; brand: Brand }) {
             </li>
           ))}
         </ul>
+      </div>
+    );
+  }
+  if (card.type === "match") {
+    const { product } = findProduct(card.product);
+    // The frame from the video and the store's own picture side by side, then each point they share, ticked.
+    return (
+      <div className="w-full self-start overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.05)]">
+        <div className="grid grid-cols-2 gap-2 px-2.5 pt-2.5 pb-2">
+          <VideoStill product={product} channel={card.channel} at={card.at} className="h-[72px] rounded-[10px]" />
+          <span className="relative h-[72px] rounded-[10px] bg-(--b-soft)">
+            <span className="absolute inset-x-[14%] top-[16%] bottom-[10%]">
+              <ProductArt product={product} fit className="size-full" />
+            </span>
+            <span className="absolute top-1.5 left-2 text-[9.5px] leading-3 font-semibold text-(--b-ink)/55">On this page</span>
+          </span>
+        </div>
+        <dl className="flex flex-col border-t border-black/[0.06] px-3.5 py-1">
+          {card.rows.map(([label, value]) => (
+            <div key={label} className="flex items-center justify-between gap-3 border-b border-black/[0.06] py-[5px] last:border-0">
+              <dt className="text-[12.5px] leading-[18px] text-(--b-ink)/60">{label}</dt>
+              <dd className="flex items-center gap-2 text-right text-[13px] leading-[18px] font-semibold text-(--b-ink)">
+                {value}
+                <span className="grid size-4 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_45%,white)]">
+                  <svg aria-hidden viewBox="0 0 16 16" className="size-2.5" fill="none" stroke="currentColor" strokeWidth={2.6}>
+                    <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="flex items-center gap-2 bg-[color-mix(in_srgb,var(--b-accent2)_26%,white)] px-3.5 py-2 text-[13px] leading-[18px] font-semibold text-(--b-ink)">
+          <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" stroke="currentColor" strokeWidth={2}>
+            <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          {card.verdict}
+        </p>
       </div>
     );
   }

@@ -46,6 +46,7 @@ const startPage: Required<PdpState> = {
   screen: "site",
   product: "",
   hover: "",
+  photo: 0,
   size: "",
   fit: "hidden",
   panel: "closed",
@@ -154,11 +155,12 @@ export type Crop = { x: number; y: number; width: number; height: number };
 
 /**
  * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
- * buying column (the name and price, the sizes and the button), the styling section when the page has scrolled down
- * to it, the bag drawer when it's open, the chat's messages when the chat is open, the conversation in WhatsApp, or
- * on the checkout the payment options, or the message over them once the shopper has tapped Pay, on the stores page
- * the heading and the note, with the first column of shops, or on a collection's page the note among the products (on
- * a look's page, under the band with the look's name).
+ * buying column (the name and price, the sizes and the button), with the banner over it for a visitor from the
+ * store's video, the styling section when the page has scrolled down to it, the bag drawer when it's open, the chat's
+ * messages when the chat is open, the conversation in WhatsApp, or on the checkout the payment options, or the
+ * message over them once the shopper has tapped Pay, on the stores page the heading and the note, with the first
+ * column of shops, or on a collection's page the note among the products (on a look's page, under the band with the
+ * look's name).
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -180,6 +182,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "collection") return { x: 16, y: 180, width: 730, height: 460 };
       // The bag drawer: the pair in the bag, and the note under it down to its products.
       if (page.cart === "open") return { x: 600, y: 98, width: 400, height: 336 };
+      // A visitor from the store's video: the banner across the top, over the name, the note and the sizes.
+      if (demo.video) return { x: 290, y: 40, width: 700, height: 470 };
       // Scrolled down to the styling section: its heading, the note and the first look.
       if (inlineSpot(demo) === "below" && page.fit !== "hidden") return { x: 20, y: 130, width: 518, height: 380 };
       return { x: 500, y: 128, width: 490, height: 348 };
@@ -221,13 +225,14 @@ function holdFor(step: DemoStep) {
 
 /**
  * A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its
- * pieces; an order's progress by its steps and lines.
+ * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
   if (card?.type === "compare") return card.rows.map((r) => [r.label, ...r.values].join(" ")).join(" ");
   if (card?.type === "look") return [card.title, ...card.products.map((id) => findProduct(id).product.name)].join(" ");
   if (card?.type === "track") return [...card.steps.flat(), ...card.lines].join(" ");
+  if (card?.type === "match") return [...card.rows.flat(), card.verdict].join(" ");
   return "";
 }
 
