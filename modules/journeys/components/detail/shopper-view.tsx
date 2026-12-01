@@ -4,7 +4,7 @@ import { findProduct, formatPrice } from "../../config/brands";
 import { detail } from "../../config/detail";
 import type { AppId, Brand, DemoCard, JourneyDemo } from "../../lib/types";
 import { DemoStepper } from "../demo/journey-demo";
-import { boldParts, forApp, hasMessages, linkButton, said, surfaceOf, viewAt } from "../demo/script";
+import { boldParts, forApp, hasMessages, linkButton, routineName, routineTotal, said, surfaceOf, viewAt } from "../demo/script";
 import { Label, SectionHead } from "./section-head";
 
 /** A line with its `**bold**` runs set in bold. */
@@ -185,13 +185,13 @@ function CardText({ card }: { card: DemoCard }) {
         </div>
       );
     case "routine": {
-      const total = card.rows.reduce((sum, r) => sum + (r.product ? findProduct(r.product).product.price : 0), 0);
+      const total = routineTotal(card);
       return (
         <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
           <p className="font-semibold text-ink">{card.title}</p>
           {card.rows.map((r) => (
             <p key={r.time}>
-              <span className="font-semibold text-ink">{r.time}</span>: {r.product ? findProduct(r.product).product.name : r.habit}. {r.line}.
+              <span className="font-semibold text-ink">{r.time}</span>: {routineName(r)}. {r.line}.
             </p>
           ))}
           <p>

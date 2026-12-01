@@ -195,9 +195,15 @@ export type DemoCard =
   /**
    * A plan for the shopper's day: its heading, then a row per moment at its time, each one of the brand's products (an
    * id) with how to take it, or a habit (`habit`, with its `icon`) with a line on why. Under them, the button that puts
-   * the plan's products in the bag, with what they cost together; the shopper taps it by its words.
+   * the plan's products in the bag, with what they cost together; the shopper taps it by its words. A product already
+   * in the bag (`bag`) says so, and the button leaves it out.
    */
-  | { type: "routine"; title: string; rows: { time: string; product?: string; habit?: string; icon?: "coffee" | "sun"; line: string }[]; button: string }
+  | {
+      type: "routine";
+      title: string;
+      rows: { time: string; product?: string; habit?: string; icon?: "coffee" | "sun"; line: string; bag?: boolean }[];
+      button: string;
+    }
   /**
    * A lab's report on a batch, as the chat shows a document: what it is, the product and batch, who tested it and
    * when, then a row per test with its result, ticked, and the button that opens the whole report.

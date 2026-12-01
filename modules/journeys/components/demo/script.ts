@@ -318,7 +318,7 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "styles") return card.options.map((o) => `${o.name} ${o.line}`).join(" ");
   if (card?.type === "picks") return [card.title, ...card.products.map((id) => findProduct(id).product.name)].join(" ");
   if (card?.type === "quiz") return [card.title, ...card.options, card.button].join(" ");
-  if (card?.type === "routine") return [card.title, ...card.rows.map((r) => [r.time, r.product ? findProduct(r.product).product.name : r.habit, r.line].join(" ")), card.button].join(" ");
+  if (card?.type === "routine") return [card.title, ...card.rows.map((r) => [r.time, routineName(r), r.line].join(" ")), card.button].join(" ");
   if (card?.type === "report") return [card.title, card.batch, card.lab, ...card.rows.flat(), card.button].join(" ");
   if (card?.type === "label") return [card.facts.serving, ...card.facts.ingredients.map((g) => `${g.name} ${g.part} ${g.amount}`), card.facts.other].join(" ");
   return "";
@@ -334,6 +334,17 @@ export function posterStep(demo: JourneyDemo) {
     if (s.card && surfaceOf(viewAt(demo, i).page) !== "page") poster = i;
   });
   return poster;
+}
+
+type Routine = Extract<DemoCard, { type: "routine" }>;
+
+/** What a routine card's button adds to the bag, in dollars: its products, less any already in the bag. */
+export const routineTotal = (card: Routine) => card.rows.reduce((sum, r) => sum + (r.product && !r.bag ? findProduct(r.product).product.price : 0), 0);
+
+/** A routine row's name in words: its product (saying so when it's already in the bag), or its habit. */
+export function routineName(row: Routine["rows"][number]) {
+  const name = row.product ? findProduct(row.product).product.name : row.habit;
+  return row.bag ? `${name}, in your bag` : name;
 }
 
 /** A size ("US 10") never breaks across lines: a no-break space joins the size system to the number. */

@@ -7,7 +7,7 @@ import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { Facts } from "./facts";
 import { type Device, Pointer } from "./parts";
-import { type DemoView, isTapping, keepSizes } from "./script";
+import { type DemoView, isTapping, keepSizes, routineTotal } from "./script";
 
 /**
  * The cards Crossword's agents send, drawn as Storybook draws them in the chat (and in the on-page component, which
@@ -245,8 +245,9 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
 
   if (card.type === "routine") {
     // The kit's line items, one per moment of the day, each after its time: a product on its grey tile, or a habit's
-    // mark on the same tile. Then the button that puts the products in the bag, with what they cost together.
-    const total = card.rows.reduce((sum, r) => sum + (r.product ? findProduct(r.product).product.price : 0), 0);
+    // mark on the same tile. A product already in the bag says so beside its name. Then the button that puts the
+    // others in the bag, with what they cost together.
+    const total = routineTotal(card);
     return (
       <div className={kit}>
         <div className="flex flex-col p-[14px] pb-2">
@@ -264,7 +265,10 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
                   </span>
                 )}
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className={cn(body, "font-medium")}>{product?.name ?? r.habit}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className={cn(body, "font-medium")}>{product?.name ?? r.habit}</span>
+                    {r.bag && <span className="rounded-full bg-[#f0f0f0] px-2 text-[11px] leading-[18px] font-semibold text-[#525252]">In your bag</span>}
+                  </span>
                   <span className={small}>{r.line}</span>
                 </span>
               </div>

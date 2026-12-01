@@ -39,4 +39,5 @@ export const pageSlugs: readonly string[] = [
   "wellness-ingredient-proof",
   "wellness-safety-questions",
   "wellness-spray-or-gummies",
+  "wellness-morning-and-evening-stack",
 ];

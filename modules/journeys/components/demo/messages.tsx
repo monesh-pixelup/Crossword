@@ -6,7 +6,7 @@ import { BrandMark } from "../art/brand-mark";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
-import { type DemoView, isTapping, keepSizes, plain, type TextEntry } from "./script";
+import { type DemoView, isTapping, keepSizes, plain, routineName, type TextEntry } from "./script";
 import { type Device, Pointer } from "./parts";
 
 /**
@@ -128,7 +128,7 @@ export function cardLines(card: DemoCard): { title: string; lines: string[] } | 
     case "quiz":
       return { title: card.title, lines: card.options };
     case "routine":
-      return { title: card.title, lines: card.rows.map((r) => `${r.time}: ${r.product ? findProduct(r.product).product.name : r.habit}. ${r.line}`) };
+      return { title: card.title, lines: card.rows.map((r) => `${r.time}: ${routineName(r)}. ${r.line}`) };
     case "report":
       return { title: `${card.title}: ${card.batch}, ${card.lab}`, lines: card.rows.map(([k, v]) => `${k}: ${v}`) };
     case "label":

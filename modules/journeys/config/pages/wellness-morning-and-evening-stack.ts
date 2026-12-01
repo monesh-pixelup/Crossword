@@ -1,0 +1,251 @@
+import type { JourneyPage } from "../../lib/types";
+
+/**
+ * Wellness MOFU-05, morning and evening (the board's "Adaptogen Stacking & Circadian Cadence", its "Circadian Regimen &
+ * Adaptogen Stacking Specialist", AGENT-STACK-01): on a Saturday morning, a hairstylist in Denver's Belcaro puts
+ * Sunspore's Energy Spray in the bag, then opens the Calm Gummies. A note above the ways to buy offers a day with both,
+ * and the chat shows it from the two labels: two sprays in the morning, two gummies after dinner. Asked whether the two
+ * cancel each other out, it says no one has tested them together, and that the spray's cordyceps and rhodiola aren't in
+ * the gummies. Asked whether it's safe to take both, it names the known cautions for cordyceps and reishi, and who
+ * should ask a doctor first. They take no medicine, and add the gummies: $63, which ships free. Shown on Sunspore, a
+ * Denver brand; every brand, product and person is made up.
+ *
+ * Kept from the board: the trigger (a morning formula in the bag, then an evening one's page), the day, its question on
+ * cancelling out, and the hand-off once the shopper adds the second. The "Dynamic Circadian Timeline Widget" on the
+ * page becomes a note above the ways to buy, with the day as a card in the chat, as the board's "Visual Timeline
+ * Component in the chat drawer" has it; its "Midday Focus" goes, since the shopper has two products. The board's
+ * welcome repeats MOFU-04's word for word, so this page has its own. "They don't cancel each other out at all!" goes,
+ * with its ATP, oxygen, cortisol and GABA: no one has tested the pair, and the chat says so. Ashwagandha goes, as
+ * Sunspore sells none. "4 sprays" becomes two, a serving, and "sharp focus and clean stamina", "quiet racing thoughts"
+ * and "restorative REM sleep" go: the page promises no feeling. The "Chill Gummies" are Sunspore's Calm Gummies, with
+ * the reishi and L-theanine the board gives them. The "Day-to-Night Circadian Set" at 20% off goes: Sunspore has no
+ * bundle price, so the two come to $63, which ships free. Mine alone: the question on safety, with the cautions from
+ * MSK's About Herbs and the MSD Manual, and the reason the spray stays early in the day (NCCIH lists trouble sleeping
+ * among rhodiola's possible side effects).
+ */
+export const wellnessMorningAndEveningStack: JourneyPage = {
+  slug: "wellness-morning-and-evening-stack",
+  seo: {
+    title: "Help shoppers take a morning and an evening supplement",
+    description:
+      "When a shopper has a morning supplement in the bag and opens an evening one, Crossword shows a day with both and says what’s known about taking them together.",
+  },
+  h1: "Plan a day with two supplements, and say what’s known about taking both",
+  answer:
+    "When a shopper with a morning supplement in the bag opens an evening one, Crossword offers a day with both: what to take, and when, from the labels. Asked if the two cancel each other out or are safe together, it says no one has tested the pair, what’s known about each, and who should ask a doctor first.",
+  moment: {
+    trigger: "On a Saturday morning, a hairstylist in Denver’s Belcaro puts Sunspore’s Energy Spray in the bag, then opens the Calm Gummies.",
+    state: "On their feet all day, and slow to wind down at night. Wonders if a spray for energy and gummies for calm would cancel each other out.",
+    step: 2,
+  },
+  demo: {
+    kind: "pdp",
+    product: "sunspore-calm-gummies",
+    plans: {
+      label: "Buy once or subscribe",
+      pick: "One-time purchase",
+      options: [
+        { name: "Subscribe and save 15%", line: "Every 30 days. Skip or cancel any time.", save: 0.15, short: "Every 30 days" },
+        { name: "One-time purchase", line: "Pay once. No subscription." },
+      ],
+    },
+    badges: ["No caffeine", "Lab tested"],
+    inline: { title: "With your Energy Spray" },
+    context: "A day with both · Energy Spray and Calm Gummies",
+    placeholder: "Ask about taking both",
+    note: "Free shipping over $50, in 2 to 4 business days",
+    // The hero's loop: the offer on the page, the day in the chat, then the answer on cancelling out.
+    loop: { steps: [2, 3, 4], pace: 0.85 },
+    // The still frame: the day with both in the chat.
+    poster: 3,
+    steps: [
+      {
+        caption: "On a Saturday morning, a hairstylist in Denver’s Belcaro puts Sunspore’s Energy Spray in the bag.",
+        tap: "Add to bag",
+        page: { product: "sunspore-energy-spray", items: 1 },
+        time: "9:15 AM",
+        hold: 2200,
+      },
+      {
+        caption: "Then they open the Calm Gummies, thinking of their evenings.",
+        page: { product: "sunspore-calm-gummies" },
+        hold: 1800,
+      },
+      {
+        caption: "Crossword sees the spray in their bag, and offers a day with both, right above the ways to buy.",
+        agent: "Your spray is for daytime, these for evenings. See a day with both?",
+        chips: ["Show me a day with both", "Will they cancel out?"],
+        page: { fit: "ask" },
+        hold: 3000,
+      },
+      {
+        caption: "They tap Show me a day with both. The chat opens with the day, from the two labels: two sprays in the morning, two gummies after dinner.",
+        tap: "Show me a day with both",
+        agent: "Here’s a day with both, from the two labels:",
+        // The two labels' directions: the spray's two sprays early in the day, the gummies' two after dinner.
+        card: {
+          type: "routine",
+          title: "A day with both",
+          rows: [
+            { time: "Morning", product: "sunspore-energy-spray", line: "Two sprays under the tongue", bag: true },
+            { time: "Evening", product: "sunspore-calm-gummies", line: "Two gummies, after dinner" },
+          ],
+          button: "Add the Calm Gummies",
+        },
+        chips: ["Will they cancel out?", "Is it safe to take both?"],
+        page: { panel: "open" },
+        time: "9:16 AM",
+        hold: 4600,
+      },
+      {
+        caption: "They ask whether the two will cancel each other out. The chat says no one has tested them together, and what it does know.",
+        tap: "Will they cancel out?",
+        agent:
+          "No one has tested these two together, so we can’t promise how they’ll feel. The spray’s cordyceps and rhodiola aren’t in the gummies, so you won’t double up on either. Just keep the spray to the morning or early afternoon: rhodiola can keep some people awake.",
+        chips: ["Is it safe to take both?", "Add the Calm Gummies to my bag"],
+        hold: 4400,
+      },
+      {
+        caption: "They ask whether it’s safe to take both. The chat names the known cautions for each, and who should ask a doctor first.",
+        tap: "Is it safe to take both?",
+        agent:
+          "No one has tested the pair. On their own, the spray’s cordyceps and the gummies’ reishi may each slow clotting and lower blood sugar, and reishi may also lower blood pressure. On a blood thinner, or medicine for blood sugar or blood pressure? Pregnant or nursing? Please ask your doctor before you start.",
+        chips: ["Add the Calm Gummies to my bag", "Subscribe and save 15%"],
+        time: "9:17 AM",
+        hold: 4600,
+      },
+      {
+        caption: "They take no medicine, so they add the gummies. The bag opens with both: $63, which ships free.",
+        tap: "Add the Calm Gummies to my bag",
+        page: { cart: "open", panel: "closed", items: 2, added: ["sunspore-energy-spray"] },
+        hold: 2800,
+      },
+    ],
+  },
+  value: {
+    shopper: [
+      "A day with both, from the labels: what to take, and when.",
+      "A straight answer on whether they cancel each other out, even when no one has tested it.",
+      "The cautions that matter to them, and who should ask a doctor first.",
+    ],
+    brand: [
+      "A second product in the bag, from shoppers who know when to take each.",
+      "No claim that two products work together without a study of the pair.",
+      "Shoppers on a medicine sent to their doctor before they start.",
+    ],
+  },
+  steps: [
+    {
+      title: "It sees what’s in the bag",
+      body: "When a shopper with one of your products in the bag opens another, Crossword offers a day with both, above the ways to buy.",
+    },
+    {
+      title: "It lays out the day",
+      body: "The chat shows what to take, how much and when, in one card, from your labels.",
+    },
+    {
+      title: "It says what’s known",
+      body: "Asked if the two cancel each other out or are safe together, it says whether anyone has tested the pair, gives the known cautions for each ingredient, and says who should ask a doctor first.",
+    },
+    {
+      title: "It adds the second one",
+      body: "Crossword adds it to the bag. A question about subscribing goes to the subscription advisor, and one about a medicine to the safety guardrail.",
+    },
+  ],
+  agents: {
+    cluster: "proof",
+    specialist: "Routine timing specialist",
+    role: "Lays out a day with two of your products from their labels, says what’s known about taking them together, and adds the second to the bag.",
+    partners: [
+      {
+        name: "Safety guardrail",
+        role: "Takes any question about a medicine, pregnancy, nursing or a condition.",
+      },
+      {
+        name: "Subscription advisor",
+        role: "Takes over when the shopper asks about subscribing: the price, when it ships, and how to skip or cancel.",
+      },
+    ],
+  },
+  voices: {
+    ask: "Can I take these two together?",
+    replies: [
+      {
+        brand: "sunspore",
+        text: "Happy to help! The spray’s cordyceps and rhodiola aren’t in the gummies, so you won’t double up. No one’s tested the two together, though, so on a blood thinner or diabetes medicine, check with your doctor first.",
+      },
+      {
+        brand: "kindhand",
+        text: "You can wear the band alongside therapy, such as habit reversal training. It doesn’t replace it, and your therapist can help you plan what to do when it buzzes.",
+      },
+      {
+        brand: "calderwood",
+        text: "Tell your doctor about every supplement you take. They’ll check each one against your medicine at your first visit.",
+      },
+    ],
+  },
+  setup: {
+    entry: {
+      where: "The product page of a second product, on desktop and phone",
+      when: ["Opens an evening product with a morning one in the bag", "Asks whether two products can be taken together"],
+    },
+    welcome: "Your Energy Spray is for daytime, and these are for evenings. See a day with both?",
+    starters: ["Show me a day with both", "Will they cancel out?"],
+    proactive: [
+      {
+        when: "The shopper asks for a day with both",
+        says: "Here’s a day with both, from the two labels: two sprays under the tongue in the morning, and two gummies after dinner.",
+      },
+      {
+        when: "The shopper asks if they’ll cancel each other out",
+        says: "No one has tested these two together, so we can’t promise how they’ll feel. The spray’s cordyceps and rhodiola aren’t in the gummies, so you won’t double up on either. Just keep the spray to the morning or early afternoon: rhodiola can keep some people awake.",
+      },
+      {
+        when: "The shopper asks if it’s safe to take both",
+        says: "No one has tested the pair. On their own, the spray’s cordyceps and the gummies’ reishi may each slow clotting and lower blood sugar, and reishi may also lower blood pressure. On a blood thinner, or medicine for blood sugar or blood pressure? Pregnant or nursing? Please ask your doctor before you start.",
+      },
+    ],
+    goal: "The shopper knows when to take each, and who should ask a doctor first.",
+    handoff:
+      "When the shopper adds the second product, Crossword puts it in the bag. A question about subscribing goes to the subscription advisor, and one about a medicine or pregnancy to the safety guardrail.",
+    platforms: ["A note above the ways to buy, on the second product’s page", "Crossword’s chat on your site, with the day in one card"],
+    data: [
+      "Each product’s label: what’s in it, how much, and when to take it",
+      "The known cautions for each ingredient, with their sources",
+      "What’s in the shopper’s bag",
+    ],
+    controls: [
+      "Which pairs it offers a day for",
+      "The times it gives, from your labels",
+      "What it says about taking two together",
+      "Its tone, and the words it uses and avoids",
+    ],
+  },
+  related: ["wellness-routine-builder", "wellness-safety-questions", "wellness-spray-or-gummies"],
+  faq: [
+    {
+      q: "Will it say two products work better together?",
+      a: "Only if you have a study of the two together. Without one, it says no one has tested the pair, and keeps to what’s known about each.",
+    },
+    {
+      q: "Where do the times come from?",
+      a: "From your labels: each product’s serving and when to take it. It never moves a dose to a time your label doesn’t give.",
+    },
+    {
+      q: "What if the shopper takes a medicine?",
+      a: "It names the known cautions for each ingredient, such as cordyceps or reishi with a blood thinner, and asks them to check with their doctor first. Anything more goes to the safety guardrail.",
+    },
+    {
+      q: "Can it offer a bundle price?",
+      a: "Only one you set. It quotes your prices and offers, such as free shipping over $50, and never makes up a discount.",
+    },
+    {
+      q: "Will it push a second product on everyone?",
+      a: "No. It offers a day with both only when a shopper has one product in the bag and opens the other. You choose the pairs.",
+    },
+    {
+      q: "How much work is setup for my team?",
+      a: "With Managed Launch, Crossword’s team loads your labels and the known cautions, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+    },
+  ],
+};

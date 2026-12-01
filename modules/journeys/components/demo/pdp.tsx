@@ -254,9 +254,10 @@ export function BagLine({ product, details, tag, fresh, price }: { product: Prop
       <span className="flex min-w-0 flex-1 flex-col">
         {product.label && <span className="text-[10px] leading-[14px] font-semibold tracking-[0.12em] text-(--b-ink)/50 uppercase">{product.label}</span>}
         <span className="truncate text-[14px] leading-[18px] font-semibold">{product.name}</span>
+        {/* A long variant ("Cordyceps and lion's mane · 60 gummies" on the phone) takes a second line, breaking after a dot. */}
         {details.map((d) => (
-          <span key={d} className="truncate text-[12px] leading-4 text-(--b-ink)/60">
-            {d}
+          <span key={d} className="line-clamp-2 text-[12px] leading-4 text-(--b-ink)/60">
+            {d.replaceAll(" · ", "\u00a0· ")}
           </span>
         ))}
         {tag && (
