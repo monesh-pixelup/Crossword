@@ -2,6 +2,7 @@ import { cn } from "@/lib/cn";
 import { findProduct } from "../../config/brands";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { ProductArt } from "../art/product-art";
+import { Facts } from "./facts";
 import type { Device } from "./parts";
 import { type DemoView, shownProduct } from "./script";
 import { Asking, Reveal, Sparkle } from "./widget";
@@ -27,7 +28,7 @@ export function LabelSection({ demo, view, brand, device }: { demo: PdpDemo; vie
       <p className={cn("text-(--b-ink)/60", phone ? "mt-0.5 text-[12px] leading-4" : "mt-1 text-[13px] leading-[18px]")}>{label.line}</p>
       {phone ? (
         <div className="mt-3.5 flex flex-col">
-          <Facts label={label} view={view} phone />
+          <Facts facts={label} proof={view.page.proof} phone />
           <LabelNote demo={demo} view={view} device={device} />
         </div>
       ) : (
@@ -37,7 +38,7 @@ export function LabelSection({ demo, view, brand, device }: { demo: PdpDemo; vie
             <Notes label={label} />
           </div>
           <div className="ml-16">
-            <Facts label={label} view={view} />
+            <Facts facts={label} proof={view.page.proof} />
           </div>
           <span className="relative ml-8 h-[296px] w-[160px] shrink-0 rounded-[16px] bg-(--b-soft)">
             <span className="absolute inset-x-4 inset-y-10">
@@ -90,71 +91,6 @@ function Notes({ label }: { label: Label }) {
           <span className="text-[12.5px] leading-[17px] text-(--b-ink)/65">{n.text}</span>
         </p>
       ))}
-    </div>
-  );
-}
-
-/**
- * The FDA's Supplement Facts panel, as printed on the jar: black on white in a hairline box, its title in heavy type,
- * the serving, a heavy bar, the column heads, a row per nutrient (main ones flush left, the rest set in under them), a
- * bar, a row per ingredient with the part it comes from, a heavy bar, and the two footnotes; the other ingredients
- * follow under the box. The row Crossword's answer points to (`page.proof`) is ringed in the brand's colour.
- */
-function Facts({ label, view, phone }: { label: Label; view: DemoView; phone?: boolean }) {
-  const size = phone ? "text-[10.5px] leading-[13px]" : "text-[11px] leading-[14px]";
-  const fine = "text-[9.5px] leading-3";
-  return (
-    <div className={cn("flex flex-col", phone ? "w-full" : "w-[310px] shrink-0")}>
-      <div className="border border-[#111] bg-white px-2 pt-1 pb-1.5 font-sans text-[#111]">
-        <p className={cn("font-black tracking-[-0.02em]", phone ? "text-[22px] leading-6" : "text-[24px] leading-[26px]")}>Supplement Facts</p>
-        <p className={size}>Serving Size {label.serving}</p>
-        <p className={size}>Servings Per Container {label.servings}</p>
-        <span className="mt-1 block h-[6px] bg-[#111]" />
-        <p className={cn(fine, "flex justify-between border-b border-[#111] py-[3px] font-bold")}>
-          <span>Amount Per Serving</span>
-          <span>% Daily Value</span>
-        </p>
-        {label.nutrients.map((n, i) => (
-          <p
-            key={n.name}
-            className={cn(
-              size,
-              "flex items-baseline gap-1.5 py-[2px]",
-              i < label.nutrients.length - 1 && "border-b border-[#111]/40",
-              n.indent === 1 && "pl-3",
-              n.indent === 2 && "pl-6",
-            )}
-          >
-            <span>{n.name}</span>
-            <span>{n.amount}</span>
-            <span className="ml-auto">{n.dv}</span>
-          </p>
-        ))}
-        <span className="block h-[3px] bg-[#111]" />
-        {label.ingredients.map((g, i) => (
-          <p
-            key={g.name}
-            className={cn(
-              size,
-              "-mx-1 flex items-baseline gap-2 rounded-[4px] px-1 py-[3px] transition-[background-color,box-shadow] duration-300",
-              i < label.ingredients.length - 1 && "border-b border-[#111]/40",
-              view.page.proof === g.name && "bg-[color-mix(in_srgb,var(--b-ink)_8%,white)] shadow-[inset_0_0_0_1.5px_var(--b-ink)]",
-            )}
-          >
-            <span className="min-w-0 flex-1">
-              <span className="font-bold">{g.name}</span> {g.part}
-            </span>
-            <span className="shrink-0">{g.amount}</span>
-            <span className="w-2 shrink-0 text-right">†</span>
-          </p>
-        ))}
-        <span className="block h-[6px] bg-[#111]" />
-        <p className={cn(fine, "pt-1")}>* Percent Daily Values are based on a 2,000 calorie diet.</p>
-        <p className={fine}>† Daily Value not established.</p>
-      </div>
-      <p className={cn("mt-2 text-(--b-ink)/70", phone ? "text-[10.5px] leading-[14px]" : "text-[11px] leading-[15px]")}>
-        <span className="font-semibold text-(--b-ink)">Other ingredients:</span> {label.other}
-      </p>
     </div>
   );
 }

@@ -131,6 +131,11 @@ export function cardLines(card: DemoCard): { title: string; lines: string[] } | 
       return { title: card.title, lines: card.rows.map((r) => `${r.time}: ${r.product ? findProduct(r.product).product.name : r.habit}. ${r.line}`) };
     case "report":
       return { title: `${card.title}: ${card.batch}, ${card.lab}`, lines: card.rows.map(([k, v]) => `${k}: ${v}`) };
+    case "label":
+      return {
+        title: `Supplement Facts: ${card.facts.serving} a serving, ${card.facts.servings} servings`,
+        lines: [...card.facts.ingredients.map((g) => `${g.name} ${g.part}: ${g.amount}`), `Other ingredients: ${card.facts.other}`],
+      };
     case "product":
       return undefined;
   }

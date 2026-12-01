@@ -152,12 +152,13 @@ function Nudge({ nudge, view, device }: { nudge: NonNullable<PdpDemo["nudge"]>; 
 /**
  * The chat window. Its head floats over the messages (history and new chat on the left, the store's logo and name in
  * the middle, close on the right), the messages fade out under it and over the composer, and the newest stay in view.
- * In a demo with an assessment (`demo.assessment`), its card is pinned under the head while the questions run, and the
- * messages fade out under the card instead.
+ * In a demo with an assessment (`demo.assessment`), its card is pinned under the head while the questions run, and in
+ * one with a notice (`demo.notice`), the notice, once the shopper asks about their health; the messages fade out under
+ * the card or the notice instead.
  */
 function Window({ demo, view, brand, device, open }: Props & { open: boolean }) {
   const phone = device === "phone";
-  const { assessment } = demo;
+  const { assessment, notice } = demo;
   return (
     <section
       aria-label={`${brand.name} chat`}
@@ -188,9 +189,10 @@ function Window({ demo, view, brand, device, open }: Props & { open: boolean }) 
         <HeadButton d={icons.close} />
       </header>
       {/* Short, the messages start under the head or the card; long, the newest sit just over the composer. */}
-      {assessment ? (
+      {assessment || notice ? (
         <div className={cn("absolute inset-x-0 bottom-0 flex flex-col", phone ? "top-[79px]" : "top-[60px]")}>
-          <Answers assessment={assessment} answers={view.page.answers} />
+          {assessment && <Answers assessment={assessment} answers={view.page.answers} />}
+          {notice && <Notice notice={notice} shown={view.page.notice} />}
           <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden [mask-image:linear-gradient(transparent_0px,black_12px,black_calc(100%-100px),transparent_calc(100%-76px))]">
             <div className={cn("flex min-h-full shrink-0 flex-col gap-4 px-4 pt-2", phone ? "pb-[116px]" : "pb-[100px]")}>
               <Messages demo={demo} view={view} brand={brand} device={device} />
@@ -267,6 +269,38 @@ function Answers({ assessment, answers }: { assessment: NonNullable<PdpDemo["ass
         </div>
       </div>
     </Reveal>
+  );
+}
+
+/**
+ * The notice pinned under the chat's head while the shopper asks about their health, on a wash of the brand's colour so
+ * it reads apart from the messages: a shield and its title, a line on what the chat can share and who decides what's
+ * safe, then the FDA's statement in small grey type. It unfolds across the chat the first time and stays after.
+ */
+function Notice({ notice, shown }: { notice: NonNullable<PdpDemo["notice"]>; shown: boolean }) {
+  return (
+    <Reveal shown={shown} gap="">
+      <div className="px-4 pb-2">
+        <div className="rounded-[14px] border border-[color-mix(in_srgb,var(--b-ink)_14%,white)] bg-[color-mix(in_srgb,var(--b-ink)_5%,white)] px-3.5 py-2.5 text-[#262626]">
+          <p className="flex items-center gap-2 text-[13.6px] leading-5 font-semibold">
+            <Shield className="size-4 shrink-0 text-(--b-ink)" />
+            {notice.title}
+          </p>
+          <p className="mt-0.5 text-[12px] leading-4">{notice.text}</p>
+          <p className="mt-1.5 text-[10.5px] leading-[14px] text-[#737373]">{notice.fine}</p>
+        </div>
+      </div>
+    </Reveal>
+  );
+}
+
+/** A shield with an exclamation mark in it, stroked, beside the notice's title. */
+function Shield({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 1.8 13 3.6v4c0 3-2.1 5.3-5 6.6-2.9-1.3-5-3.6-5-6.6v-4Z" />
+      <path d="M8 5.4v3M8 10.6v.1" />
+    </svg>
   );
 }
 

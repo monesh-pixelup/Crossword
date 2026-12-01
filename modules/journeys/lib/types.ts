@@ -202,7 +202,26 @@ export type DemoCard =
    * A lab's report on a batch, as the chat shows a document: what it is, the product and batch, who tested it and
    * when, then a row per test with its result, ticked, and the button that opens the whole report.
    */
-  | { type: "report"; title: string; batch: string; lab: string; rows: [string, string][]; button: string };
+  | { type: "report"; title: string; batch: string; lab: string; rows: [string, string][]; button: string }
+  /**
+   * A product's label in the chat, as the bottle prints it, for the shopper to show a doctor or pharmacist: the FDA's
+   * Supplement Facts panel, with the other ingredients under it.
+   */
+  | { type: "label"; facts: SupplementFacts };
+
+/**
+ * A supplement's label, as the FDA's Supplement Facts panel sets it out: the serving and how many a container holds, a
+ * row per nutrient with its amount and % Daily Value (`indent` sets a row under the one above it, once or twice; a
+ * label with none skips them), then a row per ingredient with the part it comes from and its amount, its Daily Value
+ * not set, and the other ingredients under the panel.
+ */
+export type SupplementFacts = {
+  serving: string;
+  servings: string;
+  nutrients: { name: string; amount: string; dv?: string; indent?: 1 | 2 }[];
+  ingredients: { name: string; part: string; amount: string }[];
+  other: string;
+};
 
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
@@ -270,6 +289,8 @@ export type PdpState = {
    * step): the card pinned under the chat's head lists them, and its marks and the bar's show how far they've got.
    */
   answers?: string[];
+  /** In a demo with `notice`, the notice pinned under the chat's head, from the shopper's first question about their health. */
+  notice?: boolean;
   /**
    * On the page built from an ad (a demo with `landing.lab`, `compare`, `habits` or `clinic`), the part Crossword's
    * answer points to, by a lab result's test, a comparison's label, a habit's name, the doctors' heading or a row of
@@ -608,22 +629,11 @@ export type PdpDemo = {
   /**
    * A supplement's label, for a demo that starts with the shopper reading it (`inline.at: "label"`): the product page
    * opens scrolled down to the section that holds it, under its heading and the line under that. The label is drawn as
-   * the FDA's Supplement Facts panel: the serving and how many a container holds, a row per nutrient with its amount
-   * and % Daily Value (`indent` sets a row under the one above it, once or twice), then a row per ingredient with the
-   * part it comes from and its amount, its Daily Value not set, and the other ingredients under the panel. Beside it,
-   * `side`, short notes under their titles (on desktop only). Crossword's component sits beside the label (under it on
-   * the phone); a row its answer points to (`page.proof`, by its name) is ringed.
+   * the FDA's Supplement Facts panel (see SupplementFacts). Beside it, `side`, short notes under their titles (on
+   * desktop only). Crossword's component sits beside the label (under it on the phone); a row its answer points to
+   * (`page.proof`, by its name) is ringed.
    */
-  label?: {
-    title: string;
-    line: string;
-    serving: string;
-    servings: string;
-    nutrients: { name: string; amount: string; dv?: string; indent?: 1 | 2 }[];
-    ingredients: { name: string; part: string; amount: string }[];
-    other: string;
-    side: { title: string; text: string }[];
-  };
+  label?: SupplementFacts & { title: string; line: string; side: { title: string; text: string }[] };
   /**
    * A proactive message over the chat's launcher, until the shopper opens the chat: its words (the first line a
    * greeting, "Hey!") and its two buttons, the first opening the chat and the second, in the brand's colour, acting at
@@ -638,6 +648,12 @@ export type PdpDemo = {
    * the result is ready, until the chat closes.
    */
   assessment?: { title: string; steps: string[] };
+  /**
+   * A notice Crossword pins under the chat's head while the shopper asks about their health (`page.notice`): its title,
+   * beside a shield, a line on what the chat can share and who decides what's safe, and the FDA's statement in small
+   * type, word for word. It unfolds across the chat the first time.
+   */
+  notice?: { title: string; text: string; fine: string };
   /**
    * The conversation starters stacked over the chat's launcher on desktop, for a journey that begins there (where the
    * on-page component asks first, there are none, so the page doesn't ask twice). They go once the shopper does

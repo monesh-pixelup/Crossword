@@ -217,6 +217,20 @@ function CardText({ card }: { card: DemoCard }) {
           </dl>
         </div>
       );
+    case "label":
+      return (
+        <div className="flex flex-col gap-1 bg-cream px-4 py-3 font-sans text-[14px] leading-5 text-ink-soft shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+          <p className="text-[13px] font-semibold text-ink">
+            Supplement Facts: {card.facts.serving} a serving, {card.facts.servings} servings
+          </p>
+          {card.facts.ingredients.map((g) => (
+            <p key={g.name}>
+              <span className="font-semibold text-ink">{g.name}</span> {g.part}: {g.amount}
+            </p>
+          ))}
+          <p>Other ingredients: {card.facts.other}</p>
+        </div>
+      );
     default: {
       // Every kind of card needs its words here: a new kind fails the type check until it has them.
       const unwritten: never = card;

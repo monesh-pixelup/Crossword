@@ -5,6 +5,7 @@ import type { DemoCard, Product } from "../../lib/types";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
+import { Facts } from "./facts";
 import { type Device, Pointer } from "./parts";
 import { type DemoView, isTapping, keepSizes } from "./script";
 
@@ -311,6 +312,17 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
             {card.button}
             {tapping(card.button)}
           </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "label") {
+    // The label as the bottle prints it, in the kit's card: the Supplement Facts panel, the other ingredients under it.
+    return (
+      <div className={kit}>
+        <div className="p-[14px]">
+          <Facts facts={card.facts} phone={device === "phone"} card />
         </div>
       </div>
     );

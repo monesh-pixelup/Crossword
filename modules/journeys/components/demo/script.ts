@@ -69,6 +69,7 @@ const startPage: Required<PdpState> = {
   edit: false,
   ticked: [],
   answers: [],
+  notice: false,
   proof: "",
   explain: "chart",
 };
@@ -207,23 +208,25 @@ export type Crop = { x: number; y: number; width: number; height: number };
 
 /**
  * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
- * buying column (the name and price, the sizes and the button), with the banner over it for a visitor from the
- * store's video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when
- * the page has scrolled down to it, the bag drawer when it's open, the chat's messages when the chat is open, the
- * conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message over them once the shopper has
- * tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page the
- * proactive message over the chat's launcher with the hero beside it, on a collection's page the note among the
- * products (on a look's page, under the band with the look's name), in the store's ad the story itself, on the page
- * built to match the ad its pair and the note beside it, over the live stock (a supplement's jar and the note, over
- * the lab results), in a story in the store's journal the card under its paragraph, or beside a supplement's label
- * the note with the label.
+ * buying column (the name and price, the sizes and the button), with the banner over it for a visitor from the store's
+ * video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when the page
+ * has scrolled down to it, the bag drawer when it's open, the chat's messages when the chat is open (from its notice
+ * down, with one), the conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message
+ * over them once the shopper has tapped Pay, on the stores page the heading and the note, with the first column of
+ * shops, on the home page the proactive message over the chat's launcher with the hero beside it, on a collection's
+ * page the note among the products (on a look's page, under the band with the look's name), in the store's ad the story
+ * itself, on the page built to match the ad its pair and the note beside it, over the live stock (a supplement's jar
+ * and the note, over the lab results), in a story in the store's journal the card under its paragraph, or beside a
+ * supplement's label the note with the label.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
     case "pdp": {
       const { page } = viewAt(demo, step);
-      // With the chat open, the sidebar's lower part: its newest messages, just above the composer, and the composer.
-      if (surfaceOf(page) === "chat") return { x: 0, y: 236, width: 420, height: 404 };
+      // With the chat open, the sidebar's lower part: its newest messages, just above the composer, and the composer;
+      // with a notice pinned under its head, the whole sidebar under the head, from the notice down, and none of the
+      // page beside it, whose menu runs level with the notice.
+      if (surfaceOf(page) === "chat") return page.notice ? { x: 0, y: 96, width: 400, height: 544 } : { x: 0, y: 236, width: 420, height: 404 };
       // In Messages on a Mac, the conversation beside the list, from under its header down to just above its field;
       // in WhatsApp Web, the conversation beside the chat list, down to just above its composer.
       if (surfaceOf(page) === "messages") return demo.app === "whatsapp" ? { x: 394, y: 108, width: 606, height: 468 } : { x: 290, y: 52, width: 710, height: 534 };
@@ -303,7 +306,8 @@ function holdFor(step: DemoStep) {
  * A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its
  * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict; looks to
  * pick from by their names and lines; picks by their title and names; a quiz by its heading, options and button; a
- * plan for the day by its heading, its rows and button; a lab's report by its heading, its rows and button.
+ * plan for the day by its heading, its rows and button; a lab's report by its heading, its rows and button; a label by
+ * its serving, its ingredients and the other ingredients.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -316,6 +320,7 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "quiz") return [card.title, ...card.options, card.button].join(" ");
   if (card?.type === "routine") return [card.title, ...card.rows.map((r) => [r.time, r.product ? findProduct(r.product).product.name : r.habit, r.line].join(" ")), card.button].join(" ");
   if (card?.type === "report") return [card.title, card.batch, card.lab, ...card.rows.flat(), card.button].join(" ");
+  if (card?.type === "label") return [card.facts.serving, ...card.facts.ingredients.map((g) => `${g.name} ${g.part} ${g.amount}`), card.facts.other].join(" ");
   return "";
 }
 
