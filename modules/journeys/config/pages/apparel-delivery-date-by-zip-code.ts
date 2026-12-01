@@ -62,7 +62,7 @@ export const apparelDeliveryDateByZipCode: JourneyPage = {
         tap: "Check",
         shopper: "80209",
         // No-break spaces keep "2 h 20 min" on one line.
-        agent: "**80209** is a day from our Denver warehouse. Order in the next **2 h 20 min** and it ships today.",
+        agent: "**80209** is a day from our Denver warehouse. Order in the next **2\u00a0h\u00a020\u00a0min** and it ships today.",
         card: {
           type: "fit",
           title: "Delivery to 80209",

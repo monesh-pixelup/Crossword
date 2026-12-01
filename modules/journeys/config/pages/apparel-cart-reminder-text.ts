@@ -37,7 +37,7 @@ export const apparelCartReminderText: JourneyPage = {
     inline: {
       title: "Held for you",
       at: "cart",
-      done: "Your **US 10** is held until **8:40 PM**. Your details are filled in at checkout.",
+      done: "Your **US 10** is held until **8:40\u00a0PM**. Your details are filled in at checkout.",
     },
     placeholder: "Ask about fit, delivery or returns",
     note: "Free shipping over $75, in 2 to 4 business days",
@@ -70,7 +70,7 @@ export const apparelCartReminderText: JourneyPage = {
         caption: "They say yes. The pair is held, and a link opens checkout with their details filled in.",
         shopper: "Yes, please",
         // A no-break space keeps "8:40 PM" on one line.
-        agent: "Done: your **US 10** is held until **8:40 PM**. Your details are filled in, so it’s one step to pay. Order tonight and it ships tomorrow.",
+        agent: "Done: your **US 10** is held until **8:40\u00a0PM**. Your details are filled in, so it’s one step to pay. Order tonight and it ships tomorrow.",
         link: { title: "Your bag: Aero 1 Low, US 10", product: "rimside-aero-1-low-saffron" },
         time: "8:10 PM",
       },
