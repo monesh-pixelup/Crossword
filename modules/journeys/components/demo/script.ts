@@ -1,5 +1,5 @@
 import { findProduct } from "../../config/brands";
-import type { DemoCard, DemoStep, InlineSpot, JourneyDemo, PdpDemo, PdpState } from "../../lib/types";
+import type { DemoCard, DemoStep, InlineSpot, JourneyDemo, PdpDemo, PdpState, TextLink } from "../../lib/types";
 
 /**
  * A demo plays step by step, and each step in phases: the shopper taps a chip, their message lands, the agent
@@ -12,16 +12,16 @@ const phaseOrder: Record<Phase, number> = { tap: 0, shopper: 1, thinking: 2, age
 export type ChatEntry = { key: string; from: "shopper" | "agent"; text?: string; card?: DemoCard };
 
 /**
- * A line in the WhatsApp chat, with the time it was sent: a date line, the shopper's message (quoting the store's
- * message when they tapped one of its buttons), or the store's message with its buttons under it.
+ * A line in the store's texts (Messages), with the time it was sent: a day line, the shopper's message, or the
+ * store's message with its choices (numbered in the message) and a link.
  */
-export type WaEntry =
+export type TextEntry =
   | { key: string; from: "day"; day: string }
-  | { key: string; from: "shopper"; text: string; time: string; quote?: string }
-  | { key: string; from: "agent"; text?: string; card?: DemoCard; chips?: string[]; link?: string; time: string };
+  | { key: string; from: "shopper"; text: string; time: string }
+  | { key: string; from: "agent"; text?: string; card?: DemoCard; chips?: string[]; link?: TextLink; time: string };
 
-/** Where the shopper is: on the store's page, in its chat over the page, or in WhatsApp. */
-export type Surface = "page" | "chat" | "whatsapp";
+/** Where the shopper is: on the store's page, in its chat over the page, or in Messages, reading its texts. */
+export type Surface = "page" | "chat" | "messages";
 
 export type DemoView = {
   page: Required<PdpState>;
@@ -33,9 +33,9 @@ export type DemoView = {
   chat: { entries: ChatEntry[]; chips?: string[]; thinking: boolean };
   /** Whether the shopper has done anything yet (a tap or a message has landed): the starters over the launcher go then. */
   acted: boolean;
-  /** The WhatsApp chat: its lines, and whether the store is typing. */
-  wa: { entries: WaEntry[]; typing: boolean };
-  /** The phone's clock, where the demo keeps time (its WhatsApp messages carry times): "6:42". */
+  /** The store's texts: their lines, and whether the store is typing. */
+  texts: { entries: TextEntry[]; typing: boolean };
+  /** The phone's clock, where the demo keeps time (its texts carry times): "6:42". */
   clock?: string;
   /** What is being tapped right now (a chip, badge, size or button), and where the shopper is (auto play only). */
   tapping?: { label: string; in: Surface };
@@ -44,7 +44,7 @@ export type DemoView = {
 /** What a step taps to open the chat at its round launcher, rather than at a starter or a chip. */
 export const launcher = "launcher";
 
-/** Whether `label` is being tapped right now, on the page, in the chat or in WhatsApp. */
+/** Whether `label` is being tapped right now, on the page, in the chat or in Messages. */
 export const isTapping = (view: DemoView, label: string, where: Surface) => view.tapping?.label === label && view.tapping.in === where;
 
 const startPage: Required<PdpState> = {
@@ -72,7 +72,7 @@ const startPage: Required<PdpState> = {
 /** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
 export const inlineSpot = (demo: PdpDemo): InlineSpot => demo.inline.at ?? (demo.inline.badge ? "name" : "sizes");
 
-export const surfaceOf = (page: Required<PdpState>): Surface => (page.screen === "whatsapp" ? "whatsapp" : page.panel !== "closed" ? "chat" : "page");
+export const surfaceOf = (page: Required<PdpState>): Surface => (page.screen === "messages" ? "messages" : page.panel !== "closed" ? "chat" : "page");
 
 const acts = (s: DemoStep) => Boolean(s.tap || s.shopper);
 
@@ -89,23 +89,17 @@ export function said(demo: JourneyDemo, step: DemoStep) {
   return demo.steps.some((s) => s.chips?.includes(tap)) ? tap : undefined;
 }
 
-/** The store's message whose button the shopper tapped, as WhatsApp quotes it in their reply. */
-function quoted(entries: WaEntry[], tap?: string) {
-  const from = tap ? entries.findLast((e) => e.from === "agent" && e.chips?.includes(tap)) : undefined;
-  return from?.from === "agent" && from.text ? plain(from.text) : undefined;
-}
-
 /** What the demo shows at `index`, in `phase` of that step (every earlier step is done). */
 export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"): DemoView {
   let page = { ...startPage };
-  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false }, wa: { entries: [], typing: false }, acted: false };
+  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false }, texts: { entries: [], typing: false }, acted: false };
   let time = "";
 
   demo.steps.slice(0, index + 1).forEach((step, j) => {
     const current = j === index;
     const reached = (p: Phase) => !current || phaseOrder[phase] >= phaseOrder[p];
 
-    // A tap lands where the shopper is before this step: in WhatsApp, in the chat if it's open, else on the page.
+    // A tap lands where the shopper is before this step: in Messages, in the chat if it's open, else on the page.
     const tapIn = surfaceOf(page);
     if (current && phase === "tap" && step.tap) view.tapping = { label: step.tap, in: tapIn };
     // Words for the on-page component's field (a ZIP code) are in it as the shopper taps its button.
@@ -114,10 +108,10 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
     // The page changes when the shopper acts (a tap opens the chat, say), or at once on a step where they don't.
     if (!reached(acts(step) ? "shopper" : "tap")) return;
     page = { ...page, ...step.page };
-    // Where the step's messages land: a tap can take the shopper somewhere new (the waitlist button opens WhatsApp).
+    // Where the step's messages land: a tap can take the shopper somewhere new (a link in a text opens the site).
     const where = surfaceOf(page);
     if (step.time) time = step.time;
-    if (where === "whatsapp" && step.day) view.wa.entries.push({ key: `${j}d`, from: "day", day: step.day });
+    if (where === "messages" && step.day) view.texts.entries.push({ key: `${j}d`, from: "day", day: step.day });
 
     if (acts(step) && reached("shopper")) {
       view.acted = true;
@@ -128,18 +122,18 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
         view.chat.entries.push({ key: `${j}s`, from: "shopper", text: words });
         view.chat.chips = undefined;
       }
-      if (words && where === "whatsapp") view.wa.entries.push({ key: `${j}s`, from: "shopper", text: words, time, quote: quoted(view.wa.entries, step.tap) });
+      if (words && where === "messages") view.texts.entries.push({ key: `${j}s`, from: "shopper", text: words, time });
     }
 
     if (step.agent || step.card) {
       if (current && phase === "thinking") {
-        if (where === "whatsapp") view.wa.typing = true;
+        if (where === "messages") view.texts.typing = true;
         else if (where === "chat") view.chat.thinking = true;
         else view.inline.thinking = true;
       }
       if (reached("agent")) {
-        if (where === "whatsapp") {
-          view.wa.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card, chips: step.chips, link: step.link, time });
+        if (where === "messages") {
+          view.texts.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card, chips: step.chips, link: step.link, time });
         } else if (where === "chat") {
           view.chat.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card });
           view.chat.chips = step.chips;
@@ -167,7 +161,7 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * buying column (the name and price, the sizes and the button), with the banner over it for a visitor from the
  * store's video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when
  * the page has scrolled down to it, the bag drawer when it's open, the chat's messages when the chat is open, the
- * conversation in WhatsApp, or on the checkout the payment options, or the message over them once the shopper has
+ * conversation in Messages, or on the checkout the payment options, or the message over them once the shopper has
  * tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page the
  * proactive message over the chat's launcher with the hero beside it, or on a collection's page the note among the
  * products (on a look's page, under the band with the look's name).
@@ -178,8 +172,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       const { page } = viewAt(demo, step);
       // With the chat open, the sidebar's lower part: its newest messages, just above the composer, and the composer.
       if (surfaceOf(page) === "chat") return { x: 0, y: 236, width: 420, height: 404 };
-      // In WhatsApp Web, the conversation beside the chat list, down to just above its composer.
-      if (surfaceOf(page) === "whatsapp") return { x: 394, y: 108, width: 606, height: 468 };
+      // In Messages on a Mac, the conversation beside the list, from under its header down to just above its field.
+      if (surfaceOf(page) === "messages") return { x: 290, y: 52, width: 710, height: 534 };
       // On the checkout, the message over it while a payment is under way or has failed, with the note in it.
       if (page.screen === "checkout" && page.payment !== "none") return { x: 250, y: 150, width: 500, height: 380 };
       // Otherwise the payment options with the note among them, down to the Pay button.
@@ -231,7 +225,7 @@ export const runtime = (beats: Beat[]) => beats.reduce((sum, b) => sum + b.ms, 0
 
 /** Long enough to read: about 60ms a word, between 1.5 and 4.5 seconds; 1.8s for a step with nothing to read. */
 function holdFor(step: DemoStep) {
-  const words = [step.agent, ...(step.chips ?? []), step.link, cardWords(step.card)]
+  const words = [step.agent, ...(step.chips ?? []), step.link?.title, cardWords(step.card)]
     .join(" ")
     .split(/\s+/)
     .filter(Boolean).length;
@@ -257,7 +251,7 @@ function cardWords(card?: DemoCard) {
 /** The product a frame's page shows: the one the shopper moved to, or the demo's own. */
 export const shownProduct = (demo: JourneyDemo, view: DemoView) => view.page.product || demo.product;
 
-/** The still frame for a demo that can't play: the last step with a card in the chat or WhatsApp, or the last step. */
+/** The still frame for a demo that can't play: the last step with a card in the chat or Messages, or the last step. */
 export function posterStep(demo: JourneyDemo) {
   let poster = demo.steps.length - 1;
   demo.steps.forEach((s, i) => {

@@ -36,6 +36,15 @@ export function BrowserFrame({ address, children }: { address: string; children:
   );
 }
 
+/** A desktop app's window, the same size as the browser's, for an app that draws its own bar (Messages on a Mac). */
+export function AppFrame({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative h-[640px] w-[1000px] overflow-hidden rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_24px_60px_-12px_rgba(20,12,4,0.35)]">
+      {children}
+    </div>
+  );
+}
+
 export function PhoneFrame({ children }: { children: ReactNode }) {
   return (
     <div className="relative h-[764px] w-[384px] rounded-[54px] bg-[#16130f] p-3 shadow-[0_0_0_1.5px_#3a342c,0_30px_60px_-16px_rgba(20,12,4,0.45)]">

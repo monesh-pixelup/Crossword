@@ -44,7 +44,7 @@ export const apparelDropDayQueue: JourneyPage = {
         { label: "Apple Pay", note: "With Face ID or Touch ID", icon: "wallet" },
         { label: "PayPal", note: "Log in to your account", icon: "account" },
       ],
-      placed: { order: "KC-20581", lines: ["Paid $196.47 with Apple Pay", "Receipt sent to your email", "Tracking on WhatsApp within 24 hours"] },
+      placed: { order: "KC-20581", lines: ["Paid $196.47 with Apple Pay", "Receipt sent to your email", "Tracking by text within 24 hours"] },
     },
     context: "Drop day · Aero 1 High OG",
     placeholder: "Ask about the drop",
@@ -130,7 +130,7 @@ export const apparelDropDayQueue: JourneyPage = {
     },
     {
       title: "It hands over",
-      body: "At their turn, the banner counts down the hold on their size. If the payment fails, the payment recovery specialist holds the size for 10 more minutes and sends a link on WhatsApp. If the pairs run out first, the restock specialist takes their number.",
+      body: "At their turn, the banner counts down the hold on their size. If the payment fails, the payment recovery specialist holds the size for 10 more minutes and texts a link to pay. If the pairs run out first, the restock specialist takes their number.",
     },
   ],
   agents: {
@@ -140,11 +140,11 @@ export const apparelDropDayQueue: JourneyPage = {
     partners: [
       {
         name: "Payment recovery specialist",
-        role: "Takes over if the payment fails, holds the size for 10 minutes and sends a link to pay on WhatsApp.",
+        role: "Takes over if the payment fails, holds the size for 10 minutes and texts a link to pay.",
       },
       {
         name: "Restock specialist",
-        role: "Takes the shopper’s WhatsApp number if the pairs run out first, and messages them if a pair comes back.",
+        role: "Takes the shopper’s number if the pairs run out first, and texts them if a pair comes back.",
       },
     ],
   },
@@ -183,12 +183,12 @@ export const apparelDropDayQueue: JourneyPage = {
       },
       {
         when: "The pairs run out before the shopper’s turn",
-        says: "Every pair online has gone. Pairs from orders that go unpaid come back over the next 30 minutes: leave your WhatsApp number, and we’ll message you the moment one does.",
+        says: "Every pair online has gone. Pairs from orders that go unpaid come back over the next 30 minutes: leave your number, and we’ll text you the moment one does.",
       },
     ],
     goal: "The shopper waits calmly, ready to pay, and buys within their hold.",
     handoff:
-      "If the payment fails, the payment recovery specialist holds the size for 10 minutes and sends a link to pay on WhatsApp. If the pairs run out first, the restock specialist takes the shopper’s WhatsApp number and messages them if a pair comes back.",
+      "If the payment fails, the payment recovery specialist holds the size for 10 minutes and texts a link to pay. If the pairs run out first, the restock specialist takes the shopper’s number and texts them if a pair comes back.",
     platforms: ["A banner across your drop’s page, on desktop and phone", "A note above the sizes", "Your site’s chat"],
     data: [
       "Your drop’s line: each shopper’s place and how fast the line moves",
@@ -210,11 +210,11 @@ export const apparelDropDayQueue: JourneyPage = {
     },
     {
       q: "What if the pairs run out before their turn?",
-      a: "The note says so plainly. Pairs from orders that go unpaid come back over the next 30 minutes, so it offers to message the shopper on WhatsApp the moment one does.",
+      a: "The note says so plainly. Pairs from orders that go unpaid come back over the next 30 minutes, so it offers to text the shopper the moment one does.",
     },
     {
       q: "What if their payment fails during the hold?",
-      a: "The payment recovery specialist takes over. It holds their size for 10 minutes and sends a link to pay on WhatsApp.",
+      a: "The payment recovery specialist takes over. It holds their size for 10 minutes and texts a link to pay.",
     },
     {
       q: "Does it work for raffles?",

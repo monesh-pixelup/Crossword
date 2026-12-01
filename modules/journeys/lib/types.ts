@@ -12,7 +12,7 @@ export type VerticalId = "apparel" | "wellness" | "beauty" | "jewelry";
 export type StageId = "discovery" | "consideration" | "checkout" | "post-purchase" | "retention";
 
 /** Where the journey reaches the shopper. */
-export type ChannelId = "website-chat" | "on-page" | "landing-page" | "whatsapp" | "sms" | "email" | "in-store";
+export type ChannelId = "website-chat" | "on-page" | "landing-page" | "whatsapp" | "texts" | "email" | "in-store";
 
 export type BrandId =
   | "kite-club"
@@ -192,10 +192,10 @@ export type PdpState = {
   /**
    * The screen in front of the shopper: the store's site (the default, its product page), the store's home page (a
    * demo with `home`), the store's checkout at its payment step (a demo with `checkout`), the store's page about its
-   * shops (a demo with `stores`), a collection's page (a demo with `collection`), or WhatsApp, the store's chat in the
-   * app on a phone and in WhatsApp Web on a desktop.
+   * shops (a demo with `stores`), a collection's page (a demo with `collection`), or Messages, the store's texts in
+   * the app on a phone and on a Mac on a desktop.
    */
-  screen?: "site" | "home" | "checkout" | "stores" | "collection" | "whatsapp";
+  screen?: "site" | "home" | "checkout" | "stores" | "collection" | "messages";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
   product?: string;
   /** The size under the shopper's pointer. */
@@ -254,34 +254,44 @@ export type PdpState = {
 export type DemoStep = {
   caption: string;
   /**
-   * What the shopper taps: a chip (in the on-page component, the chat or WhatsApp), or something on the page: a badge
-   * (the component's own, by its title, or one beside the price), a size, the waitlist button, a WhatsApp link, a
-   * conversation starter or a proactive message's button over the chat's launcher, or the launcher itself ("launcher").
+   * What the shopper taps: a chip (in the on-page component or the chat), or something on the page: a badge (the
+   * component's own, by its title, or one beside the price), a size, the waitlist button, a link in a text (by its
+   * title), a conversation starter or a proactive message's button over the chat's launcher, or the launcher itself
+   * ("launcher").
    */
   tap?: string;
-  /** What the shopper says (a tapped chip sends this, or the chip's own text when it's left out). */
+  /**
+   * What the shopper says (a tapped chip sends this, or the chip's own text when it's left out). In Messages, where
+   * the store's choices come numbered, it's the number they reply with.
+   */
   shopper?: string;
   /** The agent's reply (`**bold**` allowed). In the on-page component while the chat is closed. */
   agent?: string;
-  /** Quick replies under the agent's message. */
+  /** Quick replies under the agent's message; in Messages, its choices, as a numbered list in the message. */
   chips?: string[];
-  /** In WhatsApp, a button under the agent's message that opens a link (a "Buy now" back to the store, say). */
-  link?: string;
+  /** In Messages, a link after the agent's message, with its preview (the pair's page, back at the store, say). */
+  link?: TextLink;
   card?: DemoCard;
   page?: PdpState;
   /** How long autoplay holds the step once it has played, in ms (a default from its text otherwise). */
   hold?: number;
   /**
-   * In WhatsApp, the day this step's messages are sent (a weekday, "Tuesday"): a date line above them, which reads
-   * "Today" while it is the latest day in the chat.
+   * In Messages, the day this step's texts are sent (a weekday, "Tuesday"): a stamp over them, which reads "Today"
+   * while it is the latest day in the conversation.
    */
   day?: string;
   /**
-   * The time of day at this step ("6:42 PM"), on its WhatsApp messages and the phone's clock; a step without one keeps
-   * the time before it, and the steps before the first time already show it.
+   * The time of day at this step ("6:42 PM"), on its texts and the phone's clock; a step without one keeps the time
+   * before it, and the steps before the first time already show it.
    */
   time?: string;
 };
+
+/**
+ * A link in a text, as Messages previews it: the page's title (which a step taps it by), its site (the store's own
+ * unless given), and its picture: a product, a map (for directions), or else the store's mark.
+ */
+export type TextLink = { title: string; site?: string; product?: string; map?: boolean };
 
 /**
  * Where the on-page component sits: under the product's name, above the sizes, under the add-to-bag button, below

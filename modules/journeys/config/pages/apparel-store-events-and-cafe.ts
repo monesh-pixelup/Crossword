@@ -4,12 +4,12 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel OMNI-02, the stores' café, events and run club (the board's "Culture & Community Concierge",
  * AGENT-COMMUNITY-01): a shopper in Denver's Five Points opens Kite Club's stores page, where a note offers to tell
  * them about a store, its café and what's on. They ask about RiNo, the store nearest them, then this week's events, and
- * join Sunday's run club on WhatsApp, with a reminder on Saturday. Shown on Kite Club, a made-up Denver store with four
- * made-up shops drawn on the page; the shoe on `product` doesn't show. The board's hub page, its welcome (made Kite
- * Club's own), its four chips, its flagship overview (three floors, a garden stage, a terrace café, open 11 AM to 9
- * PM), its runs and weekend music nights, its café menu and the sign-ups saved to the CRM are kept. Its real store and
- * architects are left out, its community tab becomes an ordinary stores page, its "drop your city and phone number"
- * becomes a WhatsApp message (which gives the number and the shopper's consent at once), a reminder the evening before
+ * join Sunday's run club by text, with a reminder on Saturday. Shown on Kite Club, a made-up Denver store with four
+ * made-up stores drawn on the page; the shoe on `product` doesn't show. The board's hub page, its welcome (made Kite
+ * Club's own), its four chips, its flagship overview (three floors, a garden stage, a terrace café, open 11 AM to
+ * 9 PM), its runs and weekend music nights, its café menu and the sign-ups saved to the CRM are kept. Its real store
+ * and architects are left out, its community tab becomes an ordinary stores page, its "drop your city and phone number"
+ * becomes a text to the store (which gives the number and the shopper's consent at once), a reminder the evening before
  * is added, and its "come for the kicks, stay for the coffee" is dropped.
  */
 export const apparelStoreEventsAndCafe: JourneyPage = {
@@ -17,11 +17,11 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
   seo: {
     title: "Bring shoppers to your store’s café, events and run club",
     description:
-      "On your stores page, Crossword tells shoppers about each store, its café and this week’s events, and signs them up for runs and music nights on WhatsApp.",
+      "On your stores page, Crossword tells shoppers about each store, its café and this week’s events, and signs them up for runs and music nights by text.",
   },
   h1: "Turn shoppers into regulars at your stores",
   answer:
-    "When a shopper opens your stores page, Crossword offers to tell them about each store, its café and what’s on this week. It answers from your own store details and events calendar. When the shopper wants to join a run or a music night, it signs them up on WhatsApp and reminds them the evening before.",
+    "When a shopper opens your stores page, Crossword offers to tell them about each store, its café and what’s on this week. It answers from your own store details and events calendar. When the shopper wants to join a run or a music night, it signs them up by text and reminds them the evening before.",
   moment: {
     trigger: "On a Thursday evening, a shopper in Denver’s Five Points opens Kite Club’s stores page.",
     state: "Wants to meet other sneaker fans, and is curious about the RiNo store.",
@@ -52,7 +52,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     context: "Store visit · RiNo",
     placeholder: "Ask about a store or an event",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the store's details, this week's events, then the run club joined on WhatsApp.
+    // The hero's loop: the store's details, this week's events, then the run club joined by text.
     loop: { steps: [2, 3, 4], pace: 0.84 },
     steps: [
       {
@@ -93,24 +93,24 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
         hold: 3200,
       },
       {
-        caption: "They tap Join Sunday’s run. WhatsApp opens with the message written, and they send it. The store confirms the time and place.",
+        caption: "They tap Join Sunday’s run. Messages opens with the text written, and they send it. The store confirms the time and place.",
         tap: "Join Sunday’s run",
         shopper: "Count me in for Sunday’s run club at RiNo",
         agent: "You’re in! Meet us at the front steps at **6:30\u00a0AM** on Sunday for an easy 5K on the river trail, with coffee on the terrace after. I’ll remind you on Saturday evening.",
-        page: { screen: "whatsapp", panel: "closed" },
+        page: { screen: "messages", panel: "closed" },
         day: "Thursday",
         time: "7:43 PM",
       },
       {
         caption: "On Saturday evening the reminder arrives, with a way to say they can’t make it.",
         agent: "See you tomorrow at **6:30\u00a0AM** at Kite Club RiNo. Bring water, and stay for coffee on the terrace.",
-        chips: ["I’ll be there", "Can’t make it"],
+        chips: ["I’ll be there", "I can’t make it"],
         day: "Saturday",
         time: "7:00 PM",
       },
       {
-        caption: "They tap I’ll be there. Their name is on the list at the front desk, and the sign-up is saved in Kite Club’s CRM.",
-        tap: "I’ll be there",
+        caption: "They reply 1. Their name is on the list at the front desk, and the sign-up is saved in Kite Club’s CRM.",
+        shopper: "1",
         agent: "Great, you’re on the list. See you on the steps!",
         time: "7:02 PM",
         hold: 2400,
@@ -126,7 +126,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     brand: [
       "More people at your store events, signed up from your website.",
       "A reason to visit between drops: the café, music nights and runs.",
-      "Each sign-up in your CRM, with the shopper’s WhatsApp number.",
+      "Each sign-up in your CRM, with the shopper’s phone number.",
     ],
   },
   steps: [
@@ -144,7 +144,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     },
     {
       title: "It signs them up",
-      body: "One tap opens WhatsApp with the message written. Crossword confirms the time and place, sends a reminder and saves the sign-up to your CRM.",
+      body: "One tap opens the shopper’s texts with the message written. Crossword confirms the time and place, sends a reminder and saves the sign-up to your CRM.",
     },
   ],
   agents: {
@@ -203,7 +203,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     goal: "The shopper comes to a store event, and comes back.",
     handoff:
       "Sign-ups go to your CRM with the shopper’s number and the event. Questions about stock at a store go to the store concierge, and launch dates to the drop concierge.",
-    platforms: ["A note on your stores page, on desktop and phone", "Your site’s chat", "WhatsApp"],
+    platforms: ["A note on your stores page, on desktop and phone", "Your site’s chat", "iMessage, from your business number"],
     data: ["Each store’s hours and what it has", "Your events calendar, by store", "The café’s menu and hours", "Your CRM, to save sign-ups"],
     controls: ["Which stores and events it talks about", "How far ahead it lists events", "When the reminder goes out", "Its tone, and the words it uses and avoids"],
   },
@@ -219,7 +219,7 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     },
     {
       q: "How do shoppers sign up?",
-      a: "One tap opens WhatsApp with the message written. When they send it, Crossword confirms the time and place, and saves the sign-up to your CRM with their number.",
+      a: "One tap opens the shopper’s texts with the message written. When they send it, Crossword confirms the time and place, and saves the sign-up to your CRM with their number.",
     },
     {
       q: "Does it send reminders?",

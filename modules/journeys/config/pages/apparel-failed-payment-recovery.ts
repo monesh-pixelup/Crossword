@@ -4,23 +4,23 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel BOFU-04, a failed card payment rescued (the board's "Payment Recovery & Cart Locker Specialist",
  * AGENT-CHK-RECOVERY): minutes after a drop opens, a shopper in Denver's Park Hill pays by card and their bank declines
  * it, and a note in the checkout's failure message says their size is held for 10 minutes and that any pending charge
- * drops off. They ask for the link on WhatsApp and pay from there. Shown on Kite Club with the Rimside Aero 1 High OG;
+ * drops off. They ask for the link by text and pay from there. Shown on Kite Club with the Rimside Aero 1 High OG;
  * every brand, shoe and order is made up. The board's failure message, its 10-minute hold, its three chips, the two
- * worries its welcome line answers (the money and the size), its tip to switch to another way to pay, and its WhatsApp
- * message with a link to pay are kept. Its UPI timeout becomes a card the bank declines, as US shoppers mostly pay by
- * card, and the UPI apps it names are left out; its WhatsApp message holds the pair for 15 minutes, which becomes the
- * same 10 as the note; and its "fresh, direct payment gateway" is dropped.
+ * worries its welcome line answers (the money and the size), its tip to switch to another way to pay, and its message
+ * with a link to pay are kept. Its UPI timeout becomes a card the bank declines, as US shoppers mostly pay by card, and
+ * the UPI apps it names are left out; its WhatsApp message becomes a text (iMessage), as on every Kite Club page, and
+ * holds the pair for the same 10 minutes as the note, not 15; and its "fresh, direct payment gateway" is dropped.
  */
 export const apparelFailedPaymentRecovery: JourneyPage = {
   slug: "apparel-failed-payment-recovery",
   seo: {
-    title: "Recover declined card payments at checkout and on WhatsApp",
+    title: "Recover declined card payments at checkout and by text",
     description:
-      "When a card payment fails, Crossword tells the shopper their size is held and any charge drops off, and sends a link to pay on WhatsApp.",
+      "When a card payment fails, Crossword tells the shopper their size is held and any charge drops off, and texts a link to pay.",
   },
   h1: "Save the order when a payment fails",
   answer:
-    "When a payment fails at checkout, Crossword adds a note to the failure message. It tells the shopper their size is held for 10 minutes and that any pending charge drops off on its own. It offers a retry, Apple Pay or a link on WhatsApp, and sends the link anyway if they leave.",
+    "When a payment fails at checkout, Crossword adds a note to the failure message. It tells the shopper their size is held for 10 minutes and that any pending charge drops off on its own. It offers a retry, Apple Pay or a link by text, and texts the link anyway if they leave.",
   moment: {
     trigger: "Minutes after a drop opens, a shopper in Denver’s Park Hill pays $196.47 by card for the Aero 1 High OG, and their bank declines it.",
     state: "Afraid the pair will sell out, and unsure whether they were charged.",
@@ -38,7 +38,7 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
       title: "What happens now",
       at: "failed",
       // A no-break space keeps "8:14 PM" on one line.
-      done: "Link sent to your WhatsApp. Your **US 10** is held until **8:14\u00a0PM**.",
+      done: "Link texted to your phone. Your **US 10** is held until **8:14\u00a0PM**.",
     },
     checkout: {
       address: "Home · Park Hill, Denver 80207",
@@ -47,12 +47,12 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
         { label: "Apple Pay", note: "With Face ID or Touch ID", icon: "wallet" },
         { label: "PayPal", note: "Log in to your account", icon: "account" },
       ],
-      placed: { order: "KC-20588", lines: ["Paid $196.47 with Apple Pay", "Receipt sent to your email", "Tracking on WhatsApp within 24 hours"] },
+      placed: { order: "KC-20588", lines: ["Paid $196.47 with Apple Pay", "Receipt sent to your email", "Tracking by text within 24 hours"] },
     },
     context: "Payment help · Aero 1 High OG",
     placeholder: "Ask about payment or delivery",
     note: "Free shipping over $75, in 2 to 4 business days",
-    // The hero's loop: the failure with the note, the link asked for, the link on WhatsApp, the order placed.
+    // The hero's loop: the failure with the note, the link asked for, the link by text, the order placed.
     loop: { steps: [2, 3, 4, 5], pace: 0.9 },
     steps: [
       {
@@ -70,28 +70,27 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
       {
         caption: "The bank declines it. In the failure message, a note says their size is held and what happens to any charge.",
         agent: "We’re holding your **US 10** for **10 minutes**. If a charge shows on your card, it drops off on its own.",
-        chips: ["Try the card again", "Pay with Apple Pay", "Send link to WhatsApp"],
+        chips: ["Try the card again", "Pay with Apple Pay", "Text me a link to pay"],
         page: { payment: "failed", fit: "ask" },
         time: "8:04 PM",
       },
       {
-        caption: "They tap Send link to WhatsApp. The note says the link is on its way, and when the hold ends.",
-        tap: "Send link to WhatsApp",
+        caption: "They tap Text me a link to pay. The note says the link is on its way, and when the hold ends.",
+        tap: "Text me a link to pay",
         page: { fit: "done" },
         hold: 2200,
       },
       {
-        caption: "The link arrives on WhatsApp at once, under a picture of the pair.",
+        caption: "The link arrives by text at once, with a picture of the pair.",
         agent: "Here’s your link to pay. We’re holding your **US 10** until **8:14\u00a0PM**.",
-        card: { type: "product", product: "rimside-aero-1-high", note: "US 10" },
-        link: "Pay $196.47",
-        page: { screen: "whatsapp" },
+        link: { title: "Pay $196.47 for your order", product: "rimside-aero-1-high" },
+        page: { screen: "messages" },
         day: "Friday",
         hold: 2400,
       },
       {
-        caption: "They tap Pay $196.47 and pay with Apple Pay on their phone. The order goes through, in their size.",
-        tap: "Pay $196.47",
+        caption: "They tap the link and pay with Apple Pay. The order goes through, in their size.",
+        tap: "Pay $196.47 for your order",
         page: { screen: "checkout", payment: "none", placed: true },
         time: "8:06 PM",
         hold: 2200,
@@ -102,11 +101,11 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
     shopper: [
       "Their size held while they sort out the payment.",
       "A plain answer on what happens to any money taken.",
-      "Three ways to finish: try again, pay by card, or pay from a link on WhatsApp.",
+      "Three ways to finish: try the card again, use Apple Pay, or pay from a link sent by text.",
     ],
     brand: [
       "Fewer orders lost to declined cards and bank errors.",
-      "Shoppers who leave after a failed payment, brought back on WhatsApp.",
+      "Shoppers who leave after a failed payment, brought back by text.",
       "Fewer calls to your team asking whether money was taken.",
     ],
   },
@@ -121,11 +120,11 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
     },
     {
       title: "It offers a way to finish",
-      body: "Its chips offer to try the payment again, switch to Apple Pay, or send a link to pay on WhatsApp. After a bank declines a card, it can say why banks do that.",
+      body: "Its chips offer to try the payment again, switch to Apple Pay, or text a link to pay. After a bank declines a card, it can say why banks do that.",
     },
     {
-      title: "It follows up on WhatsApp",
-      body: "If the shopper asks for the link, or leaves while the size is held, one WhatsApp message shows the pair, the size and a link to pay.",
+      title: "It follows up by text",
+      body: "If the shopper asks for the link, or leaves while the size is held, one text shows the pair, the size and a link to pay.",
     },
   ],
   agents: {
@@ -135,7 +134,7 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
     partners: [
       {
         name: "Order tracking specialist",
-        role: "Sends tracking on WhatsApp once the shopper has paid.",
+        role: "Texts the shopper tracking once they have paid.",
       },
       {
         name: "Payment policy advisor",
@@ -148,7 +147,7 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
     replies: [
       {
         brand: "kite-club",
-        text: "Nope! Your US 10 is held for 10 minutes, and if a charge shows on your card, it drops off on its own. Want the link on WhatsApp?",
+        text: "Nope! Your US 10 is held for 10 minutes, and if a charge shows on your card, it drops off on its own. Want the link by text?",
       },
       {
         brand: "velvet-monsoon",
@@ -162,11 +161,11 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
   },
   setup: {
     entry: {
-      where: "The checkout’s message when a payment fails, and WhatsApp",
+      where: "The checkout’s message when a payment fails, and texts",
       when: ["Your payment provider reports a failed or declined payment", "The shopper leaves the checkout while their size is held"],
     },
     welcome: "We’re holding your US 10 for 10 minutes. If a charge shows on your card, it drops off on its own.",
-    starters: ["Try the card again", "Pay with Apple Pay", "Send link to WhatsApp"],
+    starters: ["Try the card again", "Pay with Apple Pay", "Text me a link to pay"],
     proactive: [
       {
         when: "The shopper’s bank declined the card",
@@ -177,28 +176,28 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
         says: "Hey! Your payment for the Aero 1 High OG didn’t go through. We’re holding your US 10 until 8:14 PM. Tap below to pay.",
       },
       {
-        when: "The shopper taps Send link to WhatsApp",
+        when: "The shopper taps Text me a link to pay",
         says: "Here’s your link to pay. We’re holding your US 10 until 8:14 PM.",
       },
     ],
     goal: "The shopper pays for the pair they chose, on the second try.",
-    handoff: "Once the shopper pays, the order tracking specialist sends tracking on WhatsApp. Questions about paying at pickup go to the payment policy advisor.",
-    platforms: ["A note in your checkout’s failure message, on desktop and phone", "WhatsApp"],
+    handoff: "Once the shopper pays, the order tracking specialist texts them tracking. Questions about paying at pickup go to the payment policy advisor.",
+    platforms: ["A note in your checkout’s failure message, on desktop and phone", "iMessage, from your business number"],
     data: [
       "Failed and declined payments, from your payment provider",
       "Live stock by size, to hold the shopper’s size",
       "The payment options on your checkout",
-      "The shopper’s WhatsApp number, if they agreed to messages there",
+      "The shopper’s phone number, if they agreed to texts",
     ],
     controls: [
       "How long the hold lasts, or no hold at all",
       "What it says about charges, from your provider’s rules",
       "Which ways to pay it offers after a failure",
-      "Whether it follows up on WhatsApp, and how soon",
+      "Whether it follows up by text, and how soon",
       "Its tone, and the words it uses and avoids",
     ],
   },
-  related: ["apparel-pay-at-pickup", "apparel-split-payments", "apparel-cart-reminder-whatsapp"],
+  related: ["apparel-pay-at-pickup", "apparel-split-payments", "apparel-cart-reminder-text"],
   faq: [
     {
       q: "When does the note show?",
@@ -214,15 +213,15 @@ export const apparelFailedPaymentRecovery: JourneyPage = {
     },
     {
       q: "What can the shopper do from the note?",
-      a: "Try the same card again, switch to Apple Pay or PayPal, or get a link to pay on WhatsApp. You choose which of these it offers.",
+      a: "Try the same card again, switch to Apple Pay or PayPal, or get a link to pay by text. You choose which of these it offers.",
     },
     {
-      q: "When does it message on WhatsApp?",
-      a: "When the shopper asks for the link, or leaves the checkout while their size is held. Only shoppers who agreed to WhatsApp messages get one, and each failed payment gets one message at most.",
+      q: "When does it send a text?",
+      a: "When the shopper asks for the link, or leaves the checkout while their size is held. Only shoppers who agreed to texts get one, and each failed payment gets one text at most.",
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team connects your payment provider and WhatsApp number, writes the note and the message with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team connects your payment provider and your number for texts, writes the note and the text with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
     },
   ],
 };

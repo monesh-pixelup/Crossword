@@ -393,7 +393,7 @@ export const wellness: JourneySummary[] = [
     does: "Crossword takes a structured symptom check, logs it for the doctor and books the monthly review before any dose change.",
     trigger: "The patient reaches week 3 of a starting dose.",
     goal: "Patients stay safe and stay in the program.",
-    channels: ["website-chat", "sms"],
+    channels: ["website-chat", "texts"],
     agent: "Follow-up coordinator",
     scope: "Doctor-led care",
   },

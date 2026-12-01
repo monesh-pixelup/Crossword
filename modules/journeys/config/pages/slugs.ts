@@ -14,7 +14,7 @@ export const pageSlugs: readonly string[] = [
   "apparel-complete-the-look",
   "apparel-sneaker-care-add-on",
   "apparel-delivery-date-by-zip-code",
-  "apparel-cart-reminder-whatsapp",
+  "apparel-cart-reminder-text",
   "apparel-order-tracking",
   "apparel-size-exchange",
   "apparel-care-tips-and-drops",

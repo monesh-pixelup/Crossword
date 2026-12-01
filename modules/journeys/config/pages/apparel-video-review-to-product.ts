@@ -11,8 +11,8 @@ import type { JourneyPage } from "../../lib/types";
  * by pin code (here the warehouse, by ZIP code), the store hold offer and the hand-offs to the store hold and checkout
  * are kept. Its real store, channel, shoes and sole (VegNonVeg, vegnonvegtv, the New Balance 9060, Nike Dunks, ABZORB)
  * become made-up ones; its half size up becomes a whole size, since Kite Club sells whole sizes on every page; its
- * reservation SMS becomes a WhatsApp pass, as on the store hold page (OMNI-01); and its taps to see reviews are chips
- * the viewer doesn’t tap.
+ * reservation SMS becomes a pass by text (iMessage), as on the store hold page (OMNI-01); and its taps to see reviews
+ * are chips the viewer doesn’t tap.
  */
 export const apparelVideoReviewToProduct: JourneyPage = {
   slug: "apparel-video-review-to-product",
@@ -150,7 +150,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
     },
     {
       title: "It hands over",
-      body: "When the viewer lives near one of your stores, it offers to hold the pair there for 4 hours, and the reservations specialist sends the pass to their WhatsApp. When they’re ready to buy, the checkout agent takes over with the size and ZIP code filled in.",
+      body: "When the viewer lives near one of your stores, it offers to hold the pair there for 4 hours, and the reservations specialist texts them the pass. When they’re ready to buy, the checkout agent takes over with the size and ZIP code filled in.",
     },
   ],
   agents: {
@@ -160,7 +160,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
     partners: [
       {
         name: "Reservations specialist",
-        role: "Holds the pair at a nearby store for 4 hours and sends the pass to WhatsApp.",
+        role: "Holds the pair at a nearby store for 4 hours and texts the pass.",
       },
       {
         name: "Checkout agent",
@@ -208,7 +208,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
     ],
     goal: "The viewer buys the exact pair they saw, sure it is genuine.",
     handoff:
-      "When the viewer wants to try the pair first, the reservations specialist holds it at the nearest store for 4 hours and sends the pass to WhatsApp. When they’re ready to buy, the checkout agent takes over with the size and ZIP code filled in.",
+      "When the viewer wants to try the pair first, the reservations specialist holds it at the nearest store for 4 hours and texts the pass. When they’re ready to buy, the checkout agent takes over with the size and ZIP code filled in.",
     platforms: ["A banner on the product page, for visitors from your videos", "A note under the product’s name, on desktop and phone", "Your site’s chat"],
     data: [
       "Your catalog, with each product’s style code, materials and what comes in the box",
@@ -234,7 +234,7 @@ export const apparelVideoReviewToProduct: JourneyPage = {
     },
     {
       q: "What if the color in the video has sold out?",
-      a: "Crossword says so plainly, shows the closest colors you have, and offers a WhatsApp message when it’s back.",
+      a: "Crossword says so plainly, shows the closest colors you have, and offers a text when it’s back.",
     },
     {
       q: "Does it work for links outside YouTube?",

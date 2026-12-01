@@ -4,7 +4,7 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel MOFU-04, try it on at the nearest store (the board's "Flagship Boutique Concierge & Counter Reserve",
  * AGENT-OMNI-01): a shopper in Denver's Baker, near Kite Club's South Broadway store, sees the pair is in stock there,
  * and holds their size for a four-hour try-on. Shown on Kite Club with the Velo Nine 9K Cloud; every brand, shoe,
- * store, pass and time is made up. The hold ends this journey; sending the pass to WhatsApp, the reminder and the
+ * store, pass and time is made up. The hold ends this journey; texting the pass (iMessage), the reminder and the
  * extension belong to the four-hour hold (OMNI-01). The shopper gives no number here, so the hold carries a pass number
  * for the counter. Holding two sizes for a shopper between sizes is ours, from the board's note on shoppers who switch
  * between two.
@@ -75,9 +75,9 @@ export const apparelReserveInStore: JourneyPage = {
           type: "pass",
           title: "Store pass",
           code: "KC4821",
-          lines: ["9K Cloud in Rain Cloud, US 10 and US 11", "Kite Club South Broadway, until 6:30 PM today", "Pay at the store for the pair you keep"],
+          lines: ["9K Cloud in Rain Cloud, US 10 and US 11", "Kite Club South Broadway, until 6:30\u00a0PM today", "Pay at the store for the pair you keep"],
         },
-        chips: ["Address and hours", "Send the pass to WhatsApp"],
+        chips: ["Address and hours", "Text me the pass"],
         hold: 4000,
       },
       {
@@ -129,7 +129,7 @@ export const apparelReserveInStore: JourneyPage = {
     partners: [
       {
         name: "Reservations specialist",
-        role: "Sends the pass to the shopper’s WhatsApp when they ask, reminds them before the hold ends and can extend it.",
+        role: "Texts the pass to the shopper when they ask, reminds them before the hold ends and can extend it.",
       },
       {
         name: "Checkout agent",
@@ -176,7 +176,7 @@ export const apparelReserveInStore: JourneyPage = {
       },
     ],
     goal: "The shopper visits the store the same day and buys the pair.",
-    handoff: "Crossword sends the hold to the store. The reservations specialist sends the pass to WhatsApp when the shopper asks, and looks after the hold. If the store runs out, the checkout agent takes the order for delivery.",
+    handoff: "Crossword sends the hold to the store. The reservations specialist texts the pass when the shopper asks, and looks after the hold. If the store runs out, the checkout agent takes the order for delivery.",
     platforms: ["A badge under the add-to-bag button", "Crossword’s chat on your site"],
     data: [
       "Your stores, with addresses and opening hours",
@@ -203,7 +203,7 @@ export const apparelReserveInStore: JourneyPage = {
     },
     {
       q: "What happens when the four hours run out?",
-      a: "The pairs go back on the shelf for other shoppers. If the shopper sent the pass to WhatsApp, the reservations specialist reminds them an hour before and can extend the hold.",
+      a: "The pairs go back on the shelf for other shoppers. If the shopper had the pass texted to them, the reservations specialist reminds them an hour before and can extend the hold.",
     },
     {
       q: "How does the store team find out?",
@@ -211,7 +211,7 @@ export const apparelReserveInStore: JourneyPage = {
     },
     {
       q: "Can the shopper keep the pass on their phone?",
-      a: "Yes. Tapping “Send the pass to WhatsApp” opens WhatsApp with a message written. Once they send it, the reservations specialist replies with the pass, and the store has their number for the reminder.",
+      a: "Yes. Tapping “Text me the pass” opens Messages with a text written. Once they send it, the reservations specialist replies with the pass, and the store has their number for the reminder.",
     },
     {
       q: "What if the store sells out of the shopper’s size?",

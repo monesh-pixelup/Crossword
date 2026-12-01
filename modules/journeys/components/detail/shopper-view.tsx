@@ -185,7 +185,7 @@ function CardText({ card }: { card: DemoCard }) {
 
 /**
  * The demo as text, every step in order: what happens on the page, what the shopper says or taps, and what Crossword
- * answers, on the page, in the chat (signed with the store's name, as the chat shows it) or in WhatsApp. Rendered on
+ * answers, on the page, in the chat (signed with the store's name, as the chat shows it) or by text. Rendered on
  * the server, so readers, screen readers and search engines all get the words the shopper reads.
  */
 export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand }) {
@@ -222,7 +222,7 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                 )}
                 {step.agent && (
                   <p className="flex flex-col gap-1">
-                    <Label>{where === "whatsapp" ? `${brand.name} ${labels.onWhatsApp}` : where === "chat" ? brand.name : labels.page}</Label>
+                    <Label>{where === "messages" ? `${brand.name} ${labels.byText}` : where === "chat" ? brand.name : labels.page}</Label>
                     <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
                       <Rich text={step.agent} />
                     </span>

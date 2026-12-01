@@ -42,7 +42,7 @@ export const channels: { id: ChannelId; label: string }[] = [
   { id: "on-page", label: "On-page" },
   { id: "landing-page", label: "Landing page" },
   { id: "whatsapp", label: "WhatsApp" },
-  { id: "sms", label: "SMS" },
+  { id: "texts", label: "Texts" },
   { id: "email", label: "Email" },
   { id: "in-store", label: "In store" },
 ];

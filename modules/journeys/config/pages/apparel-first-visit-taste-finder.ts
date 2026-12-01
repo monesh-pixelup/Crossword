@@ -218,7 +218,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
     },
     {
       q: "What if their size has run out?",
-      a: "Only pairs in their size that can ship today make the edit. If a look has none left, the guide says so, offers a look close to it, and can message them on WhatsApp when their size is back.",
+      a: "Only pairs in their size that can ship today make the edit. If a look has none left, the guide says so, offers a look close to it, and can text them when their size is back.",
     },
     {
       q: "Does the home page change for everyone?",

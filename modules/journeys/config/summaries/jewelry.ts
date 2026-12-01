@@ -302,7 +302,7 @@ export const jewelry: JourneySummary[] = [
     does: "Forty-five minutes later, Crossword sends a WhatsApp or text that names the piece and size, answers sizing, delivery or care questions in the thread, and links back to the saved bag.",
     trigger: "A cart left for 45 minutes after the gift quiz, ring sizing or charm building, from a shopper who opted in to messages.",
     goal: "The shopper comes back and buys, with their doubts settled in the message.",
-    channels: ["whatsapp", "sms"],
+    channels: ["whatsapp", "texts"],
     agent: "Cart reminder concierge",
   },
   {

@@ -18,7 +18,7 @@ export const agentSetups: Record<VerticalId, { brand: { name: string; role: stri
       { id: "fit", name: "Fit, proof and policy", role: "Answers fit, authenticity and return questions on product pages, and compares models." },
       { id: "drops", name: "Drops and stores", role: "Runs launch queues, waitlists, store holds and in-store events." },
       { id: "checkout", name: "Checkout and delivery", role: "Settles delivery dates, payment and add-ons, and recovers carts and failed payments." },
-      { id: "after", name: "After the order", role: "Tracks orders, handles exchanges and keeps in touch on WhatsApp." },
+      { id: "after", name: "After the order", role: "Tracks orders, handles exchanges and keeps in touch by text." },
     ],
   },
   wellness: {

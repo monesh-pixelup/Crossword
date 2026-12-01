@@ -87,7 +87,7 @@ export const beauty: JourneySummary[] = [
     does: "Crossword shows what’s left, offers mini discovery kits and takes sign-ups for restock alerts.",
     trigger: "A visit during a limited collection launch.",
     goal: "Launch-day sales without the chaos.",
-    channels: ["on-page", "sms"],
+    channels: ["on-page", "texts"],
     agent: "Launch concierge",
   },
   {
@@ -202,7 +202,7 @@ export const beauty: JourneySummary[] = [
     does: "Crossword takes a WhatsApp or SMS restock alert and suggests the closest shade in stock.",
     trigger: "A tap on a sold-out shade, mini or color.",
     goal: "The shopper stays instead of going elsewhere.",
-    channels: ["on-page", "whatsapp", "sms"],
+    channels: ["on-page", "whatsapp", "texts"],
     agent: "Substitute specialist",
   },
   {
@@ -300,7 +300,7 @@ export const beauty: JourneySummary[] = [
     does: "After 45 minutes, a WhatsApp or SMS message recalls their matched shade and links straight back to checkout.",
     trigger: "A cart left for 45 minutes after a quiz or shade pick, with a phone number entered.",
     goal: "The shopper comes back and buys.",
-    channels: ["whatsapp", "sms"],
+    channels: ["whatsapp", "texts"],
     agent: "Cart concierge",
   },
   {
@@ -357,7 +357,7 @@ export const beauty: JourneySummary[] = [
     does: "Crossword sends a refill reminder timed to how long the product lasts after opening.",
     trigger: "Around 80% of the product’s life, or the end of its safe-after-opening window.",
     goal: "Reorders at the right time.",
-    channels: ["whatsapp", "sms"],
+    channels: ["whatsapp", "texts"],
     agent: "Refill concierge",
   },
   {

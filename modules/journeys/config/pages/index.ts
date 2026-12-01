@@ -1,7 +1,7 @@
 import type { JourneyPage } from "../../lib/types";
 import { apparelAuthenticityProof } from "./apparel-authenticity-proof";
 import { apparelCareTipsAndDrops } from "./apparel-care-tips-and-drops";
-import { apparelCartReminderWhatsapp } from "./apparel-cart-reminder-whatsapp";
+import { apparelCartReminderText } from "./apparel-cart-reminder-text";
 import { apparelCompareTwoSneakers } from "./apparel-compare-two-sneakers";
 import { apparelCompleteTheLook } from "./apparel-complete-the-look";
 import { apparelDeliveryDateByZipCode } from "./apparel-delivery-date-by-zip-code";
@@ -36,7 +36,7 @@ const written: JourneyPage[] = [
   apparelCompleteTheLook,
   apparelSneakerCareAddOn,
   apparelDeliveryDateByZipCode,
-  apparelCartReminderWhatsapp,
+  apparelCartReminderText,
   apparelOrderTracking,
   apparelSizeExchange,
   apparelCareTipsAndDrops,
