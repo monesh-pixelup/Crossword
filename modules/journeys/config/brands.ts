@@ -488,6 +488,7 @@ export const brands: Record<BrandId, Brand> = {
     wordmark: { font: "var(--font-noto-serif)", weight: 500 },
     mark: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z M12 8v8 M8 12h8",
     nav: ["How it works", "Our doctors", "Pricing", "Sign in"],
+    promo: "Video visits with doctors licensed in your state · FDA-approved medicines only",
     policies: [
       "The assistant does not diagnose or prescribe. Licensed clinicians make every medical decision.",
       "The $99 intake deposit is refunded in full if your labs show the program isn’t right for you.",

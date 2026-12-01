@@ -42,6 +42,7 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "gummy-jar": [80, 28, 240, 206],
   spray: [140, 20, 106, 212],
   "habit-band": [74, 44, 252, 168],
+  "test-kit": [64, 66, 278, 162],
 };
 
 function hash(text: string) {
@@ -858,6 +859,66 @@ const wellness = {
         <rect x={170} y={148} width={60} height={4} rx={2} fill="#fff" fillOpacity={0.18} />
         <circle cx={cx} cy={168} r={12} fill={`url(#${id}-glow)`} />
         <circle cx={cx} cy={168} r={3.6} fill={c.glow} />
+      </>
+    );
+  },
+
+  /**
+   * A lab kit for a blood test at home: a box seen from a little above and to the left (its top in light, its right
+   * side in shade) in a band of the brand's second color with its print, the clinic's mark over it, and a collection
+   * tube with a capped top standing in front.
+   */
+  "test-kit": (c: Colors, id: string, product: Product) => {
+    // The front face, then how far back and up the box goes.
+    const [x0, x1, top, foot, dx, dy] = [128, 280, 100, 214, 40, -26];
+    const side = `M${x1} ${top}L${x1 + dx} ${top + dy}L${x1 + dx} ${foot + dy}L${x1} ${foot}Z`;
+    const lid = `M${x0} ${top}L${x1} ${top}L${x1 + dx} ${top + dy}L${x0 + dx} ${top + dy}Z`;
+    const tube = "M80 150L104 150L104 204C104 211 99 216 92 216C85 216 80 211 80 204Z";
+    return (
+      <>
+        <defs>
+          <Sheen id={`${id}-sh`} from={0.22} to={0.1} />
+          <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity={0.05} />
+            <stop offset="0.3" stopColor="#fff" stopOpacity={0.8} />
+            <stop offset="0.6" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.08} />
+          </linearGradient>
+        </defs>
+        <Ground id={id} cx={204} cy={216} rx={130} />
+        {/* The box: its front, its lid in light and its right side in shade. */}
+        <rect x={x0} y={top} width={x1 - x0} height={foot - top} fill={c.box} />
+        <path d={lid} fill={c.box} />
+        <path d={lid} fill="#fff" fillOpacity={0.3} />
+        <path d={side} fill={c.box} />
+        <path d={side} fill="#000" fillOpacity={0.24} />
+        {/* The band round the box, with the print on its front. */}
+        <rect x={x0} y={136} width={x1 - x0} height={26} fill={c.band} />
+        <path d={`M${x1} 136L${x1 + dx} ${136 + dy}L${x1 + dx} ${162 + dy}L${x1} 162Z`} fill={c.band} />
+        <path d={`M${x1} 136L${x1 + dx} ${136 + dy}L${x1 + dx} ${162 + dy}L${x1} 162Z`} fill="#000" fillOpacity={0.2} />
+        {product.printed && (
+          <text x={(x0 + x1) / 2} y={154} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} fontSize={14} letterSpacing={2} fill={c.ink}>
+            {product.printed}
+          </text>
+        )}
+        {/* The clinic's mark, a circle with a cross, and two lines of small print beside it. */}
+        <g fill="none" stroke={c.ink} strokeLinecap="round">
+          <circle cx={150} cy={118} r={8} strokeWidth={1.8} />
+          <path d="M150 113.5L150 122.5M145.5 118L154.5 118" strokeWidth={1.8} />
+          <path d="M166 114L214 114" strokeWidth={3} strokeOpacity={0.85} />
+          <path d="M166 122L196 122" strokeWidth={2.4} strokeOpacity={0.55} />
+        </g>
+        <path d={`M${x0} ${top}L${x1} ${top}`} stroke="#fff" strokeOpacity={0.4} strokeWidth={1.2} />
+        <rect x={x0} y={top} width={x1 - x0} height={foot - top} fill={`url(#${id}-sh)`} />
+        {/* The collection tube in front: clear, with a label and a cap in the band's color. */}
+        <path d={tube} fill="#f3f6ff" />
+        <rect x={80} y={166} width={24} height={28} fill="#fff" />
+        <path d="M84 174L100 174M84 180L96 180M84 186L98 186" stroke={c.box} strokeWidth={1.8} strokeLinecap="round" strokeOpacity={0.8} />
+        <path d={tube} fill={`url(#${id}-glass)`} />
+        <path d={tube} fill="none" stroke="#000" strokeOpacity={0.14} strokeWidth={1} />
+        <rect x={77} y={136} width={30} height={18} rx={4} fill={c.band} />
+        <path d="M80 142L104 142M80 147L104 147" stroke="#000" strokeOpacity={0.12} strokeWidth={1} />
+        <rect x={77} y={136} width={30} height={18} rx={4} fill={`url(#${id}-sh)`} />
       </>
     );
   },

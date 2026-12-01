@@ -495,8 +495,8 @@ export type PdpDemo = {
    * and its words over the same product, at `path` (its address after the store's domain, with the ad's campaign tag).
    * Below them, for shoes, a short `story` on the style the ad sells and `stock`: each model from the ad, with how many
    * pairs are left in each of `sizes` (0 is sold out); once the shopper picks a size (`page.size`), each model shows its
-   * stock in that size. For a supplement, `formula` and `lab` instead, `compare` beside what the shopper takes now, or
-   * `habits` for a band (see their notes).
+   * stock in that size. For a supplement, `formula` and `lab` instead, `compare` beside what the shopper takes now,
+   * `habits` for a band, or `clinic` for care that doctors lead (see their notes).
    */
   landing?: {
     ad: { handle: string; kicker: string; title: string; line: string; cta: string };
@@ -534,6 +534,16 @@ export type PdpDemo = {
      * buzzes. A line under them.
      */
     habits?: { title: string; tiles: { name: string; line: string; spot: "hair" | "face" | "mouth" }[]; note: string };
+    /**
+     * A clinic's program, for a page about care that doctors lead: its doctors under their title, each with their
+     * initials in a circle, their name and what they practice, and a line under them; then what the program includes,
+     * a row each with a line under it, and the prices under them, the first in bold. The doctors (`page.proof` naming
+     * their title) or the row Crossword points to (`page.proof`, by its label) is ringed.
+     */
+    clinic?: {
+      doctors: { title: string; list: { name: string; line: string }[]; note: string };
+      included: { title: string; rows: { label: string; line: string }[]; prices: string[] };
+    };
   };
   /**
    * A story in the store's journal, for a demo that starts there (`page.screen: "article"`): its address after the

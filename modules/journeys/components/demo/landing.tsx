@@ -571,13 +571,82 @@ function HabitFigure({ spot, buzzing }: { spot: keyof typeof reach; buzzing: boo
   );
 }
 
+/** A doctor's initials, from their name: "Dr. Naomi Castellanos, MD" gives NC. */
+function initials(name: string) {
+  const words = name.replace(/^Dr\.?\s+/, "").split(",")[0].trim().split(/\s+/);
+  return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : "")).toUpperCase();
+}
+
+/**
+ * A clinic's program (`landing.clinic`): its doctors, each with their initials in a circle, their name and what they
+ * practice, in a box with a line under it; then what's included, a row each with a tick and a line, and the prices
+ * under them. The doctors' box, or the row Crossword points to (`page.proof`), is ringed. Desktop sets the two side by
+ * side; the phone stacks them, the doctors first.
+ */
+function Clinic({ clinic, view, phone }: { clinic: NonNullable<Landing["clinic"]>; view: DemoView; phone?: boolean }) {
+  const { doctors, included } = clinic;
+  return (
+    <div className={phone ? "flex flex-col gap-5 px-4 pt-5 pb-8" : "grid grid-cols-[318px_minmax(0,1fr)] gap-6"}>
+      <section className="min-w-0">
+        <p className="text-[16px] leading-[22px] font-semibold">{doctors.title}</p>
+        <div
+          className={cn(
+            "mt-2.5 flex flex-col rounded-[14px] bg-white p-1.5 transition-shadow duration-300",
+            view.page.proof === doctors.title ? "shadow-[0_0_0_1.5px_var(--b-ink)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.06)]",
+          )}
+        >
+          {doctors.list.map((doctor) => (
+            <div key={doctor.name} className="flex items-center gap-2.5 px-2 py-[5px]">
+              <span className="grid size-[34px] shrink-0 place-items-center rounded-full bg-(--b-soft) text-[12px] font-semibold tracking-[0.02em]">
+                {initials(doctor.name)}
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[13.5px] leading-[18px] font-semibold">{doctor.name}</span>
+                <span className="truncate text-[12px] leading-4 text-(--b-ink)/60">{doctor.line}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-[12px] leading-4 text-(--b-ink)/60">{doctors.note}</p>
+      </section>
+      <section className="min-w-0">
+        <p className="text-[16px] leading-[22px] font-semibold">{included.title}</p>
+        <div className={cn("mt-2.5 grid gap-0.5 rounded-[14px] bg-white p-1.5 shadow-[0_0_0_1px_rgba(0,0,0,0.06)]", !phone && "grid-cols-2")}>
+          {included.rows.map((row) => (
+            <div
+              key={row.label}
+              className={cn(
+                "flex gap-2 rounded-[10px] px-2.5 py-[7px] transition-[background-color,box-shadow] duration-300",
+                view.page.proof === row.label && "bg-[color-mix(in_srgb,var(--b-ink)_6%,white)] shadow-[inset_0_0_0_1.5px_var(--b-ink)]",
+              )}
+            >
+              <Tick className="mt-[2px] size-3.5 shrink-0 text-(--b-accent)" />
+              <span className="flex min-w-0 flex-col">
+                <span className="text-[13px] leading-[18px] font-semibold">{row.label}</span>
+                <span className="text-[12px] leading-4 text-(--b-ink)/60">{row.line}</span>
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="mt-2 flex flex-col gap-0.5 text-[12px] leading-4 text-(--b-ink)/70">
+          {included.prices.map((line, i) => (
+            <p key={line} className={i === 0 ? "text-[13.5px] leading-[18px] font-semibold text-(--b-ink)" : undefined}>
+              {line}
+            </p>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 function LandingDesktop({ demo, landing, view, brand }: Props) {
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)" style={adColors(landing.palette)}>
       <DesktopHeader demo={demo} view={view} brand={brand} />
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        {/* With the comparison or the habits under it the banner is 20 px taller, so the note's longest answer clears its foot. */}
-        <section className={cn("relative overflow-hidden bg-(--b-ink) text-white", landing.compare || landing.habits ? "h-[270px]" : "h-[250px]")}>
+        {/* With the comparison, the habits or a clinic under it the banner is 20 px taller, so the note's longest answer clears its foot. */}
+        <section className={cn("relative overflow-hidden bg-(--b-ink) text-white", landing.compare || landing.habits || landing.clinic ? "h-[270px]" : "h-[250px]")}>
           <HeroPair demo={demo} className="top-1/2 left-[470px] size-[236px] -translate-x-1/2 -translate-y-1/2" art="h-[160px] w-[324px]" />
           <div className="relative flex h-full w-[290px] flex-col justify-center pl-8">
             <HeroWords demo={demo} landing={landing} brand={brand} />
@@ -603,6 +672,10 @@ function LandingDesktop({ demo, landing, view, brand }: Props) {
           <div className="px-8 pt-5">
             <Habits habits={landing.habits} view={view} />
           </div>
+        ) : landing.clinic ? (
+          <div className="px-8 pt-5">
+            <Clinic clinic={landing.clinic} view={view} />
+          </div>
         ) : (
           // The formula in a narrow column, so the lab results take the right of the page, under the note.
           <div className="grid grid-cols-[300px_minmax(0,1fr)] gap-6 px-8 pt-5">
@@ -619,15 +692,22 @@ function LandingDesktop({ demo, landing, view, brand }: Props) {
 
 /**
  * How far the phone's page scrolls under the drawer, once the shopper picks a size or Crossword points to a lab result,
- * a row of the comparison or a habit: past the hero (318 px), to the live stock, to the formula with the lab results
- * under it, to the comparison or to the habits. With two extracts the formula is 220 px tall, so all four results stay in view above the
- * drawer.
+ * a row of the comparison, a habit or a clinic's doctors: past the hero (318 px), to the live stock, to the formula
+ * with the lab results under it, to the comparison, to the habits or to the doctors. With two extracts the formula is
+ * 220 px tall, so all four results stay in view above the drawer.
  */
 const phoneScroll = 318;
+/**
+ * On a clinic's page, how much further the phone scrolls to reach what's included: the doctors' block and the gap
+ * after it.
+ */
+const pastDoctors = 236;
 
 function LandingPhone({ demo, landing, view, brand }: Props) {
   const shown = view.page.fit !== "hidden";
-  const scroll = view.page.proof || view.page.size ? phoneScroll : 0;
+  // On a clinic's page the doctors come first, so a row of what's included scrolls on past them.
+  const included = landing.clinic?.included.rows.some((row) => row.label === view.page.proof);
+  const scroll = view.page.proof || view.page.size ? phoneScroll + (included ? pastDoctors : 0) : 0;
   return (
     <div className="relative h-[740px] w-[360px] overflow-hidden bg-white font-dm-sans text-(--b-ink)" style={adColors(landing.palette)}>
       <PhoneHeader demo={demo} view={view} brand={brand} />
@@ -645,6 +725,7 @@ function LandingPhone({ demo, landing, view, brand }: Props) {
           {landing.lab && <Lab lab={landing.lab} view={view} phone />}
           {landing.compare && <Compare demo={demo} compare={landing.compare} view={view} phone />}
           {landing.habits && <Habits habits={landing.habits} view={view} phone />}
+          {landing.clinic && <Clinic clinic={landing.clinic} view={view} phone />}
         </div>
       </div>
       <div

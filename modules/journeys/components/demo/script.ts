@@ -237,9 +237,9 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };
       // On the page built to match the ad, the ad's pair and the note beside it, with the live stock under them; for a
       // supplement, its jar and the note, with the lab results under them; beside coffee, the whole page under the
-      // store's header, since the comparison runs across it, and the same for habits, whose tiles run across it too.
+      // store's header, since the comparison runs across it, as the habits and a clinic's doctors do too.
       if (page.screen === "landing") {
-        if (demo.landing?.compare || demo.landing?.habits) return { x: 16, y: 122, width: 968, height: 518 };
+        if (demo.landing?.compare || demo.landing?.habits || demo.landing?.clinic) return { x: 16, y: 122, width: 968, height: 518 };
         return demo.landing?.lab ? { x: 340, y: 122, width: 650, height: 478 } : { x: 300, y: 122, width: 690, height: 518 };
       }
       // In a story in the store's journal, the card with the paragraph it follows above it; in a story about a symptom,
