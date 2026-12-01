@@ -261,9 +261,14 @@ export type PdpState = {
   /** In the chat, the options the shopper has ticked so far on a quiz card (the whole list at each step). */
   ticked?: string[];
   /**
-   * On the page built from an ad (a demo with `landing.lab` or `landing.compare`), the row Crossword's answer points
-   * to, by a lab result's test or a comparison's label: it is ringed, and on the phone the page scrolls past the hero,
-   * to the formula and the results under it, or to the comparison.
+   * In a demo with `assessment`, the shopper's answers so far, one line per question answered (the whole list at each
+   * step): the card pinned under the chat's head lists them, and its marks and the bar's show how far they've got.
+   */
+  answers?: string[];
+  /**
+   * On the page built from an ad (a demo with `landing.lab`, `compare`, `habits` or `clinic`), the part Crossword's
+   * answer points to, by a lab result's test, a comparison's label, a habit's name, the doctors' heading or a row of
+   * what's included: it is ringed, and on the phone the page scrolls past the hero to it.
    */
   proof?: string;
   /**
@@ -450,13 +455,20 @@ export type PdpDemo = {
     count: number;
     filters: string[];
     sort: string;
+    /** The grid's rows, four across on desktop; the phone shows the first two of each, unless `phone` sets its own. */
     rows: string[][];
+    /** The phone's rows, two across, where they aren't the first two of each of `rows` (a short collection fills the screen). */
+    phone?: string[][];
     picks: string[];
     rest: string[];
     sorted: string;
     tags?: Record<string, string>;
     /** The page's address after the store's domain, where it isn't collections/<title> ("edit/gorpcore"). */
     path?: string;
+    /** What the count counts, where it isn't "styles" ("products"). */
+    unit?: string;
+    /** The filters offered besides those the shopper has set, where they aren't a fashion store's (price, style, brand, color). */
+    more?: string[];
     mood?: { title: string; line: string; meta: string; tone: string; styles: { name: string; product: string; line: string }[] };
     filter?: { label: string; products: string[]; count: number };
   };
@@ -587,6 +599,14 @@ export type PdpDemo = {
    * once. The shopper taps a button by its words.
    */
   nudge?: { text: string; ctas: [string, string] };
+  /**
+   * A short assessment Crossword runs in the chat, one question at a time, whenever the chat is open: its name, then a
+   * label for each question in order ("Your day"). From the shopper's first answer to their last, a card pinned under
+   * the chat's head shows their answers so far (`page.answers`), a mark per question and the one they're on. On desktop
+   * the promo line across the top of the page becomes a bar with the same marks and the question's label, then says
+   * the result is ready, until the chat closes.
+   */
+  assessment?: { title: string; steps: string[] };
   /**
    * The conversation starters stacked over the chat's launcher on desktop, for a journey that begins there (where the
    * on-page component asks first, there are none, so the page doesn't ask twice). They go once the shopper does

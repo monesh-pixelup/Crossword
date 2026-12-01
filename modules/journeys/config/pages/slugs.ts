@@ -35,4 +35,5 @@ export const pageSlugs: readonly string[] = [
   "wellness-coffee-alternative",
   "wellness-habit-support-welcome",
   "wellness-doctor-led-weight-care",
+  "wellness-routine-builder",
 ];

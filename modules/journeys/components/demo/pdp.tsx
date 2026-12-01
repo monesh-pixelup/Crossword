@@ -8,7 +8,7 @@ import { StatusBar } from "./frames";
 import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
-import { BagOffer, InlineFit, LookSection } from "./widget";
+import { BagOffer, InlineFit, LookSection, Sparkle } from "./widget";
 
 /**
  * The brand's product page with Crossword on it: desktop (1000 × 600, gallery beside the details) or phone
@@ -441,8 +441,40 @@ export function QueueBanner({ demo, view, device }: { demo: PdpDemo; view: DemoV
 }
 
 /**
- * The store's header on desktop: the promo line (or the banner for a visitor from a video, or for a shopper in a drop's
- * line), then the logo, the menu (`active` marked) and the icons.
+ * The bar across the top of the page on desktop while Crossword's assessment runs in the open chat (`demo.assessment`):
+ * its name, a mark per question, filled once answered, and the question the shopper is on, or that their routine is
+ * ready. It takes the promo line's place at the promo line's height, so the page doesn't move, and centers its words
+ * in the part of the page beside the chat.
+ */
+function AssessmentBar({ assessment, answers }: { assessment: NonNullable<PdpDemo["assessment"]>; answers: string[] }) {
+  const { title, steps } = assessment;
+  const at = answers.length;
+  return (
+    <p className="flex h-[26px] shrink-0 items-center justify-center gap-2.5 bg-(--b-ink) pl-[400px] text-[11.5px] text-white">
+      <Sparkle className="size-3.5 shrink-0 text-(--b-accent2)" />
+      <span className="font-semibold">{title}</span>
+      <span className="flex gap-1">
+        {steps.map((s, i) => (
+          <span
+            key={s}
+            className={cn(
+              "h-[5px] w-5 rounded-full transition-colors duration-500",
+              i < at ? "bg-(--b-accent2)" : i === at ? "bg-[rgb(255_255_255/0.6)]" : "bg-[rgb(255_255_255/0.2)]",
+            )}
+          />
+        ))}
+      </span>
+      <span key={at} className="text-[rgb(255_255_255/0.8)] motion-safe:animate-[jd-in_400ms_ease-out]">
+        {at < steps.length ? `${at + 1} of ${steps.length}: ${steps[at]}` : "Ready"}
+      </span>
+    </p>
+  );
+}
+
+/**
+ * The store's header on desktop: the promo line (or the banner for a visitor from a video, for a shopper in a drop's
+ * line, or for one going through Crossword's assessment in the chat), then the logo, the menu (`active` marked) and
+ * the icons.
  */
 export function DesktopHeader({ demo, view, brand, active }: { demo: PdpDemo; view: DemoView; brand: Brand; active?: string }) {
   return (
@@ -451,6 +483,8 @@ export function DesktopHeader({ demo, view, brand, active }: { demo: PdpDemo; vi
         <VideoBanner demo={demo} device="desktop" />
       ) : demo.queue ? (
         <QueueBanner demo={demo} view={view} device="desktop" />
+      ) : demo.assessment && view.page.panel !== "closed" ? (
+        <AssessmentBar assessment={demo.assessment} answers={view.page.answers} />
       ) : (
         brand.promo && <p className="grid h-[26px] shrink-0 place-items-center bg-(--b-ink) text-[11.5px] tracking-[0.02em] text-white/90">{brand.promo}</p>
       )}

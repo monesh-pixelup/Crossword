@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { ProductArt } from "../art/product-art";
-import { DesktopHeader, Icon, PhoneHeader } from "./pdp";
+import { BagDrawer, DesktopHeader, Icon, PhoneHeader } from "./pdp";
 import { type DemoView, isTapping } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
@@ -41,7 +41,7 @@ const heart = "M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10
 const chevron = "m7 10 5 5 5-5";
 const sliders = "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4";
 
-// The filters every collection offers besides the ones the shopper has set.
+// A fashion store's filters, offered besides the ones the shopper has set; a collection can name its own (`more`).
 const moreFilters = ["Price", "Style", "Brand", "Color"];
 
 function Pill({ children, set, phone }: { children: ReactNode; set?: boolean; phone?: boolean }) {
@@ -146,7 +146,7 @@ function Grid({ demo, collection, view, device }: Props & { device: Device }) {
       </div>
     );
   }
-  const [first, ...more] = collection.rows.map((row) => row.slice(0, columns));
+  const [first, ...more] = (phone && collection.phone) || collection.rows.map((row) => row.slice(0, columns));
   return (
     <div key="browsing" className={phone ? "-translate-y-[104px] px-4 pt-3" : "-translate-y-[116px] px-8 pt-4"}>
       <div className={grid}>{first.map((id) => tile(id))}</div>
@@ -169,7 +169,7 @@ function CollectionDesktop({ demo, collection, view, brand }: Props) {
           <span className="text-[24px] leading-7 font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
             {collection.title}
           </span>
-          <span className="text-[13px] text-(--b-ink)/55">{collection.count} styles</span>
+          <span className="text-[13px] text-(--b-ink)/55">{collection.count} {collection.unit ?? "styles"}</span>
         </p>
         <span className="flex items-center gap-2">
           {collection.filters.map((f) => (
@@ -178,7 +178,7 @@ function CollectionDesktop({ demo, collection, view, brand }: Props) {
               <Icon d="m7 7 10 10M17 7 7 17" className="size-3.5" />
             </Pill>
           ))}
-          {moreFilters.map((f) => (
+          {(collection.more ?? moreFilters).map((f) => (
             <Pill key={f}>
               {f}
               <Icon d={chevron} className="size-3.5 text-(--b-ink)/60" />
@@ -191,6 +191,7 @@ function CollectionDesktop({ demo, collection, view, brand }: Props) {
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <Grid demo={demo} collection={collection} view={view} brand={brand} device="desktop" />
       </div>
+      <BagDrawer demo={demo} view={view} brand={brand} product={findProduct(demo.product).product} device="desktop" />
       <ChatPanel demo={demo} view={view} brand={brand} device="desktop" />
     </div>
   );
@@ -208,7 +209,7 @@ function CollectionPhone({ demo, collection, view, brand }: Props) {
             <span className="text-[21px] leading-[26px] font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
               {collection.title}
             </span>
-            <span className="text-[12px] text-(--b-ink)/55">{collection.count} styles</span>
+            <span className="text-[12px] text-(--b-ink)/55">{collection.count} {collection.unit ?? "styles"}</span>
           </p>
           <div className="mt-2 flex items-center gap-1.5 overflow-hidden">
             <Pill phone>
@@ -227,6 +228,7 @@ function CollectionPhone({ demo, collection, view, brand }: Props) {
           <Grid demo={demo} collection={collection} view={view} brand={brand} device="phone" />
         </div>
       </div>
+      <BagDrawer demo={demo} view={view} brand={brand} product={findProduct(demo.product).product} device="phone" />
       <ChatPanel demo={demo} view={view} brand={brand} device="phone" />
       <span className="absolute bottom-2 left-1/2 z-40 h-[5px] w-[120px] -translate-x-1/2 rounded-full bg-black/80" />
     </div>
@@ -346,14 +348,14 @@ function LookToolbar({ collection, view, phone }: { collection: Collection; view
   return (
     <div className="relative z-[1] flex h-[52px] shrink-0 items-center justify-between gap-4 border-b border-black/[0.06] px-8">
       <span className="flex items-center gap-2">
-        <span className="mr-1 text-[13px] text-(--b-ink)/55">{filtered ? filter.count : collection.count} styles</span>
+        <span className="mr-1 text-[13px] text-(--b-ink)/55">{filtered ? filter.count : collection.count} {collection.unit ?? "styles"}</span>
         {set.map((f) => (
           <Pill key={f} set>
             {f}
             <Icon d="m7 7 10 10M17 7 7 17" className="size-3.5" />
           </Pill>
         ))}
-        {moreFilters.map((f) => (
+        {(collection.more ?? moreFilters).map((f) => (
           <Pill key={f}>
             {f}
             <Icon d={chevron} className="size-3.5 text-(--b-ink)/60" />

@@ -68,6 +68,7 @@ const startPage: Required<PdpState> = {
   held: "",
   edit: false,
   ticked: [],
+  answers: [],
   proof: "",
   explain: "chart",
 };

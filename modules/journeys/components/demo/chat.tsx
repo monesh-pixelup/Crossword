@@ -4,6 +4,7 @@ import type { Brand, PdpDemo } from "../../lib/types";
 import { Card } from "./cards";
 import { type Device, Pointer, Text } from "./parts";
 import { type DemoView, isTapping, keepSizes, launcher } from "./script";
+import { Reveal } from "./widget";
 
 /**
  * Crossword's chat as Storybook draws it, with only the store's own variables changed: its colour (--b-ink, the
@@ -151,9 +152,12 @@ function Nudge({ nudge, view, device }: { nudge: NonNullable<PdpDemo["nudge"]>; 
 /**
  * The chat window. Its head floats over the messages (history and new chat on the left, the store's logo and name in
  * the middle, close on the right), the messages fade out under it and over the composer, and the newest stay in view.
+ * In a demo with an assessment (`demo.assessment`), its card is pinned under the head while the questions run, and the
+ * messages fade out under the card instead.
  */
 function Window({ demo, view, brand, device, open }: Props & { open: boolean }) {
   const phone = device === "phone";
+  const { assessment } = demo;
   return (
     <section
       aria-label={`${brand.name} chat`}
@@ -183,18 +187,29 @@ function Window({ demo, view, brand, device, open }: Props & { open: boolean }) 
         </span>
         <HeadButton d={icons.close} />
       </header>
-      {/* Short, the messages start under the head; long, the newest sit just over the composer. */}
-      <div
-        className={cn(
-          "absolute inset-x-0 bottom-0 flex flex-col justify-end overflow-hidden",
-          "[mask-image:linear-gradient(transparent_56px,black_68px,black_calc(100%-100px),transparent_calc(100%-76px))]",
-          phone ? "top-[21px]" : "top-0",
-        )}
-      >
-        <div className={cn("flex min-h-full shrink-0 flex-col gap-4 px-4", phone ? "pt-[66px] pb-[116px]" : "pt-[68px] pb-[100px]")}>
-          <Messages demo={demo} view={view} brand={brand} device={device} />
+      {/* Short, the messages start under the head or the card; long, the newest sit just over the composer. */}
+      {assessment ? (
+        <div className={cn("absolute inset-x-0 bottom-0 flex flex-col", phone ? "top-[79px]" : "top-[60px]")}>
+          <Answers assessment={assessment} answers={view.page.answers} />
+          <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden [mask-image:linear-gradient(transparent_0px,black_12px,black_calc(100%-100px),transparent_calc(100%-76px))]">
+            <div className={cn("flex min-h-full shrink-0 flex-col gap-4 px-4 pt-2", phone ? "pb-[116px]" : "pb-[100px]")}>
+              <Messages demo={demo} view={view} brand={brand} device={device} />
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div
+          className={cn(
+            "absolute inset-x-0 bottom-0 flex flex-col justify-end overflow-hidden",
+            "[mask-image:linear-gradient(transparent_56px,black_68px,black_calc(100%-100px),transparent_calc(100%-76px))]",
+            phone ? "top-[21px]" : "top-0",
+          )}
+        >
+          <div className={cn("flex min-h-full shrink-0 flex-col gap-4 px-4", phone ? "pt-[66px] pb-[116px]" : "pt-[68px] pb-[100px]")}>
+            <Messages demo={demo} view={view} brand={brand} device={device} />
+          </div>
+        </div>
+      )}
       <footer className={cn("absolute inset-x-0 bottom-0 z-[2] bg-white px-4 pt-3", phone ? "pb-7" : "pb-3")}>
         <div className="flex h-12 items-center gap-2.5 rounded-full bg-[#f8f8f8] p-1.5 shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)]">
           <span className="min-w-0 flex-1 truncate pl-3 text-[14px] leading-[19.6px] text-[#6f7178]">{demo.placeholder}</span>
@@ -210,6 +225,48 @@ function Window({ demo, view, brand, device, open }: Props & { open: boolean }) 
         </p>
       </footer>
     </section>
+  );
+}
+
+/**
+ * The assessment's card, pinned under the chat's head from the shopper's first answer, in the style of the chat's
+ * cards: its name, a mark per question, filled once answered, and the question they're on, then their answers so far,
+ * the newest fading in. It grows into place, and once the last answer is in it folds away to leave the result room.
+ */
+function Answers({ assessment, answers }: { assessment: NonNullable<PdpDemo["assessment"]>; answers: string[] }) {
+  const { title, steps } = assessment;
+  const at = answers.length;
+  return (
+    <Reveal shown={at > 0 && at < steps.length} gap="">
+      {/* Room for the card's shadow, which the fold would clip. */}
+      <div className="px-4 pb-2">
+        <div className="rounded-[14px] border border-[#ebebeb] bg-white px-3.5 py-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
+          <p className="flex items-center gap-3">
+            <span className="text-[13.6px] leading-5 font-semibold text-[#262626]">{title}</span>
+            <span className="flex flex-1 gap-1">
+              {steps.map((s, i) => (
+                <span
+                  key={s}
+                  className={cn(
+                    "h-1 flex-1 rounded-full transition-colors duration-500",
+                    i < at ? "bg-(--b-ink)" : i === at ? "bg-[color-mix(in_srgb,var(--b-ink)_30%,white)]" : "bg-[#ebebeb]",
+                  )}
+                />
+              ))}
+            </span>
+            <span className="text-[11.84px] leading-4 text-[#737373] tabular-nums">{`${Math.min(at + 1, steps.length)} of ${steps.length}`}</span>
+          </p>
+          <p className="mt-1 line-clamp-2 text-[12px] leading-4 text-[#262626]">
+            {answers.map((a, i) => (
+              <Fragment key={a}>
+                {i > 0 && " · "}
+                <span className={cn(i === at - 1 && "motion-safe:animate-[jd-fade_500ms_ease]")}>{a}</span>
+              </Fragment>
+            ))}
+          </p>
+        </div>
+      </div>
+    </Reveal>
   );
 }
 
