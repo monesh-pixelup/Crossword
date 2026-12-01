@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
 import type { DemoCard, Product } from "../../lib/types";
+import { HabitFigure } from "../art/habit-figure";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
@@ -316,6 +317,35 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
             {card.button}
             {tapping(card.button)}
           </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "clip") {
+    // A video playing in the kit's card: the figure on a wash of the brand's soft colour, its band buzzing, and the
+    // bar along the foot, filled to `at`, with a pause button over its left end and the time over its right. Under the
+    // video, its title and a line.
+    const seconds = (time: string) => time.split(":").reduce((sum, n) => sum * 60 + Number(n), 0);
+    const played = seconds(card.at) / seconds(card.length);
+    return (
+      <div className={kit}>
+        <div className="relative m-1 h-[150px] overflow-hidden rounded-[10px] bg-[color-mix(in_srgb,var(--b-soft)_55%,white)]">
+          <HabitFigure spot={card.spot} buzzing />
+          <span aria-hidden className="absolute bottom-[14px] left-2 flex size-[18px] items-center justify-center gap-[3px] rounded-full bg-black/55">
+            <span className="h-2 w-[2px] rounded-full bg-white" />
+            <span className="h-2 w-[2px] rounded-full bg-white" />
+          </span>
+          <span className="absolute right-2 bottom-[15px] rounded-[4px] bg-black/55 px-1 py-px text-[10px] leading-3 font-semibold text-white">
+            {card.at} / {card.length}
+          </span>
+          <span aria-hidden className="absolute inset-x-2 bottom-1.5 h-[3px] overflow-hidden rounded-full bg-white/80">
+            <span className="block h-full bg-(--b-accent)" style={{ width: `${played * 100}%` }} />
+          </span>
+        </div>
+        <div className="flex flex-col px-[14px] pt-1.5 pb-3">
+          <span className={cn(body, "font-medium")}>{card.title}</span>
+          <span className={small}>{card.line}</span>
         </div>
       </div>
     );

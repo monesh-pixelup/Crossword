@@ -184,6 +184,15 @@ function CardText({ card }: { card: DemoCard }) {
           ))}
         </div>
       );
+    case "clip":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">
+            Video, {card.length}: {card.title}
+          </p>
+          <p>{card.line}</p>
+        </div>
+      );
     case "routine": {
       const total = routineTotal(card);
       return (

@@ -127,6 +127,8 @@ export function cardLines(card: DemoCard): { title: string; lines: string[] } | 
       return { title: "", lines: card.lines };
     case "quiz":
       return { title: card.title, lines: card.options };
+    case "clip":
+      return { title: `${card.title} (video, ${card.length})`, lines: [card.line] };
     case "routine":
       return { title: card.title, lines: card.rows.map((r) => `${r.time}: ${routineName(r)}. ${r.line}`) };
     case "report":

@@ -210,6 +210,11 @@ export type DemoCard =
    */
   | { type: "report"; title: string; batch: string; lab: string; rows: [string, string][]; button: string }
   /**
+   * A short video in the chat, playing: a figure raising a hand to its hair, face or mouth (`spot`) with the band on
+   * its wrist, buzzing, the video's bar and its time (`at` of `length`), then its title and a line under it.
+   */
+  | { type: "clip"; title: string; line: string; spot: "hair" | "face" | "mouth"; at: string; length: string }
+  /**
    * A product's label in the chat, as the bottle prints it, for the shopper to show a doctor or pharmacist: the FDA's
    * Supplement Facts panel, with the other ingredients under it.
    */

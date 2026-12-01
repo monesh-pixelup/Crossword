@@ -181,7 +181,7 @@ export const wellness: JourneySummary[] = [
     title: "Band size, comfort and false alarms",
     problem: "A shopper worries about wrist size, comfort and the band buzzing while they type.",
     does: "Crossword helps them measure their wrist, explains how setup teaches the band their movements, and shows the buzz in a short video.",
-    trigger: "Time on the band’s specs or strap sizes, or a question about false alarms.",
+    trigger: "25 seconds on the band’s wrist sizes, or a question about false alarms.",
     goal: "The right size, and fewer returns over false alarms.",
     channels: ["website-chat", "on-page"],
     agent: "Fit and setup specialist",

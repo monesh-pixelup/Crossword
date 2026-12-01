@@ -461,7 +461,7 @@ export const brands: Record<BrandId, Brand> = {
       {
         id: "kindhand-band",
         name: "Kindhand Band",
-        variant: "Lagoon · S/M or L/XL",
+        variant: "Lagoon",
         price: 149,
         art: "habit-band",
         colors: { strap: "#149c8e", body: "#1b2440", glow: "#b7a3ff" },
