@@ -45,11 +45,11 @@ export const apparelNarrowTheCollection: JourneyPage = {
       sort: "Newest",
       rows: [
         ["rimside-aero-1-high-clay", "halcyon-terrace-78-black", "northpaw-ridge-xt", "velo-nine-9k"],
-        ["courtside-low-07", "velo-nine-9k-nightfall", "halcyon-trainer-82", "rimside-aero-1-low"],
+        ["stillblock-court-01", "velo-nine-9k-nightfall", "halcyon-trainer-82", "rimside-aero-1-low"],
         ["rimside-aero-1-high", "loma-breeze-5", "halcyon-terrace-78", "velo-nine-day-runner"],
       ],
       picks: ["velo-nine-day-runner", "halcyon-trainer-82", "loma-breeze-5"],
-      rest: ["courtside-low-07", "velo-nine-9k", "halcyon-terrace-78", "rimside-aero-1-low", "northpaw-ridge-xt"],
+      rest: ["stillblock-court-01", "courtside-low-07", "halcyon-terrace-78", "rimside-aero-1-low", "northpaw-ridge-xt"],
       sorted: "Picked for you",
       tags: { "rimside-aero-1-high-clay": "Just dropped", "velo-nine-9k-nightfall": "Collab", "halcyon-terrace-78": "Bestseller" },
     },

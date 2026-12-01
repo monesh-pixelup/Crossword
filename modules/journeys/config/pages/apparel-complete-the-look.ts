@@ -6,7 +6,7 @@ import type { JourneyPage } from "../../lib/types";
  * in the chat, sizes the tee and adds it with the shoe. Shown on Stillblock with the Halcyon Terrace 78 in black and
  * Stillblock's own clothes; every brand, shoe, piece and price is made up. The board's chips (relaxed fit, clean
  * fit, socks and care, match a photo), proportion advice, tee sizing and bundle offer are kept; the board names a
- * parachute pant, shown here as a relaxed cargo.
+ * parachute pant, shown here as Stillblock's Studio Cargo in stone ripstop.
  */
 export const apparelCompleteTheLook: JourneyPage = {
   slug: "apparel-complete-the-look",
@@ -37,7 +37,7 @@ export const apparelCompleteTheLook: JourneyPage = {
       at: "below",
       done: "The **Boxy Tee in L** and the **Terrace 78 in US 9** are in your bag.",
       looks: [
-        { name: "The relaxed fit", products: ["stillblock-boxy-tee", "stillblock-relaxed-cargo"] },
+        { name: "The relaxed fit", products: ["stillblock-boxy-tee", "stillblock-studio-cargo"] },
         { name: "The clean fit", products: ["stillblock-everyday-tee", "stillblock-straight-chino"] },
         { name: "Socks and suede care", products: ["stillblock-crew-socks", "stillblock-suede-care-kit"] },
       ],
@@ -55,7 +55,7 @@ export const apparelCompleteTheLook: JourneyPage = {
       },
       {
         caption: "They scroll past the add-to-bag button to Stillblock’s styling section. It shows the shoe in three outfits, with a note from the stylist.",
-        agent: "Nice pick. Want to see how our stylists wear the **Terrace 78** with our own studio pieces?",
+        agent: "Nice pick. Want to see how our stylists wear the **Terrace 78** with pieces from our own line?",
         chips: ["The relaxed fit", "The clean fit", "Socks and suede care", "Match a photo"],
         page: { fit: "ask" },
       },
@@ -63,8 +63,8 @@ export const apparelCompleteTheLook: JourneyPage = {
         caption: "They tap the relaxed fit. The chat opens with the look, and the stylist explains the proportions.",
         tap: "The relaxed fit",
         shopper: "Show me the relaxed fit.",
-        agent: "To balance a low shoe, we go roomy: the **Boxy Tee** and **Relaxed Cargo**, which falls on the shoe without bunching.",
-        card: { type: "look", title: "The relaxed fit", products: ["halcyon-terrace-78-black", "stillblock-boxy-tee", "stillblock-relaxed-cargo"] },
+        agent: "To balance a low shoe, we go roomy: the **Boxy Tee** and our **Studio Cargo**, which falls on the shoe without bunching.",
+        card: { type: "look", title: "The relaxed fit", products: ["halcyon-terrace-78-black", "stillblock-boxy-tee", "stillblock-studio-cargo"] },
         chips: ["Add the tee", "Add the whole look"],
         page: { panel: "open" },
       },
@@ -146,7 +146,7 @@ export const apparelCompleteTheLook: JourneyPage = {
     replies: [
       {
         brand: "stillblock",
-        text: "Go roomy up top. Our stylists pair these with the Boxy Tee and our Relaxed Cargo, and the hem sits right on the shoe. Want to see the look?",
+        text: "Go roomy up top. Our stylists pair these with the Boxy Tee and our Studio Cargo, and the hem sits right on the shoe. Want to see the look?",
       },
       {
         brand: "sera-vale",
@@ -163,12 +163,12 @@ export const apparelCompleteTheLook: JourneyPage = {
       where: "Footwear product pages, in a section under the add-to-bag button",
       when: ["Picks a size and scrolls past the add-to-bag button", "Asks what to wear with the shoe"],
     },
-    welcome: "Nice pick. Want to see how our stylists wear the Terrace 78 with our own studio pieces?",
+    welcome: "Nice pick. Want to see how our stylists wear the Terrace 78 with pieces from our own line?",
     starters: ["The relaxed fit", "The clean fit", "Socks and suede care", "Match a photo"],
     proactive: [
       {
         when: "The shopper opens a look",
-        says: "To balance a low shoe, we go roomy: the Boxy Tee and Relaxed Cargo, which falls on the shoe without bunching.",
+        says: "To balance a low shoe, we go roomy: the Boxy Tee and our Studio Cargo, which falls on the shoe without bunching.",
       },
       {
         when: "The shopper adds a piece",

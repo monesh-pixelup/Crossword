@@ -6,8 +6,9 @@ import { ProductArt } from "./product-art";
 type Slot = [number, number, number, number];
 
 /**
- * Where each piece lies. An outfit puts the trousers in the middle, the tee at the top over their waistband and the
- * shoe at the foot over a hem; a kit without clothes (socks, a care kit) lays two pieces side by side over the shoe.
+ * Where each piece lies. An outfit puts the trousers in the middle, the top (a tee or a hoodie) over their waistband
+ * and the shoe at the foot over a hem; a kit without clothes (socks, a care kit) lays two pieces side by side over the
+ * shoe.
  * Pieces are drawn in this order, so each lies on the ones before it.
  */
 const layouts = {
@@ -20,7 +21,7 @@ const isShoe = (p: Product) => p.art.startsWith("sneaker");
 /** The slot each piece takes, in drawing order. */
 function placed(pieces: Product[]): [Product, Slot][] {
   const shoe = pieces.find(isShoe);
-  const top = pieces.find((p) => p.art === "tee");
+  const top = pieces.find((p) => p.art === "tee" || p.art === "hoodie");
   const bottom = pieces.find((p) => p.art === "cargo" || p.art === "trousers");
   const [first, second] = pieces.filter((p) => !isShoe(p));
   const order: [Product | undefined, Slot][] =
@@ -39,7 +40,7 @@ function placed(pieces: Product[]): [Product, Slot][] {
 }
 
 /**
- * A look laid out flat, the way a store's lookbook shoots one: each piece fitted to its own slot by what it is (a tee,
+ * A look laid out flat, the way a store's lookbook shoots one: each piece fitted to its own slot by what it is (a top,
  * trousers, a shoe, or extras like socks), so a look reads the same whatever order its pieces are listed in.
  */
 export function FlatLay({ pieces, className }: { pieces: Product[]; className?: string }) {

@@ -67,6 +67,8 @@ export type ArtKind =
   | "sneaker-runner"
   | "sneaker-high"
   | "tee"
+  | "hoodie"
+  | "cap"
   | "cargo"
   | "trousers"
   | "socks"
@@ -107,8 +109,11 @@ export type Product = {
   colors: Record<string, string>;
   /** A word or two printed on packaging drawings (jar labels, tubes). */
   printed?: string;
-  /** A shoe whose upper is suede or nubuck: drawn matte, with a fine nap. */
-  finish?: "suede";
+  /**
+   * A shoe whose upper is suede or nubuck (`suede`): drawn matte, with a fine nap. A leather shoe with suede overlays
+   * (`suede-trim`) has the nap on its toe, eyestay and heel only.
+   */
+  finish?: "suede" | "suede-trim";
 };
 
 export type Brand = {

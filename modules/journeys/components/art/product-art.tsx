@@ -33,6 +33,8 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "sneaker-high": [24, 4, 356, 232],
   "sneaker-runner": [20, 46, 364, 190],
   tee: [44, 16, 312, 236],
+  hoodie: [50, 0, 300, 246],
+  cap: [50, 54, 290, 178],
   cargo: [116, 6, 168, 256],
   trousers: [116, 6, 168, 256],
   socks: [68, 22, 266, 200],
@@ -53,6 +55,12 @@ function fitWord(word: string, size: number, tracking: number, width: number) {
   const k = Math.min(1, width / (word.length * (0.64 * size + tracking)));
   return { fontSize: Math.round(size * k * 100) / 100, letterSpacing: Math.round(tracking * k * 100) / 100 };
 }
+
+/**
+ * Stillblock's mark, the offset-block stair, filled, 24 × 22: on its own label's pieces (the tees, the hoodie, the cap,
+ * a tongue tag), the one brand in the demos that sells clothes.
+ */
+const STAIR = "M15 2.3H24V12H17V21.7H0V16H8V9.6H15Z";
 
 function hash(text: string) {
   let h = 5381;
@@ -178,32 +186,58 @@ const sneakers = {
     );
   },
 
-  /** A clean court shoe: one colour, perforated toe, a tall stitched cupsole. */
-  "sneaker-court": (c: Colors, id: string) => {
+  /**
+   * A clean court shoe: perforated toe, a tall stitched cupsole. A toe cap in its own colour (`colors.toe`) moves the
+   * perforations back to the vamp; with suede overlays (`finish: "suede-trim"`), the toe cap, eyestay and heel have a
+   * nap; a tongue tag (`colors.tag`) carries Stillblock's stair, for its own pair.
+   */
+  "sneaker-court": (c: Colors, id: string, product: Product) => {
     const upper =
       "M46 184C38 170 46 156 66 150C94 143 120 134 142 122C166 108 190 96 216 90L238 88C250 96 264 104 284 105C302 106 314 98 324 90C338 84 352 86 358 96C366 116 368 152 366 184Z";
+    const eyestay = "M128 132C152 120 180 104 210 94L236 88L240 98C216 104 190 118 164 136C154 143 143 148 134 150Z";
+    const heel = "M330 88C342 84 352 86 358 96C366 116 368 152 366 184L338 184C342 152 340 118 330 88Z";
+    // The toe cap: the upper in front of the toe seam, cut to the upper's outline.
+    const toe = "M30 110L108 110L108 140C116 156 115 172 108 184L30 184Z";
+    const perfs = c.toe ? { x: 124, y: 158 } : { x: 62, y: 164 };
     return (
       <>
         <defs>
           <Sheen id={`${id}-sh`} from={0.5} to={0.1} />
           <Sheen id={`${id}-so`} from={0.4} to={0.12} />
+          <clipPath id={`${id}-up`}>
+            <path d={upper} />
+          </clipPath>
         </defs>
         <Ground id={id} />
         <path d="M214 92C214 78 226 68 241 70C252 72 255 84 249 97Z" fill={c.upper} stroke="rgba(0,0,0,0.1)" />
+        {c.tag && (
+          <g transform="translate(225 75) rotate(-10)">
+            <rect width={17} height={13} rx={1.5} fill="none" stroke="rgba(0,0,0,0.14)" />
+            <path d={STAIR} transform="translate(3.5 2.3) scale(0.42)" fill={c.tag} />
+          </g>
+        )}
         <path d={upper} fill={c.upper} stroke="rgba(0,0,0,0.08)" />
         <path d="M238 88C250 96 264 104 284 105C302 106 314 98 324 90C316 95 302 100 286 100C268 100 252 95 242 87Z" fill="rgba(0,0,0,0.16)" />
+        {c.toe && <path d={toe} fill={c.toe} clipPath={`url(#${id}-up)`} />}
         {/* Toe cap seam and perforations. */}
         <path d="M108 140C116 156 115 172 108 184" stroke="rgba(0,0,0,0.14)" strokeWidth={1.4} fill="none" />
         <path d="M112 140C120 156 119 172 112 184" stroke="rgba(0,0,0,0.1)" strokeWidth={1} strokeDasharray="2.5 3" fill="none" />
         {[0, 1, 2].map((row) =>
           [0, 1, 2, 3].map((col) => (
-            <circle key={`${row}-${col}`} cx={62 + col * 10 + row * 4} cy={164 + row * 7 - col * 2} r={1.3} fill="rgba(0,0,0,0.2)" />
+            <circle key={`${row}-${col}`} cx={perfs.x + col * 10 + row * 4} cy={perfs.y + row * 7 - col * 2} r={1.3} fill="rgba(0,0,0,0.2)" />
           )),
         )}
         {/* Side panel seam, eyestay and heel tab. */}
         <path d="M152 184C168 160 196 136 230 124" stroke="rgba(0,0,0,0.12)" strokeWidth={1.4} fill="none" />
-        <path d="M128 132C152 120 180 104 210 94L236 88L240 98C216 104 190 118 164 136C154 143 143 148 134 150Z" fill={c.overlay} />
-        <path d="M330 88C342 84 352 86 358 96C366 116 368 152 366 184L338 184C342 152 340 118 330 88Z" fill={c.overlay} />
+        <path d={eyestay} fill={c.overlay} />
+        <path d={heel} fill={c.overlay} />
+        {product.finish === "suede-trim" && (
+          <Nap id={id}>
+            <path d={eyestay} />
+            <path d={heel} />
+            {c.toe && <path d={toe} clipPath={`url(#${id}-up)`} />}
+          </Nap>
+        )}
         <path d="M342 92L354 94L357 116L345 116Z" fill={c.accent} />
         <path d={upper} fill={`url(#${id}-sh)`} />
         <Laces points={[[146, 135], [168, 124], [190, 113], [212, 102], [231, 93]]} color={c.laces} />
@@ -469,6 +503,17 @@ function pants(c: Colors, id: string, cargo: boolean) {
       )}
       {/* Hem stitching. */}
       <path d={cargo ? "M131 243L190 243M210 243L269 243" : "M145 243L192 243M208 243L255 243"} {...stitch} />
+      {/* Ripstop (`colors.rip`): a fine grid of heavier threads over the whole cloth, pockets included. */}
+      {c.rip && (
+        <>
+          <defs>
+            <pattern id={`${id}-rip`} width="7" height="7" patternUnits="userSpaceOnUse">
+              <path d="M0 3.5h7M3.5 0v7" stroke={c.rip} strokeWidth={0.6} opacity={0.7} />
+            </pattern>
+          </defs>
+          <path d={outline} fill={`url(#${id}-rip)`} />
+        </>
+      )}
       <path d={outline} fill={`url(#${id}-sh)`} />
     </>
   );
@@ -502,11 +547,141 @@ const garments = {
         {/* Hem and sleeve stitching. */}
         <path d="M116 224L284 224M59.6 103.2L93.6 129.2M340.4 103.2L306.4 129.2" {...stitch} />
         {/* The brand's mark, small, on the chest. */}
-        <g transform="translate(236 70)" fill="none" stroke={c.print} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2.5 19 9.5 12 16.5 5 9.5Z M5 9.5h14 M12 2.5v14 M12 16.5c-1.6 1.5 1.6 2.6 0 4.6" />
-        </g>
+        <path d={STAIR} transform="translate(238 74) scale(0.66)" fill={c.print} />
         <path d={outline} fill={`url(#${id}-sh)`} />
       </>
+    );
+  },
+
+  /**
+   * A hoodie laid flat: the hood behind the neck with its lining showing, long sleeves down by the body, ribbed cuffs
+   * and hem, a kangaroo pocket, drawcords with metal tips, a woven tag with the stair inside the neck, and the brand's
+   * name embroidered across the chest in a tone of the cloth (`printed`, in `colors.print`).
+   */
+  hoodie: (c: Colors, id: string, product: Product) => {
+    const outline =
+      "M172 40C152 42 132 46 116 52L62 188L56 216C68 222 84 224 96 222L99 197L124 118L124 218L128 222L128 238L272 238L272 222L276 218L276 118L301 197L304 222C316 224 332 222 344 216L338 188L284 52C268 46 248 42 228 40C220 52 210 58 200 58C190 58 180 52 172 40Z";
+    const hood = "M146 58C138 26 164 4 200 4C236 4 262 26 254 58Z";
+    const lining = "M174 44C174 30 186 20 200 20C214 20 226 30 226 44C219 53 210 58 200 58C190 58 181 53 174 44Z";
+    const cuffs = ["M62 188L99 197L96 222C84 224 68 222 56 216Z", "M338 188L301 197L304 222C316 224 332 222 344 216Z"];
+    const pocket = "M150 150L250 150C252 172 256 196 262 218L138 218C144 196 148 172 150 150Z";
+    const ribs = (x0: number, x1: number, step: number) => Array.from({ length: Math.floor((x1 - x0) / step) + 1 }, (_, i) => x0 + i * step);
+    const stitch = { stroke: "rgba(0,0,0,0.2)", strokeWidth: 1.2, strokeDasharray: "3 3", fill: "none" } as const;
+    return (
+      <>
+        <defs>
+          <Sheen id={`${id}-sh`} from={0.22} to={0.14} />
+          <clipPath id={`${id}-cuffs`}>
+            {cuffs.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </clipPath>
+        </defs>
+        <Drop id={id}>
+          <path d={hood} />
+          <path d={outline} />
+        </Drop>
+        {/* The hood behind the neck: its outside, then its lining inside the opening, then the opening's edge. */}
+        <path d={hood} fill={c.body} />
+        <path d={hood} fill="rgba(0,0,0,0.12)" />
+        <path d={lining} fill={c.body} />
+        <path d={lining} fill="rgba(0,0,0,0.36)" />
+        <path d="M174 44C174 30 186 20 200 20C214 20 226 30 226 44" stroke={c.body} strokeWidth={7} fill="none" />
+        <rect x={193} y={33} width={14} height={11} rx={1} fill={c.tag} />
+        <path d={STAIR} transform="translate(196 35) scale(0.34)" fill={c.mark} />
+        <path d={outline} fill={c.body} />
+        {/* Dropped shoulder seams, soft folds at the elbows. */}
+        <path d="M116 52C122 72 125 96 124 118M284 52C278 72 275 96 276 118" stroke="rgba(0,0,0,0.14)" strokeWidth={1.3} fill="none" />
+        <path d="M92 120C100 130 104 142 104 156M308 120C300 130 296 142 296 156" stroke="rgba(0,0,0,0.05)" strokeWidth={9} strokeLinecap="round" fill="none" />
+        {/* Ribbed cuffs and hem. */}
+        <g clipPath={`url(#${id}-cuffs)`}>
+          {ribs(40, 360, 4).map((x) => (
+            <path key={x} d={`M${x} 180L${x - 8} 230`} stroke="rgba(0,0,0,0.12)" strokeWidth={1.1} />
+          ))}
+        </g>
+        <path d="M62 188L99 197M338 188L301 197" stroke="rgba(0,0,0,0.18)" strokeWidth={1.2} />
+        {ribs(132, 268, 4).map((x) => (
+          <path key={x} d={`M${x} 224L${x} 236`} stroke="rgba(0,0,0,0.12)" strokeWidth={1.1} />
+        ))}
+        <path d="M128 222L272 222" stroke="rgba(0,0,0,0.18)" strokeWidth={1.2} />
+        {/* The kangaroo pocket: its stitched top, and the hand openings at its slanted sides. */}
+        <path d={pocket} fill="rgba(0,0,0,0.04)" />
+        <path d="M150 150L250 150" {...stitch} />
+        <path d="M153 154C151 174 148 196 143 216M247 154C249 174 252 196 257 216" stroke="rgba(0,0,0,0.1)" strokeWidth={6} fill="none" />
+        <path d="M150 150C148 172 144 196 138 218M250 150C252 172 256 196 262 218" stroke="rgba(0,0,0,0.3)" strokeWidth={1.5} fill="none" />
+        {/* The name, embroidered in a tone of the cloth. */}
+        {product.printed && (
+          <text x={200} y={136} textAnchor="middle" fontFamily="var(--font-space-grotesk)" fontWeight={700} {...fitWord(product.printed, 14, 1.6, 104)} fill={c.print}>
+            {product.printed}
+          </text>
+        )}
+        {/* Drawcords from two eyelets, with metal tips. */}
+        {[
+          [190, 64, "M190 64C189 76 187 88 188 100", 188, 100],
+          [210, 64, "M210 64C211 78 213 90 212 106", 212, 106],
+        ].map(([x, y, d, tx, ty]) => (
+          <g key={String(x)}>
+            <circle cx={x} cy={y} r={2.6} fill="none" stroke={c.tip} strokeWidth={1.4} />
+            <path d={String(d)} stroke={c.cord} strokeWidth={3} strokeLinecap="round" fill="none" />
+            <rect x={Number(tx) - 2} y={Number(ty) - 1} width={4} height={10} rx={1.6} fill={c.tip} />
+            <rect x={Number(tx) - 1.2} y={Number(ty)} width={1.2} height={8} rx={0.6} fill="#fff" opacity={0.6} />
+          </g>
+        ))}
+        <path d={outline} fill={`url(#${id}-sh)`} />
+      </>
+    );
+  },
+
+  /**
+   * A six-panel cap from the front left, its brim forward to the left as the shoes' toes are: a soft crown with its
+   * seams, eyelets and top button, the stair embroidered on the front (`colors.mark`), and a curved brim, its underside
+   * in shade along the near edge, with rows of stitching.
+   */
+  cap: (c: Colors, id: string) => {
+    const crown = "M132 146C124 92 162 56 214 56C268 56 306 98 306 158C306 176 262 190 214 190C180 190 152 172 132 146Z";
+    const brim = "M230 189C196 210 110 216 62 202C40 196 34 182 46 170C66 152 104 142 130 140C150 168 190 186 230 189Z";
+    const under = "M230 189C196 210 110 216 62 202C42 196 34 184 40 174C36 190 46 202 62 207C112 222 198 216 230 189Z";
+    const seam = { stroke: "rgba(0,0,0,0.2)", strokeWidth: 1.3, fill: "none" } as const;
+    const stitch = { stroke: "rgba(0,0,0,0.16)", strokeWidth: 1.1, strokeDasharray: "3 3", fill: "none" } as const;
+    return (
+      <g transform="translate(22 6)">
+        <defs>
+          <Sheen id={`${id}-sh`} from={0.3} to={0.14} />
+          <radialGradient id={`${id}-hi`} cx="0.36" cy="0.3" r="0.6">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.22} />
+            <stop offset="1" stopColor="#fff" stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id={`${id}-bh`} cx="0.42" cy="0.55" r="0.55">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.16} />
+            <stop offset="1" stopColor="#fff" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <Ground id={id} cx={178} cy={214} rx={140} />
+        <path d={crown} fill={c.body} />
+        <path d={crown} fill={`url(#${id}-hi)`} />
+        {/* Seams from the button: the front's centre, then the side panels; an eyelet on two of the panels. */}
+        <path d="M214 58C190 76 172 118 170 180M214 58C238 84 250 140 250 188M214 58C260 72 292 116 295 173" {...seam} />
+        {[
+          [200, 86],
+          [266, 100],
+        ].map(([x, y]) => (
+          <g key={x}>
+            <circle cx={x} cy={y} r={3.2} fill="rgba(0,0,0,0.14)" />
+            <circle cx={x} cy={y} r={1.5} fill="rgba(0,0,0,0.4)" />
+          </g>
+        ))}
+        <ellipse cx={214} cy={57} rx={8} ry={3.6} fill={c.body} stroke="rgba(0,0,0,0.25)" strokeWidth={1} />
+        <path d={STAIR} transform="translate(171 107) scale(0.74 0.9)" fill={c.mark} />
+        <path d={crown} fill={`url(#${id}-sh)`} />
+        <path d="M230 189C256 188 288 178 300 169" stroke="rgba(0,0,0,0.2)" strokeWidth={1.3} fill="none" />
+        {/* The brim: its underside shaded along the near edge, its top lit at the middle, stitched along its edge. */}
+        <path d={under} fill={c.body} />
+        <path d={under} fill="rgba(0,0,0,0.36)" />
+        <path d={brim} fill={c.body} />
+        <path d={brim} fill={`url(#${id}-bh)`} />
+        <path d="M218 193C188 207 112 211 68 198C54 193 48 184 54 175M206 195C180 204 118 206 80 195C68 191 62 184 66 177" {...stitch} />
+        <path d="M130 140C150 168 190 186 230 189" stroke="rgba(0,0,0,0.3)" strokeWidth={1.4} fill="none" />
+      </g>
     );
   },
 

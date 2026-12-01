@@ -4,11 +4,11 @@ import type { JourneyPage } from "../../lib/types";
  * Apparel TOFU-01, a first visit to the home page (the board's "Cold Homepage Arrival & Culture Discovery", its "Broad
  * Catalog Explorer & Taste Profiler"): on a Wednesday afternoon, a visitor in Denver's Whittier opens Stillblock's home
  * page from a search, not an ad, and with no past visits. Crossword fills the hero with what's new this week (Friday's
- * drop, Sunday's run club, the Studio's new tee), and a message over the chat button asks what they're after. They tap
- * it, then Build my style; the guide shows four looks, they pick Clean court and US 10, and it answers with the four
- * clean court pairs that ship today in US 10, which also open as their edit at the top of the home page. They open the
- * Baseline, whose page has US 10 set and a note from the fit specialist. Shown on Stillblock; every brand and shoe is
- * made up (the Baseline, the Set Point and the Court Low ’07 in Sail / Gum for this page). The board's hero of new
+ * drop, Sunday's run club, Stillblock's own Court 01), and a message over the chat button asks what they're after. They
+ * tap it, then Build my style; the guide shows four looks, they pick Clean court and US 10, and it answers with the
+ * four clean court pairs that ship today in US 10, which also open as their edit at the top of the home page. They open
+ * the Baseline, whose page has US 10 set and a note from the fit specialist. Shown on Stillblock; every brand and shoe
+ * is made up (the Baseline, the Set Point and the Court Low ’07 in Sail / Gum for this page). The board's hero of new
  * arrivals and culture, its message and its words, its greeting (made Stillblock's own), its three starters, its four
  * looks, its size question, its row of pairs in the chat and its hand-off to the fit specialist are kept. Its real
  * brands and models (Jordan, New Balance, Samba, Salomon and the rest) become made-up ones; its 12-second prompt and
@@ -43,9 +43,9 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
       hero: [
         { kicker: "The drop · Friday 8 PM", title: "Aero 1 High OG", line: "Saffron / Midnight, one pair each", product: "rimside-aero-1-high", cta: "Set a reminder" },
         { kicker: "Run club · Sunday 6:30 AM", title: "A 5K, then coffee", line: "From our RiNo store", product: "velo-nine-9k" },
-        { kicker: "Stillblock", title: "The Boxy Tee", line: "New in Bone, $45", product: "stillblock-boxy-tee" },
+        { kicker: "Stillblock", title: "Court 01", line: "Cream leather, forest suede, $135", product: "stillblock-court-01" },
       ],
-      row: { title: "New this week", products: ["halcyon-terrace-78-black", "northpaw-ridge-storm", "velo-nine-9k-nightfall", "rimside-aero-1-low-saffron", "tarn-scree"] },
+      row: { title: "New this week", products: ["halcyon-terrace-78-black", "northpaw-ridge-storm", "stillblock-heavyweight-hoodie", "stillblock-everyday-cap", "stillblock-studio-cargo"] },
       edit: {
         // No-break spaces keep "in US 10" together, so a narrow column breaks the line after the look's name.
         title: "Clean court, in\u00a0US\u00a010",
@@ -72,7 +72,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
       {
         caption: "They tap Ask me anything. The chat opens with a welcome and three places to start.",
         tap: "Ask me anything",
-        agent: "Welcome to Stillblock! Sneakers and streetwear from around the world, plus our own Studio label. Where do you want to start?",
+        agent: "Welcome to Stillblock! Sneakers and streetwear from around the world, plus our own label. Where do you want to start?",
         chips: ["Latest drops", "Build my style", "Stillblock"],
         page: { panel: "open" },
       },
@@ -187,12 +187,12 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
       where: "Your home page, for first-time visitors",
       when: ["Lands on the home page for the first time, and not from one of your ads", "Taps the message over the chat button"],
     },
-    welcome: "Welcome to Stillblock! Sneakers and streetwear from around the world, plus our own Studio label. Where do you want to start?",
+    welcome: "Welcome to Stillblock! Sneakers and streetwear from around the world, plus our own label. Where do you want to start?",
     starters: ["Latest drops", "Build my style", "Stillblock"],
     proactive: [
       {
         when: "The visitor stays 12 seconds without a scroll or a click",
-        says: "Not sure where to begin? This week there’s a new drop, fresh pairs from Halcyon and Northpaw, and new tees from our Studio. Tap and I’ll show you around.",
+        says: "Not sure where to begin? This week there’s a new drop, fresh pairs from Halcyon and Northpaw, and our own Court 01. Tap and I’ll show you around.",
       },
       {
         when: "The visitor picks a look",
