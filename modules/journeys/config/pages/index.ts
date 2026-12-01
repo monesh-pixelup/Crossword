@@ -33,6 +33,7 @@ import { wellnessHabitSupportWelcome } from "./wellness-habit-support-welcome";
 import { wellnessIngredientProof } from "./wellness-ingredient-proof";
 import { wellnessRoutineBuilder } from "./wellness-routine-builder";
 import { wellnessSafetyQuestions } from "./wellness-safety-questions";
+import { wellnessSprayOrGummies } from "./wellness-spray-or-gummies";
 import { wellnessSymptomSearch } from "./wellness-symptom-search";
 
 // Each page is written and checked on its own, then added here and to slugs.ts.
@@ -71,6 +72,7 @@ const written: JourneyPage[] = [
   wellnessRoutineBuilder,
   wellnessIngredientProof,
   wellnessSafetyQuestions,
+  wellnessSprayOrGummies,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

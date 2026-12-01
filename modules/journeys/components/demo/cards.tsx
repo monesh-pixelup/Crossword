@@ -382,8 +382,10 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
                   <ProductArt product={p} fit className="size-full" />
                 </span>
               </span>
-              <span className={cn(body, "mt-1.5 truncate font-medium")}>{p.name}</span>
-              <span className={small}>{price(p)}</span>
+              {/* A long name ("Energy Gummies" on the phone) takes a second line. */}
+              <span className={cn(body, "mt-1.5 line-clamp-2 font-medium")}>{p.name}</span>
+              {/* Each price sits at the foot of its column, so the two stay level when one name wraps. */}
+              <span className={cn(small, "mt-auto")}>{price(p)}</span>
             </div>
           ))}
         </div>
