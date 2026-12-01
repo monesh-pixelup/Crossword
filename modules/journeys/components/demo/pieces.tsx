@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
 import { type Device, Pointer, widgetFont } from "./parts";
-import { type DemoView, isTapping } from "./script";
+import { type DemoView, isTapping, plain } from "./script";
 
 /**
  * Storybook's dynamic components (Primitives › Gallery › Dynamic components): the pieces Crossword sets into a store's
@@ -101,6 +101,31 @@ export function AskBlock({ questions, view, device, className }: { questions: st
           </span>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * The AI Summary (Dynamic components › AI Summary), under a product's price: a white plate headed AI summary beside the
+ * mark, then the summary, whole, with Show more at its end. While the agent writes it, two grey bars wait in its place.
+ */
+export function AiSummary({ text, thinking }: { text?: string; thinking: boolean }) {
+  return (
+    <div style={widgetFont} className="flex flex-col gap-2 rounded-[3px] bg-white p-4 text-[#16171b] shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)]">
+      <p className="flex items-center gap-2 text-[15px] leading-[20.25px] font-medium">
+        <ThinkingMark className="size-4 shrink-0 text-(--b-ink)" />
+        AI summary
+      </p>
+      {text && !thinking ? (
+        <p className="text-[14px] leading-[20.3px] motion-safe:animate-[jd-fade_400ms_ease_both]">
+          {plain(text)} <span className="font-medium text-(--b-ink)">Show more</span>
+        </p>
+      ) : (
+        <span aria-hidden className="flex flex-col gap-2 py-1">
+          <span className="h-3 rounded-full bg-[#f0f0f1] motion-safe:animate-pulse" />
+          <span className="h-3 w-3/5 rounded-full bg-[#f0f0f1] motion-safe:animate-pulse" />
+        </span>
+      )}
     </div>
   );
 }

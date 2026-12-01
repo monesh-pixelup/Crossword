@@ -8,8 +8,8 @@ import type { JourneyPage } from "../../lib/types";
  * offers to help them start. They tap Find my routine, then Energy and focus; the guide asks when they need a lift, on
  * a card where they tick slow mornings and midday focus dips, then asks whether they'd rather start with a spray or a
  * gummy. They pick spray, and it shows the Pause Spray, in stock, and the Daily Ritual Kit to try mornings too, with
- * the line to check with a doctor first. They open the Pause Spray, whose page has a note from the ingredient and lab
- * specialist on how to take it. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
+ * the line to check with a doctor first. They open the Pause Spray, where the AI summary under the price says how to
+ * take it, from their answers. Shown on Daygrove, a Denver brand; every brand, product and person is made up.
  *
  * The board's trigger (a direct visit with no campaign tag and no past session), its hero headline ("Targeted Wellness
  * Powered by Real Science", made plainer), its "Find Your Routine" pill (the message's button, over the chat's launcher
@@ -49,7 +49,8 @@ export const wellnessGoalFinder: JourneyPage = {
       ],
     },
     badges: ["No caffeine", "Lab tested"],
-    inline: { title: "How to take it" },
+    // On the product page at the end, Storybook's AI summary under the price, from their answers.
+    inline: { title: "How to take it", kind: "summary" },
     home: {
       hero: [
         {
@@ -129,10 +130,10 @@ export const wellnessGoalFinder: JourneyPage = {
         chips: ["See the lab reports", "I take medication"],
       },
       {
-        caption: "They tap the Pause Spray. Its page opens, and the ingredient and lab specialist adds how to take it, from their answers.",
+        caption: "They tap the Pause Spray. Its page opens, and the AI summary under the price says how to take it, from their answers.",
         tap: "Pause Spray",
         agent:
-          "You said midday dips, so take **two sprays under the tongue** around 1 PM. It’s cordyceps and rhodiola, with no caffeine, and an outside lab tests every batch: the report is further down this page.",
+          "For your midday dips: two sprays under the tongue around 1\u00a0PM. It’s cordyceps and rhodiola, with no caffeine, and an outside lab tests every batch: the report is further down this page.",
         page: { screen: "site", panel: "closed", fit: "ask" },
         hold: 3400,
       },
@@ -165,7 +166,7 @@ export const wellnessGoalFinder: JourneyPage = {
     },
     {
       title: "It hands over",
-      body: "When the visitor opens a product, the ingredient and lab specialist takes over on its page, with their answers. A question about medication or a health condition goes to the safety guardrail.",
+      body: "When the visitor opens a product, the AI summary under its price says how to take it, from their answers, and the ingredient and lab specialist takes their questions. A question about medication or a health condition goes to the safety guardrail.",
     },
   ],
   agents: {
@@ -224,7 +225,7 @@ export const wellnessGoalFinder: JourneyPage = {
     goal: "The visitor reaches the right product for their goal in three quick questions, without medical words.",
     handoff:
       "When the visitor opens a product, the ingredient and lab specialist takes over on its page, with their answers. A question about medication, pregnancy or a health condition goes to the safety guardrail, which adds the warning the product needs and suggests they ask a doctor.",
-    platforms: ["Your home page’s hero", "A message over the chat button, on desktop and phone", "Your site’s chat"],
+    platforms: ["Your home page’s hero", "A message over the chat button, on desktop and phone", "Your site’s chat", "An AI summary under each product’s price"],
     data: ["Your catalog, with the goal and format of each product", "Live stock", "Your approved claims, and the warnings each product needs"],
     controls: [
       "The goals, the questions under each, and the products each answer leads to",

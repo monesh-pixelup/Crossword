@@ -470,6 +470,11 @@ export type PdpDemo = {
    */
   inline: {
     title: string;
+    /**
+     * Storybook's AI Summary in place of the note (Dynamic components › AI Summary): a white plate under the price,
+     * headed AI summary beside the Thinking Orb's mark, with the agent's words (no chips) and Show more at their end.
+     */
+    kind?: "summary";
     done?: string;
     badge?: boolean;
     at?: InlineSpot;

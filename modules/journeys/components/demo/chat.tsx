@@ -86,7 +86,9 @@ export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   const startsHere = Boolean(demo.starters || demo.nudge);
   // Where it would sit on the page's words, or under a landing page's hero: there it waits for the on-page component.
   const waits = (phone && (view.page.screen === "site" || view.page.screen === "article")) || view.page.screen === "landing";
-  const hidden = open || view.page.fit === "ask" || (waits && view.page.fit !== "done" && !startsHere);
+  // An AI summary asks nothing, so on a desk the orb stays beside it.
+  const asks = view.page.fit === "ask" && (phone || demo.inline.kind !== "summary");
+  const hidden = open || asks || (waits && view.page.fit !== "done" && !startsHere);
   // The orb itself, or a starter where none show.
   const tapped = view.tapping?.in === "page" && (view.tapping.label === launcher || (!starters && Boolean(demo.starters?.includes(view.tapping.label))));
   // The shelf over the orb, where the starters and a proactive message stand: the orb's foot, its height and a breath.

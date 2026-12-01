@@ -6,6 +6,7 @@ import { FlatLay } from "../art/look-art";
 import { ProductArt } from "../art/product-art";
 import { Card } from "./cards";
 import { type Device, Pointer, Text } from "./parts";
+import { AiSummary } from "./pieces";
 import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
 
 /**
@@ -113,6 +114,12 @@ export function InlineFit({ demo, view, device, at, cell }: { demo: PdpDemo; vie
   const { fit } = view.page;
   if (inlineSpot(demo) !== at) return null;
   if (demo.inline.badge) return <InlineBadge demo={demo} view={view} device={device} />;
+  if (demo.inline.kind === "summary")
+    return (
+      <Reveal shown={fit !== "hidden"} gap={device === "phone" ? "mt-3" : "mt-3.5"}>
+        <AiSummary text={view.inline.text} thinking={view.inline.thinking} />
+      </Reveal>
+    );
   return (
     <Reveal shown={fit !== "hidden"} gap={cell ? "" : device === "phone" ? "mt-3" : "mt-3.5"} fill={cell}>
       {fit === "done" && demo.inline.done ? (
