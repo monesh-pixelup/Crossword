@@ -24,7 +24,7 @@ function Rich({ text }: { text: string }) {
   );
 }
 
-function CardText({ card, brand }: { card: DemoCard; brand: Brand }) {
+function CardText({ card }: { card: DemoCard }) {
   switch (card.type) {
     case "fit":
       return (
@@ -89,10 +89,10 @@ function CardText({ card, brand }: { card: DemoCard; brand: Brand }) {
           <p className="font-semibold text-ink">{card.title}</p>
           {items.map((p) => (
             <p key={p.id}>
-              {p.name}, {formatPrice(p.price, brand.currency)}
+              {p.name}, {formatPrice(p.price)}
             </p>
           ))}
-          <p>The whole look: {formatPrice(total, brand.currency)}</p>
+          <p>The whole look: {formatPrice(total)}</p>
         </div>
       );
     }
@@ -169,7 +169,7 @@ function CardText({ card, brand }: { card: DemoCard; brand: Brand }) {
           {items.map((p) => (
             <p key={p.id}>
               {p.name}
-              {p.variant && `, ${p.variant}`}, {formatPrice(p.price, brand.currency)}
+              {p.variant && `, ${p.variant}`}, {formatPrice(p.price)}
             </p>
           ))}
         </div>
@@ -228,12 +228,12 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                     </span>
                   </p>
                 )}
-                {step.card && <CardText card={step.card} brand={brand} />}
+                {step.card && <CardText card={step.card} />}
                 {i === offer && (
                   <p className="flex flex-col gap-1">
                     <Label>{labels.addons}</Label>
                     <span className="font-sans text-[15px] leading-6 text-ink-soft">
-                      {addons.map((p) => `${p.name}, ${formatPrice(p.price, brand.currency)}`).join(" · ")}
+                      {addons.map((p) => `${p.name}, ${formatPrice(p.price)}`).join(" · ")}
                     </span>
                   </p>
                 )}

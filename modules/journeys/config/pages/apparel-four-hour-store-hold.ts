@@ -1,12 +1,12 @@
 import type { JourneyPage } from "../../lib/types";
 
 /**
- * Apparel OMNI-01, hold a pair at the store for four hours (the board's "In-Store Reservation & Concierge
- * Specialist", AGENT-STORE-HOLD): a shopper who needs a pair sooner than delivery allows gets it held at a store
- * nearby, takes the pass to WhatsApp, and extends the hold from the reminder an hour before it ends. Shown on Kite
- * Club with the Northpaw Ridge XT; every brand, shoe, store, pass and time is made up. The board's card sends the pass
- * on WhatsApp and its table says "Store SMS"; this page uses WhatsApp, as the try-on page (MOFU-04) does. The shopper
- * sends the first WhatsApp message, as on the waitlist page, so no phone number is typed or shown.
+ * Apparel OMNI-01, hold a pair at the store for four hours (the board's "In-Store Reservation & Concierge Specialist",
+ * AGENT-STORE-HOLD): a shopper in Denver's Jefferson Park who needs a pair sooner than delivery allows gets it held at
+ * Kite Club's LoHi store nearby, takes the pass to WhatsApp, and extends the hold from the reminder an hour before it
+ * ends. Shown on Kite Club with the Northpaw Ridge XT; every brand, shoe, store, pass and time is made up. The board's
+ * card sends the pass on WhatsApp and its table says "Store SMS"; this page uses WhatsApp, as the try-on page (MOFU-04)
+ * does. The shopper sends the first WhatsApp message, as on the waitlist page, so no phone number is typed or shown.
  */
 export const apparelFourHourStoreHold: JourneyPage = {
   slug: "apparel-four-hour-store-hold",
@@ -19,17 +19,17 @@ export const apparelFourHourStoreHold: JourneyPage = {
   answer:
     "When delivery can’t arrive in time, Crossword holds the pair at a store near the shopper for four hours. The shopper gets a pass in the chat and, with one tap, on WhatsApp with directions. An hour before the hold ends, Crossword reminds them and offers two more hours.",
   moment: {
-    trigger: "A shopper in Bengaluru picks UK 9 on the Northpaw Ridge XT, a ₹16,999 trail shoe, and asks if it can arrive by Friday.",
-    state: "Leaves on a trek early on Saturday, and delivery takes 2 to 4 days.",
+    trigger: "A shopper in Denver’s Jefferson Park picks US 10 on the Northpaw Ridge XT, a $170 trail shoe, and asks if it can arrive by Friday.",
+    state: "Leaves for a hike in the mountains early on Saturday, and delivery takes 2 to 4 days.",
     step: 1,
   },
   demo: {
     kind: "pdp",
     product: "northpaw-ridge-xt",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
-      soldOut: ["6"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
+      soldOut: ["7"],
     },
     badges: ["New season"],
     // No on-page component in this journey: the shopper asks in the chat.
@@ -37,33 +37,33 @@ export const apparelFourHourStoreHold: JourneyPage = {
     context: "Delivery and pickup · Ridge XT",
     placeholder: "Ask about delivery, sizes or stores",
     starters: ["When will it arrive?", "Is it at a store near me?", "How does it fit?"],
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the pass sent to WhatsApp, the reminder, the extra two hours.
     loop: { steps: [3, 4, 5], pace: 0.9 },
     steps: [
       {
-        caption: "A shopper in Bengaluru opens the Northpaw Ridge XT, a ₹16,999 trail shoe, and picks UK 9.",
-        page: { size: "9", bag: "ready" },
+        caption: "A shopper in Denver’s Jefferson Park opens the Northpaw Ridge XT, a $170 trail shoe, and picks US 10.",
+        page: { size: "10", bag: "ready" },
         time: "1:40 PM",
         hold: 1800,
       },
       {
         caption: "Before adding it to the bag, they tap the chat button and ask if the pair can arrive by Friday.",
         tap: "launcher",
-        shopper: "Can these reach me by Friday? I’m off on a trek on Saturday.",
-        agent: "Delivery to you takes 2 to 4 days, so Friday isn’t certain. But our **Indiranagar** store has **UK 9** on the shelf. Shall I hold it for **4 hours**?",
-        chips: ["Hold UK 9 for 4 hours", "Deliver it anyway"],
+        shopper: "Can these get to me by Friday? I’m going hiking on Saturday.",
+        agent: "Delivery to you takes 2 to 4 days, so Friday isn’t certain. But our **LoHi** store has **US 10** on the shelf. Shall I hold it for **4 hours**?",
+        chips: ["Hold US 10 for 4 hours", "Deliver it anyway"],
         page: { panel: "open" },
       },
       {
         caption: "They ask for the hold. The reservations specialist holds the pair and shows the pass in the chat.",
-        tap: "Hold UK 9 for 4 hours",
-        agent: "Done. **UK 9** is on hold at Kite Club Indiranagar until **5:40 PM** today. Show this pass at the counter.",
+        tap: "Hold US 10 for 4 hours",
+        agent: "Done. **US 10** is on hold at Kite Club LoHi until **5:40 PM** today. Show this pass at the counter.",
         card: {
           type: "pass",
           title: "Store pass",
           code: "KC7316",
-          lines: ["Ridge XT in Moss / Signal Orange, UK 9", "Kite Club Indiranagar, until 5:40 PM today", "Pay at the store when you collect"],
+          lines: ["Ridge XT in Moss / Signal Orange, US 10", "Kite Club LoHi, until 5:40 PM today", "Pay at the store when you collect"],
         },
         chips: ["Send the pass to WhatsApp", "Directions"],
         hold: 3600,
@@ -72,12 +72,12 @@ export const apparelFourHourStoreHold: JourneyPage = {
         caption: "They send the pass to WhatsApp. WhatsApp opens with the message written, they send it, and the pass comes back.",
         tap: "Send the pass to WhatsApp",
         shopper: "Send my store pass: KC7316",
-        agent: "Here’s your pass. Show it at the counter at **Kite Club Indiranagar**, 100 Feet Road, and your pair will be ready.",
+        agent: "Here’s your pass. Show it at the counter at **Kite Club LoHi**, 15th & Central, and your pair will be ready.",
         card: {
           type: "pass",
           title: "Store pass",
           code: "KC7316",
-          lines: ["Ridge XT, UK 9", "Until 5:40 PM today"],
+          lines: ["Ridge XT, US 10", "Until 5:40 PM today"],
         },
         link: "Directions",
         page: { screen: "whatsapp" },
@@ -87,14 +87,14 @@ export const apparelFourHourStoreHold: JourneyPage = {
       },
       {
         caption: "At 4:40 PM, an hour before the hold ends, Kite Club checks in.",
-        agent: "Your hold at Indiranagar ends in 1 hour, at **5:40 PM**. Running late? I can keep your pair for 2 more hours.",
+        agent: "Your hold at LoHi ends in 1 hour, at **5:40 PM**. Running late? I can keep your pair for 2 more hours.",
         chips: ["Extend by 2 hours", "Cancel my hold"],
         time: "4:40 PM",
       },
       {
         caption: "They take the two hours. The store team gets the new time too.",
         tap: "Extend by 2 hours",
-        agent: "Done. Your pair is held until **7:40 PM**. See you at Indiranagar.",
+        agent: "Done. Your pair is held until **7:40 PM**. See you at LoHi.",
         time: "4:41 PM",
         hold: 3000,
       },
@@ -150,15 +150,15 @@ export const apparelFourHourStoreHold: JourneyPage = {
     replies: [
       {
         brand: "kite-club",
-        text: "Yep. Our Indiranagar store has your size. I can hold it for 4 hours and send the pass to your WhatsApp.",
+        text: "Yep. Our LoHi store has your size. I can hold it for 4 hours and send the pass to your WhatsApp.",
       },
       {
         brand: "velvet-monsoon",
-        text: "Certainly. Our boutique nearby has your size, and we would be happy to set it aside for four hours. Your pass will come to you on WhatsApp.",
+        text: "Certainly. Our Larimer Square atelier has your size, and we would be happy to set it aside for four hours. Your pass will come to you on WhatsApp.",
       },
       {
         brand: "kestrel-run",
-        text: "Yes. The nearest store has your size. We’ll hold it for 4 hours and send the pass to WhatsApp. Need longer? Just ask.",
+        text: "Yes. Our Boulder store has your size. We’ll hold it for 4 hours and send the pass to WhatsApp. Need longer? Just ask.",
       },
     ],
   },
@@ -167,20 +167,20 @@ export const apparelFourHourStoreHold: JourneyPage = {
       where: "The chat on product pages, for shoppers near one of your stores",
       when: ["Asks if a pair can arrive sooner than delivery allows", "Asks to collect a pair at a store"],
     },
-    welcome: "Delivery to you takes 2 to 4 days, so Friday isn’t certain. But our Indiranagar store has UK 9 on the shelf. Shall I hold it for 4 hours?",
-    starters: ["Hold UK 9 for 4 hours", "Deliver it anyway"],
+    welcome: "Delivery to you takes 2 to 4 days, so Friday isn’t certain. But our LoHi store has US 10 on the shelf. Shall I hold it for 4 hours?",
+    starters: ["Hold US 10 for 4 hours", "Deliver it anyway"],
     proactive: [
       {
         when: "The hold is placed",
-        says: "Done. UK 9 is on hold at Kite Club Indiranagar until 5:40 PM today. Show this pass at the counter.",
+        says: "Done. US 10 is on hold at Kite Club LoHi until 5:40 PM today. Show this pass at the counter.",
       },
       {
         when: "An hour before the hold ends",
-        says: "Your hold at Indiranagar ends in 1 hour, at 5:40 PM. Running late? I can keep your pair for 2 more hours.",
+        says: "Your hold at LoHi ends in 1 hour, at 5:40 PM. Running late? I can keep your pair for 2 more hours.",
       },
       {
         when: "Nobody collects the pair",
-        says: "Your hold at Indiranagar has ended, and the pair is back on the shelf. Want me to hold it again, or deliver it instead?",
+        says: "Your hold at LoHi has ended, and the pair is back on the shelf. Want me to hold it again, or deliver it instead?",
       },
     ],
     goal: "The shopper collects the pair at the store the same day.",
@@ -199,7 +199,7 @@ export const apparelFourHourStoreHold: JourneyPage = {
       "Its tone, and the words it uses and avoids",
     ],
   },
-  related: ["apparel-reserve-in-store", "apparel-delivery-date-by-pin-code", "apparel-store-events-and-cafe"],
+  related: ["apparel-reserve-in-store", "apparel-delivery-date-by-zip-code", "apparel-store-events-and-cafe"],
   faq: [
     {
       q: "Does the shopper pay to hold a pair?",

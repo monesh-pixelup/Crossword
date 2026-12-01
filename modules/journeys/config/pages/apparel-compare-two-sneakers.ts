@@ -16,7 +16,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
   answer:
     "When a shopper flips between two product pages, Crossword offers a side-by-side view. It sets out how each pair fits, what cushions it, what the upper is made of and how many are left in their size, answers follow-up questions, then opens the page of the pair they choose with their size selected.",
   moment: {
-    trigger: "The shopper picks UK 9 on the Court Low ’07, opens the Aero 1 Low, and keeps going back and forth.",
+    trigger: "The shopper picks US 10 on the Court Low ’07, opens the Aero 1 Low, and keeps going back and forth.",
     state: "Likes both pairs, can’t tell which will feel better day to day, and doesn’t want to buy twice.",
     step: 1,
   },
@@ -24,31 +24,31 @@ export const apparelCompareTwoSneakers: JourneyPage = {
     kind: "pdp",
     product: "courtside-low-07",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
-      soldOut: ["12"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
+      soldOut: ["13"],
     },
     badges: ["Bestseller"],
     inline: {
       title: "Compare these two",
-      done: "Chosen side by side with the Aero 1 Low: **UK 9** is selected.",
+      done: "Chosen side by side with the Aero 1 Low: **US 10** is selected.",
     },
     context: "Comparing · Aero 1 Low and Court Low ’07",
     placeholder: "Ask about fit, delivery or drops",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the second page, the offer, the side-by-side, the chosen pair.
     loop: { steps: [1, 2, 3, 6], pace: 0.8 },
     // Its still frame: the two pairs side by side.
     poster: 3,
     steps: [
       {
-        caption: "A shopper picks UK 9 on the Courtside Co. Court Low ’07.",
-        page: { size: "9" },
+        caption: "A shopper picks US 10 on the Courtside Co. Court Low ’07.",
+        page: { size: "10" },
         hold: 1800,
       },
       {
         caption: "They open the Rimside Aero 1 Low, then flip back and forth between the two.",
-        page: { product: "rimside-aero-1-low", size: "", hover: "9" },
+        page: { product: "rimside-aero-1-low", size: "", hover: "10" },
         hold: 1800,
       },
       {
@@ -92,14 +92,14 @@ export const apparelCompareTwoSneakers: JourneyPage = {
       },
       {
         caption: "Before they choose, it checks stock in their size.",
-        agent: "In your size, UK 9, there are **3 pairs** of the Aero 1 Low left and **1 pair** of the Court Low ’07.",
+        agent: "In your size, US 10, there are **3 pairs** of the Aero 1 Low left and **1 pair** of the Court Low ’07.",
         chips: ["Take the Court Low ’07", "Take the Aero 1 Low"],
       },
       {
-        caption: "They pick the Court Low ’07. Crossword opens its page with UK 9 selected.",
+        caption: "They pick the Court Low ’07. Crossword opens its page with US 10 selected.",
         tap: "Take the Court Low ’07",
-        agent: "Done. Here’s the **Court Low ’07** with **UK 9** selected, the last pair in your size.",
-        page: { product: "courtside-low-07", size: "9", panel: "open" },
+        agent: "Done. Here’s the **Court Low ’07** with **US 10** selected, the last pair in your size.",
+        page: { product: "courtside-low-07", size: "10", panel: "open" },
       },
       {
         caption: "The chat steps aside. The size is set, and the checkout agent gets the comparison.",
@@ -158,7 +158,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
     replies: [
       {
         brand: "kite-club",
-        text: "Go Court Low ’07. Wider up front, roomy from day one. The Aero 1 hugs your foot till it breaks in. Heads up: one pair left in UK 9.",
+        text: "Go Court Low ’07. Wider up front, roomy from day one. The Aero 1 hugs your foot till it breaks in. Heads up: one pair left in US 10.",
       },
       {
         brand: "velvet-monsoon",
@@ -188,7 +188,7 @@ export const apparelCompareTwoSneakers: JourneyPage = {
       },
       {
         when: "Stock is low in their size",
-        says: "In UK 9 there are 3 pairs of the Aero 1 Low left and 1 of the Court Low ’07. Which suits your day better?",
+        says: "In US 10 there are 3 pairs of the Aero 1 Low left and 1 of the Court Low ’07. Which suits your day better?",
       },
     ],
     goal: "The shopper settles on one pair and goes on to buy it.",

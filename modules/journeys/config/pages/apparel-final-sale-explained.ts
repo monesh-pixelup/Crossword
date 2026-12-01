@@ -17,26 +17,26 @@ export const apparelFinalSaleExplained: JourneyPage = {
   answer:
     "When a shopper taps the final-sale label on a limited drop, Crossword opens a short note above the sizes. It explains why drops can’t be refunded and what is still covered, such as a size swap while stock lasts or a faulty pair, then checks the shopper’s size before they pay, so they buy once and keep the pair.",
   moment: {
-    trigger: "The shopper taps the Final sale label on the 9K Cloud Nightfall, a ₹17,499 collab.",
-    state: "Wants the pair, but a wrong size could mean ₹17,499 they can’t get back.",
+    trigger: "A shopper in Denver taps the Final sale label on the 9K Cloud Nightfall, a $175 collab.",
+    state: "Wants the pair, but a wrong size could mean $175 they can’t get back.",
     step: 0,
   },
   demo: {
     kind: "pdp",
     product: "velo-nine-9k-nightfall",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
-      soldOut: ["7", "12"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
+      soldOut: ["8", "13"],
     },
     badges: ["Limited drop", "Final sale"],
     inline: {
       title: "About final sale",
-      done: "Terms clear and size checked: **UK 9** is selected.",
+      done: "Terms clear and size checked: **US 10** is selected.",
     },
     context: "Final sale · 9K Cloud Nightfall",
     placeholder: "Ask about fit, delivery or drops",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the label tapped, the reason in the chat, the size set.
     loop: { steps: [1, 2, 7], pace: 0.85 },
     steps: [
@@ -54,7 +54,6 @@ export const apparelFinalSaleExplained: JourneyPage = {
       {
         caption: "They ask why. The chat opens with the reason and what is still covered.",
         tap: "Why is it final sale?",
-        shopper: "Why can’t I return it?",
         agent: "So resellers can’t buy in bulk and send back what they can’t sell. No refunds on drops, but you’re still covered:",
         card: {
           type: "note",
@@ -78,15 +77,15 @@ export const apparelFinalSaleExplained: JourneyPage = {
       },
       {
         caption: "They name their usual pair, and the fit specialist confirms the size.",
-        shopper: "UK 9 in the Court Low ’07.",
-        agent: "The 9K Cloud runs true to size, with a roomy toe box like your Court Low, so **UK 9** is right. Want me to select it?",
-        chips: ["Yes, select UK 9"],
+        shopper: "US 10 in the Court Low ’07.",
+        agent: "The 9K Cloud runs true to size, with a roomy toe box like your Court Low, so **US 10** is right. Want me to select it?",
+        chips: ["Yes, select US 10"],
       },
       {
-        caption: "They say yes. Crossword selects UK 9 on the page.",
-        tap: "Yes, select UK 9",
-        agent: "Done. **UK 9** is selected, and your bag is one tap away.",
-        page: { size: "9" },
+        caption: "They say yes. Crossword selects US 10 on the page.",
+        tap: "Yes, select US 10",
+        agent: "Done. **US 10** is selected, and your bag is one tap away.",
+        page: { size: "10" },
       },
       {
         caption: "The chat steps aside with the size set. The checkout agent takes over, the terms already explained.",

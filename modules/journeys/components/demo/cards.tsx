@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
-import type { Brand, DemoCard, Product } from "../../lib/types";
+import type { DemoCard, Product } from "../../lib/types";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
@@ -77,7 +77,7 @@ function Phosphor({ d, className }: { d: string; className?: string }) {
  * The chat's product card: the product on a grey tile with an expand button, its maker in grey, its name, its price,
  * then a heart and the store's add button in the brand's colour.
  */
-function ProductCard({ product, brand, children }: { product: Product; brand: Brand; children?: ReactNode }) {
+function ProductCard({ product, children }: { product: Product; children?: ReactNode }) {
   return (
     <div className="relative flex w-[216px] shrink-0 flex-col gap-2.5 rounded-[20px] bg-white p-[2px] pb-3 text-[#16171b] shadow-[0_0_0_1px_rgba(22,23,27,0.08),0_2px_8px_rgba(10,10,14,0.05)]">
       <span className="relative block h-[192px] rounded-[18px] bg-[#f8f8f8]">
@@ -91,7 +91,7 @@ function ProductCard({ product, brand, children }: { product: Product; brand: Br
       <span className="flex flex-col gap-1 px-2.5">
         {product.label && <span className="text-[13px] leading-[17.55px] text-[#6f7178]">{product.label}</span>}
         <span className="truncate text-[15px] leading-[20.25px] font-medium">{product.name}</span>
-        <span className="text-[14px] leading-[18.9px] font-medium">{formatPrice(product.price, brand.currency)}</span>
+        <span className="text-[14px] leading-[18.9px] font-medium">{formatPrice(product.price)}</span>
       </span>
       <span className="flex gap-2 px-2.5">
         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(120,120,128,0.14)] text-[#6f7178]">
@@ -108,9 +108,9 @@ function ProductCard({ product, brand, children }: { product: Product; brand: Br
  * A card in the chat (or the on-page component). Cards the shopper taps inside (looks to pick from, a row of products)
  * take the `view` and `device` for the pointer, and `picked`, the option the shopper chose after it.
  */
-export function Card({ card, brand, view, device, picked }: { card: DemoCard; brand: Brand; view?: DemoView; device?: Device; picked?: string }) {
+export function Card({ card, view, device, picked }: { card: DemoCard; view?: DemoView; device?: Device; picked?: string }) {
   const tapping = (name: string) => view && device && isTapping(view, name, "chat") && <Pointer device={device} pressing />;
-  const price = (p: Product) => formatPrice(p.price, brand.currency);
+  const price = (p: Product) => formatPrice(p.price);
 
   if (card.type === "styles") {
     // Two by two: each look's pair on a grey tile, then its name and a line; the one picked is ringed in the brand's
@@ -158,7 +158,7 @@ export function Card({ card, brand, view, device, picked }: { card: DemoCard; br
     return (
       <div className="-mx-4 flex gap-2.5 self-stretch overflow-hidden px-4 py-0.5">
         {items.map((p) => (
-          <ProductCard key={p.id} product={p} brand={brand}>
+          <ProductCard key={p.id} product={p}>
             {tapping(p.name)}
           </ProductCard>
         ))}
@@ -279,7 +279,7 @@ export function Card({ card, brand, view, device, picked }: { card: DemoCard; br
         </div>
         <p className={cn(rule, "flex items-center justify-between p-[14px] text-[15.2px] leading-[22.8px] font-bold")}>
           <span>Total</span>
-          {formatPrice(total, brand.currency)}
+          {formatPrice(total)}
         </p>
       </div>
     );

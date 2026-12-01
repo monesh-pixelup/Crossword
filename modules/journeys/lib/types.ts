@@ -59,8 +59,6 @@ export type JourneySummary = {
 /* Brands                                                                                                              */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
-export type Currency = "INR" | "USD";
-
 export type ArtKind =
   | "sneaker-terrace"
   | "sneaker-court"
@@ -102,7 +100,7 @@ export type Product = {
   name: string;
   /** Colour, shade, metal or size line under the name. */
   variant?: string;
-  /** In the brand's currency, whole units. */
+  /** In US dollars, whole units: every brand sells in dollars. */
   price: number;
   art: ArtKind;
   /** Colours for the drawing; each kind reads the ones it needs (see components/art/product-art.tsx). */
@@ -123,7 +121,6 @@ export type Brand = {
   about: string;
   /** The storefront's address in mock-ups. */
   domain: string;
-  currency: Currency;
   /** How the brand speaks, for the brand-voice section. */
   voice: string;
   palette: {
@@ -148,6 +145,8 @@ export type Brand = {
   promo?: string;
   /** Policies the agent quotes in demos (all fictional). */
   policies: string[];
+  /** The sales tax its checkout adds to the order, as a fraction (Kite Club, in Denver: 0.0915). */
+  tax?: number;
   products: Product[];
 };
 
@@ -223,8 +222,9 @@ export type PdpState = {
   /** On the checkout, the payment option picked, by its label ("" for none yet). */
   pay?: string;
   /**
-   * On the checkout, the payment after the shopper taps Pay: none yet, waiting for them to approve it in their UPI app,
-   * or failed. Waiting and failed show the checkout's message over the payment step (a sheet on the phone).
+   * On the checkout, the payment after the shopper taps Pay: none yet, waiting for the bank (or for the shopper to
+   * confirm it with Apple Pay), or failed. Waiting and failed show the checkout's message over the payment step (a
+   * sheet on the phone).
    */
   payment?: "none" | "waiting" | "failed";
   /** On the checkout, the order placed: its confirmation takes the payment step's place. */
@@ -292,14 +292,14 @@ export type DemoStep = {
  */
 export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid";
 
-/** A payment option's icon on the checkout. */
-export type PayIcon = "upi" | "card" | "bank" | "cash" | "later";
+/** A payment option's icon: a card, a phone's wallet (Apple Pay), an account (PayPal), a split plan or a store. */
+export type PayIcon = "card" | "wallet" | "account" | "later" | "store";
 
 /** One of a store's shops, as its page about them shows it (see PdpDemo["stores"]). */
 export type StoreInfo = {
-  /** Where it is, as the store names it ("Jubilee Hills"), and its city. */
+  /** Where it is, as the store names it ("RiNo"), and its corner ("Larimer & 27th"). */
   name: string;
-  city: string;
+  street: string;
   /** What it has besides the shoes, in a few words: "Terrace café · Garden stage". */
   has: string;
   /** Today's hours: "11 AM to 9 PM". */
@@ -324,7 +324,7 @@ export type PdpDemo = {
    * heading, with `icon`) that opens into the component when the shopper taps it, under the product's name unless `at`
    * puts it elsewhere ("bag": under the add-to-bag button). Below the fold (`at: "below"`), it is a styling section:
    * the heading, the agent's note with its chips, and `looks`, each laid flat with the page's shoe. In the bag drawer
-   * (`at: "cart"`), it is the note with its chips, and `addons` (each with an Add button) or a `pin` code field; an
+   * (`at: "cart"`), it is the note with its chips, and `addons` (each with an Add button) or a `zip` code field; an
    * answer's card shows in it too.
    */
   inline: {
@@ -341,21 +341,23 @@ export type PdpDemo = {
      */
     addons?: string[];
     /**
-     * A pin code field in the component in the bag, with its button. A step's `shopper` words are what the shopper
+     * A ZIP code field in the component in the bag, with its button. A step's `shopper` words are what the shopper
      * types in it, and its `tap` is the button.
      */
-    pin?: { placeholder: string; button: string };
+    zip?: { placeholder: string; button: string };
     /** On the checkout (`at: "pay"`), the payment option the component opens under, by its label; above the options without one. */
     option?: string;
   };
   /**
    * The store's checkout, at its payment step, for a demo that goes there (`page.screen: "checkout"`): the delivery
-   * address, already filled in; the payment options in order, each with a line under it and its icon (`off` when the
-   * order can't use it, `due` when it takes less than the total today, as a split plan's first payment does, which the
-   * Pay button then shows); and the order number and lines its confirmation shows once the shopper pays.
+   * address, already filled in (or, with `pickup`, the store the order is collected from); the payment options in
+   * order, each with a line under it and its icon (`off` when the order can't use it, `due` when it takes less than the
+   * total today, as a split plan's first payment does, which the Pay button then shows); and the order number and lines
+   * its confirmation shows once the shopper pays.
    */
   checkout?: {
     address: string;
+    pickup?: boolean;
     options: { label: string; note: string; icon: PayIcon; off?: boolean; due?: number }[];
     placed: { order: string; lines: string[] };
   };
@@ -413,7 +415,7 @@ export type PdpDemo = {
    * beside it (under it on the phone), each with a kicker, a title, a line and one of the brand's products drawn, the
    * first with a button (`cta`); then a row of products under its heading. Once Crossword has the visitor's answers
    * (`page.edit`), their edit opens at the top of the page, over the hero: its heading, a line, and its products, each
-   * tagged (`tag`, "UK 9 in stock").
+   * tagged (`tag`, "US 10 in stock").
    */
   home?: {
     hero: { kicker: string; title: string; line: string; product: string; cta?: string }[];

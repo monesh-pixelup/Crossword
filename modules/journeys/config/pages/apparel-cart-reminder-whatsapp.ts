@@ -20,39 +20,39 @@ export const apparelCartReminderWhatsapp: JourneyPage = {
   answer:
     "When a shopper leaves a pair in the bag after entering a phone number, Crossword sends one WhatsApp message 45 minutes later. It names the pair and size, answers the fit question that stopped them, holds the pair for 30 minutes and links back to checkout with their details filled in.",
   moment: {
-    trigger: "45 minutes ago, a shopper in Hyderabad entered their phone number at checkout, then left the Rimside Aero 1 Low in UK 9 in the bag.",
-    state: "Wasn’t sure UK 9 was right, and closed the tab to think.",
+    trigger: "45 minutes ago, a shopper in Denver’s Sloan Lake entered their phone number at checkout, then left the Rimside Aero 1 Low in US 10 in the bag.",
+    state: "Wasn’t sure US 10 was right, and closed the tab to think.",
     step: 1,
   },
   demo: {
     kind: "pdp",
     product: "rimside-aero-1-low-saffron",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
-      soldOut: ["8"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
+      soldOut: ["9"],
     },
     badges: ["Low stock"],
     inline: {
       title: "Held for you",
       at: "cart",
-      done: "Your **UK 9** is held until **8:40\u00a0PM**. Your details are filled in at checkout.",
+      done: "Your **US 10** is held until **8:40\u00a0PM**. Your details are filled in at checkout.",
     },
     placeholder: "Ask about fit, delivery or returns",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the reminder, the size answer, then the hold and the link to checkout.
     loop: { steps: [1, 2, 3], pace: 0.88 },
     steps: [
       {
-        caption: "On a Sunday evening, a shopper in Hyderabad puts the Rimside Aero 1 Low in UK 9 in the bag, enters their phone number at checkout, then closes the tab.",
-        page: { size: "9", bag: "ready", items: 1, cart: "open" },
+        caption: "On a Sunday evening, a shopper in Denver’s Sloan Lake puts the Rimside Aero 1 Low in US 10 in the bag, enters their phone number at checkout, then closes the tab.",
+        page: { size: "10", bag: "ready", items: 1, cart: "open" },
         time: "7:20 PM",
         hold: 1800,
       },
       {
         caption: "45 minutes later, Kite Club messages them on WhatsApp: the pair, the size and three buttons.",
-        agent: "Hi! You left the **Aero 1 Low** in **UK 9** in your bag, and only **4 pairs** are left in that size. Any questions on fit or exchanges before you check out?",
-        card: { type: "product", product: "rimside-aero-1-low-saffron", note: "UK 9, in your bag" },
+        agent: "Hi! You left the **Aero 1 Low** in **US 10** in your bag, and only **4 pairs** are left in that size. Any questions on fit or exchanges before you check out?",
+        card: { type: "product", product: "rimside-aero-1-low-saffron", note: "US 10, in your bag" },
         chips: ["Confirm my size", "Complete my order", "Talk to the store team"],
         page: { screen: "whatsapp", cart: "closed" },
         day: "Sunday",
@@ -61,7 +61,7 @@ export const apparelCartReminderWhatsapp: JourneyPage = {
       {
         caption: "They tap Confirm my size. The answer comes from the store’s fit notes, with an offer to hold the pair.",
         tap: "Confirm my size",
-        agent: "The Aero 1 Low runs true to size. If you wear UK 9 in most sneakers, it’s your size here too. Want me to hold it for 30 minutes?",
+        agent: "The Aero 1 Low runs true to size. If you wear US 10 in most sneakers, it’s your size here too. Want me to hold it for 30 minutes?",
         chips: ["Complete my order", "Talk to the store team"],
         time: "8:09 PM",
       },
@@ -69,7 +69,7 @@ export const apparelCartReminderWhatsapp: JourneyPage = {
         caption: "They tap Complete my order. The pair is held, and a link opens checkout with their details filled in.",
         tap: "Complete my order",
         // A no-break space keeps "8:40 PM" on one line.
-        agent: "Done: your **UK 9** is held until **8:40\u00a0PM**. Your details are filled in, so it’s one step to pay. Order tonight and it ships tomorrow.",
+        agent: "Done: your **US 10** is held until **8:40\u00a0PM**. Your details are filled in, so it’s one step to pay. Order tonight and it ships tomorrow.",
         link: "Complete checkout",
         time: "8:10 PM",
       },
@@ -131,7 +131,7 @@ export const apparelCartReminderWhatsapp: JourneyPage = {
     replies: [
       {
         brand: "kite-club",
-        text: "It is: the Aero 1 Low in UK 9, and 4 pairs are left. Want me to hold it for 30 minutes while you check out?",
+        text: "It is: the Aero 1 Low in US 10, and 4 pairs are left. Want me to hold it for 30 minutes while you check out?",
       },
       {
         brand: "velvet-monsoon",
@@ -148,16 +148,16 @@ export const apparelCartReminderWhatsapp: JourneyPage = {
       where: "WhatsApp, from your business number",
       when: ["Leaves a bag for 45 minutes after entering a phone number", "Has agreed to hear from you on WhatsApp"],
     },
-    welcome: "Hi! You left the Aero 1 Low in UK 9 in your bag, and only 4 pairs are left in that size. Any questions on fit or exchanges before you check out?",
+    welcome: "Hi! You left the Aero 1 Low in US 10 in your bag, and only 4 pairs are left in that size. Any questions on fit or exchanges before you check out?",
     starters: ["Confirm my size", "Complete my order", "Talk to the store team"],
     proactive: [
       {
         when: "The shopper taps Confirm my size",
-        says: "The Aero 1 Low runs true to size. If you wear UK 9 in most sneakers, it’s your size here too. Want me to hold it for 30 minutes?",
+        says: "The Aero 1 Low runs true to size. If you wear US 10 in most sneakers, it’s your size here too. Want me to hold it for 30 minutes?",
       },
       {
         when: "The shopper taps Complete my order",
-        says: "Done: your UK 9 is held until 8:40 PM. Your details are filled in, so it’s one step to pay. Order tonight and it ships tomorrow.",
+        says: "Done: your US 10 is held until 8:40 PM. Your details are filled in, so it’s one step to pay. Order tonight and it ships tomorrow.",
       },
     ],
     goal: "The shopper comes back and checks out.",
@@ -171,7 +171,7 @@ export const apparelCartReminderWhatsapp: JourneyPage = {
       "Its tone, and the words it uses and avoids",
     ],
   },
-  related: ["apparel-size-fit-advisor", "apparel-sold-out-size-waitlist", "apparel-delivery-date-by-pin-code"],
+  related: ["apparel-size-fit-advisor", "apparel-sold-out-size-waitlist", "apparel-delivery-date-by-zip-code"],
   faq: [
     {
       q: "Who gets the message?",

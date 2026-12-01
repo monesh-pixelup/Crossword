@@ -2,10 +2,9 @@ import type { JourneyPage } from "../../lib/types";
 import { apparelAuthenticityProof } from "./apparel-authenticity-proof";
 import { apparelCareTipsAndDrops } from "./apparel-care-tips-and-drops";
 import { apparelCartReminderWhatsapp } from "./apparel-cart-reminder-whatsapp";
-import { apparelCashOnDelivery } from "./apparel-cash-on-delivery";
 import { apparelCompareTwoSneakers } from "./apparel-compare-two-sneakers";
 import { apparelCompleteTheLook } from "./apparel-complete-the-look";
-import { apparelDeliveryDateByPinCode } from "./apparel-delivery-date-by-pin-code";
+import { apparelDeliveryDateByZipCode } from "./apparel-delivery-date-by-zip-code";
 import { apparelDropDayQueue } from "./apparel-drop-day-queue";
 import { apparelFailedPaymentRecovery } from "./apparel-failed-payment-recovery";
 import { apparelFinalSaleExplained } from "./apparel-final-sale-explained";
@@ -13,6 +12,7 @@ import { apparelFirstVisitTasteFinder } from "./apparel-first-visit-taste-finder
 import { apparelFourHourStoreHold } from "./apparel-four-hour-store-hold";
 import { apparelNarrowTheCollection } from "./apparel-narrow-the-collection";
 import { apparelOrderTracking } from "./apparel-order-tracking";
+import { apparelPayAtPickup } from "./apparel-pay-at-pickup";
 import { apparelReserveInStore } from "./apparel-reserve-in-store";
 import { apparelShopByAesthetic } from "./apparel-shop-by-aesthetic";
 import { apparelSizeExchange } from "./apparel-size-exchange";
@@ -35,12 +35,12 @@ const written: JourneyPage[] = [
   apparelFourHourStoreHold,
   apparelCompleteTheLook,
   apparelSneakerCareAddOn,
-  apparelDeliveryDateByPinCode,
+  apparelDeliveryDateByZipCode,
   apparelCartReminderWhatsapp,
   apparelOrderTracking,
   apparelSizeExchange,
   apparelCareTipsAndDrops,
-  apparelCashOnDelivery,
+  apparelPayAtPickup,
   apparelSplitPayments,
   apparelFailedPaymentRecovery,
   apparelStoreEventsAndCafe,

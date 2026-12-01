@@ -219,7 +219,7 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
                 </span>
                 <span className={cn("mt-2 font-semibold", phone ? "text-[12.5px] leading-4" : "text-[13.5px] leading-[18px]")}>{look.name}</span>
                 <span className={cn("text-(--b-ink)/60", phone ? "text-[11.5px] leading-4" : "text-[12.5px] leading-[17px]")}>
-                  {pieces.length} pieces · {formatPrice(price, brand.currency)}
+                  {pieces.length} pieces · {formatPrice(price)}
                 </span>
               </div>
             );
@@ -235,7 +235,7 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
  * with its price and an Add button (the one it suggests ringed), and its chips; then the closing line once the shopper
  * has added one.
  */
-export function BagOffer({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
+export function BagOffer({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   const { fit, added } = view.page;
   if (inlineSpot(demo) !== "cart") return null;
   const addons = (demo.inline.addons ?? []).map((id) => findProduct(id).product);
@@ -250,11 +250,11 @@ export function BagOffer({ demo, view, brand, device }: { demo: PdpDemo; view: D
             {demo.inline.title}
           </p>
           <Asking view={view} device={device}>
-            {/* Once the pin code is checked, the answer's card (which names it) takes the field's place. */}
-            {demo.inline.pin && !view.inline.card && <PinField pin={demo.inline.pin} view={view} device={device} />}
+            {/* Once the ZIP code is checked, the answer's card (which names it) takes the field's place. */}
+            {demo.inline.zip && !view.inline.card && <ZipField zip={demo.inline.zip} view={view} device={device} />}
             {view.inline.card && (
               <div className="mt-2.5 flex flex-col [&>div]:w-full">
-                <Card card={view.inline.card} brand={brand} />
+                <Card card={view.inline.card} />
               </div>
             )}
             {addons.length > 0 && (
@@ -272,7 +272,7 @@ export function BagOffer({ demo, view, brand, device }: { demo: PdpDemo; view: D
                       <ProductArt product={p} fit className="h-[50px] w-full" />
                       <span className="mt-1.5 line-clamp-2 min-h-7 text-[11.5px] leading-[14px] font-semibold text-(--b-ink)">{p.name}</span>
                       <span className="mt-1.5 flex items-center justify-between gap-1">
-                        <span className="text-[11.5px] text-(--b-ink)/65">{formatPrice(p.price, brand.currency)}</span>
+                        <span className="text-[11.5px] text-(--b-ink)/65">{formatPrice(p.price)}</span>
                         <span className={cn("relative rounded-full px-2 py-[3px] text-[11px] leading-[13px] font-semibold", inBag ? "bg-(--b-ink) text-white" : "bg-(--b-soft) text-(--b-ink)")}>
                           {inBag ? "Added" : "Add"}
                           {isTapping(view, p.name, "page") && <Pointer device={device} pressing />}
@@ -290,8 +290,8 @@ export function BagOffer({ demo, view, brand, device }: { demo: PdpDemo; view: D
   );
 }
 
-/** The pin code field in the bag's note, and its button: the placeholder, or the pin code the shopper typed. */
-function PinField({ pin, view, device }: { pin: NonNullable<PdpDemo["inline"]["pin"]>; view: DemoView; device: Device }) {
+/** The ZIP code field in the bag's note, and its button: the placeholder, or the ZIP code the shopper typed. */
+function ZipField({ zip, view, device }: { zip: NonNullable<PdpDemo["inline"]["zip"]>; view: DemoView; device: Device }) {
   const { typed } = view.inline;
   return (
     <div className="mt-3 flex gap-2">
@@ -301,11 +301,11 @@ function PinField({ pin, view, device }: { pin: NonNullable<PdpDemo["inline"]["p
             <path key={d} d={d} />
           ))}
         </svg>
-        <span className={cn("truncate", typed ? "text-[14px] font-semibold tracking-[0.12em] text-(--b-ink)" : "text-[13px] text-(--b-ink)/50")}>{typed ?? pin.placeholder}</span>
+        <span className={cn("truncate", typed ? "text-[14px] font-semibold tracking-[0.12em] text-(--b-ink)" : "text-[13px] text-(--b-ink)/50")}>{typed ?? zip.placeholder}</span>
       </span>
       <span className="relative flex h-10 shrink-0 items-center rounded-[10px] bg-(--b-ink) px-4 text-[13.5px] font-semibold text-white">
-        {pin.button}
-        {isTapping(view, pin.button, "page") && <Pointer device={device} pressing />}
+        {zip.button}
+        {isTapping(view, zip.button, "page") && <Pointer device={device} pressing />}
       </span>
     </div>
   );

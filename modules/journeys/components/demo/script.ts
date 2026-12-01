@@ -108,8 +108,8 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
     // A tap lands where the shopper is before this step: in WhatsApp, in the chat if it's open, else on the page.
     const tapIn = surfaceOf(page);
     if (current && phase === "tap" && step.tap) view.tapping = { label: step.tap, in: tapIn };
-    // Words for the on-page component's field (a pin code) are in it as the shopper taps its button.
-    if (step.shopper && tapIn === "page" && demo.inline.pin) view.inline.typed = step.shopper;
+    // Words for the on-page component's field (a ZIP code) are in it as the shopper taps its button.
+    if (step.shopper && tapIn === "page" && demo.inline.zip) view.inline.typed = step.shopper;
 
     // The page changes when the shopper acts (a tap opens the chat, say), or at once on a step where they don't.
     if (!reached(acts(step) ? "shopper" : "tap")) return;
@@ -266,7 +266,7 @@ export function posterStep(demo: JourneyDemo) {
   return poster;
 }
 
-/** A size ("UK 9") never breaks across lines: a no-break space joins the size system to the number. */
+/** A size ("US 10") never breaks across lines: a no-break space joins the size system to the number. */
 export const keepSizes = (text: string) => text.replace(/\b(UK|US|EU) (?=\d)/g, "$1\u00a0");
 
 /** `**bold**` runs in a line, as parts to render. */

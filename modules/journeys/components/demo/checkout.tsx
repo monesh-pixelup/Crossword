@@ -35,11 +35,11 @@ export function CheckoutPage({ demo, view, brand, device }: { demo: PdpDemo; vie
 }
 
 const payIcons: Record<PayIcon, string> = {
-  upi: "M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3Zm3 15h2",
   card: "M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5ZM3 9.5h18M6.5 15h4",
-  bank: "M3 9.5 12 4l9 5.5M5 10v7M9.5 10v7M14.5 10v7M19 10v7M3.5 20h17",
-  cash: "M3 7h18v10H3ZM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM6 10v.01M18 14v.01",
+  wallet: "M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3Zm1.5 5.5h5v4h-5Zm1.5 9.5h2",
+  account: "M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM5 20c.8-3.4 3.6-5.5 7-5.5s6.2 2.1 7 5.5",
   later: "M4 6.5h16v13H4ZM4 10.5h16M8.5 4v4M15.5 4v4",
+  store: "M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12v8h13v-8M10 20v-4.5h4V20",
 };
 
 const icons = {
@@ -61,27 +61,31 @@ function Tick({ className }: { className?: string }) {
 /** Whether the checkout shows the banner from a drop's line: while the shopper's size is held, until they pay. */
 const holding = (demo: PdpDemo, view: DemoView) => Boolean(demo.queue && view.page.held && !view.page.placed);
 
-/** What the shopper pays for: the page's shoe in the chosen size ("UK 9"), anything added to the bag, and the total. */
-function orderOf(demo: PdpDemo, view: DemoView) {
+/**
+ * What the shopper pays for: the page's shoe in the chosen size ("US 10"), anything added to the bag, the subtotal, the
+ * sales tax the store adds (to the cent), and the total.
+ */
+function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const { product } = findProduct(shownProduct(demo, view));
   const extras = view.page.added.map((id) => findProduct(id).product);
-  const total = extras.reduce((sum, p) => sum + p.price, product.price);
-  // "Select size (UK)" gives "UK 9".
+  const subtotal = extras.reduce((sum, p) => sum + p.price, product.price);
+  const tax = Math.round(subtotal * (brand.tax ?? 0) * 100) / 100;
+  // "Select size (US)" gives "US 10".
   const system = demo.sizes.label.match(/\(([^)]+)\)/)?.[1];
-  return { product, extras, total, size: `${system ? `${system} ` : "Size "}${view.page.size}` };
+  return { product, extras, subtotal, tax, total: Math.round((subtotal + tax) * 100) / 100, size: `${system ? `${system} ` : "Size "}${view.page.size}` };
 }
 
 /** What the option picked takes today, when that's less than the total (a split plan's first payment). */
 const dueToday = (checkout: Checkout, view: DemoView) => checkout.options.find((o) => o.label === view.page.pay)?.due;
 
 /** The Pay button's words: the total, or what the option picked takes today. A step taps the button by these words. */
-const payLabel = (checkout: Checkout, view: DemoView, total: number, brand: Brand) => `Pay ${formatPrice(dueToday(checkout, view) ?? total, brand.currency)}`;
+const payLabel = (checkout: Checkout, view: DemoView, total: number) => `Pay ${formatPrice(dueToday(checkout, view) ?? total)}`;
 
-/** The checkout's steps in the header, the ones done ticked: the bag, the delivery address, then payment. */
-function Trail({ placed }: { placed: boolean }) {
+/** The checkout's steps in the header, the ones done ticked: the bag, shipping (or pickup at a shop), then payment. */
+function Trail({ placed, pickup }: { placed: boolean; pickup?: boolean }) {
   return (
     <span className="flex shrink-0 items-center gap-2.5 text-[12.5px]">
-      {["Bag", "Delivery", "Payment"].map((s, i) => {
+      {["Bag", pickup ? "Pickup" : "Shipping", "Payment"].map((s, i) => {
         const done = i < 2 || placed;
         return (
           <Fragment key={s}>
@@ -104,8 +108,8 @@ function Trail({ placed }: { placed: boolean }) {
   );
 }
 
-/** The address the order goes to, filled in at the step before. */
-function Delivery({ address, device }: { address: string; device: Device }) {
+/** The address the order goes to, or the shop it's collected from, filled in at the step before. */
+function Delivery({ address, pickup, device }: { address: string; pickup?: boolean; device: Device }) {
   const phone = device === "phone";
   return (
     <div className={cn("flex h-12 items-center gap-3 rounded-[14px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05)]", phone ? "px-3.5" : "px-4")}>
@@ -113,7 +117,7 @@ function Delivery({ address, device }: { address: string; device: Device }) {
         <Tick className="size-3.5" />
       </span>
       <span className={cn("min-w-0 flex-1 truncate", phone ? "text-[12.5px]" : "text-[13.5px]")}>
-        <span className="font-semibold">Deliver to </span>
+        <span className="font-semibold">{pickup ? "Pick up at " : "Deliver to "}</span>
         <span className="text-(--b-ink)/65">{address}</span>
       </span>
       <span className={cn("shrink-0 text-(--b-ink)/65 underline underline-offset-2", phone ? "text-[12px]" : "text-[12.5px]")}>Change</span>
@@ -216,39 +220,44 @@ function ConfirmationLines({ lines }: { lines: string[] }) {
 }
 
 /**
- * The order summary beside the payment step: each line in the bag, the subtotal, free delivery and the total, then what
- * is due today when the option picked takes less (a split plan).
+ * The order summary beside the payment step: each line in the bag, the subtotal, free shipping (or pickup), the sales
+ * tax and the total, then what is due today when the option picked takes less (a split plan).
  */
 function Summary({ demo, checkout, view, brand }: Props) {
-  const { product, extras, total, size } = orderOf(demo, view);
+  const { product, extras, subtotal, tax, total, size } = orderOf(demo, view, brand);
   const due = dueToday(checkout, view);
   const row = "flex items-baseline justify-between";
   return (
     <aside className="flex w-[336px] shrink-0 flex-col self-start rounded-[16px] bg-white px-5 pt-4 pb-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
       <p className="text-[15px] leading-5 font-semibold">Order summary</p>
-      <BagLine product={product} details={[product.variant ?? "", `${size} · Qty 1`].filter(Boolean)} brand={brand} tag={demo.badges[0]} />
+      <BagLine product={product} details={[product.variant ?? "", `${size} · Qty 1`].filter(Boolean)} tag={demo.badges[0]} />
       {extras.map((p) => (
-        <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} brand={brand} />
+        <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} />
       ))}
       <dl className="mt-3 flex flex-col gap-1.5 text-[13px]">
         <div className={row}>
           <dt className="text-(--b-ink)/65">Subtotal</dt>
-          <dd>{formatPrice(total, brand.currency)}</dd>
+          <dd>{formatPrice(subtotal)}</dd>
         </div>
         <div className={row}>
-          <dt className="text-(--b-ink)/65">Delivery</dt>
+          <dt className="text-(--b-ink)/65">{checkout.pickup ? "Pickup" : "Shipping"}</dt>
           <dd className="font-semibold">Free</dd>
         </div>
+        {tax > 0 && (
+          <div className={row}>
+            <dt className="text-(--b-ink)/65">Sales tax</dt>
+            <dd>{formatPrice(tax)}</dd>
+          </div>
+        )}
       </dl>
       <p className={cn(row, "mt-3 border-t border-black/[0.07] pt-3")}>
         <span className="text-[14.5px] font-semibold">Total</span>
-        <span className="text-[19px] font-semibold">{formatPrice(total, brand.currency)}</span>
+        <span className="text-[19px] font-semibold">{formatPrice(total)}</span>
       </p>
-      {brand.currency === "INR" && <p className="text-right text-[11.5px] text-(--b-ink)/50">Incl. of all taxes</p>}
       {due !== undefined && (
         <p className={cn(row, "mt-3 rounded-[10px] bg-[color-mix(in_srgb,var(--b-soft)_55%,white)] px-3 py-2 motion-safe:animate-[jd-in_400ms_ease-out]")}>
           <span className="text-[13px] font-semibold">Due today</span>
-          <span className="text-[15px] font-semibold">{formatPrice(due, brand.currency)}</span>
+          <span className="text-[15px] font-semibold">{formatPrice(due)}</span>
         </p>
       )}
     </aside>
@@ -256,15 +265,16 @@ function Summary({ demo, checkout, view, brand }: Props) {
 }
 
 /**
- * What the checkout says once the shopper taps Pay: that it's waiting for them to approve the payment (in their UPI
- * app, for UPI), then, if the payment fails, what went wrong, with Crossword's note under it (`inline.at: "failed"`).
+ * What the checkout says once the shopper taps Pay: that it's finishing the payment (or, for Apple Pay, waiting for them
+ * to confirm it with Face ID or Touch ID), then, if the payment fails, what went wrong (a card's bank declined it), with
+ * Crossword's note under it (`inline.at: "failed"`).
  */
 function PaymentStatus({ demo, checkout, view, brand, device }: Props & { device: Device }) {
   const { payment } = view.page;
   const failed = payment === "failed";
   const option = checkout.options.find((o) => o.label === view.page.pay);
-  const upi = option?.icon === "upi";
-  const amount = formatPrice(dueToday(checkout, view) ?? orderOf(demo, view).total, brand.currency);
+  const wallet = option?.icon === "wallet";
+  const amount = formatPrice(dueToday(checkout, view) ?? orderOf(demo, view, brand).total);
   const phone = device === "phone";
   return (
     // Keyed by the state, so the failure eases in over the wait instead of swapping in place.
@@ -279,15 +289,15 @@ function PaymentStatus({ demo, checkout, view, brand, device }: Props & { device
         {!failed && <span className="absolute -inset-1 rounded-full border-2 border-[rgb(0_0_0/0.08)] border-t-(--b-ink) motion-safe:animate-spin" />}
       </span>
       <p className={cn("mt-4 font-semibold tracking-[-0.01em]", phone ? "text-[19px] leading-6" : "text-[21px] leading-[26px]")} style={{ fontFamily: brand.wordmark.font }}>
-        {failed ? "Payment didn’t go through" : "Approve the payment"}
+        {failed ? "Payment didn’t go through" : wallet ? "Confirm the payment" : "Just a moment"}
       </p>
       <p className={cn("mt-1 text-(--b-ink)/65", phone ? "text-[13px] leading-[18px]" : "text-[13.5px] leading-[19px]")}>
         {failed
-          ? upi
-            ? `Your UPI payment of ${amount} timed out.`
+          ? option?.icon === "card"
+            ? `Your bank declined the payment of ${amount}.`
             : `Your payment of ${amount} didn’t complete.`
-          : upi
-            ? `A request for ${amount} is waiting in your UPI app.`
+          : wallet
+            ? `Confirm ${amount} with Face ID or Touch ID.`
             : `Finishing your payment of ${amount}.`}
       </p>
       {failed && (
@@ -303,9 +313,9 @@ function PaymentStatus({ demo, checkout, view, brand, device }: Props & { device
 const dim = "absolute inset-0 z-[25] bg-[rgb(20_18_40/0.4)] motion-safe:animate-[jd-fade_300ms_ease-out]";
 
 function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
-  const { total } = orderOf(demo, view);
+  const { total } = orderOf(demo, view, brand);
   const { placed } = view.page;
-  const label = payLabel(checkout, view, total, brand);
+  const label = payLabel(checkout, view, total);
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
       {holding(demo, view) && <QueueBanner demo={demo} view={view} device="desktop" />}
@@ -314,7 +324,7 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
           <BrandMark brand={brand} size={26} />
           <Wordmark brand={brand} size={19} />
         </span>
-        <Trail placed={placed} />
+        <Trail placed={placed} pickup={checkout.pickup} />
         <span className="flex flex-1 items-center justify-end gap-1.5 text-[12.5px] font-medium text-(--b-ink)/65">
           <Icon d={icons.lock} className="size-4" />
           Secure checkout
@@ -339,7 +349,7 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
             </div>
           ) : (
             <>
-              <Delivery address={checkout.address} device="desktop" />
+              <Delivery address={checkout.address} pickup={checkout.pickup} device="desktop" />
               <div className="rounded-[16px] bg-white px-5 pt-3.5 pb-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
                 <p className="text-[15px] leading-5 font-semibold">Payment</p>
                 <Options demo={demo} checkout={checkout} view={view} device="desktop" />
@@ -368,9 +378,9 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
 }
 
 function CheckoutPhone({ demo, checkout, view, brand }: Props) {
-  const { product, extras, total, size } = orderOf(demo, view);
+  const { product, extras, total, size } = orderOf(demo, view, brand);
   const { placed, fit } = view.page;
-  const label = payLabel(checkout, view, total, brand);
+  const label = payLabel(checkout, view, total);
   return (
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
       <div className="relative z-10 bg-white">
@@ -397,7 +407,7 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
             </p>
             <p className="mt-1 text-[13.5px] text-(--b-ink)/60">Order {checkout.placed.order}</p>
             <div className="mt-5 w-full rounded-[14px] bg-white px-4 pb-4 text-left shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
-              <BagLine product={product} details={[product.variant ?? "", `${size} · Qty 1`].filter(Boolean)} brand={brand} />
+              <BagLine product={product} details={[product.variant ?? "", `${size} · Qty 1`].filter(Boolean)} />
               <div className="pt-3.5">
                 <ConfirmationLines lines={checkout.placed.lines} />
               </div>
@@ -416,11 +426,11 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
                   {extras.length ? `${extras.length + 1} items` : `${product.name} · ${size}`}
                 </span>
               </span>
-              <span className="text-[15px] font-semibold">{formatPrice(total, brand.currency)}</span>
+              <span className="text-[15px] font-semibold">{formatPrice(total)}</span>
               <Icon d={icons.down} className="size-4 text-(--b-ink)/60" />
             </div>
             <div className="flex flex-col gap-2.5 px-4 pt-3">
-              <Delivery address={checkout.address} device="phone" />
+              <Delivery address={checkout.address} pickup={checkout.pickup} device="phone" />
               <div className="rounded-[14px] bg-white px-3.5 pt-3 pb-3.5 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
                 <p className="text-[14.5px] leading-5 font-semibold">Payment</p>
                 <Options demo={demo} checkout={checkout} view={view} device="phone" />

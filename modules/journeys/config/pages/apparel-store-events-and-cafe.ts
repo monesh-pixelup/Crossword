@@ -2,15 +2,15 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel OMNI-02, the stores' café, events and run club (the board's "Culture & Community Concierge",
- * AGENT-COMMUNITY-01): a shopper in Hyderabad opens Kite Club's stores page, where a note offers to tell them about a
- * store, its café and what's on. They ask about Jubilee Hills, then this week's events, and join Sunday's run club on
- * WhatsApp, with a reminder on Saturday. Shown on Kite Club, a made-up store with four made-up shops drawn on the page;
- * the shoe on `product` doesn't show. The board's hub page, its welcome (made Kite Club's own), its four chips, its
- * flagship overview (three floors, a garden stage, a terrace café, open 11 AM to 9 PM), its runs and weekend music
- * nights, its café menu and the sign-ups saved to the CRM are kept. Its real store and architects are left out, its
- * community tab becomes an ordinary stores page, its "drop your city and phone number" becomes a WhatsApp message
- * (which gives the number and the shopper's consent at once), a reminder the evening before is added, and its "come
- * for the kicks, stay for the coffee" is dropped.
+ * AGENT-COMMUNITY-01): a shopper in Denver's Five Points opens Kite Club's stores page, where a note offers to tell
+ * them about a store, its café and what's on. They ask about RiNo, the store nearest them, then this week's events, and
+ * join Sunday's run club on WhatsApp, with a reminder on Saturday. Shown on Kite Club, a made-up Denver store with four
+ * made-up shops drawn on the page; the shoe on `product` doesn't show. The board's hub page, its welcome (made Kite
+ * Club's own), its four chips, its flagship overview (three floors, a garden stage, a terrace café, open 11 AM to 9
+ * PM), its runs and weekend music nights, its café menu and the sign-ups saved to the CRM are kept. Its real store and
+ * architects are left out, its community tab becomes an ordinary stores page, its "drop your city and phone number"
+ * becomes a WhatsApp message (which gives the number and the shopper's consent at once), a reminder the evening before
+ * is added, and its "come for the kicks, stay for the coffee" is dropped.
  */
 export const apparelStoreEventsAndCafe: JourneyPage = {
   slug: "apparel-store-events-and-cafe",
@@ -23,16 +23,16 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
   answer:
     "When a shopper opens your stores page, Crossword offers to tell them about each store, its café and what’s on this week. It answers from your own store details and events calendar. When the shopper wants to join a run or a music night, it signs them up on WhatsApp and reminds them the evening before.",
   moment: {
-    trigger: "On a Thursday evening, a shopper in Hyderabad opens Kite Club’s stores page.",
-    state: "Wants to meet other sneaker fans, and is curious about the Jubilee Hills store.",
+    trigger: "On a Thursday evening, a shopper in Denver’s Five Points opens Kite Club’s stores page.",
+    state: "Wants to meet other sneaker fans, and is curious about the RiNo store.",
     step: 1,
   },
   demo: {
     kind: "pdp",
     product: "velo-nine-9k",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
     },
     badges: ["Bestseller"],
     inline: {
@@ -43,20 +43,20 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
       title: "Four stores, one club",
       intro: "Every store has a café. Most weekends there’s a run, a music night or a show.",
       list: [
-        { name: "Jubilee Hills", city: "Hyderabad", has: "Terrace café · Garden stage", hours: "11 AM to 9 PM", look: { floors: 3, tone: "#4a5578", extra: "terrace" } },
-        { name: "Bandra", city: "Mumbai", has: "Café · Listening room", hours: "11 AM to 10 PM", look: { floors: 2, tone: "#cf6d4f", extra: "arches" } },
-        { name: "Indiranagar", city: "Bengaluru", has: "Café · Courtyard", hours: "10 AM to 9 PM", look: { floors: 1, tone: "#7fae93", extra: "tree" } },
-        { name: "Shahpur Jat", city: "Delhi", has: "Café · Gallery", hours: "11 AM to 9 PM", look: { floors: 2, tone: "#deab45", extra: "balcony" } },
+        { name: "RiNo", street: "Larimer & 27th", has: "Terrace café · Garden stage", hours: "11 AM to 9 PM", look: { floors: 3, tone: "#4a5578", extra: "terrace" } },
+        { name: "South Broadway", street: "Broadway & Bayaud", has: "Café · Listening room", hours: "11 AM to 9 PM", look: { floors: 2, tone: "#cf6d4f", extra: "arches" } },
+        { name: "LoHi", street: "15th & Central", has: "Café · Courtyard", hours: "10 AM to 9 PM", look: { floors: 1, tone: "#7fae93", extra: "tree" } },
+        { name: "Cherry Creek", street: "2nd & Fillmore", has: "Café · Gallery", hours: "11 AM to 9 PM", look: { floors: 2, tone: "#deab45", extra: "balcony" } },
       ],
     },
-    context: "Store visit · Jubilee Hills",
+    context: "Store visit · RiNo",
     placeholder: "Ask about a store or an event",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the store's details, this week's events, then the run club joined on WhatsApp.
     loop: { steps: [2, 3, 4], pace: 0.84 },
     steps: [
       {
-        caption: "On a Thursday evening, a shopper in Hyderabad opens Kite Club’s stores page.",
+        caption: "On a Thursday evening, a shopper in Denver’s Five Points opens Kite Club’s stores page.",
         page: { screen: "stores" },
         time: "7:40 PM",
         hold: 1800,
@@ -64,16 +64,16 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
       {
         caption: "A note under the heading offers to tell them about a store, its café and what’s on.",
         agent: "Thinking of a visit? I can tell you about each store, its café and what’s on this week.",
-        chips: ["Jubilee Hills", "Bandra", "This week’s events", "Launch calendar"],
+        chips: ["RiNo", "South Broadway", "This week’s events", "Launch calendar"],
         page: { fit: "ask" },
       },
       {
-        caption: "They tap Jubilee Hills, the store nearest them. The chat opens with what’s there and when it’s open.",
-        tap: "Jubilee Hills",
-        agent: "Jubilee Hills is our biggest store. Here’s what’s there:",
+        caption: "They tap RiNo, the store nearest them. The chat opens with what’s there and when it’s open.",
+        tap: "RiNo",
+        agent: "RiNo is our biggest store. Here’s what’s there:",
         card: {
           type: "note",
-          title: "Kite Club Jubilee Hills",
+          title: "Kite Club RiNo, Larimer & 27th",
           lines: ["Three floors of sneakers and clothes", "A café on the roof terrace", "A garden with a small stage for events", "Open 11 AM to 9 PM, every day"],
         },
         chips: ["What’s on this week", "The café menu"],
@@ -83,11 +83,11 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
       {
         caption: "They ask what’s on. The chat lists this week’s events at that store.",
         tap: "What’s on this week",
-        agent: "Here’s what’s on at Jubilee Hills:",
+        agent: "Here’s what’s on at RiNo:",
         card: {
           type: "note",
-          title: "This week at Jubilee Hills",
-          lines: ["Friday, 7 PM: a sneaker art show opens", "Saturday, 7 PM: vinyl night on the terrace", "Sunday, 6:30 AM: run club, 5 km, then coffee"],
+          title: "This week at RiNo",
+          lines: ["Friday, 7 PM: a sneaker art show opens", "Saturday, 7 PM: vinyl night on the terrace", "Sunday, 6:30 AM: run club, a 5K, then coffee"],
         },
         chips: ["Join Sunday’s run", "The café menu"],
         hold: 3200,
@@ -95,15 +95,15 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
       {
         caption: "They tap Join Sunday’s run. WhatsApp opens with the message written, and they send it. The store confirms the time and place.",
         tap: "Join Sunday’s run",
-        shopper: "Count me in for Sunday’s run club at Jubilee Hills",
-        agent: "You’re in! Meet us at the front steps at **6:30\u00a0AM** on Sunday for an easy 5\u00a0km loop, with coffee on the terrace after. I’ll remind you on Saturday evening.",
+        shopper: "Count me in for Sunday’s run club at RiNo",
+        agent: "You’re in! Meet us at the front steps at **6:30\u00a0AM** on Sunday for an easy 5K on the river trail, with coffee on the terrace after. I’ll remind you on Saturday evening.",
         page: { screen: "whatsapp", panel: "closed" },
         day: "Thursday",
         time: "7:43 PM",
       },
       {
         caption: "On Saturday evening the reminder arrives, with a way to say they can’t make it.",
-        agent: "See you tomorrow at **6:30\u00a0AM** at Kite Club Jubilee Hills. Bring water, and stay for coffee on the terrace.",
+        agent: "See you tomorrow at **6:30\u00a0AM** at Kite Club RiNo. Bring water, and stay for coffee on the terrace.",
         chips: ["I’ll be there", "Can’t make it"],
         day: "Saturday",
         time: "7:00 PM",
@@ -167,15 +167,15 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
     replies: [
       {
         brand: "kite-club",
-        text: "Vinyl night on the Jubilee Hills terrace on Saturday at 7, and the run club on Sunday at 6:30 AM. Want a spot on the run?",
+        text: "Vinyl night on the RiNo roof terrace on Saturday at 7, and the run club on Sunday at 6:30 AM. Want a spot on the run?",
       },
       {
         brand: "velvet-monsoon",
-        text: "On Saturday afternoon our Jaipur atelier holds a block-printing session with our printers. There are twelve places. May I keep one for you?",
+        text: "On Saturday afternoon our Larimer Square atelier holds a session on printing silk scarves by hand. There are twelve places. May I keep one for you?",
       },
       {
         brand: "kestrel-run",
-        text: "Sunday, 6 AM: a 10 km tempo run from our Bengaluru store at 5:30 per km. Saturday, 7 AM: an easy 5 km for new runners. Which one?",
+        text: "Sunday, 6 AM: a 6-mile tempo run on the Boulder Creek Path at 8:30 per mile. Saturday, 7 AM: an easy 3 miles for new runners. Which one?",
       },
     ],
   },
@@ -185,19 +185,19 @@ export const apparelStoreEventsAndCafe: JourneyPage = {
       when: ["Opens your stores page", "Asks about a store, its café or an event in the chat"],
     },
     welcome: "Thinking of a visit? I can tell you about each store, its café and what’s on this week.",
-    starters: ["Jubilee Hills", "Bandra", "This week’s events", "Launch calendar"],
+    starters: ["RiNo", "South Broadway", "This week’s events", "Launch calendar"],
     proactive: [
       {
         when: "The shopper asks about the café",
-        says: "The café on our Jubilee Hills terrace serves pour-over coffee, espresso and baked goods, 11 AM to 9 PM every day.",
+        says: "The café on our RiNo roof terrace serves pour-over coffee, espresso and baked goods, 11 AM to 9 PM every day.",
       },
       {
         when: "The shopper asks about runs or music nights",
-        says: "We run every other Sunday and host music nights most weekends, in Hyderabad, Mumbai and Delhi. Which city are you in?",
+        says: "We run from RiNo every other Sunday, and host music nights most weekends at RiNo and South Broadway. Which store is nearest you?",
       },
       {
         when: "The shopper taps Join Sunday’s run",
-        says: "You’re in! Meet us at the front steps at 6:30 AM on Sunday for an easy 5 km loop, with coffee on the terrace after. I’ll remind you on Saturday evening.",
+        says: "You’re in! Meet us at the front steps at 6:30 AM on Sunday for an easy 5K on the river trail, with coffee on the terrace after. I’ll remind you on Saturday evening.",
       },
     ],
     goal: "The shopper comes to a store event, and comes back.",

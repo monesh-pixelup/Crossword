@@ -99,7 +99,7 @@ function Edit({ home, view, brand, device }: Omit<Props, "demo"> & { device: Dev
         <div className={phone ? "mt-3 flex w-max gap-3" : "grid min-w-0 flex-1 grid-cols-4 gap-3"}>
           {edit.products.map((id) => (
             <div key={id} className={cn("min-w-0", phone && "w-[140px]")}>
-              <ProductTile id={id} tag={edit.tag} short view={view} brand={brand} device={device} />
+              <ProductTile id={id} tag={edit.tag} short view={view} device={device} />
             </div>
           ))}
         </div>
@@ -122,7 +122,7 @@ function Row({ home, view, brand, device }: Omit<Props, "demo"> & { device: Devi
       <div className={phone ? "mt-2.5 flex w-max gap-3 px-4" : "mt-3 grid grid-cols-5 gap-4"}>
         {home.row.products.map((id) => (
           <div key={id} className={cn("min-w-0", phone && "w-[140px]")}>
-            <ProductTile id={id} short view={view} brand={brand} device={device} />
+            <ProductTile id={id} short view={view} device={device} />
           </div>
         ))}
       </div>

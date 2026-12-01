@@ -2,12 +2,12 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel BOFU-02, the care kit in the bag (the board's "Sneaker Maintenance & Care Advisor", AGENT-CARE-UPSELL): a
- * shopper adds a nubuck pair to the bag, and a note under it suggests the care kit made for nubuck, answers how to
- * clean it and adds the kit in one tap. Shown on Kite Club with the Rimside Aero 1 High in Desert Clay nubuck and Kite
- * Club's own care range; every brand, shoe, product and price is made up. The board's three add-ons and their prices
- * (wipes ₹1,299, suede kit ₹1,899, water and stain spray ₹1,999), its "No thanks, just the shoes", the material
- * detection, the care tip and the same-box shipping are kept. The board's welcome line asks for a pin code, which
- * belongs to the delivery journey (BOFU-01), so the note opens with the material instead.
+ * shopper in Denver's Lowry adds a nubuck pair to the bag, and a note under it suggests the care kit made for nubuck,
+ * answers how to clean it and adds the kit in one tap. Shown on Kite Club with the Rimside Aero 1 High in Desert Clay
+ * nubuck and Kite Club's own care range; every brand, shoe, product and price is made up. The board's three add-ons and
+ * their prices (wipes ₹1,299, suede kit ₹1,899, water and stain spray ₹1,999; here $12, $24 and $18), its "No thanks,
+ * just the shoes", the material detection, the care tip and the same-box shipping are kept. The board's welcome line
+ * asks for a pin code, which belongs to the delivery journey (BOFU-01), so the note opens with the material instead.
  */
 export const apparelSneakerCareAddOn: JourneyPage = {
   slug: "apparel-sneaker-care-add-on",
@@ -20,40 +20,40 @@ export const apparelSneakerCareAddOn: JourneyPage = {
   answer:
     "When a shopper adds a suede, nubuck or light canvas pair to the bag, Crossword suggests the care product that suits it, right under the pair. It answers how to clean it in two lines, and one tap adds the kit to ship in the same box.",
   moment: {
-    trigger: "A shopper in Pune adds the Rimside Aero 1 High in Desert Clay nubuck, a ₹17,999 high-top, to the bag.",
-    state: "Loves the colour, but has heard nubuck marks easily.",
+    trigger: "A shopper in Denver’s Lowry adds the Rimside Aero 1 High in Desert Clay nubuck, a $190 high-top, to the bag.",
+    state: "Loves the color, but has heard nubuck marks easily.",
     step: 1,
   },
   demo: {
     kind: "pdp",
     product: "rimside-aero-1-high-clay",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
-      soldOut: ["12"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
+      soldOut: ["13"],
     },
-    badges: ["New colour"],
+    badges: ["New color"],
     inline: {
       title: "Care for nubuck",
       at: "cart",
       addons: ["kite-suede-care-kit", "kite-quick-wipes", "kite-stain-spray"],
-      done: "The **care kit** is in your bag. It ships in the same box as your pair, at no extra delivery charge.",
+      done: "The **care kit** is in your bag. It ships in the same box as your pair, at no extra shipping cost.",
     },
     placeholder: "Ask about care, sizes or delivery",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the size picked, the bag with the note, the care question, the kit added.
     loop: { steps: [0, 1, 2, 3], pace: 0.8 },
     steps: [
       {
-        caption: "A shopper in Pune opens the Rimside Aero 1 High in Desert Clay nubuck, a ₹17,999 high-top, and picks UK 8.",
-        page: { size: "8", bag: "ready", items: 0 },
+        caption: "A shopper in Denver’s Lowry opens the Rimside Aero 1 High in Desert Clay nubuck, a $190 high-top, and picks US 9.",
+        page: { size: "9", bag: "ready", items: 0 },
         time: "11:20 AM",
         hold: 1200,
       },
       {
         caption: "They add it to the bag. The bag opens with the pair, and under it a note from the care advisor with three care products.",
         tap: "Add to bag",
-        agent: "That’s **nubuck**, which marks easily in rain and dust. This kit cleans it without soaking: a brush, an eraser and a foam cleaner.",
+        agent: "That’s **nubuck**, which marks easily in snow and rain. This kit cleans it without soaking: a brush, an eraser and a foam cleaner.",
         chips: ["How do I clean it?", "No thanks, just the shoes"],
         page: { cart: "open", items: 1, fit: "ask" },
       },
@@ -112,7 +112,7 @@ export const apparelSneakerCareAddOn: JourneyPage = {
       },
       {
         name: "Delivery concierge",
-        role: "Answers when the order will arrive, by pin code, from the same bag.",
+        role: "Answers when the order will arrive, by ZIP code, from the same bag.",
       },
     ],
   },
@@ -138,7 +138,7 @@ export const apparelSneakerCareAddOn: JourneyPage = {
       where: "The bag, under the pairs in it",
       when: ["A suede, nubuck or light canvas pair goes in the bag", "Asks how to clean a pair"],
     },
-    welcome: "That’s nubuck, which marks easily in rain and dust. This kit cleans it without soaking: a brush, an eraser and a foam cleaner.",
+    welcome: "That’s nubuck, which marks easily in snow and rain. This kit cleans it without soaking: a brush, an eraser and a foam cleaner.",
     starters: ["How do I clean it?", "No thanks, just the shoes"],
     proactive: [
       {
@@ -147,7 +147,7 @@ export const apparelSneakerCareAddOn: JourneyPage = {
       },
       {
         when: "The shopper adds the kit",
-        says: "The care kit is in your bag. It ships in the same box as your pair, at no extra delivery charge.",
+        says: "The care kit is in your bag. It ships in the same box as your pair, at no extra shipping cost.",
       },
     ],
     goal: "The shopper adds a care product that suits the pair.",
@@ -160,7 +160,7 @@ export const apparelSneakerCareAddOn: JourneyPage = {
       "Its tone, and the words it uses and avoids",
     ],
   },
-  related: ["apparel-delivery-date-by-pin-code", "apparel-care-tips-and-drops", "apparel-complete-the-look"],
+  related: ["apparel-delivery-date-by-zip-code", "apparel-care-tips-and-drops", "apparel-complete-the-look"],
   faq: [
     {
       q: "Will it suggest care products on every order?",

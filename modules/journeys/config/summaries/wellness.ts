@@ -330,7 +330,7 @@ export const wellness: JourneySummary[] = [
     brand: "sunspore",
     title: "Where is my refill?",
     problem: "A customer on a daily routine worries the next order will arrive late.",
-    does: "Crossword shows live courier milestones and the delivery estimate, on the site or WhatsApp.",
+    does: "Crossword shows live carrier updates and the delivery estimate, on the site or WhatsApp.",
     trigger: "A customer asks where the order is.",
     goal: "Fewer tickets, and no gap in the routine.",
     channels: ["website-chat", "whatsapp"],

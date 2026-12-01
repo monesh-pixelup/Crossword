@@ -2,13 +2,14 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel POST-03, care tips and the drop calendar (the board's "Sneaker Lifecycle & Community Retention Concierge",
- * AGENT-POSTCARE-01): 48 hours after delivery, a WhatsApp message offers care tips for the pair's suede and mesh, shows
- * the drops coming in the next two weeks with a link to the calendar, then invites the shopper to share the pair on
- * Instagram. Shown on Kite Club with the 9K Cloud Nightfall, the collab from the final-sale page (MOFU-08); every brand,
- * shoe and drop is made up. The board's 48 hours, its three buttons, its three tips, the drop list with the calendar
- * link, the Instagram invite and the taste kept for later drop alerts are kept. Its real shoe, care brand, labels and
- * magazine become made-up ones, and its care button opens Kite Club's own kit, as on the care add-on page (BOFU-02).
- * The board says dry storage keeps the midsole cushioned; the tip says what damp air does to suede instead.
+ * AGENT-POSTCARE-01): 48 hours after delivery to a shopper in Denver's Congress Park, a WhatsApp message offers care
+ * tips for the pair's suede and mesh, shows the drops coming in the next two weeks with a link to the calendar, then
+ * invites the shopper to share the pair on Instagram. Shown on Kite Club with the 9K Cloud Nightfall, the collab from
+ * the final-sale page (MOFU-08); every brand, shoe and drop is made up. The board's 48 hours, its three buttons, its
+ * three tips, the drop list with the calendar link, the Instagram invite and the taste kept for later drop alerts are
+ * kept. Its real shoe, care brand, labels and magazine become made-up ones, and its care button opens Kite Club's own
+ * kit, as on the care add-on page (BOFU-02). The board says dry storage keeps the midsole cushioned; the tip says what
+ * a heater does to wet suede instead, for a Denver winter.
  */
 export const apparelCareTipsAndDrops: JourneyPage = {
   slug: "apparel-care-tips-and-drops",
@@ -21,28 +22,28 @@ export const apparelCareTipsAndDrops: JourneyPage = {
   answer:
     "Two days after a pair arrives, Crossword messages the shopper on WhatsApp with care tips for its materials, such as suede and mesh. Buttons open the drops coming in the next two weeks and the care products that suit the pair. What the shopper taps shapes the drop alerts they get next.",
   moment: {
-    trigger: "On Wednesday evening, 48 hours after their 9K Cloud Nightfall arrived, a shopper in Chennai hears from Kite Club on WhatsApp.",
-    state: "Loves the pair, and wants to keep the suede looking new in the humid weather.",
+    trigger: "On Wednesday evening, 48 hours after their 9K Cloud Nightfall arrived, a shopper in Denver’s Congress Park hears from Kite Club on WhatsApp.",
+    state: "Loves the pair, and wants to keep the suede looking new through the snow.",
     step: 1,
   },
   demo: {
     kind: "pdp",
     product: "velo-nine-9k-nightfall",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
-      soldOut: ["7", "12"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
+      soldOut: ["8", "13"],
     },
     badges: ["Limited drop", "Final sale"],
     // No on-page component in this journey: it all happens on WhatsApp.
     inline: { title: "" },
     placeholder: "Ask about fit, delivery or drops",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the check-in with its buttons, the care tips, the drops coming next.
     loop: { steps: [1, 2, 3], pace: 0.85 },
     steps: [
       {
-        caption: "On Monday evening, a shopper in Chennai gets the 9K Cloud Nightfall, a limited collab. Kite Club confirms the delivery on WhatsApp.",
+        caption: "On Monday evening, a shopper in Denver’s Congress Park gets the 9K Cloud Nightfall, a limited collab. Kite Club confirms the delivery on WhatsApp.",
         // No-break spaces keep times and the shoe's name whole in the messages.
         agent: "Delivered at **6:05\u00a0PM**. Enjoy your **9K\u00a0Cloud Nightfall**!",
         page: { screen: "whatsapp" },
@@ -52,8 +53,8 @@ export const apparelCareTipsAndDrops: JourneyPage = {
       },
       {
         caption: "48 hours later, Kite Club checks in with care tips for the pair’s suede and mesh, and three buttons.",
-        agent: "Hope you’re loving your new pair! Want three quick tips to keep the suede and mesh fresh in Chennai’s humidity?",
-        card: { type: "product", product: "velo-nine-9k-nightfall", note: "UK 9, delivered Monday" },
+        agent: "Hope you’re loving your new pair! Want three quick tips to keep the suede and mesh fresh through a Denver winter?",
+        card: { type: "product", product: "velo-nine-9k-nightfall", note: "US 10, delivered Monday" },
         chips: ["See the care tips", "Upcoming drops", "Shop care products"],
         day: "Wednesday",
         time: "6:05 PM",
@@ -66,9 +67,9 @@ export const apparelCareTipsAndDrops: JourneyPage = {
           type: "note",
           title: "Suede and mesh care",
           lines: [
-            "Brush dust off the suede with a soft, dry brush. Keep water off it.",
+            "Brush dried snow and salt off the suede with a soft, dry brush.",
             "Wipe the mesh with a little foam cleaner on a damp microfiber cloth.",
-            "Store them somewhere cool and dry. Damp air can leave mildew on suede.",
+            "Let a wet pair dry at room temperature, never on a heater.",
           ],
         },
         chips: ["Upcoming drops", "Shop care products"],
@@ -111,7 +112,7 @@ export const apparelCareTipsAndDrops: JourneyPage = {
   steps: [
     {
       title: "It waits for delivery",
-      body: "When your courier confirms delivery, Crossword waits 48 hours, then messages the shopper on WhatsApp.",
+      body: "When your carrier confirms delivery, Crossword waits 48 hours, then messages the shopper on WhatsApp.",
     },
     {
       title: "It sends care tips",
@@ -154,21 +155,21 @@ export const apparelCareTipsAndDrops: JourneyPage = {
       },
       {
         brand: "kestrel-run",
-        text: "Dry brush on the suede, no water. Damp cloth on the mesh. Store them cool and dry between runs.",
+        text: "Dry brush on the suede, no water. Damp cloth on the mesh. Dry them at room temperature after a snowy run, never on a heater.",
       },
     ],
   },
   setup: {
     entry: {
       where: "WhatsApp, from your business number",
-      when: ["48 hours after the courier confirms delivery", "The shopper agreed to WhatsApp messages at checkout"],
+      when: ["48 hours after the carrier confirms delivery", "The shopper agreed to WhatsApp messages at checkout"],
     },
-    welcome: "Hope you’re loving your new pair! Want three quick tips to keep the suede and mesh fresh in Chennai’s humidity?",
+    welcome: "Hope you’re loving your new pair! Want three quick tips to keep the suede and mesh fresh through a Denver winter?",
     starters: ["See the care tips", "Upcoming drops", "Shop care products"],
     proactive: [
       {
         when: "48 hours after delivery",
-        says: "Hope you’re loving your new pair! Want three quick tips to keep the suede and mesh fresh in Chennai’s humidity?",
+        says: "Hope you’re loving your new pair! Want three quick tips to keep the suede and mesh fresh through a Denver winter?",
       },
       {
         when: "The pair is smooth leather",
@@ -183,7 +184,7 @@ export const apparelCareTipsAndDrops: JourneyPage = {
     handoff:
       "What the shopper taps is saved to their profile, so later drop alerts match their taste. A question about a fault goes to your team, with the order attached.",
     platforms: ["WhatsApp, from your business number"],
-    data: ["Orders, with delivery confirmations from your couriers", "WhatsApp consent given at checkout", "Your care guide, by material", "Your drop calendar"],
+    data: ["Orders, with delivery confirmations from your carriers", "WhatsApp consent given at checkout", "Your care guide, by material", "Your drop calendar"],
     controls: [
       "How long after delivery it writes, and at what hours",
       "Which tips go with which materials",
@@ -195,7 +196,7 @@ export const apparelCareTipsAndDrops: JourneyPage = {
   faq: [
     {
       q: "When does the message go out?",
-      a: "48 hours after your courier confirms delivery, unless you set another delay. You also choose the hours it may write, so nobody gets a message late at night.",
+      a: "48 hours after your carrier confirms delivery, unless you set another delay. You also choose the hours it may write, so nobody gets a message late at night.",
     },
     {
       q: "Who gets it?",
@@ -219,7 +220,7 @@ export const apparelCareTipsAndDrops: JourneyPage = {
     },
     {
       q: "How much work is setup for my team?",
-      a: "With Managed Launch, Crossword’s team connects your orders, couriers and WhatsApp number, writes the tips and messages with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
+      a: "With Managed Launch, Crossword’s team connects your orders, carriers and WhatsApp number, writes the tips and messages with you, tests the journey, then turns it on for a share of your shoppers first. Your part is about 30 minutes a week.",
     },
   ],
 };

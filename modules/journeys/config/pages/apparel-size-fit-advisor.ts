@@ -15,7 +15,7 @@ export const apparelSizeFitAdvisor: JourneyPage = {
   answer:
     "When a shopper switches between two sizes or opens the size guide, Crossword shows a short fit note above the sizes and asks which shoes they already wear. It compares how those run with this one, recommends a size, explains the return rules, and selects the size on the page, so the shopper buys once.",
   moment: {
-    trigger: "The shopper switches between UK 8 and UK 8.5, then opens the size guide.",
+    trigger: "The shopper switches between US 9 and US 9.5, then opens the size guide.",
     state: "Keen on the shoe, unsure of the size, and wary, because this drop is final sale.",
     step: 1,
   },
@@ -23,18 +23,18 @@ export const apparelSizeFitAdvisor: JourneyPage = {
     kind: "pdp",
     product: "halcyon-terrace-78",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "7.5", "8", "8.5", "9", "10"],
-      soldOut: ["10"],
+      label: "Select size (US)",
+      options: ["7", "8", "8.5", "9", "9.5", "10", "11"],
+      soldOut: ["11"],
     },
     badges: ["Limited drop", "Final sale"],
     inline: {
       title: "How this one fits",
-      done: "**UK 8.5** for you: half a size up from your Court Low ’07.",
+      done: "**US 9.5** for you: half a size up from your Court Low ’07.",
     },
     context: "Fit check · Terrace 78",
     placeholder: "Ask about fit, delivery or drops",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the doubt, the fit note, the comparison, the size set, the bag ready.
     loop: { steps: [1, 2, 4, 6, 7], pace: 0.72 },
     steps: [
@@ -43,8 +43,8 @@ export const apparelSizeFitAdvisor: JourneyPage = {
         hold: 2000,
       },
       {
-        caption: "They switch between UK 8 and UK 8.5, unsure which to pick.",
-        page: { hover: "8.5" },
+        caption: "They switch between US 9 and US 9.5, unsure which to pick.",
+        page: { hover: "9.5" },
         hold: 1600,
       },
       {
@@ -58,35 +58,35 @@ export const apparelSizeFitAdvisor: JourneyPage = {
         tap: "Court Low ’07",
         shopper: "I wear the Court Low ’07 most days.",
         agent: "Good one to compare with. What size do you take in it?",
-        chips: ["UK 7.5", "UK 8", "UK 8.5"],
+        chips: ["US 8.5", "US 9", "US 9.5"],
         page: { panel: "open" },
       },
       {
         caption: "They give their size. Crossword compares how the two shoes are cut.",
-        tap: "UK 8",
-        agent: "The Court Low ’07 runs roomy, so your UK 8 there has space to spare. The Terrace 78 is narrow through the midfoot, so go **half a size up**.",
+        tap: "US 9",
+        agent: "The Court Low ’07 runs roomy, so your US 9 there has space to spare. The Terrace 78 is narrow through the midfoot, so go **half a size up**.",
         card: {
           type: "fit",
           title: "Fit check",
           rows: [
-            ["Court Low ’07", "Roomy · you wear UK 8"],
+            ["Court Low ’07", "Roomy · you wear US 9"],
             ["Terrace 78", "Narrow midfoot"],
-            ["Your size here", "UK 8.5"],
+            ["Your size here", "US 9.5"],
           ],
-          verdict: "Take UK 8.5",
+          verdict: "Take US 9.5",
         },
       },
       {
         caption: "Before they choose, it gives the final-sale rule and offers to set the size.",
         agent:
-          "One thing first: this drop is **final sale**. If 8.5 doesn’t fit, we can swap it for another size while stock lasts. Shall I select UK 8.5 for you?",
-        chips: ["Yes, select 8.5", "Show the size guide"],
+          "One thing first: this drop is **final sale**. If 9.5 doesn’t fit, we can swap it for another size while stock lasts. Shall I select US 9.5 for you?",
+        chips: ["Yes, select 9.5", "Show the size guide"],
       },
       {
-        caption: "They say yes, and Crossword selects UK 8.5 on the page.",
-        tap: "Yes, select 8.5",
-        agent: "Done. **UK 8.5** is selected. Your bag is ready when you are.",
-        page: { size: "8.5" },
+        caption: "They say yes, and Crossword selects US 9.5 on the page.",
+        tap: "Yes, select 9.5",
+        agent: "Done. **US 9.5** is selected. Your bag is ready when you are.",
+        page: { size: "9.5" },
       },
       {
         caption: "The chat steps aside. The size is set, and the checkout agent gets the fit notes.",
@@ -141,19 +141,19 @@ export const apparelSizeFitAdvisor: JourneyPage = {
     ],
   },
   voices: {
-    ask: "I wear a UK 8 in the Court Low ’07. Which size here?",
+    ask: "I wear a US 9 in the Court Low ’07. Which size here?",
     replies: [
       {
         brand: "kite-club",
-        text: "The Court Low runs roomy, so your 8 there has room to spare. The Terrace 78 is narrow through the midfoot. Go half up: UK 8.5.",
+        text: "The Court Low runs roomy, so your 9 there has room to spare. The Terrace 78 is narrow through the midfoot. Go half up: US 9.5.",
       },
       {
         brand: "velvet-monsoon",
-        text: "The Court Low is cut generously, which is why a UK 8 feels easy there. This silhouette sits closer through the midfoot, so I’d suggest a UK 8.5 for the same comfort.",
+        text: "The Court Low is cut generously, which is why a US 9 feels easy there. This silhouette sits closer through the midfoot, so I’d suggest a US 9.5 for the same comfort.",
       },
       {
         brand: "kestrel-run",
-        text: "Your Court Low 8 has extra volume. This shoe locks the midfoot down for speed, so go half a size up. UK 8.5 keeps your toes free on long runs.",
+        text: "Your Court Low 9 has extra volume. This shoe locks the midfoot down for speed, so go half a size up. US 9.5 keeps your toes free on long runs.",
       },
     ],
   },

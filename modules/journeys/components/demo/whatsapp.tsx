@@ -147,7 +147,7 @@ type Sized = { web: boolean };
 const textSize = (web: boolean) => (web ? "text-[14.2px] leading-[19px]" : "text-[15px] leading-[20px]");
 
 /** A short titled list in a message, as WhatsApp sets one: the title in bold, a line per point. */
-function cardLines(card: DemoCard, brand: Brand): { title: string; lines: string[] } | undefined {
+function cardLines(card: DemoCard): { title: string; lines: string[] } | undefined {
   switch (card.type) {
     case "note":
       return card;
@@ -163,8 +163,8 @@ function cardLines(card: DemoCard, brand: Brand): { title: string; lines: string
     case "look": {
       const items = card.products.map((id) => findProduct(id).product);
       const total = items.reduce((sum, p) => sum + p.price, 0);
-      const lines = items.map((p) => `${p.name}, ${formatPrice(p.price, brand.currency)}`);
-      return { title: card.title, lines: [...lines, `The whole look: ${formatPrice(total, brand.currency)}`] };
+      const lines = items.map((p) => `${p.name}, ${formatPrice(p.price)}`);
+      return { title: card.title, lines: [...lines, `The whole look: ${formatPrice(total)}`] };
     }
     case "track": {
       const { product } = findProduct(card.product);
@@ -179,7 +179,7 @@ function cardLines(card: DemoCard, brand: Brand): { title: string; lines: string
       return { title: "", lines: card.options.map((o) => `${o.name}: ${o.line}`) };
     case "picks": {
       const items = card.products.map((id) => findProduct(id).product);
-      return { title: card.title, lines: items.map((p) => `${p.name}${p.variant ? `, ${p.variant}` : ""}, ${formatPrice(p.price, brand.currency)}`) };
+      return { title: card.title, lines: items.map((p) => `${p.name}${p.variant ? `, ${p.variant}` : ""}, ${formatPrice(p.price)}`) };
     }
     case "product":
       return undefined;
@@ -194,7 +194,7 @@ function Theirs({ entry, first, tapped, view, brand, device }: { entry: Extract<
   const web = device === "desktop";
   const product = entry.card?.type === "product" ? findProduct(entry.card.product).product : undefined;
   const pass = entry.card?.type === "pass" ? entry.card : undefined;
-  const list = entry.card ? cardLines(entry.card, brand) : undefined;
+  const list = entry.card ? cardLines(entry.card) : undefined;
   const note = entry.card?.type === "product" ? entry.card.note : undefined;
   const buttons = [...(entry.chips ?? []).map((label) => ({ label, link: false })), ...(entry.link ? [{ label: entry.link, link: true }] : [])];
   const fixed = Boolean(product || pass || buttons.length);
@@ -220,7 +220,7 @@ function Theirs({ entry, first, tapped, view, brand, device }: { entry: Extract<
       key: "footer",
       node: (
         <span className={cn("text-[#667781]", web ? "text-[13px] leading-[18px]" : "text-[13.5px] leading-[18px]")}>
-          {product.name} · {formatPrice(product.price, brand.currency)}
+          {product.name} · {formatPrice(product.price)}
           {note && ` · ${keepSizes(note)}`}
         </span>
       ),
@@ -369,11 +369,11 @@ function WaPhone({ view, brand }: { view: DemoView; brand: Brand }) {
  * how many days before today each one last wrote.
  */
 const others = [
-  { name: "Meera", last: "Sending you the tickets now", ago: 1 },
-  { name: "Flat 4B", group: true, last: "Ishaan: Paid the electricity bill", ago: 1, unread: 2 },
+  { name: "Jess", last: "Sending you the tickets now", ago: 1 },
+  { name: "Apt 4B", group: true, last: "Tyler: Paid the electric bill", ago: 1, unread: 2 },
   { name: "Mom", last: "Call me when you’re free", ago: 2 },
-  { name: "Sunday cricket", group: true, last: "Arjun: Same time this week?", ago: 3 },
-  { name: "Kabir", last: "Haha, fair", ago: 4 },
+  { name: "Sunday soccer", group: true, last: "Diego: Same time this week?", ago: 3 },
+  { name: "Marcus", last: "Haha, fair", ago: 4 },
 ];
 
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];

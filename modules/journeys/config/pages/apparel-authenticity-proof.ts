@@ -14,9 +14,9 @@ export const apparelAuthenticityProof: JourneyPage = {
   },
   h1: "Help shoppers trust that an expensive sneaker is genuine",
   answer:
-    "When a first-time visitor lingers on an expensive pair, Crossword shows a badge under the product name: the store buys straight from the brand. Tapped, it explains the sealed box, the tax invoice and the maker’s warranty, answers questions about fakes and resellers, and passes the shopper on when they ask about fit.",
+    "When a first-time visitor lingers on an expensive pair, Crossword shows a badge under the product name: the store buys straight from the brand. Tapped, it explains the sealed box, the receipt and the maker’s warranty, answers questions about fakes and resellers, and passes the shopper on when they ask about fit.",
   moment: {
-    trigger: "A first-time visitor spends half a minute on the Aero 1 High OG, a ₹16,995 pair, reading the details and the returns link.",
+    trigger: "A first-time visitor in Denver spends half a minute on the Aero 1 High OG, a $180 pair, reading the details and the returns link.",
     state: "Wants the pair, has seen fakes sold online, and isn’t sure this store is any different.",
     step: 0,
   },
@@ -24,24 +24,24 @@ export const apparelAuthenticityProof: JourneyPage = {
     kind: "pdp",
     product: "rimside-aero-1-high",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
-      soldOut: ["6", "11"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
+      soldOut: ["7", "12"],
     },
     badges: ["New release"],
     inline: {
       title: "Authorized Rimside retailer",
       badge: true,
-      done: "From Rimside, sealed, with its 6-month warranty. **UK 9** is selected.",
+      done: "From Rimside, sealed, with its 6-month warranty. **US 10** is selected.",
     },
     context: "Authenticity · Aero 1 High OG",
     placeholder: "Ask about fit, delivery or drops",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the badge, the badge opened, the warranty in the chat, the size set.
     loop: { steps: [1, 2, 3, 7], pace: 0.8 },
     steps: [
       {
-        caption: "A first-time visitor opens the Rimside Aero 1 High OG, a ₹16,995 pair.",
+        caption: "A first-time visitor in Denver opens the Rimside Aero 1 High OG, a $180 pair.",
         hold: 1800,
       },
       {
@@ -64,7 +64,7 @@ export const apparelAuthenticityProof: JourneyPage = {
         card: {
           type: "note",
           title: "In the box",
-          lines: ["The original box, sealed at the factory", "Factory tags and the size label", "A GST invoice in your name", "Rimside’s 6-month warranty card"],
+          lines: ["The original box, sealed at the factory", "Factory tags and the size label", "An itemized receipt in your name", "Rimside’s 6-month warranty card"],
         },
         chips: ["Why is it cheaper than resellers?"],
         page: { panel: "open" },
@@ -73,20 +73,20 @@ export const apparelAuthenticityProof: JourneyPage = {
       {
         caption: "They ask why resellers charge more, and get a straight answer.",
         tap: "Why is it cheaper than resellers?",
-        agent: "We sell at Rimside’s own price. Resellers mark hyped pairs up, often well over retail. Here you pay **₹16,995**, with no fee to check it’s real.",
+        agent: "We sell at Rimside’s own price. Resellers mark hyped pairs up, often well over retail. Here you pay **$180**, with no fee to check it’s real.",
         chips: ["Does it run true to size?"],
       },
       {
         caption: "Sure of the pair, they ask about fit, and the fit specialist answers.",
-        shopper: "Does it run true to size? I wear UK 9 in most pairs.",
-        agent: "It does, so your usual **UK 9** is right. Want me to select it?",
-        chips: ["Yes, select UK 9"],
+        shopper: "Does it run true to size? I wear US 10 in most pairs.",
+        agent: "It does, so your usual **US 10** is right. Want me to select it?",
+        chips: ["Yes, select US 10"],
       },
       {
-        caption: "They say yes. Crossword selects UK 9 on the page.",
-        tap: "Yes, select UK 9",
-        agent: "Done. **UK 9** is selected and ready for your bag.",
-        page: { size: "9" },
+        caption: "They say yes. Crossword selects US 10 on the page.",
+        tap: "Yes, select US 10",
+        agent: "Done. **US 10** is selected and ready for your bag.",
+        page: { size: "10" },
       },
       {
         caption: "The chat steps aside with the size set. The checkout agent takes over, with the questions already answered.",
@@ -118,7 +118,7 @@ export const apparelAuthenticityProof: JourneyPage = {
     },
     {
       title: "It answers from your proof",
-      body: "The authenticity specialist explains the sealed box, the tax invoice, the maker’s warranty and why resellers charge more, from facts your team gives it.",
+      body: "The authenticity specialist explains the sealed box, the receipt, the maker’s warranty and why resellers charge more, from facts your team gives it.",
     },
     {
       title: "It passes the shopper on",
@@ -145,21 +145,21 @@ export const apparelAuthenticityProof: JourneyPage = {
     replies: [
       {
         brand: "kite-club",
-        text: "It comes straight from Rimside, sealed in its box with factory tags and a GST invoice. Plus 6 months of Rimside warranty. Fakes don’t come with that.",
+        text: "It comes straight from Rimside, sealed in its box with factory tags and an itemized receipt. Plus 6 months of Rimside warranty. Fakes don’t come with that.",
       },
       {
         brand: "velvet-monsoon",
-        text: "Each pair comes to us directly from Rimside and reaches you sealed in its original box, with the factory tags, a tax invoice in your name and the maker’s six-month warranty.",
+        text: "Each pair comes to us directly from Rimside and reaches you sealed in its original box, with the factory tags, a receipt in your name and the maker’s six-month warranty.",
       },
       {
         brand: "kestrel-run",
-        text: "Straight from Rimside, sealed at the factory. Check the tags, the size label inside the tongue and your GST invoice. You also get Rimside’s 6-month defect warranty, which no reseller can give.",
+        text: "Straight from Rimside, sealed at the factory. Check the tags, the size label inside the tongue and your receipt. You also get Rimside’s 6-month defect warranty, which no reseller can give.",
       },
     ],
   },
   setup: {
     entry: {
-      where: "Product pages over ₹12,000",
+      where: "Product pages over $120",
       when: ["First visit to the store", "Stays 30 seconds on the page", "Opens the returns or authenticity link"],
     },
     welcome: "Every pair here comes straight from Rimside, sealed in its original box. Any questions about it?",
@@ -167,7 +167,7 @@ export const apparelAuthenticityProof: JourneyPage = {
     proactive: [
       {
         when: "The visitor stays on the photos and details without adding to bag",
-        says: "Hyped pairs come with a lot of fakes online. Every pair we sell ships in its original box, with factory tags and a GST invoice.",
+        says: "Hyped pairs come with a lot of fakes online. Every pair we sell ships in its original box, with factory tags and an itemized receipt.",
       },
       {
         when: "The shopper asks about the warranty",
@@ -201,11 +201,11 @@ export const apparelAuthenticityProof: JourneyPage = {
     },
     {
       q: "Which products show the badge?",
-      a: "The ones you choose, usually pairs above a price where fakes are common, such as ₹12,000. It appears for first-time visitors who stay on the page, so regular customers don’t see it on every visit.",
+      a: "The ones you choose, usually pairs above a price where fakes are common, such as $120. It appears for first-time visitors who stay on the page, so regular customers don’t see it on every visit.",
     },
     {
       q: "Can it tell whether a pair a shopper already owns is fake?",
-      a: "No. It explains how your stock reaches you and what proves it, such as the sealed box, the tags and the tax invoice. It doesn’t inspect pairs from photos.",
+      a: "No. It explains how your stock reaches you and what proves it, such as the sealed box, the tags and the receipt. It doesn’t inspect pairs from photos.",
     },
     {
       q: "Will it talk down resellers or other stores?",

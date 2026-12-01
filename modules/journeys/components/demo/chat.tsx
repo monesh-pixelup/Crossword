@@ -222,7 +222,7 @@ function HeadButton({ d }: { d: string }) {
  * The conversation: the line the on-page component passes along, then the messages (the agent's as plain text, the
  * shopper's in grey bubbles on the right), cards, the agent's chips, and its star while it thinks.
  */
-function Messages({ demo, view, brand, device }: Omit<Props, "raised">) {
+function Messages({ demo, view, device }: Omit<Props, "raised">) {
   const { entries, chips, thinking } = view.chat;
   return (
     <>
@@ -241,7 +241,7 @@ function Messages({ demo, view, brand, device }: Omit<Props, "raised">) {
             )}
             {e.card && (
               <div className="flex flex-col motion-safe:animate-[jd-in_350ms_ease-out]">
-                <Card card={e.card} brand={brand} view={view} device={device} picked={entries.slice(i + 1).find((n) => n.from === "shopper")?.text} />
+                <Card card={e.card} view={view} device={device} picked={entries.slice(i + 1).find((n) => n.from === "shopper")?.text} />
               </div>
             )}
           </Fragment>

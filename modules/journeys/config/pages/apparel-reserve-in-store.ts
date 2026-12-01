@@ -2,11 +2,12 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel MOFU-04, try it on at the nearest store (the board's "Flagship Boutique Concierge & Counter Reserve",
- * AGENT-OMNI-01): a shopper in a city with a store sees the pair is in stock there, and holds their size for a
- * four-hour try-on. Shown on Kite Club with the Velo Nine 9K Cloud; every brand, shoe, store, pass and time is made up.
- * The hold ends this journey; sending the pass to WhatsApp, the reminder and the extension belong to the four-hour hold
- * (OMNI-01). The shopper gives no number here, so the hold carries a pass number for the counter. Holding two sizes for
- * a shopper between sizes is ours, from the board's note on shoppers who switch between two.
+ * AGENT-OMNI-01): a shopper in Denver's Baker, near Kite Club's South Broadway store, sees the pair is in stock there,
+ * and holds their size for a four-hour try-on. Shown on Kite Club with the Velo Nine 9K Cloud; every brand, shoe,
+ * store, pass and time is made up. The hold ends this journey; sending the pass to WhatsApp, the reminder and the
+ * extension belong to the four-hour hold (OMNI-01). The shopper gives no number here, so the hold carries a pass number
+ * for the counter. Holding two sizes for a shopper between sizes is ours, from the board's note on shoppers who switch
+ * between two.
  */
 export const apparelReserveInStore: JourneyPage = {
   slug: "apparel-reserve-in-store",
@@ -19,7 +20,7 @@ export const apparelReserveInStore: JourneyPage = {
   answer:
     "When a shopper near one of your stores opens a product page, Crossword shows that the pair is in stock there. Three taps hold their size for four hours, or two sizes when they are between them, and they pay at the store for the pair they keep.",
   moment: {
-    trigger: "A shopper in Mumbai opens the Velo Nine 9K Cloud, a ₹15,999 runner. Kite Club’s Bandra store has the pair in stock.",
+    trigger: "A shopper in Denver’s Baker opens the Velo Nine 9K Cloud, a $160 runner. Kite Club’s South Broadway store has the pair in stock.",
     state: "Likes the pair, but wants to feel the cushioning and try the size before paying that much online.",
     step: 0,
   },
@@ -27,34 +28,34 @@ export const apparelReserveInStore: JourneyPage = {
     kind: "pdp",
     product: "velo-nine-9k",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
-      soldOut: ["12"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
+      soldOut: ["13"],
     },
     badges: ["Bestseller"],
     inline: {
-      title: "In stock at Kite Club Bandra",
+      title: "In stock at Kite Club South Broadway",
       badge: true,
       at: "bag",
       icon: "pin",
-      done: "**UK 9 and UK 10** are held at Bandra until 6:30 PM. Show pass KC4821 at the counter.",
+      done: "**US 10 and US 11** are held at South Broadway until 6:30 PM. Show pass KC4821 at the counter.",
     },
     context: "Try on in store · 9K Cloud",
     placeholder: "Ask about fit, delivery or stores",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the badge opened, the size question, both sizes held.
     loop: { steps: [1, 2, 3], pace: 0.8 },
     steps: [
       {
-        caption: "A shopper in Mumbai opens the Velo Nine 9K Cloud. Under the add-to-bag button, a badge says the pair is in stock at the Bandra store.",
+        caption: "A shopper in Denver’s Baker opens the Velo Nine 9K Cloud. Under the add-to-bag button, a badge says the pair is in stock at the South Broadway store.",
         page: { fit: "badge" },
         time: "2:30 PM",
         hold: 2200,
       },
       {
         caption: "They tap the badge. It opens to offer a try-on, with the questions shoppers ask most.",
-        tap: "In stock at Kite Club Bandra",
-        agent: "Want to feel the cushioning first? This pair is on the floor at our **Bandra** store, and we can hold your size for **4 hours**.",
+        tap: "In stock at Kite Club South Broadway",
+        agent: "Want to feel the cushioning first? This pair is on the floor at our **South Broadway** store, and we can hold your size for **4 hours**.",
         chips: ["Hold my size for 4 hours", "Address and hours", "Check another store"],
         page: { fit: "ask" },
       },
@@ -62,19 +63,19 @@ export const apparelReserveInStore: JourneyPage = {
         caption: "They ask for a hold. The chat opens, and the store concierge asks which size.",
         tap: "Hold my size for 4 hours",
         agent: "Happy to. Which size should we hold? If you’re between two, we can hold both, and you pay only for the pair you keep.",
-        chips: ["UK 9", "Between 9 and 10"],
+        chips: ["US 10", "Between 9 and 10"],
         page: { panel: "open" },
       },
       {
         caption: "They’re between sizes, so the concierge holds both.",
         tap: "Between 9 and 10",
         shopper: "I’m between 9 and 10",
-        agent: "Done. **UK 9 and UK 10** are on hold at Kite Club Bandra until **6:30 PM** today.",
+        agent: "Done. **US 10 and US 11** are on hold at Kite Club South Broadway until **6:30 PM** today.",
         card: {
           type: "pass",
           title: "Store pass",
           code: "KC4821",
-          lines: ["9K Cloud in Rain Cloud, UK 9 and UK 10", "Kite Club Bandra, until 6:30 PM today", "Pay at the store for the pair you keep"],
+          lines: ["9K Cloud in Rain Cloud, US 10 and US 11", "Kite Club South Broadway, until 6:30 PM today", "Pay at the store for the pair you keep"],
         },
         chips: ["Address and hours", "Send the pass to WhatsApp"],
         hold: 4000,
@@ -82,7 +83,7 @@ export const apparelReserveInStore: JourneyPage = {
       {
         caption: "They ask where the store is, and get the address and hours.",
         tap: "Address and hours",
-        agent: "We’re on **Hill Road, Bandra West**, open 11 AM to 9 PM every day. Show pass **KC4821** at the counter and both pairs will be ready.",
+        agent: "We’re at **Broadway & Bayaud**, open 11 AM to 9 PM every day. Show pass **KC4821** at the counter and both pairs will be ready.",
       },
       {
         caption: "The chat steps aside with both sizes on hold. Crossword sends the hold to the store, and the team sets the pairs aside.",
@@ -141,15 +142,15 @@ export const apparelReserveInStore: JourneyPage = {
     replies: [
       {
         brand: "kite-club",
-        text: "For sure. Our Bandra store has them on the floor. We can hold your size for 4 hours, or two sizes if you’re between them.",
+        text: "For sure. Our South Broadway store has them on the floor. We can hold your size for 4 hours, or two sizes if you’re between them.",
       },
       {
         brand: "velvet-monsoon",
-        text: "Of course. Our boutique near you has this pair, and we would be glad to keep your size aside for four hours, or two sizes if you are between them.",
+        text: "Of course. Our Larimer Square atelier has this pair, and we would be glad to keep your size aside for four hours, or two sizes if you are between them.",
       },
       {
         brand: "kestrel-run",
-        text: "Yes. The nearest store has them on the shelf. We’ll hold your size for 4 hours, two sizes if you’re between them. Jog a lap in them before you decide.",
+        text: "Yes. Our Boulder store has them on the shelf. We’ll hold your size for 4 hours, two sizes if you’re between them. Jog a lap in them before you decide.",
       },
     ],
   },
@@ -158,7 +159,7 @@ export const apparelReserveInStore: JourneyPage = {
       where: "Product pages, for visitors in a city with one of your stores",
       when: ["Opens a product page that a nearby store has in stock", "Asks about trying a pair on"],
     },
-    welcome: "Want to feel the cushioning first? This pair is on the floor at our Bandra store, and we can hold your size for 4 hours.",
+    welcome: "Want to feel the cushioning first? This pair is on the floor at our South Broadway store, and we can hold your size for 4 hours.",
     starters: ["Hold my size for 4 hours", "Address and hours", "Check another store"],
     proactive: [
       {
@@ -167,11 +168,11 @@ export const apparelReserveInStore: JourneyPage = {
       },
       {
         when: "The hold is placed",
-        says: "Done. UK 9 and UK 10 are on hold at Kite Club Bandra until 6:30 PM today.",
+        says: "Done. US 10 and US 11 are on hold at Kite Club South Broadway until 6:30 PM today.",
       },
       {
         when: "The store has run out of their size",
-        says: "Bandra is out of UK 9 today. We can deliver a pair in 2 to 4 days instead. Shall I set that up?",
+        says: "South Broadway is out of US 10 today. We can deliver a pair in 2 to 4 days instead. Shall I set that up?",
       },
     ],
     goal: "The shopper visits the store the same day and buys the pair.",

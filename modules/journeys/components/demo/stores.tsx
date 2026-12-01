@@ -13,7 +13,7 @@ type Props = { demo: PdpDemo; stores: Stores; view: DemoView; brand: Brand };
 /**
  * The store's page about its shops, with Crossword on it: desktop (1000 × 600, the heading and Crossword's note beside
  * the shops, two by two) or phone (360 × 740, the note under the heading and the shops one under another). Each shop
- * shows its front, drawn, its city, what it has besides the shoes and today's hours.
+ * shows its front, drawn, its corner, what it has besides the shoes and today's hours.
  */
 export function StoresPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { stores } = demo;
@@ -48,7 +48,7 @@ function StoreCard({ store, brand, device }: { store: StoreInfo; brand: Brand; d
       <div className={phone ? "px-3.5 pt-2.5 pb-3" : "px-4 pt-3 pb-3.5"}>
         <p className="flex items-baseline justify-between gap-2">
           <span className="text-[15px] leading-5 font-semibold">{store.name}</span>
-          <span className="text-[12px] text-(--b-ink)/55">{store.city}</span>
+          <span className="text-[12px] text-(--b-ink)/55">{store.street}</span>
         </p>
         <p className="mt-0.5 truncate text-[12.5px] leading-[18px] text-(--b-ink)/65">{store.has}</p>
         <p className="mt-2 flex items-center gap-1.5 text-[12px] leading-4 font-medium">

@@ -2,16 +2,16 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel TOFU-05, a search for a look (the board's "Aesthetic Translator & Intent Clarifier", AGENT-STYLIST-01): a
- * shopper in Kochi searches for "gorpcore sneakers India" and lands on Kite Club's page for that look, which Crossword
- * built for the search: a band on what the look means and the three shapes it comes in, then the pairs, with a note
- * beside them. The note's budget chip filters the page and splits the look two ways; a question on how they'll wear
- * the pair puts two waterproof pairs first; the fit specialist sets them side by side. Shown on Kite Club, a made-up store;
- * the Ridge Lite, Ridge Storm, Tarn Scree and 7K Cloud are made up for this page. The board's moodboard banner and
- * silhouette cards, its welcome (made Kite Club's own), its chips, its split of the look into two directions, its
- * question on how the pair will be worn and its hand-off to the fit specialist are kept. Its real brands and shoes
- * (Salomon, Asics, New Balance, Roa and their models) become made-up ones, "Gore-Tex" becomes "waterproof", its line on
- * Instagram resellers becomes a plain promise of the brands' own prices, and its split-pay hand-off for pairs over
- * ₹20,000 is in the setup, not the demo.
+ * shopper in Denver's Golden Triangle searches for "gorpcore sneakers Denver" and lands on Kite Club's page for that
+ * look, which Crossword built for the search: a band on what the look means and the three shapes it comes in, then the
+ * pairs, with a note beside them. The note's budget chip filters the page and splits the look two ways; a question on
+ * how they'll wear the pair puts two waterproof pairs first; the fit specialist sets them side by side. Shown on Kite
+ * Club, a made-up store; the Ridge Lite, Ridge Storm, Tarn Scree and 7K Cloud are made up for this page. The board's
+ * moodboard banner and silhouette cards, its welcome (made Kite Club's own), its chips, its split of the look into two
+ * directions, its question on how the pair will be worn and its hand-off to the fit specialist are kept. Its real
+ * brands and shoes (Salomon, Asics, New Balance, Roa and their models) become made-up ones, "Gore-Tex" becomes
+ * "waterproof", its line on Instagram resellers becomes a plain promise of the brands' own prices, and its split-pay
+ * hand-off for pairs over $200 is in the setup, not the demo. Its monsoon becomes Denver's snow.
  */
 export const apparelShopByAesthetic: JourneyPage = {
   slug: "apparel-shop-by-aesthetic",
@@ -24,7 +24,7 @@ export const apparelShopByAesthetic: JourneyPage = {
   answer:
     "When a shopper searches for a look, like gorpcore sneakers, Crossword turns your collection into a page for that look. A band says what the look means and shows the shapes it comes in. A note asks about budget and how they’ll wear the pair, then puts the pairs that fit first.",
   moment: {
-    trigger: "On a rainy evening, a shopper in Kochi searches for ‘gorpcore sneakers India’ and lands on Kite Club.",
+    trigger: "On a snowy evening, a shopper in Denver’s Golden Triangle searches for ‘gorpcore sneakers Denver’ and lands on Kite Club.",
     state: "Knows the look they want, but not which shoes have it.",
     step: 0,
   },
@@ -32,8 +32,8 @@ export const apparelShopByAesthetic: JourneyPage = {
     kind: "pdp",
     product: "northpaw-ridge-storm",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
     },
     badges: ["Waterproof"],
     inline: {
@@ -60,7 +60,7 @@ export const apparelShopByAesthetic: JourneyPage = {
       path: "edit/gorpcore",
       mood: {
         title: "Gorpcore sneakers",
-        line: "Trail shoes worn in town: grippy soles, tough uppers and earthy colours with one loud accent.",
+        line: "Trail shoes worn in town: grippy soles, tough uppers and earthy colors with one loud accent.",
         meta: "Every pair at the brand’s own price, with its warranty.",
         tone: "#5f6c3b",
         styles: [
@@ -69,27 +69,27 @@ export const apparelShopByAesthetic: JourneyPage = {
           { name: "Hiker", product: "tarn-scree", line: "Leather, lace hooks and deep lugs" },
         ],
       },
-      filter: { label: "Under ₹12,000", products: ["northpaw-ridge-lite", "velo-nine-7k", "tarn-scree", "northpaw-ridge-storm"], count: 4 },
+      filter: { label: "Under $125", products: ["northpaw-ridge-lite", "velo-nine-7k", "tarn-scree", "northpaw-ridge-storm"], count: 4 },
     },
-    context: "Gorpcore edit · Under ₹12,000 · Monsoon commutes",
+    context: "Gorpcore edit · Under $125 · Snowy commutes",
     placeholder: "Tell me how you’ll style them",
-    note: "Free express delivery in 2 to 4 days",
-    // The still frame where the demo can't play: the page under ₹12,000, the note splitting the look two ways.
+    note: "Free shipping over $75, in 2 to 4 business days",
+    // The still frame where the demo can't play: the page under $125, the note splitting the look two ways.
     poster: 1,
     // The hero's loop: the budget tap, the question on how they'll wear the pair, then the two waterproof pairs first.
     loop: { steps: [1, 2, 3], pace: 0.9 },
     steps: [
       {
-        caption: "On a rainy evening, a shopper in Kochi searches for ‘gorpcore sneakers India’. Kite Club’s page for the look opens, with a note beside its first pairs.",
+        caption: "On a snowy evening, a shopper in Denver’s Golden Triangle searches for ‘gorpcore sneakers Denver’. Kite Club’s page for the look opens, with a note beside its first pairs.",
         agent: "Here for the trail look? These are the best trail and tech runners we stock, all at the brands’ own prices.",
-        chips: ["Under ₹12,000", "Waterproof", "All-day comfort"],
+        chips: ["Under $125", "Waterproof", "All-day comfort"],
         page: { screen: "collection", fit: "ask" },
         time: "7:05 PM",
       },
       {
-        caption: "They tap Under ₹12,000. The page drops to four pairs, and the note splits the look two ways.",
-        tap: "Under ₹12,000",
-        agent: "Under ₹12,000, the look goes two ways: rugged, like the **Ridge Lite**, or a 2000s tech runner, like the **7K Cloud**. Which way are you leaning?",
+        caption: "They tap Under $125. The page drops to four pairs, and the note splits the look two ways.",
+        tap: "Under $125",
+        agent: "Under $125, the look goes two ways: rugged, like the **Ridge Lite**, or a 2000s tech runner, like the **7K Cloud**. Which way are you leaning?",
         chips: ["Rugged trail", "2000s tech runner"],
         page: { filtered: true },
       },
@@ -97,12 +97,12 @@ export const apparelShopByAesthetic: JourneyPage = {
         caption: "They tap Rugged trail. The note asks how they’ll wear the pair.",
         tap: "Rugged trail",
         agent: "Good call. How will you wear them most?",
-        chips: ["City walks", "Monsoon commutes", "With baggy fits"],
+        chips: ["City walks", "Snowy commutes", "With baggy fits"],
       },
       {
-        caption: "They tap Monsoon commutes. Two waterproof pairs under ₹12,000 move to the top.",
-        tap: "Monsoon commutes",
-        agent: "Then go waterproof. The **Ridge Storm** and the **Tarn Scree** keep the rain out and grip wet roads, both under ₹12,000.",
+        caption: "They tap Snowy commutes. Two waterproof pairs under $125 move to the top.",
+        tap: "Snowy commutes",
+        agent: "Then go waterproof. The **Ridge Storm** and the **Tarn Scree** keep the snow out and grip icy sidewalks, both under $125.",
         chips: ["How do they fit?", "Start over"],
         page: { sorted: true },
         hold: 3000,
@@ -179,11 +179,11 @@ export const apparelShopByAesthetic: JourneyPage = {
       },
       {
         brand: "velvet-monsoon",
-        text: "Describe it in your own words: the colour, the weave or the occasion. I will bring you the pieces that match, and we can narrow them by drape and budget after.",
+        text: "Describe it in your own words: the color, the weave or the occasion. I will bring you the pieces that match, and we can narrow them by drape and budget after.",
       },
       {
         brand: "kestrel-run",
-        text: "Tell me where you run, road or trail, and how far in a week. I’ll name the three shoes built for that, and how each feels at 10 km.",
+        text: "Tell me where you run, road or trail, and how far in a week. I’ll name the three shoes built for that, and how each feels at mile 10.",
       },
     ],
   },
@@ -193,11 +193,11 @@ export const apparelShopByAesthetic: JourneyPage = {
       when: ["Lands from a search for a look, like ‘gorpcore sneakers’", "Asks the chat which shoes have a look"],
     },
     welcome: "Here for the trail look? These are the best trail and tech runners we stock, all at the brands’ own prices.",
-    starters: ["Under ₹12,000", "Waterproof", "All-day comfort", "Describe how you’ll style them"],
+    starters: ["Under $125", "Waterproof", "All-day comfort", "Describe how you’ll style them"],
     proactive: [
       {
         when: "The shopper filters the page without opening a pair",
-        says: "Under ₹12,000, the look goes two ways: rugged, like the Ridge Lite, or a 2000s tech runner, like the 7K Cloud. Which way are you leaning?",
+        says: "Under $125, the look goes two ways: rugged, like the Ridge Lite, or a 2000s tech runner, like the 7K Cloud. Which way are you leaning?",
       },
       {
         when: "The shopper points at a price",
@@ -205,7 +205,7 @@ export const apparelShopByAesthetic: JourneyPage = {
       },
       {
         when: "The shopper picks a way to wear the look",
-        says: "How will you wear them most: on city walks, on monsoon commutes or with baggy fits?",
+        says: "How will you wear them most: on city walks, on snowy commutes or with baggy fits?",
       },
     ],
     goal: "The shopper learns which models have the look and shortlists the ones that suit them.",
@@ -231,7 +231,7 @@ export const apparelShopByAesthetic: JourneyPage = {
     },
     {
       q: "What if a pair costs more than the shopper planned?",
-      a: "Above an amount you set, ₹20,000 say, the payment advisor shows how to split the price into three monthly payments.",
+      a: "Above an amount you set, $200 say, the payment advisor shows how to split the price into four payments.",
     },
     {
       q: "Can shoppers type instead of tapping?",

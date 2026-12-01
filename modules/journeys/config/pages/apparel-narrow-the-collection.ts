@@ -2,14 +2,14 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel MOFU-01, narrowing a long collection (the board's "Catalog Navigator & Intent Filter", AGENT-PLP-01): a
- * shopper in Chennai scrolls Kite Club's sneakers in UK 9 past 18 pairs without opening one. A note opens in the grid,
- * asks what the pair is for, then how it should feel, and sorts the page with three light runners under ₹10,000 first.
- * They open the first, and its page opens in UK 9. Shown on Kite Club, a made-up store; the three runners are made up
- * for this page. The board's trigger (18 products scrolled past, none opened), its welcome (made Kite Club's own), its
- * four chips, its two questions and its sorted page with three picks first are kept, as is the hand-off to the fit
- * specialist with the shopper's size. Its real shoes (the "New Balance 327" and "Nike Dunk Low" in the second question)
- * become the kinds of shoe they stand for, its "sizes UK 7 to UK 10" becomes the shopper's own size filter, and its
- * badge in the filter bar and its photo upload are left out.
+ * shopper in Denver's Platt Park scrolls Kite Club's sneakers in US 10 past 18 pairs without opening one. A note opens
+ * in the grid, asks what the pair is for, then how it should feel, and sorts the page with three light runners under
+ * $100 first. They open the first, and its page opens in US 10. Shown on Kite Club, a made-up store; the three runners
+ * are made up for this page. The board's trigger (18 products scrolled past, none opened), its welcome (made Kite
+ * Club's own), its four chips, its two questions and its sorted page with three picks first are kept, as is the
+ * hand-off to the fit specialist with the shopper's size. Its real shoes (the "New Balance 327" and "Nike Dunk Low" in
+ * the second question) become the kinds of shoe they stand for, its "sizes US 8 to US 11" becomes the shopper's own
+ * size filter, and its badge in the filter bar and its photo upload are left out.
  */
 export const apparelNarrowTheCollection: JourneyPage = {
   slug: "apparel-narrow-the-collection",
@@ -22,7 +22,7 @@ export const apparelNarrowTheCollection: JourneyPage = {
   answer:
     "When a shopper scrolls past 18 products without opening one, Crossword opens a note in the grid. It asks what the shoes are for and how they should feel, one tap each. Then it puts the three best matches in the shopper’s size and budget at the top of the page, and keeps the rest below.",
   moment: {
-    trigger: "On a Sunday afternoon, a shopper in Chennai scrolls Kite Club’s sneakers in UK 9 past 18 pairs without opening one.",
+    trigger: "On a Sunday afternoon, a shopper in Denver’s Platt Park scrolls Kite Club’s sneakers in US 10 past 18 pairs without opening one.",
     state: "Likes a lot of what they see, and can’t tell the styles apart.",
     step: 1,
   },
@@ -30,8 +30,8 @@ export const apparelNarrowTheCollection: JourneyPage = {
     kind: "pdp",
     product: "velo-nine-day-runner",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
     },
     badges: ["New in"],
     inline: {
@@ -41,7 +41,7 @@ export const apparelNarrowTheCollection: JourneyPage = {
     collection: {
       title: "Sneakers",
       count: 64,
-      filters: ["UK 9"],
+      filters: ["US 10"],
       sort: "Newest",
       rows: [
         ["rimside-aero-1-high-clay", "halcyon-terrace-78-black", "northpaw-ridge-xt", "velo-nine-9k"],
@@ -55,14 +55,14 @@ export const apparelNarrowTheCollection: JourneyPage = {
     },
     context: "Sneakers · Light runners",
     placeholder: "Ask about a style, fit or delivery",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The still frame where the demo can't play: the sorted page, with the note and the three picks.
     poster: 3,
     // The hero's loop: the first answer, the second question answered, the sorted page, then the pick opened.
     loop: { steps: [2, 3, 4], pace: 0.95 },
     steps: [
       {
-        caption: "On a Sunday afternoon, a shopper in Chennai scrolls Kite Club’s sneakers in UK 9. They pass 18 pairs without opening one.",
+        caption: "On a Sunday afternoon, a shopper in Denver’s Platt Park scrolls Kite Club’s sneakers in US 10. They pass 18 pairs without opening one.",
         page: { screen: "collection" },
         time: "4:12 PM",
         hold: 1800,
@@ -70,27 +70,27 @@ export const apparelNarrowTheCollection: JourneyPage = {
       {
         caption: "After the 18th pair, a note in the grid offers to narrow the page down in two questions.",
         agent: "Lots to choose from. Tell me what they’re for, and I’ll narrow this page down in two questions.",
-        chips: ["Everyday comfort, under ₹10,000", "Classic court", "Chunky retro runner", "Drops and collabs"],
+        chips: ["Everyday comfort, under $100", "Classic court", "Chunky retro runner", "Drops and collabs"],
         page: { fit: "ask" },
       },
       {
         caption: "They tap Everyday comfort. The note asks how the pair should feel.",
-        tap: "Everyday comfort, under ₹10,000",
+        tap: "Everyday comfort, under $100",
         agent: "Light and breathable, like a runner, or sturdier leather, like a court shoe?",
         chips: ["Light runner", "Leather court shoe"],
       },
       {
-        caption: "They tap Light runner. The page goes back to its top, with three light runners under ₹10,000 in UK 9 first.",
+        caption: "They tap Light runner. The page goes back to its top, with three light runners under $100 in US 10 first.",
         tap: "Light runner",
-        agent: "Done. These three are light runners under ₹10,000, all in stock in your **UK\u00a09**.",
+        agent: "Done. These three are light runners under $100, all in stock in your **US\u00a010**.",
         chips: ["Compare them", "Start over"],
         page: { sorted: true },
         hold: 3000,
       },
       {
-        caption: "They open the Day Runner. Its page opens with their UK 9 already picked.",
+        caption: "They open the Day Runner. Its page opens with their US 10 already picked.",
         tap: "Day Runner",
-        page: { screen: "site", product: "velo-nine-day-runner", size: "9", bag: "ready", fit: "hidden" },
+        page: { screen: "site", product: "velo-nine-day-runner", size: "10", bag: "ready", fit: "hidden" },
         hold: 2400,
       },
     ],
@@ -163,19 +163,19 @@ export const apparelNarrowTheCollection: JourneyPage = {
       when: ["Scrolls past 18 products without opening one", "Asks the chat for help choosing"],
     },
     welcome: "Lots to choose from. Tell me what they’re for, and I’ll narrow this page down in two questions.",
-    starters: ["Everyday comfort, under ₹10,000", "Classic court", "Chunky retro runner", "Drops and collabs"],
+    starters: ["Everyday comfort, under $100", "Classic court", "Chunky retro runner", "Drops and collabs"],
     proactive: [
       {
-        when: "The shopper taps Everyday comfort, under ₹10,000",
+        when: "The shopper taps Everyday comfort, under $100",
         says: "Light and breathable, like a runner, or sturdier leather, like a court shoe?",
       },
       {
         when: "The shopper hasn’t set a size",
-        says: "Which UK size do you wear? I’ll put pairs you can get in it first.",
+        says: "Which size do you wear? I’ll put pairs you can get in it first.",
       },
       {
         when: "The shopper answers the second question",
-        says: "Done. These three are light runners under ₹10,000, all in stock in your UK 9.",
+        says: "Done. These three are light runners under $100, all in stock in your US 10.",
       },
     ],
     goal: "The shopper opens a pair that suits them.",

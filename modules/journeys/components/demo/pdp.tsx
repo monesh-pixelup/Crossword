@@ -92,7 +92,7 @@ export function WhatsAppGlyph({ className }: { className?: string }) {
   );
 }
 
-/** A size with its system, as the page's size label names it: "UK 9". */
+/** A size with its system, as the page's size label names it: "US 10". */
 const sizeName = (demo: PdpDemo, size: string) => [demo.sizes.label.match(/\((\w+)\)/)?.[1], size].filter(Boolean).join(" ");
 
 /**
@@ -171,7 +171,7 @@ function MoreDetails({ device }: { device: Device }) {
  * A line in the bag (and the checkout's order summary): the product's picture, maker, name and details, a tag such as
  * "Limited drop" under them, and its price. New lines rise into place.
  */
-export function BagLine({ product, details, brand, tag, fresh }: { product: Props["product"]; details: string[]; brand: Brand; tag?: string; fresh?: boolean }) {
+export function BagLine({ product, details, tag, fresh }: { product: Props["product"]; details: string[]; tag?: string; fresh?: boolean }) {
   return (
     <div className={cn("flex items-center gap-3.5 border-b border-black/[0.07] py-3", fresh && "motion-safe:animate-[jd-in_400ms_ease-out]")}>
       <span className="grid h-[58px] w-[72px] shrink-0 place-items-center rounded-[11px] bg-(--b-soft) p-1.5">
@@ -189,7 +189,7 @@ export function BagLine({ product, details, brand, tag, fresh }: { product: Prop
           <span className="mt-1 self-start rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_30%,white)] px-2 py-px text-[10.5px] leading-4 font-semibold">{tag}</span>
         )}
       </span>
-      <span className="self-start pt-3.5 text-[13.5px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
+      <span className="self-start pt-3.5 text-[13.5px] font-semibold">{formatPrice(product.price)}</span>
     </div>
   );
 }
@@ -207,7 +207,7 @@ function BagDrawer({ demo, view, brand, product, device }: Props & { device: Dev
   const phone = device === "phone";
   const extras = added.map((id) => findProduct(id).product);
   const total = extras.reduce((sum, p) => sum + p.price, product.price);
-  // "Select size (UK)" gives "UK 8".
+  // "Select size (US)" gives "US 10".
   const system = demo.sizes.label.match(/\(([^)]+)\)/)?.[1];
   return (
     <>
@@ -227,16 +227,16 @@ function BagDrawer({ demo, view, brand, product, device }: Props & { device: Dev
           <Icon d={icons.close} className="size-[18px] text-(--b-ink)/70" />
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5">
-          <BagLine product={product} details={[product.variant ?? "", `${system ? `${system} ` : "Size "}${size} · Qty 1`].filter(Boolean)} brand={brand} />
+          <BagLine product={product} details={[product.variant ?? "", `${system ? `${system} ` : "Size "}${size} · Qty 1`].filter(Boolean)} />
           {extras.map((p) => (
-            <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} brand={brand} fresh />
+            <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} fresh />
           ))}
-          <BagOffer demo={demo} view={view} brand={brand} device={device} />
+          <BagOffer demo={demo} view={view} device={device} />
         </div>
         <div className={cn("shrink-0 border-t border-black/[0.07] px-5 pt-3.5", phone ? "pb-7" : "pb-5")}>
           <p className="flex items-baseline justify-between">
             <span className="text-[14px] font-semibold">Subtotal</span>
-            <span className="text-[16px] font-semibold">{formatPrice(total, brand.currency)}</span>
+            <span className="text-[16px] font-semibold">{formatPrice(total)}</span>
           </p>
           <p className="mt-0.5 text-[12px] text-(--b-ink)/55">{demo.note}</p>
           <span className="relative mt-3 flex h-12 items-center justify-center rounded-[12px] bg-(--b-ink) text-[15px] font-semibold text-white">
@@ -342,7 +342,7 @@ export function QueueBanner({ demo, view, device }: { demo: PdpDemo; view: DemoV
           <span className="size-2 shrink-0 rounded-full bg-(--b-accent2) motion-safe:animate-[jd-live_1.6s_ease-out_infinite]" />
           <span className="truncate">
             <span key={ahead} className="inline-block font-semibold tabular-nums motion-safe:animate-[jd-in_400ms_ease-out]">
-              {ahead.toLocaleString("en-IN")}
+              {ahead.toLocaleString("en-US")}
             </span>{" "}
             ahead of you
             <span className="text-[rgb(255_255_255/0.65)]"> · {minutes > 1 ? `about ${minutes} min` : "under a minute"}</span>
@@ -475,8 +475,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
               <InlineFit demo={demo} view={view} device="desktop" at="name" />
               <div className="mt-3 flex items-center justify-between gap-3">
                 <p className="flex items-baseline gap-2">
-                  <span className="text-[22px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
-                  {brand.currency === "INR" && <span className="text-[12px] text-(--b-ink)/50">Incl. of all taxes</span>}
+                  <span className="text-[22px] font-semibold">{formatPrice(product.price)}</span>
                 </p>
                 <Badges demo={demo} view={view} device="desktop" />
               </div>
@@ -576,8 +575,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             {product.variant && <p className="text-[13px] text-(--b-ink)/60">{product.variant}</p>}
             <InlineFit demo={demo} view={view} device="phone" at="name" />
             <p className="mt-2 flex items-baseline gap-2">
-              <span className="text-[19px] font-semibold">{formatPrice(product.price, brand.currency)}</span>
-              {brand.currency === "INR" && <span className="text-[11px] text-(--b-ink)/50">Incl. of all taxes</span>}
+              <span className="text-[19px] font-semibold">{formatPrice(product.price)}</span>
             </p>
             <div className="mt-2">
               <Badges demo={demo} view={view} device="phone" />

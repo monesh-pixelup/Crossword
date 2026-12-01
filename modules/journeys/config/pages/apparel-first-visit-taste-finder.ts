@@ -2,17 +2,18 @@ import type { JourneyPage } from "../../lib/types";
 
 /**
  * Apparel TOFU-01, a first visit to the home page (the board's "Cold Homepage Arrival & Culture Discovery", its "Broad
- * Catalog Explorer & Taste Profiler"): on a Wednesday afternoon, a visitor in Kolkata opens Kite Club's home page from
- * a search, not an ad, and with no past visits. Crossword fills the hero with what's new this week (Friday's drop,
- * Sunday's run club, the Studio's new tee), and a message over the chat button asks what they're after. They tap it, then
- * Build my style; the guide shows four looks, they pick Clean court and UK 9, and it answers with the four clean court
- * pairs that ship today in UK 9, which also open as their edit at the top of the home page. They open the Baseline,
- * whose page has UK 9 set and a note from the fit specialist. Shown on Kite Club; every brand and shoe is made up (the
- * Baseline, the Set Point and the Court Low ’07 in Sail / Gum for this page). The board's hero of new arrivals and
- * culture, its message and its words, its greeting (made Kite Club's own), its three starters, its four looks, its size
- * question, its row of pairs in the chat and its hand-off to the fit specialist are kept. Its real brands and models
- * (Jordan, New Balance, Samba, Salomon and the rest) become made-up ones; its 12-second prompt and its hand-off to the
- * store concierge are in the setup (the hand-off in How it works too), not the demo, which shows only the store chip.
+ * Catalog Explorer & Taste Profiler"): on a Wednesday afternoon, a visitor in Denver's Whittier opens Kite Club's home
+ * page from a search, not an ad, and with no past visits. Crossword fills the hero with what's new this week (Friday's
+ * drop, Sunday's run club, the Studio's new tee), and a message over the chat button asks what they're after. They tap
+ * it, then Build my style; the guide shows four looks, they pick Clean court and US 10, and it answers with the four
+ * clean court pairs that ship today in US 10, which also open as their edit at the top of the home page. They open the
+ * Baseline, whose page has US 10 set and a note from the fit specialist. Shown on Kite Club; every brand and shoe is
+ * made up (the Baseline, the Set Point and the Court Low ’07 in Sail / Gum for this page). The board's hero of new
+ * arrivals and culture, its message and its words, its greeting (made Kite Club's own), its three starters, its four
+ * looks, its size question, its row of pairs in the chat and its hand-off to the fit specialist are kept. Its real
+ * brands and models (Jordan, New Balance, Samba, Salomon and the rest) become made-up ones; its 12-second prompt and
+ * its hand-off to the store concierge are in the setup (the hand-off in How it works too), not the demo, which shows
+ * only the store chip.
  */
 export const apparelFirstVisitTasteFinder: JourneyPage = {
   slug: "apparel-first-visit-taste-finder",
@@ -25,7 +26,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
   answer:
     "When a first-time visitor lands on your home page, Crossword fills the top with what’s new and what’s on this week. A message over the chat button asks what they’re after. In a few taps, it learns the look they like and their size, then shows the pairs in stock that can ship today.",
   moment: {
-    trigger: "On a Wednesday afternoon, a visitor in Kolkata opens Kite Club’s home page for the first time, from a search, not an ad.",
+    trigger: "On a Wednesday afternoon, a visitor in Denver’s Whittier opens Kite Club’s home page for the first time, from a search, not an ad.",
     state: "Curious, but with no idea yet what the store is about or where to start.",
     step: 0,
   },
@@ -33,29 +34,29 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
     kind: "pdp",
     product: "loma-baseline",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
     },
     badges: ["New in"],
     inline: { title: "Your size" },
     home: {
       hero: [
         { kicker: "The drop · Friday 8 PM", title: "Aero 1 High OG", line: "Saffron / Midnight, one pair each", product: "rimside-aero-1-high", cta: "Set a reminder" },
-        { kicker: "Run club · Sunday 6:30 AM", title: "5 km, then coffee", line: "From our Jubilee Hills store", product: "velo-nine-9k" },
-        { kicker: "Kite Club Studio", title: "The Boxy Tee", line: "New in Bone, ₹1,999", product: "kite-boxy-tee" },
+        { kicker: "Run club · Sunday 6:30 AM", title: "A 5K, then coffee", line: "From our RiNo store", product: "velo-nine-9k" },
+        { kicker: "Kite Club Studio", title: "The Boxy Tee", line: "New in Bone, $45", product: "kite-boxy-tee" },
       ],
       row: { title: "New this week", products: ["halcyon-terrace-78-black", "northpaw-ridge-storm", "velo-nine-9k-nightfall", "rimside-aero-1-low-saffron", "tarn-scree"] },
       edit: {
-        // No-break spaces keep "in UK 9" together, so a narrow column breaks the line after the look's name.
-        title: "Clean court, in\u00a0UK\u00a09",
+        // No-break spaces keep "in US 10" together, so a narrow column breaks the line after the look's name.
+        title: "Clean court, in\u00a0US\u00a010",
         line: "Four pairs in your size, all ready to ship today.",
         products: ["courtside-low-07", "loma-baseline", "halcyon-set-point", "courtside-low-07-sail"],
-        tag: "UK 9 in stock",
+        tag: "US 10 in stock",
       },
     },
     nudge: { text: "Hey!\nLooking for the latest drops, or building your collection?", ctas: ["Ask me anything", "Show me the drop"] },
-    placeholder: "Try ‘white sneakers in UK 9’",
-    note: "Free express delivery in 2 to 4 days",
+    placeholder: "Try ‘white sneakers in US 10’",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The still frame where the demo can't play: the pairs in the chat, and the edit at the top of the page behind it.
     poster: 4,
     // The hero's loop: the four looks, the size question, then the pairs in stock and the edit on the page.
@@ -63,7 +64,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
     steps: [
       {
         caption:
-          "On a Wednesday afternoon, a visitor in Kolkata opens Kite Club’s home page for the first time, from a search. Crossword fills the top of the page with what’s new this week, and a message over the chat button asks what they’re after.",
+          "On a Wednesday afternoon, a visitor in Denver’s Whittier opens Kite Club’s home page for the first time, from a search. Crossword fills the top of the page with what’s new this week, and a message over the chat button asks what they’re after.",
         page: { screen: "home", items: 0 },
         time: "4:15 PM",
         hold: 2800,
@@ -93,14 +94,14 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
         caption: "They pick Clean court. The guide asks their size, so it shows only pairs that can ship today.",
         tap: "Clean court",
         shopper: "Clean court",
-        agent: "Good pick. What UK size do you wear? I’ll only show pairs in your size that ship today.",
-        chips: ["UK 7", "UK 8", "UK 9", "UK 10", "UK 11"],
+        agent: "Good pick. What size do you wear? I’ll only show pairs in your size that ship today.",
+        chips: ["US 8", "US 9", "US 10", "US 11", "US 12"],
       },
       {
-        caption: "They tap UK 9. The guide shows the four clean court pairs that ship today in UK 9, and the home page opens with the same four at its top, as their edit.",
-        tap: "UK 9",
-        agent: "Here’s your clean court edit in **UK 9**: four pairs, all ready to ship today.",
-        card: { type: "picks", title: "Clean court · UK 9 · Ships today", products: ["courtside-low-07", "loma-baseline", "halcyon-set-point", "courtside-low-07-sail"] },
+        caption: "They tap US 10. The guide shows the four clean court pairs that ship today in US 10, and the home page opens with the same four at its top, as their edit.",
+        tap: "US 10",
+        agent: "Here’s your clean court edit in **US 10**: four pairs, all ready to ship today.",
+        card: { type: "picks", title: "Clean court · US 10 · Ships today", products: ["courtside-low-07", "loma-baseline", "halcyon-set-point", "courtside-low-07-sail"] },
         chips: ["See all 4", "Find a store near me"],
         page: { edit: true },
       },
@@ -111,10 +112,10 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
         hold: 2400,
       },
       {
-        caption: "They tap the Baseline. Its page opens with UK 9 already set, and the fit specialist adds a note on how it fits.",
+        caption: "They tap the Baseline. Its page opens with US 10 already set, and the fit specialist adds a note on how it fits.",
         tap: "Baseline",
-        agent: "**UK 9** is set from your answer. The Baseline runs true to size, and its soft leather gives a little after a few wears.",
-        page: { screen: "site", size: "9", fit: "ask", bag: "ready" },
+        agent: "**US 10** is set from your answer. The Baseline runs true to size, and its soft leather gives a little after a few wears.",
+        page: { screen: "site", size: "10", fit: "ask", bag: "ready" },
         hold: 3200,
       },
     ],
@@ -169,15 +170,15 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
     replies: [
       {
         brand: "kite-club",
-        text: "Tap Build my style: pick a look you like, then your UK size, and I’ll show you the pairs that ship today. Or see what drops on Friday.",
+        text: "Tap Build my style: pick a look you like, then your size, and I’ll show you the pairs that ship today. Or see what drops on Friday.",
       },
       {
         brand: "velvet-monsoon",
-        text: "Tell me the occasion, a wedding or the office, and the colours you like to wear. I will show you the weaves that suit it, and we can talk about drape after.",
+        text: "Tell me the occasion, a wedding or the office, and the colors you like to wear. I will show you the silks and tailoring that suit it, and we can talk about fit after.",
       },
       {
         brand: "kestrel-run",
-        text: "Start with your longest run this month and the ground it was on. Add your shoe size, and I’ll show you the two pairs built for that, and how each feels at 10 km.",
+        text: "Start with your longest run this month and the ground it was on. Add your shoe size, and I’ll show you the two pairs built for that, and how each feels at mile 10.",
       },
     ],
   },
@@ -195,7 +196,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
       },
       {
         when: "The visitor picks a look",
-        says: "Good pick. What UK size do you wear? I’ll only show pairs in your size that ship today.",
+        says: "Good pick. What size do you wear? I’ll only show pairs in your size that ship today.",
       },
     ],
     goal: "The visitor finds a look they like, and pairs in their size, in a few taps instead of leaving.",
@@ -225,7 +226,7 @@ export const apparelFirstVisitTasteFinder: JourneyPage = {
     },
     {
       q: "Can visitors type instead of tapping?",
-      a: "Yes. They can type what they want, like ‘white sneakers in UK 9 under ₹8,000’, and the guide answers the same way.",
+      a: "Yes. They can type what they want, like ‘white sneakers in US 10 under $80’, and the guide answers the same way.",
     },
     {
       q: "How much work is setup for my team?",

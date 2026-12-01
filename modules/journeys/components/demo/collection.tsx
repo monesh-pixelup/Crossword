@@ -42,7 +42,7 @@ const chevron = "m7 10 5 5 5-5";
 const sliders = "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4";
 
 // The filters every collection offers besides the ones the shopper has set.
-const moreFilters = ["Price", "Style", "Brand", "Colour"];
+const moreFilters = ["Price", "Style", "Brand", "Color"];
 
 function Pill({ children, set, phone }: { children: ReactNode; set?: boolean; phone?: boolean }) {
   return (
@@ -84,7 +84,7 @@ function Sort({ collection, view, phone }: { collection: Collection; view: DemoV
  * A product in a grid or a row: its picture (with a tag and a heart), its maker, name and price. A pick is ringed and
  * tagged. The home page draws its rows with it too, their pictures `short`.
  */
-export function ProductTile({ id, pick = false, tag: word, short = false, view, brand, device }: { id: string; pick?: boolean; tag?: string; short?: boolean; view: DemoView; brand: Brand; device: Device }) {
+export function ProductTile({ id, pick = false, tag: word, short = false, view, device }: { id: string; pick?: boolean; tag?: string; short?: boolean; view: DemoView; device: Device }) {
   const { product } = findProduct(id);
   const phone = device === "phone";
   const tag = pick ? "Picked for you" : word;
@@ -119,7 +119,7 @@ export function ProductTile({ id, pick = false, tag: word, short = false, view, 
       </p>
       <p className={cn("mt-0.5 truncate font-semibold", phone ? "text-[13px] leading-[17px]" : "text-[13.5px] leading-[18px]")}>{product.name}</p>
       <p className={cn("truncate text-(--b-ink)/60", phone ? "text-[11.5px] leading-4" : "text-[12px] leading-4")}>{product.variant}</p>
-      <p className={cn("mt-1 font-semibold", phone ? "text-[12.5px] leading-4" : "text-[13px] leading-4")}>{formatPrice(product.price, brand.currency)}</p>
+      <p className={cn("mt-1 font-semibold", phone ? "text-[12.5px] leading-4" : "text-[13px] leading-4")}>{formatPrice(product.price)}</p>
       {isTapping(view, product.name, "page") && <Pointer device={device} pressing />}
     </div>
   );
@@ -129,11 +129,11 @@ export function ProductTile({ id, pick = false, tag: word, short = false, view, 
  * The grid. Before Crossword sorts it, the rows in view, the page scrolled so the first is half under the filters,
  * with the note after the first row; then, sorted, the note at the top, the picks and the rest.
  */
-function Grid({ demo, collection, view, brand, device }: Props & { device: Device }) {
+function Grid({ demo, collection, view, device }: Props & { device: Device }) {
   const phone = device === "phone";
   const columns = phone ? 2 : 4;
   const grid = phone ? "grid grid-cols-2 gap-3" : "grid grid-cols-4 gap-4";
-  const tile = (id: string, pick = false) => <ProductTile key={id} id={id} pick={pick} tag={collection.tags?.[id]} view={view} brand={brand} device={device} />;
+  const tile = (id: string, pick = false) => <ProductTile key={id} id={id} pick={pick} tag={collection.tags?.[id]} view={view} device={device} />;
   if (view.page.sorted) {
     return (
       <div key="sorted" className={cn("motion-safe:animate-[jd-in_400ms_ease-out]", phone ? "px-4 pt-0.5" : "px-8 pt-1")}>
@@ -368,7 +368,7 @@ function LookToolbar({ collection, view, phone }: { collection: Collection; view
  * A look's grid: Crossword's note first, two products wide (the whole row on the phone), then the products: the edit's
  * own, those that pass the note's filter, or its picks, ringed, then the rest.
  */
-function LookGrid({ demo, collection, view, brand, device }: Props & { device: Device }) {
+function LookGrid({ demo, collection, view, device }: Props & { device: Device }) {
   const phone = device === "phone";
   const { sorted, filtered } = view.page;
   const ids = sorted ? [...collection.picks, ...collection.rest] : filtered && collection.filter ? collection.filter.products : collection.rows.flat();
@@ -381,7 +381,7 @@ function LookGrid({ demo, collection, view, brand, device }: Props & { device: D
       </div>
       {ids.map((id) => (
         <div key={`${holds}-${id}`} className="min-w-0 motion-safe:animate-[jd-in_400ms_ease-out]">
-          <ProductTile id={id} pick={sorted && collection.picks.includes(id)} tag={collection.tags?.[id]} view={view} brand={brand} device={device} />
+          <ProductTile id={id} pick={sorted && collection.picks.includes(id)} tag={collection.tags?.[id]} view={view} device={device} />
         </div>
       ))}
     </div>

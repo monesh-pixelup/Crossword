@@ -1,12 +1,12 @@
 import type { JourneyPage } from "../../lib/types";
 
 /**
- * Apparel MOFU-07, complete the look (the board's "Streetwear Stylist & Wardrobe Builder", AGENT-STYLE-01): a shopper who
- * has picked a size scrolls past the add-to-bag button to a styling section, opens a look in the chat, sizes the tee
- * and adds it with the shoe. Shown on Kite Club with the Halcyon Terrace 78 in black and Kite Club Studio's own
- * clothes; every brand, shoe, piece and price is made up. The board's chips (relaxed fit, clean fit, socks and care,
- * match a photo), proportion advice, tee sizing and bundle offer are kept; the board names a parachute pant, shown
- * here as a relaxed cargo.
+ * Apparel MOFU-07, complete the look (the board's "Streetwear Stylist & Wardrobe Builder", AGENT-STYLE-01): a shopper
+ * in Denver's Cheesman Park who has picked a size scrolls past the add-to-bag button to a styling section, opens a look
+ * in the chat, sizes the tee and adds it with the shoe. Shown on Kite Club with the Halcyon Terrace 78 in black and
+ * Kite Club Studio's own clothes; every brand, shoe, piece and price is made up. The board's chips (relaxed fit, clean
+ * fit, socks and care, match a photo), proportion advice, tee sizing and bundle offer are kept; the board names a
+ * parachute pant, shown here as a relaxed cargo.
  */
 export const apparelCompleteTheLook: JourneyPage = {
   slug: "apparel-complete-the-look",
@@ -19,7 +19,7 @@ export const apparelCompleteTheLook: JourneyPage = {
   answer:
     "When a shopper picks a size and scrolls on, Crossword shows outfits built around that shoe from your own label. A tap opens the look in the chat, with why it works and which size to take in each piece. The pieces they choose go in the bag with the shoe, to ship together.",
   moment: {
-    trigger: "A shopper in Delhi picks UK 8 on the Halcyon Terrace 78, a ₹10,999 terrace shoe, and scrolls past the add-to-bag button.",
+    trigger: "A shopper in Denver’s Cheesman Park picks US 9 on the Halcyon Terrace 78, a $110 terrace shoe, and scrolls past the add-to-bag button.",
     state: "Likes the shoe, but can’t picture what to wear it with.",
     step: 1,
   },
@@ -27,15 +27,15 @@ export const apparelCompleteTheLook: JourneyPage = {
     kind: "pdp",
     product: "halcyon-terrace-78-black",
     sizes: {
-      label: "Select size (UK)",
-      options: ["6", "7", "8", "9", "10", "11", "12"],
-      soldOut: ["6"],
+      label: "Select size (US)",
+      options: ["7", "8", "9", "10", "11", "12", "13"],
+      soldOut: ["7"],
     },
     badges: ["Bestseller"],
     inline: {
       title: "Complete the fit",
       at: "below",
-      done: "The **Boxy Tee in L** and the **Terrace 78 in UK 8** are in your bag.",
+      done: "The **Boxy Tee in L** and the **Terrace 78 in US 9** are in your bag.",
       looks: [
         { name: "The relaxed fit", products: ["kite-boxy-tee", "kite-relaxed-cargo"] },
         { name: "The clean fit", products: ["kite-everyday-tee", "kite-straight-chino"] },
@@ -43,13 +43,13 @@ export const apparelCompleteTheLook: JourneyPage = {
       ],
     },
     placeholder: "Ask about styling, sizes or delivery",
-    note: "Free express delivery in 2 to 4 days",
+    note: "Free shipping over $75, in 2 to 4 business days",
     // The hero's loop: the size picked, the scroll down to the styling section, the relaxed fit in the chat, the tee's size.
     loop: { steps: [0, 1, 2, 3], pace: 0.85 },
     steps: [
       {
-        caption: "A shopper in Delhi opens the Halcyon Terrace 78, a ₹10,999 terrace shoe, and picks UK 8.",
-        page: { size: "8", bag: "ready", items: 0 },
+        caption: "A shopper in Denver’s Cheesman Park opens the Halcyon Terrace 78, a $110 terrace shoe, and picks US 9.",
+        page: { size: "9", bag: "ready", items: 0 },
         time: "8:10 PM",
         hold: 1200,
       },
@@ -78,14 +78,14 @@ export const apparelCompleteTheLook: JourneyPage = {
         caption: "They take L. The tee goes in the bag, and the stylist offers to add the shoe with it.",
         tap: "L",
         shopper: "L, I’ll wear it boxy.",
-        agent: "The **Boxy Tee in L** is in your bag. Want the **Terrace 78 in UK 8** with it? They’d ship together, free and express.",
+        agent: "The **Boxy Tee in L** is in your bag. Want the **Terrace 78 in US 9** with it? They’d ship together, and shipping is free.",
         chips: ["Add the shoe too", "Just the tee"],
         page: { items: 1 },
       },
       {
         caption: "They add the shoe. The checkout agent puts both in one order.",
         tap: "Add the shoe too",
-        agent: "Done. Both are in your bag: **₹12,998**, with free express delivery in 2 to 4 days.",
+        agent: "Done. Both are in your bag: **$155**, with free shipping in 2 to 4 business days.",
         page: { items: 2 },
         time: "8:12 PM",
       },
@@ -176,7 +176,7 @@ export const apparelCompleteTheLook: JourneyPage = {
       },
       {
         when: "A piece is in the bag and the shoe isn’t",
-        says: "The Boxy Tee in L is in your bag. Want the Terrace 78 in UK 8 with it? They’d ship together, free and express.",
+        says: "The Boxy Tee in L is in your bag. Want the Terrace 78 in US 9 with it? They’d ship together, and shipping is free.",
       },
     ],
     goal: "The shopper buys a piece from the look along with the shoe.",
