@@ -4,12 +4,11 @@ import type { JourneyPage } from "../../lib/types";
  * Beauty POST-01, order status, address fixes and missing packages (the board's "WISMO, Pre-Fulfillment Edit &
  * 'Delivered' Triage", its "Order & Delivery Concierge", AGENT-WISMO-01): on a Wednesday, the carrier marks a Melloa
  * order delivered at 2:48 PM, left in the mailroom of an apartment building in Denver's East Colfax. At 6:40 PM the
- * customer, a brewer, gets home to an empty mailroom and opens the chat on Melloa's site. The order concierge finds
- * the order, shows the carrier's steps and where it left the package, and asks them to check with the front desk and
- * their neighbours. Nobody has seen it. The order has Melloa's package protection, so the concierge gives it until
- * Friday morning, in case it turns up late, then checks in on WhatsApp at the number given at checkout. They tap Send
- * a new one, and a new Cloud Tint ships that day at no cost. Every brand, product, person, order number and tracking
- * number is made up.
+ * customer, a brewer, gets home to an empty mailroom and opens the chat on Melloa's site. The order concierge finds the
+ * order, shows the carrier's steps and where it left the package, and asks them to check with the front desk and their
+ * neighbours. Nobody has seen it. The order has Melloa's package protection, so the concierge gives it until Friday
+ * morning, in case it turns up late, then checks in on WhatsApp at the number given at checkout. They tap Send a new
+ * one, and a new Cloud Tint ships that day at no cost. Every brand, product, person and order number is made up.
  *
  * Kept from the board: the question in the site's chat or on WhatsApp, its three starters ("Track My Order", "Cancel or
  * Modify Pre-Shipment" and "Says Delivered, Not Received", cut to "Track my order", "Change my order" and "Says
@@ -67,7 +66,7 @@ export const beautyOrderHelp: JourneyPage = {
       },
     },
     // The hero's loop: the carrier's steps and the check, the claim promised, the check-in on Friday, the new order.
-    loop: { steps: [2, 3, 4, 5], pace: 0.7 },
+    loop: { steps: [2, 3, 4, 5], pace: 0.69 },
     // The still frame: the order found, with where the carrier left it.
     poster: 2,
     steps: [
@@ -91,9 +90,10 @@ export const beautyOrderHelp: JourneyPage = {
           "They give the order number. The concierge finds the carrier’s scan, delivered at 2:48 PM and left in the mailroom, and asks them to check with the front desk and their neighbors.",
         shopper: "ML-53902. It’s not in the mailroom.",
         // The card names the order and the shade, so the words don't. No-break spaces keep times whole. Every step is
-        // done (`at` past the last), as the carrier has it; the words say what the customer found.
+        // done (`at` past the last), as the carrier has it; the words say what the customer found. Words and card are
+        // kept short, so the answer's start stays in view over the card.
         agent:
-          "Found it. The carrier marked it delivered today at **2:48\u00a0PM**, in your building’s mailroom, at the address on your order. Could you ask the front desk and your neighbors? A package marked delivered sometimes turns up a day late, too.",
+          "Found it: delivered today at **2:48\u00a0PM**, left in your building’s mailroom, at the address on your order. Could you check with the front desk and your neighbors?",
         card: {
           type: "track",
           title: "Order ML-53902",
@@ -101,13 +101,12 @@ export const beautyOrderHelp: JourneyPage = {
           note: "Shade 5",
           steps: [
             ["Ordered", "Sun"],
-            ["Packed", "Mon"],
             ["Shipped", "Mon"],
             ["Out for delivery", "Today, 7:55\u00a0AM"],
             ["Delivered", "Today, 2:48\u00a0PM"],
           ],
-          at: 5,
-          lines: ["Left in the mailroom, the carrier says", "Tracking number 58204716"],
+          at: 4,
+          lines: ["Left in the mailroom, the carrier says"],
         },
         time: "6:42 PM",
         hold: 4200,
@@ -117,12 +116,12 @@ export const beautyOrderHelp: JourneyPage = {
           "Nobody has seen it. The order has Melloa’s package protection, so if it hasn’t turned up by Friday morning, Melloa sends a new one at no cost, or refunds them.",
         shopper: "The front desk hasn’t seen it, and neither have my neighbors.",
         agent:
-          "Thanks for checking. Your package protection covers this: if it hasn’t turned up by Friday morning, I’ll send a new one at no cost, or refund you. I’ll check in then, at the number on your order.",
+          "Thanks for checking. A package marked delivered sometimes turns up a day late, and your package protection covers this: if it’s not there by Friday morning, I’ll send a new one at no cost, or refund you. I’ll message you then.",
         time: "7:05 PM",
       },
       {
         caption: "On Friday at 9 AM, with no package yet, Melloa texts them, at the number on the order, with three choices.",
-        agent: "Good morning! Did your order **ML-53902** turn up? If not, your package protection covers it.",
+        agent: "Good morning! Did your **Cloud\u00a0Tint** turn up? If not, your package protection covers a new one or a refund.",
         chips: ["It turned up", "Send a new one", "Refund me"],
         page: { screen: "messages" },
         day: "Friday",
@@ -227,7 +226,7 @@ export const beautyOrderHelp: JourneyPage = {
       },
       {
         when: "The end of the wait, for an order with package protection",
-        says: "Good morning! Did your order turn up? If not, your package protection covers it: a new one at no cost, or a refund.",
+        says: "Good morning! Did your Cloud Tint turn up? If not, your package protection covers a new one or a refund.",
       },
       {
         when: "The end of the wait, for an order without package protection",
