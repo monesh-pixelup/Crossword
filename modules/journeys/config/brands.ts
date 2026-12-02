@@ -519,6 +519,8 @@ export const brands: Record<BrandId, Brand> = {
     logo: { ratio: 3.653, scale: 1.7, ground: "#fdf5ef" },
     nav: ["Face", "Cheeks", "Lips", "Find your shade"],
     promo: "Free shipping over $40 · Wrong shade? Swap it free",
+    // Denver's sales tax, as for Stillblock; makeup pays it in full.
+    tax: 0.0915,
     policies: [
       "Wrong shade? Swap it free within 30 days, even if you opened it.",
       "Free shipping over $40.",

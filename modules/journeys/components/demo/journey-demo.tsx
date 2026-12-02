@@ -70,8 +70,11 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
   const collection = demo.collection && (demo.collection.path ?? `collections/${demo.collection.title.toLowerCase()}`);
   const path = on === "site" ? `products/${shownProduct(demo, view)}` : on === "collection" ? collection : on === "landing" ? demo.landing?.path : on === "article" ? demo.article?.path : on;
   const whatsapp = on === "messages" && demo.app === "whatsapp";
-  // The ad is on Instagram, at the store's stories; WhatsApp on a desktop is WhatsApp Web.
-  const address = on === "home" ? brand.domain : on === "ad" ? `instagram.com/stories/${demo.landing?.ad.handle}` : whatsapp ? "web.whatsapp.com" : `${brand.domain}/${path}`;
+  // The ad is on Instagram, at the store's stories, or in a short-video feed, at the store's page on its site; WhatsApp
+  // on a desktop is WhatsApp Web.
+  const ad = demo.landing?.ad;
+  const adAddress = ad?.video ? `${ad.video.site}/@${ad.handle}` : `instagram.com/stories/${ad?.handle}`;
+  const address = on === "home" ? brand.domain : on === "ad" ? adAddress : whatsapp ? "web.whatsapp.com" : `${brand.domain}/${path}`;
   // On a desktop, Messages is an app of its own: its window has no address bar.
   const frame =
     device === "phone" ? (

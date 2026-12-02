@@ -100,6 +100,19 @@ function Phosphor({ d, className }: { d: string; className?: string }) {
   );
 }
 
+/** A review's stars out of five: filled in the brand's colour, the rest in the kit's grey. */
+function Stars({ stars }: { stars: number }) {
+  return (
+    <span role="img" aria-label={`${stars} out of 5 stars`} className="flex gap-0.5">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg key={i} aria-hidden viewBox="0 0 20 20" className={cn("size-3", i < stars ? "text-(--b-ink)" : "text-[#e0e0e0]")} fill="currentColor">
+          <path d="M10 1.6l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.5l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7Z" />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
 /**
  * The chat's product card (`.nw-win__card`): the product on a grey tile with an expand button, a line in grey (`line`:
  * its maker, or what's in it), its name and price, then a heart and the store's add button in the brand's colour. The
@@ -401,6 +414,26 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
           <p className={small}>{card.note}</p>
           <p className="text-[10.5px] leading-[14px] text-[#949494]">{card.warning}</p>
         </div>
+      </div>
+    );
+  }
+
+  if (card.type === "reviews") {
+    // The kit's card: its title, then a row per review (its stars, the customer's words, then the shade they bought
+    // and their skin), split by the kit's rules; under them, how many such reviews there are and each shade's average.
+    return (
+      <div className={kit}>
+        <div className="flex flex-col px-[14px] pt-3 pb-0.5">
+          <span className={label}>{card.title}</span>
+          {card.rows.map((r, i) => (
+            <div key={r.text} className={cn("flex flex-col gap-1 py-2", i > 0 && rule)}>
+              <Stars stars={r.stars} />
+              <p className={body}>“{r.text}”</p>
+              <p className={small}>{r.who}</p>
+            </div>
+          ))}
+        </div>
+        <p className={cn(rule, small, "px-[14px] py-2.5")}>{card.note}</p>
       </div>
     );
   }

@@ -7,7 +7,7 @@ import { ProductArt } from "../art/product-art";
 import { PageChat } from "./chat";
 import { StatusBar } from "./frames";
 import { BagDrawer, DesktopHeader, PhoneHeader } from "./pdp";
-import { type DemoView, isTapping } from "./script";
+import { type DemoView, isTapping, shownProduct } from "./script";
 import { type Device, Pointer } from "./parts";
 
 type Landing = NonNullable<PdpDemo["landing"]>;
@@ -31,11 +31,12 @@ const adColors = (palette: Landing["palette"]) =>
  * The store's story ad on Instagram, drawn without Instagram's own marks: the progress line, the store's handle with
  * "Sponsored", then the ad itself in its own colours (its kicker, title and line over the pair, on a pale disc), and
  * its button at the foot. On the phone it fills the screen under the status bar; on desktop it stands in the middle of
- * the browser's dark page, as stories do there.
+ * the browser's dark page, as stories do there. An ad with `video` is a video in a short-video feed instead (VideoAd).
  */
 export function AdScreen({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { landing } = demo;
   if (!landing) return null;
+  if (landing.ad.video) return <VideoAd demo={demo} landing={landing} view={view} brand={brand} device={device} />;
   if (device === "phone") {
     return (
       <div className="relative h-[740px] w-[360px] bg-black font-dm-sans">
@@ -136,6 +137,130 @@ function Story({ demo, landing, view, brand, device }: Props & { device: Device 
   );
 }
 
+/** The feed's icons, white on the video: a heart, a speech bubble, a bookmark and a curved arrow. */
+const feedIcons = [
+  "M12 20.5s-7-4.3-9.2-8.7C1.4 8.9 3.2 5 6.9 5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.7 0 5.5 3.9 4.1 6.8C19 16.2 12 20.5 12 20.5Z",
+  "M12 3.8c-5.1 0-9.2 3.5-9.2 7.8 0 2.4 1.3 4.5 3.3 5.9l-.7 3.7 4.3-2.3c.7.1 1.5.2 2.3.2 5.1 0 9.2-3.5 9.2-7.5S17.1 3.8 12 3.8Z",
+  "M6.6 3.3h10.8c.6 0 1.1.5 1.1 1.1v16.3l-6.5-4.2-6.5 4.2V4.4c0-.6.5-1.1 1.1-1.1Z",
+  "M13.6 4.2 21.3 11l-7.7 6.8v-4c-5.2 0-8.6 1.5-11 5.4.6-5.8 3.9-10.2 11-11Z",
+];
+
+/**
+ * The store's ad as a video in a short-video feed (TikTok's), drawn without the app's own marks: the video fills the
+ * phone's screen, or stands in the middle of the browser's dark page on desktop, as the feed's web page shows it. Over
+ * the video, in the ad's colours, its title (in the feed's text boxes) over the product on a pale disc; at its foot,
+ * the store's handle, the caption, "Sponsored", the sound, then the button and the video's progress. Down its right
+ * side (beside it on desktop), the store's picture and the likes, comments, saves and shares.
+ */
+function VideoAd({ demo, landing, view, brand, device }: Props & { device: Device }) {
+  const { product } = findProduct(demo.product);
+  const { ad } = landing;
+  const video = ad.video;
+  if (!video) return null;
+  const phone = device === "phone";
+  const rail = (
+    <div className={cn("flex flex-col items-center", phone ? "gap-3.5" : "gap-3")}>
+      <span className="relative mb-2">
+        <BrandMark brand={brand} size={phone ? 44 : 46} round className="shadow-[0_0_0_1.5px_rgba(255,255,255,0.95)]" />
+        <span className="absolute -bottom-2 left-1/2 grid size-[18px] -translate-x-1/2 place-items-center rounded-full bg-(--b-accent) text-white">
+          <svg aria-hidden viewBox="0 0 12 12" className="size-2.5" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+            <path d="M6 2.5v7M2.5 6h7" />
+          </svg>
+        </span>
+      </span>
+      {feedIcons.map((d, i) => (
+        <span key={d} className="flex flex-col items-center gap-0.5">
+          <span className={cn("grid place-items-center", phone ? "size-9" : "size-12 rounded-full bg-white/12")}>
+            <svg aria-hidden viewBox="0 0 24 24" className={cn("drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]", phone ? "size-[30px]" : "size-[26px]")} fill="currentColor">
+              <path d={d} />
+              {i === 1 && [8.2, 12, 15.8].map((cx) => <circle key={cx} cx={cx} cy={11.7} r={1.15} fill="#1d1d1d" fillOpacity={0.55} />)}
+            </svg>
+          </span>
+          <span className="text-[12px] leading-4 font-semibold [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]">{video.counts[i]}</span>
+        </span>
+      ))}
+    </div>
+  );
+  const frame = (
+    <div className="relative size-full overflow-hidden bg-(--b-soft) text-white" style={adColors(landing.palette)}>
+      <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_44%,var(--b-paper)_0%,var(--b-soft)_42%,var(--b-accent2)_100%)]" />
+      <p
+        className={cn(
+          "absolute inset-x-0 px-8 text-center font-semibold text-(--b-ink)",
+          phone ? "top-[132px] text-[25px] leading-[38px]" : "top-[88px] text-[21px] leading-[32px]",
+        )}
+      >
+        <span className="rounded-[7px] bg-white px-2.5 py-1 [box-decoration-break:clone]">{ad.title}</span>
+      </p>
+      <span
+        className={cn(
+          "absolute left-1/2 -translate-x-1/2 rounded-full bg-[color-mix(in_srgb,var(--b-paper)_45%,transparent)]",
+          phone ? "top-[228px] size-[262px]" : "top-[160px] size-[214px]",
+        )}
+      />
+      <ProductArt product={product} fit className={cn("absolute left-1/2 -translate-x-1/2", phone ? "top-[262px] h-[190px] w-[330px]" : "top-[190px] h-[150px] w-[270px]")} />
+      <span className="absolute inset-x-0 bottom-0 h-[46%] bg-linear-to-b from-black/0 via-black/25 to-black/60" />
+      {phone && <span className="absolute inset-x-0 top-0 h-[110px] bg-linear-to-b from-black/30 to-black/0" />}
+      {phone && <span className="absolute inset-y-0 right-0 w-[96px] bg-linear-to-l from-black/22 to-black/0" />}
+      {phone && <div className="absolute right-2 bottom-[176px]">{rail}</div>}
+      <div className={cn("absolute left-3 flex flex-col gap-1.5 [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]", phone ? "right-[64px] bottom-[100px]" : "right-4 bottom-[64px]")}>
+        <span className={cn("font-semibold", phone ? "text-[16px] leading-5" : "text-[15px] leading-5")}>{ad.handle}</span>
+        <span className={cn(phone ? "text-[14px] leading-[19px]" : "text-[13px] leading-[18px]")}>{video.caption}</span>
+        <span className="flex items-center gap-2 text-[12.5px] leading-4">
+          <span className="rounded-[3px] bg-white/25 px-1.5 py-px text-[11px] leading-4 font-medium [text-shadow:none]">Sponsored</span>
+          <svg aria-hidden viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M9 17.5V5.8l10-2.3v11.7" />
+            <circle cx="6.5" cy="17.5" r="2.5" fill="currentColor" stroke="none" />
+            <circle cx="16.5" cy="15.2" r="2.5" fill="currentColor" stroke="none" />
+          </svg>
+          <span className="truncate">{video.sound}</span>
+        </span>
+      </div>
+      <span
+        className={cn(
+          "absolute inset-x-3 flex items-center justify-between rounded-[4px] bg-(--b-accent) px-4 font-semibold text-white",
+          phone ? "bottom-[46px] h-11 text-[15px]" : "bottom-4 h-[38px] text-[14px]",
+        )}
+      >
+        {ad.cta}
+        <svg aria-hidden viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+        {isTapping(view, ad.cta, "page") && <Pointer device={device} pressing />}
+      </span>
+      <span className={cn("absolute inset-x-0 h-[2px] bg-white/25", phone ? "bottom-[34px]" : "bottom-0")}>
+        <span className="block h-full w-[38%] bg-white/90" />
+      </span>
+    </div>
+  );
+  if (phone) {
+    return (
+      <div className="relative h-[740px] w-[360px] bg-black font-dm-sans">
+        <div className="absolute inset-0">{frame}</div>
+        <div className="absolute inset-x-0 top-0">
+          <StatusBar tone="light" time={view.clock} />
+        </div>
+        <span className="absolute bottom-2 left-1/2 h-[5px] w-[120px] -translate-x-1/2 rounded-full bg-white/80" />
+      </div>
+    );
+  }
+  return (
+    <div className="relative h-[600px] w-[1000px] bg-[#121212] font-dm-sans text-white">
+      <div className="absolute top-[30px] left-[332px] h-[540px] w-[304px] overflow-hidden rounded-[12px]">{frame}</div>
+      <div className="absolute bottom-[34px] left-[652px]">{rail}</div>
+      <div className="absolute top-1/2 right-6 flex -translate-y-1/2 flex-col gap-3">
+        {["m6 15 6-6 6 6", "m6 9 6 6 6-6"].map((d) => (
+          <span key={d} className="grid size-11 place-items-center rounded-full bg-white/12">
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
+              <path d={d} />
+            </svg>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------------------------------------------------------ */
 /* The page built from it                                                                                              */
 /* ------------------------------------------------------------------------------------------------------------------ */
@@ -158,10 +283,11 @@ export function LandingPage({ demo, view, brand, device }: { demo: PdpDemo; view
   const talked = entries.some((e) => e.from === "shopper");
   const card = Boolean(entries[entries.length - 1]?.card);
   // How far under the store's header the chat's top edge stops once the shopper talks: low enough to keep the product
-  // or the comparison in view above it, cutting in the gap over it; for an answer with a card, just under the header.
-  // The chat hangs from the hero's foot, so moving the hero up by its own height, less this, scrolls both, however many
-  // lines the hero's words take.
-  const stop = card ? (phone ? 12 : 9) : landing.compare ? (phone ? 220 : 215) : phone ? 118 : 146;
+  // or the comparison in view above it, cutting in the gap over it (over the pills, where the page has shades, so the
+  // one shown stays in view); for an answer with a card, just under the header. The chat hangs from the hero's foot, so
+  // moving the hero up by its own height, less this, scrolls both, however many lines the hero's words take.
+  const pictured = landing.shades ? (phone ? 160 : 191) : phone ? 118 : 146;
+  const stop = card ? (phone ? 12 : 9) : landing.compare ? (phone ? 220 : 215) : pictured;
   const page = (
     <div className="relative transition-transform duration-700 ease-out" style={{ transform: talked ? `translateY(calc(${stop}px - 100%))` : undefined }}>
       <Hero demo={demo} landing={landing} view={view} brand={brand} phone={phone} />
@@ -174,13 +300,13 @@ export function LandingPage({ demo, view, brand, device }: { demo: PdpDemo; view
       />
     </div>
   );
-  const product = findProduct(demo.product).product;
+  const shown = findProduct(shownProduct(demo, view)).product;
   if (phone) {
     return (
       <div className="relative h-[740px] w-[360px] overflow-hidden bg-(--b-paper) font-dm-sans text-(--b-ink)" style={adColors(landing.palette)}>
         <PhoneHeader demo={demo} view={view} brand={brand} />
         <div className="absolute inset-x-0 top-[94px] bottom-0 overflow-hidden">{page}</div>
-        <BagDrawer demo={demo} view={view} brand={brand} product={product} device="phone" />
+        <BagDrawer demo={demo} view={view} brand={brand} product={shown} device="phone" />
         <span className="absolute bottom-2 left-1/2 z-40 h-[5px] w-[120px] -translate-x-1/2 rounded-full bg-black/80" />
       </div>
     );
@@ -189,18 +315,19 @@ export function LandingPage({ demo, view, brand, device }: { demo: PdpDemo; view
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)" style={adColors(landing.palette)}>
       <DesktopHeader demo={demo} view={view} brand={brand} />
       <div className="relative min-h-0 flex-1 overflow-hidden">{page}</div>
-      <BagDrawer demo={demo} view={view} brand={brand} product={product} device="desktop" />
+      <BagDrawer demo={demo} view={view} brand={brand} product={shown} device="desktop" />
     </div>
   );
 }
 
 /**
  * The hero: the ad's kicker in a pill in its accent, its title in the brand's lettering, its line, the pills (the
- * first in the accent), then the product on its shadow, or the comparison. The chat hangs from its foot.
+ * first in the accent) and the shades (the one shown ringed), then the product on its shadow, or the comparison. A
+ * product switched to fades in where the last one stood. The chat hangs from its foot.
  */
 function Hero({ demo, landing, view, brand, phone }: Props & { phone: boolean }) {
-  const { product } = findProduct(demo.product);
-  const { ad, pills, compare } = landing;
+  const { product } = findProduct(shownProduct(demo, view));
+  const { ad, pills, shades, compare } = landing;
   return (
     <section className={cn("flex flex-col items-center text-center", phone ? "px-4 pt-5 pb-3" : "px-8 pt-6 pb-4")}>
       <p className="flex h-[26px] items-center rounded-[6px] bg-(--b-accent2) px-3 text-[11.5px] leading-4 font-bold tracking-[0.08em] uppercase">{ad.kicker}</p>
@@ -211,9 +338,9 @@ function Hero({ demo, landing, view, brand, phone }: Props & { phone: boolean })
         {ad.title}
       </p>
       <p className={cn("text-(--b-ink)/78", phone ? "mt-1.5 text-[14px] leading-5" : "mt-2 max-w-[680px] text-[16px] leading-6")}>{ad.line}</p>
-      {pills && (
+      {(pills || shades) && (
         <p className={cn("flex flex-wrap justify-center", phone ? "mt-3 gap-1.5" : "mt-3.5 gap-2")}>
-          {pills.map((pill, i) => (
+          {pills?.map((pill, i) => (
             <span
               key={pill}
               className={cn(
@@ -224,6 +351,22 @@ function Hero({ demo, landing, view, brand, phone }: Props & { phone: boolean })
               {pill}
             </span>
           ))}
+          {shades?.map((shade) => {
+            const on = shade.product === product.id;
+            return (
+              <span
+                key={shade.name}
+                className={cn(
+                  "flex h-[29px] items-center rounded-full bg-white text-[13px] leading-[19px] transition-shadow duration-300",
+                  phone ? "gap-1 pr-2.5 pl-1.5" : "gap-1.5 pr-3 pl-2",
+                  on ? "font-medium shadow-[inset_0_0_0_1.5px_var(--b-ink)]" : "shadow-[0_0_0_1px_rgba(23,23,23,0.08)]",
+                )}
+              >
+                <span className={cn("rounded-full shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)]", phone ? "size-3" : "size-3.5")} style={{ background: shade.color }} />
+                {shade.name}
+              </span>
+            );
+          })}
         </p>
       )}
       {compare ? (
@@ -231,7 +374,12 @@ function Hero({ demo, landing, view, brand, phone }: Props & { phone: boolean })
       ) : (
         <span className={cn("relative", phone ? "mt-3 h-[96px] w-[200px]" : "mt-4 h-[118px] w-[240px]")}>
           <span className="absolute inset-x-[18%] bottom-0 h-3 rounded-[50%] bg-black/15 blur-[6px]" />
-          <ProductArt product={product} fit className="absolute inset-0 size-full" />
+          <ProductArt
+            key={product.id}
+            product={product}
+            fit
+            className={cn("absolute inset-0 size-full", product.id !== demo.product && "motion-safe:animate-[jd-fade_600ms_ease-out]")}
+          />
         </span>
       )}
     </section>

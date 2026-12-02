@@ -282,6 +282,18 @@ function CardText({ card }: { card: DemoCard }) {
           <p className="text-[13px] text-ink-muted">{card.warning}</p>
         </div>
       );
+    case "reviews":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {card.rows.map((r) => (
+            <p key={r.text}>
+              {r.stars} of 5 stars: “{r.text}” ({r.who})
+            </p>
+          ))}
+          <p>{card.note}</p>
+        </div>
+      );
     case "game":
       // What the game gives is read at the step where it's won (RewardText).
       return (

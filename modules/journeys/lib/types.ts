@@ -272,6 +272,12 @@ export type DemoCard =
    */
   | { type: "studies"; title: string; rows: { name: string; studied: string; found: string }[]; note: string; warning: string }
   /**
+   * Reviews from customers who share the shopper's skin (their tone, undertone or type, in the title): a row per
+   * review with its stars out of five, what the customer wrote and who they are (`who`: the shade they bought and
+   * their skin), then a line on how many such reviews there are and each shade's average. Low stars are quoted too.
+   */
+  | { type: "reviews"; title: string; rows: { stars: number; text: string; who: string }[]; note: string }
+  /**
    * Storybook's game in the chat (Interaction › Games and Rewards, `.mj`), named `name`: a runner on a road at night
    * hops the hurdles that come at it, `goal` of them to win, with `hearts` to lose; the count and the hearts across the
    * top, the Jump button and Pause under it, and a line on how it's going. Each step sets the run (`page.game`). Once
@@ -308,8 +314,8 @@ export type PdpState = {
    * demo with `home`), the store's checkout at its payment step (a demo with `checkout`), the store's page about its
    * shops (a demo with `stores`), a collection's page (a demo with `collection`), a story in the store's journal (a
    * demo with `article`), Messages, the store's texts in the app on a phone and on a Mac on a desktop, or, in a demo
-   * with `landing`, the store's Instagram story ad and then the page Crossword builds to match it, with its chat set
-   * into the page.
+   * with `landing`, the store's ad (an Instagram story, or a video in a short-video feed) and then the page Crossword
+   * builds to match it, with its chat set into the page.
    */
   screen?: "site" | "home" | "checkout" | "stores" | "collection" | "article" | "messages" | "ad" | "landing";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
@@ -672,22 +678,38 @@ export type PdpDemo = {
     edit?: { title: string; line: string; products: string[]; tag: string };
   };
   /**
-   * The store's ad on Instagram and the page Crossword builds to match it, for a demo that starts in the ad
-   * (`page.screen: "ad"`, a story on the phone and in a browser on desktop) and goes on to the page
-   * (`page.screen: "landing"`); a demo that starts on the page (a search ad's, or one a link from elsewhere opens)
-   * uses only the ad's kicker, title and line, as the page's own words. The ad shows the store's handle, a kicker, its
-   * title and line over the demo's product, and its button. The page, as Storybook's adaptive pages draw it, takes the
-   * ad's `palette` in place of the brand's, at `path` (its address after the store's domain, with the ad's campaign
-   * tag): its hero repeats the ad (the kicker in a pill, the title, the line, then any `pills`, the first in the ad's
-   * accent), over the product, or for a page built from a search ad, `compare`; under them, Crossword's chat is set
-   * into the page, where the shopper talks to it.
+   * The store's ad and the page Crossword builds to match it, for a demo that starts in the ad (`page.screen: "ad"`,
+   * full screen on the phone and in a browser on desktop) and goes on to the page (`page.screen: "landing"`); a demo
+   * that starts on the page (a search ad's, or one a link from elsewhere opens) uses only the ad's kicker, title and
+   * line, as the page's own words. The ad is an Instagram story: the store's handle, a kicker, its title and line over
+   * the demo's product, and its button. With `video`, it is a video in a short-video feed instead (TikTok's): its
+   * title over the product, the store's handle, the video's `caption` and `sound` at its foot over the button, and its
+   * `counts` (likes, comments, saves and shares) down its side, at the feed's `site`. The page, as Storybook's adaptive
+   * pages draw it, takes the ad's `palette` in place of the brand's, at `path` (its address after the store's domain,
+   * with the ad's campaign tag): its hero repeats the ad (the kicker in a pill, the title, the line, then any `pills`,
+   * the first in the ad's accent, and any `shades`), over the product, or for a page built from a search ad,
+   * `compare`; under them, Crossword's chat is set into the page, where the shopper talks to it.
    */
   landing?: {
-    ad: { handle: string; kicker: string; title: string; line: string; cta: string };
+    ad: {
+      handle: string;
+      kicker: string;
+      title: string;
+      line: string;
+      cta: string;
+      video?: { site: string; caption: string; sound: string; counts: [string, string, string, string] };
+    };
     palette: Brand["palette"];
     path: string;
     /** Short facts under the hero's line, as pills; the first, the ad's promise, in its accent. */
     pills?: string[];
+    /**
+     * The product's shades, as pills after `pills`, each with a dot of its colour; each shade is a product of its own
+     * (an id from the brand's products). The one the page shows (`page.product`, else the demo's) is ringed. When a
+     * step switches the product, the picture over the chat and the ring follow it, as Storybook's image-fluent
+     * switching does, and so do the bag and the checkout.
+     */
+    shades?: { name: string; product: string; color: string }[];
     /**
      * The product beside what the shopper takes now, in place of the product's picture: a head for each fact, then a
      * row each for the product and the others, drawn by its name and a line on the serving (`art` is the product's own

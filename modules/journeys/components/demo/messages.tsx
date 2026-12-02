@@ -147,6 +147,8 @@ export function cardLines(card: DemoCard): { title: string; lines: string[] } | 
       return { title: card.title, lines: [`${card.label}: ${hourName(card.slump[0])} to ${hourName(card.slump[1])}`, `${card.here}: ${timeName(card.now)}`] };
     case "studies":
       return { title: card.title, lines: [...card.rows.map((r) => `${r.name}, studied for ${r.studied}: ${r.found}`), card.note, card.warning] };
+    case "reviews":
+      return { title: card.title, lines: [...card.rows.map((r) => `${r.stars} of 5 stars: “${r.text}” (${r.who})`), card.note] };
     case "product":
     case "game":
       return undefined;
