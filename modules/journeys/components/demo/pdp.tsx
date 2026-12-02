@@ -183,6 +183,8 @@ function Plans({ plans, picked, product, device }: { plans: NonNullable<PdpDemo[
 function Options({ demo, view, product, device }: { demo: PdpDemo; view: DemoView; product: Props["product"]; device: Device }) {
   const phone = device === "phone";
   const { plans } = demo;
+  // A product sold in one size and with no plans, such as a serum, has nothing to pick, so no label and no size guide.
+  if (!plans && !demo.sizes) return null;
   // The shades are the demo's own product's: on the page of another (a set of minis), none show.
   if (demo.sizes?.swatches && product.name !== findProduct(demo.product).product.name) return null;
   return (
@@ -879,8 +881,8 @@ const phoneScroll = {
   label: "-translate-y-[704px]",
   ask: "-translate-y-[714px]",
   note: "-translate-y-[786px]",
-  inci: "-translate-y-[585px]",
-  decoder: "-translate-y-[798px]",
+  inci: "-translate-y-[542.25px]",
+  decoder: "-translate-y-[755.25px]",
   twins: "-translate-y-[450px]",
 };
 
