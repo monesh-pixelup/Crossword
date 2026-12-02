@@ -69,10 +69,12 @@ export const beautyFreeShippingAndRewards: JourneyPage = {
     context: "Your bag · Cloud Tint",
     placeholder: "Ask about shipping or your points",
     note: "Free shipping over $40, in 2 to 4 business days",
-    // The hero's loop: the message over the bag, the Soft Glaze in the chat, the bar filling as it's added, the points.
-    loop: { steps: [1, 2, 4, 5], pace: 0.69 },
-    // The still frame: the Soft Glaze added, Melloa's bar full beside the chat, and the points offered.
-    poster: 4,
+    // The hero's loop: the message over the bag, the Soft Glaze in the chat, the points offered once it's added, then
+    // the bag as the chat steps aside. The hero is a phone, where the chat covers the bag, so the loop ends on the bag
+    // to show Melloa's bar full.
+    loop: { steps: [1, 2, 4, 6], pace: 0.75 },
+    // The still frame: the bag once the chat steps aside, with both products, the points line and the bar full.
+    poster: 6,
     steps: [
       {
         caption:
