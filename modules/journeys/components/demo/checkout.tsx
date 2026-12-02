@@ -5,8 +5,8 @@ import type { Brand, PayIcon, PdpDemo } from "../../lib/types";
 import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
-import { BagLine, Icon, QueueBanner } from "./pdp";
-import { type DemoView, inlineSpot, isTapping, planOf, planPrice, rewardOf, shipOf, shownProduct, sizePrice } from "./script";
+import { BagLine, Icon, PointsLine, QueueBanner } from "./pdp";
+import { type DemoView, inlineSpot, isTapping, planOf, planPrice, pointsOff, rewardOf, shipOf, shownProduct, sizePrice } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
 import { InlineFit } from "./widget";
@@ -68,9 +68,10 @@ const holding = (demo: PdpDemo, view: DemoView) => Boolean(demo.queue && view.pa
 /**
  * What the shopper pays for: the page's shoe in the chosen size ("US 10"), or a product sold by subscription the way
  * they buy it, at that way's price ("Every 30 days"), less any reward the shopper won (`off`, on a line of its own
- * under the product's name), times how many they buy (`qty`); anything added to the bag; the subtotal; shipping, when
- * the checkout charges for it (the way it ships, at a checkout with `methods`); the sales tax the store adds on the
- * goods (to the cent); and the total.
+ * under the product's name), times how many they buy (`qty`); anything added to the bag; the points the shopper used
+ * (`points`, off the subtotal); the subtotal; shipping, when the checkout charges for it (the way it ships, at a
+ * checkout with `methods`; nothing once the order reaches the store's free-shipping line, `freeShipping`); the sales
+ * tax the store adds on the goods (to the cent); and the total.
  */
 function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const { product } = findProduct(shownProduct(demo, view));
@@ -80,8 +81,10 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const qty = demo.qty ?? 1;
   const unit = sizePrice(demo, product, view.page.size);
   const price = (planPrice(unit, plan?.save) - reward.off) * qty;
-  const subtotal = extras.reduce((sum, p) => sum + p.price, price);
-  const shipping = shipOf(demo, view)?.price ?? demo.checkout?.shipping ?? 0;
+  const points = pointsOff(demo, view);
+  const subtotal = extras.reduce((sum, p) => sum + p.price, price) - points;
+  const fee = shipOf(demo, view)?.price ?? demo.checkout?.shipping ?? 0;
+  const shipping = demo.freeShipping !== undefined && subtotal >= demo.freeShipping ? 0 : fee;
   const tax = Math.round(subtotal * (brand.tax ?? 0) * 100) / 100;
   // "Select size (US)" gives "US 10".
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
@@ -94,7 +97,7 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const lines = size ? [product.variant, `${size} · ${count}`] : qty > 1 ? [product.variant, count] : [product.variant ?? count];
   const details = [...lines.filter((l): l is string => Boolean(l)), ...(reward.line ? [reward.line] : [])];
   const total = Math.round((subtotal + shipping + tax) * 100) / 100;
-  return { product, qty, price, unit, extras, subtotal, shipping, tax, total, size, details, off: reward.off };
+  return { product, qty, price, unit, extras, points, subtotal, shipping, tax, total, size, details, off: reward.off };
 }
 
 /** What the option picked takes today, when that's less than the total (a split plan's first payment). */
@@ -319,7 +322,7 @@ function ConfirmationLines({ lines }: { lines: string[] }) {
  * split plan), which says paid once the order is placed. Beside the shipping step, its button goes on to payment.
  */
 function Summary({ demo, checkout, view, brand }: Props) {
-  const { product, qty, price, unit, extras, subtotal, shipping, tax, total, details } = orderOf(demo, view, brand);
+  const { product, qty, price, unit, extras, points, subtotal, shipping, tax, total, details } = orderOf(demo, view, brand);
   const due = dueToday(checkout, view);
   const label = payLabel(checkout, view, total);
   const row = "flex items-baseline justify-between";
@@ -330,6 +333,7 @@ function Summary({ demo, checkout, view, brand }: Props) {
       {extras.map((p) => (
         <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} />
       ))}
+      {points > 0 && demo.points && <PointsLine count={demo.points.count} off={points} />}
       <dl className="mt-3 flex flex-col gap-1.5 text-[13px]">
         <div className={row}>
           <dt className="text-(--b-ink)/65">Subtotal</dt>
@@ -482,7 +486,7 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
 }
 
 function CheckoutPhone({ demo, checkout, view, brand }: Props) {
-  const { product, qty, price, unit, extras, total, size, details, off } = orderOf(demo, view, brand);
+  const { product, qty, price, unit, extras, points, total, size, details, off } = orderOf(demo, view, brand);
   const { placed, fit, shipping } = view.page;
   const method = shipOf(demo, view);
   const label = payLabel(checkout, view, total);
@@ -529,7 +533,7 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
                 <span className="text-[13px] leading-4 font-semibold">Order summary</span>
                 <span className="truncate text-[11.5px] leading-4 text-(--b-ink)/55">
                   {extras.length
-                    ? `${extras.length + 1} items`
+                    ? [`${extras.length + 1} items`, points ? `${formatPrice(points)} off with points` : ""].filter(Boolean).join(" · ")
                     : [product.name, size, qty > 1 ? `Qty ${qty}` : "", off ? `${formatPrice(off)} off` : ""].filter(Boolean).join(" · ")}
                 </span>
               </span>

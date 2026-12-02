@@ -6,7 +6,23 @@ import type { AppId, Brand, DemoCard, JourneyDemo } from "../../lib/types";
 import { hourName, timeName } from "../demo/day-chart";
 import { DemoStepper } from "../demo/journey-demo";
 import { askElse } from "../demo/pieces";
-import { boldParts, forApp, hasMessages, inlineSpot, linkButton, oneByOne, routineName, routineTotal, said, stripWords, surfaceOf, viewAt } from "../demo/script";
+import {
+  bagTotal,
+  boldParts,
+  forApp,
+  hasMessages,
+  inlineSpot,
+  linkButton,
+  oneByOne,
+  routineName,
+  routineTotal,
+  said,
+  shippingLeft,
+  shippingWords,
+  stripWords,
+  surfaceOf,
+  viewAt,
+} from "../demo/script";
 import { Label, SectionHead } from "./section-head";
 
 /** A line with its `**bold**` runs set in bold. */
@@ -389,6 +405,18 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   const won = demo.steps.findIndex((s) => s.page?.game?.move === "won");
   // A person on the store's team who joins the chat: their messages are signed with their name and role.
   const { person } = demo;
+  // In a demo with a free-shipping line, the bag's lines wherever they change while it's open: as it opens, and as its
+  // subtotal moves. Read with the points line where the shopper uses their points, then the subtotal and the bar.
+  const bagLines = (i: number) => {
+    const line = demo.freeShipping;
+    const view = viewAt(demo, i);
+    if (line === undefined || view.page.cart !== "open") return undefined;
+    const before = i > 0 ? viewAt(demo, i - 1) : undefined;
+    const total = bagTotal(demo, view);
+    if (before?.page.cart === "open" && bagTotal(demo, before) === total) return undefined;
+    const points = view.page.points && !before?.page.points && demo.points ? `Rewards: ${demo.points.count} points, −${formatPrice(demo.points.off)}` : "";
+    return [points, `Subtotal ${formatPrice(total)}`, shippingWords(shippingLeft(line, total))].filter(Boolean).join(" · ");
+  };
   return (
     <details className="group bg-[#fffdf6] shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-7 py-5 font-serif text-[21px] leading-6 tracking-[-0.03em] text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon max-md:px-5 [&::-webkit-details-marker]:hidden">
@@ -485,6 +513,12 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                   <p className="flex flex-col gap-1">
                     <Label>{labels.you}</Label>
                     <span className="font-sans text-[15.5px] leading-6 text-ink-soft">{says}</span>
+                  </p>
+                )}
+                {bagLines(i) && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.bag}</Label>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{bagLines(i)}</span>
                   </p>
                 )}
                 {step.person === "joins" && person && (

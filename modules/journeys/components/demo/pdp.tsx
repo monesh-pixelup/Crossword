@@ -5,7 +5,22 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt, isPack } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
-import { type DemoView, bagSet, inlineSpot, isTapping, nudgeStands, planOf, planPrice, rewardOf, shownProduct, sizePrice } from "./script";
+import {
+  type DemoView,
+  bagSet,
+  bagTotal,
+  inlineSpot,
+  isTapping,
+  nudgeStands,
+  planOf,
+  planPrice,
+  pointsOff,
+  rewardOf,
+  shippingLeft,
+  shippingWords,
+  shownProduct,
+  sizePrice,
+} from "./script";
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
@@ -44,6 +59,7 @@ const icons = {
   truck: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
   watch: "M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Zm0-11v3.8l2.4 1.6M9.5 3h5",
   bell: "M6.5 16.5v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14l1.5-2ZM10 20.5a2.1 2.1 0 0 0 4 0",
+  tick: "m5 12.5 4.5 4.5L19 7.5",
 };
 
 /** The sizes or shades sold out at this step: the demo's own, and any that have sold out since the page opened. */
@@ -361,10 +377,11 @@ export function BagLine(props: { product: Props["product"]; details: string[]; t
 }
 
 /**
- * The bag, opened as a drawer: the page's shoe in the chosen size (or a product sold by subscription, at the price of
- * the way it's bought, with the ways under it where the store's app shows them in the bag; or a product with a reward
- * the shopper won, at its price after the reward, with the reward's line), then anything added, a set's saving on a
- * line of its own once a set from the page's routine section is all in the bag, Crossword's note under them (a demo
+ * The bag, opened as a drawer: the store's free-shipping bar under its head (a demo with `freeShipping`), the page's
+ * shoe in the chosen size (or a product sold by subscription, at the price of the way it's bought, with the ways under
+ * it where the store's app shows them in the bag; or a product with a reward the shopper won, at its price after the
+ * reward, with the reward's line), then anything added, a set's saving on a line of its own once a set from the page's
+ * routine section is all in the bag, the shopper's points once they use them, Crossword's note under them (a demo
  * whose component sits `at: "cart"`), and the subtotal and checkout button at its foot. On desktop it slides in from
  * the right over the dimmed page; on the phone it takes the whole screen under the status bar. Drawn only in a demo
  * that opens it, over the product page, a story in the journal or a page built from an ad.
@@ -380,9 +397,11 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const qty = demo.qty ?? 1;
   const unit = sizePrice(demo, product, size);
   const price = (planPrice(unit, plan?.save) - reward.off) * qty;
-  // A set from the page's routine section, once all its products are in the bag: what it saves comes off the subtotal.
+  // A set from the page's routine section, once all its products are in the bag: what it saves comes off the subtotal,
+  // as do the shopper's points once they use them.
   const set = bagSet(demo, view, product);
-  const total = extras.reduce((sum, p) => sum + p.price, price) - (set?.off ?? 0);
+  const points = pointsOff(demo, view);
+  const total = bagTotal(demo, view, product);
   // "Select size (US)" gives "US 10". A shade (a size picked by its swatch) is in the product's own variant already
   // ("Shade 4 · 30 ml"), so only a quantity over one goes beside it.
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
@@ -406,6 +425,7 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
           </span>
           <Icon d={icons.close} className="size-[18px] text-(--b-ink)/70" />
         </div>
+        {demo.freeShipping !== undefined && <ShippingBar line={demo.freeShipping} total={total} />}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5">
           {/* A product with no size (a supplement) shows its variant, as the products added after it do. */}
           <BagLine product={product} price={price} unit={unit} qty={qty} details={details.filter(Boolean)} open={Boolean(demo.plans?.cart)} />
@@ -422,6 +442,7 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
               <span className="text-[13.5px] font-semibold">−{formatPrice(set.off)}</span>
             </p>
           )}
+          {points > 0 && demo.points && <PointsLine count={demo.points.count} off={points} />}
           <BagOffer demo={demo} view={view} device={device} />
         </div>
         <div className={cn("shrink-0 border-t border-black/[0.07] px-5 pt-3.5", phone ? "pb-7" : "pb-5")}>
@@ -437,6 +458,45 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * The store's own free-shipping bar under the bag's head, not Crossword's: how far the subtotal is from the line, over
+ * a bar filled as far as the bag has come, in the brand's colour; once the bag is there, that it ships free, with a
+ * tick and the bar full. Crossword reads the same subtotal and line, so its words and the bar's agree.
+ */
+function ShippingBar({ line, total }: { line: number; total: number }) {
+  const left = shippingLeft(line, total);
+  return (
+    <div className="shrink-0 border-b border-black/[0.07] px-5 pt-3 pb-3.5">
+      <p key={left > 0 ? "short" : "free"} className="flex items-center gap-1.5 text-[12.5px] leading-4 font-semibold motion-safe:animate-[jd-in_400ms_ease-out]">
+        <Icon d={left > 0 ? icons.truck : icons.tick} className="size-4 shrink-0 text-(--b-accent)" />
+        {shippingWords(left)}
+      </p>
+      <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-(--b-soft)">
+        <span
+          className="block h-full rounded-full bg-(--b-accent) transition-[width] duration-700 ease-out motion-reduce:transition-none"
+          style={{ width: `${Math.min(100, (total / line) * 100)}%` }}
+        />
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The shopper's points from the store's rewards program, once they use them: a line of their own in the bag and the
+ * order summary, as a set's saving is, with the dollars they take off.
+ */
+export function PointsLine({ count, off }: { count: number; off: number }) {
+  return (
+    <p className="flex items-center justify-between gap-3 border-b border-black/[0.07] py-3 motion-safe:animate-[jd-in_400ms_ease-out]">
+      <span className="flex min-w-0 items-center gap-2 text-[13px] leading-[18px] font-semibold">
+        <span className="rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_30%,white)] px-2 py-px text-[10.5px] leading-4">Rewards</span>
+        <span className="truncate">{count} points</span>
+      </span>
+      <span className="text-[13.5px] font-semibold">−{formatPrice(off)}</span>
+    </p>
   );
 }
 

@@ -49,6 +49,8 @@ export const detail = {
     addons: "Add-ons offered",
     /** The strip across the chat as a person on the store's team joins it or leaves it. */
     inChat: "In the chat",
+    /** The bag's own lines as they change: the points the shopper uses, the subtotal and the free-shipping bar. */
+    bag: "In the bag",
   },
   value: { eyebrow: "Value", title: "What each side gets", shopper: "For the shopper", brand: "For the brand" },
   how: {

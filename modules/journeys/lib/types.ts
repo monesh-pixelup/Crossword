@@ -428,6 +428,8 @@ export type PdpState = {
   soldOut?: string[];
   /** In a demo with `edition`, whether the shopper has asked for restock alerts: the banner's switch is on. */
   alerts?: boolean;
+  /** In a demo with `points`, whether the shopper has used their points on this order. */
+  points?: boolean;
   /**
    * The game in the chat (a `game` card), as the step leaves it: the hurdles cleared and the hearts left, and what
    * happens in the step (`move`). "load" is the wash in the store's colours over the chat while the game loads; "run",
@@ -609,6 +611,16 @@ export type PdpDemo = {
    * shelf, `at: "bag"`).
    */
   storeLine?: { text: string; icon: "shield" | "pin"; at: "name" | "bag" };
+  /**
+   * The store's free-shipping line, in dollars. The bag shows how far its subtotal is from the line on the store's own
+   * bar under its head, and the checkout charges `checkout.shipping` only on an order under it, points used included.
+   */
+  freeShipping?: number;
+  /**
+   * The signed-in shopper's points in the store's rewards program, and the dollars they take off an order. A step with
+   * `page.points` uses them: a line of their own in the bag and the order summary, off the subtotal.
+   */
+  points?: { count: number; off: number };
   /**
    * The on-page component: its heading, and its closing line. It sits above the sizes; with `badge`, it is a badge (the
    * heading, with `icon`) that opens into the component when the shopper taps it, under the product's name unless `at`

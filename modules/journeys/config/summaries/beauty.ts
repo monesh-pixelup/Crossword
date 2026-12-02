@@ -227,10 +227,10 @@ export const beauty: JourneySummary[] = [
     brand: "melloa",
     title: "Free shipping bar and rewards",
     problem: "A shopper is just short of free shipping, or has points to spend.",
-    does: "The cart shows how close they are to free shipping or a gift and, where the brand runs a rewards program, applies points.",
-    trigger: "The cart opens just below the free-shipping line.",
+    does: "Crossword offers an add the shopper saved that gets the bag to free shipping and, where the brand runs a rewards program, applies their points.",
+    trigger: "The bag opens just under the free-shipping line.",
     goal: "A slightly bigger order the shopper is glad of.",
-    channels: ["on-page"],
+    channels: ["website-chat"],
     agent: "Cart value concierge",
   },
   {
