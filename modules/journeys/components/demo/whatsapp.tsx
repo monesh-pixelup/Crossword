@@ -213,7 +213,9 @@ function Theirs({ entry, first, tapped, view, brand, device }: { entry: AgentEnt
           </div>
         )}
         {guide && <GuideArt card={guide} className={cn("m-[3px] mb-0 overflow-hidden rounded-[6px]", web ? "h-[176px]" : "h-[142px]")} />}
-        {refill && <RefillArt card={refill} className={cn("m-[3px] mb-0 overflow-hidden rounded-[6px]", web ? "h-[176px]" : "h-[142px]")} />}
+        {/* On the web the picture is 16 px shorter than a photo's, so a reminder with two rows and three buttons still
+            starts in view. */}
+        {refill && <RefillArt card={refill} className={cn("m-[3px] mb-0 overflow-hidden rounded-[6px]", web ? "h-[160px]" : "h-[142px]")} />}
         {pass && (
           // The pass as the store sends it, a picture at the top of the message: the scan code and the number.
           <div className={cn("m-[3px] mb-0 flex items-center gap-4 rounded-[6px] bg-(--b-ink) text-white", web ? "h-[118px] px-5" : "h-[104px] px-4")}>
