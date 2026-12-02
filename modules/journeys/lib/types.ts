@@ -254,6 +254,13 @@ export type DemoCard =
       price?: number;
     }
   /**
+   * A short guide to using what the customer bought, in order: its title, then a step per product (an id from the
+   * brand's products) or per step of their own that the store doesn't sell (`habit`, such as their sunscreen, with its
+   * `icon`), each numbered, with a line on how, written to follow the step's name and a colon ("let it set for 2
+   * minutes"). In WhatsApp or Messages it comes as a picture of the steps in a row, numbered, over its words.
+   */
+  | { type: "guide"; title: string; steps: { product?: string; habit?: string; icon?: "coffee" | "sun"; line: string }[] }
+  /**
    * A lab's report on a batch, as the chat shows a document: what it is, the product and batch, who tested it and
    * when, then a row per test with its result, ticked, and the button that opens the whole report.
    */

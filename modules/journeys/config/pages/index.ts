@@ -62,6 +62,7 @@ import { beautyMinisAndSplitPay } from "./beauty-minis-and-split-pay";
 import { beautyCartReminderWithShade } from "./beauty-cart-reminder-with-shade";
 import { beautyOrderHelp } from "./beauty-order-help";
 import { beautyReturnsAndDamage } from "./beauty-returns-and-damage";
+import { beautyHowToApply } from "./beauty-how-to-apply";
 import { wellnessRoutineBuilder } from "./wellness-routine-builder";
 import { wellnessSafetyQuestions } from "./wellness-safety-questions";
 import { wellnessSprayOrGummies } from "./wellness-spray-or-gummies";
@@ -135,6 +136,7 @@ const written: JourneyPage[] = [
   beautyCartReminderWithShade,
   beautyOrderHelp,
   beautyReturnsAndDamage,
+  beautyHowToApply,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

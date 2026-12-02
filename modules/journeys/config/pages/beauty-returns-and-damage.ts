@@ -20,11 +20,11 @@ import type { JourneyPage } from "../../lib/types";
  * past Melloa's rules wait for its team. Changed: its cosmetics brand takes no exchanges and refunds within 30 days of
  * purchase; Melloa swaps a wrong shade free within 30 days of delivery, even opened, and refunds anything unopened,
  * less shipping, as on the shade guarantee page. Its tools brand's 14 days, unused only, for brushes, aren't in the
- * demo, as Melloa sells no tools; Swayloom's voice keeps the brush and its missing bristle. Its free return label "with
- * Perks" is Melloa's package protection, which covers damage and a label for unused returns, as on the shipping and
- * protection page. Its "keep items until your claim is filed" goes, since the claim is settled in the chat. Mine alone:
- * the court reporter, the order, the times, the photo (drawn, as the demos use no photos), the shade question and the
- * swap.
+ * demo, as Melloa sells no tools; Swayloom's voice keeps the brush, with a pin snapped or out. Its free return label
+ * "with Perks" is Melloa's package protection, which covers damage and a label for unused returns, as on the shipping
+ * and protection page. Its "keep items until your claim is filed" goes, since the claim is settled in the chat. Mine
+ * alone: the court reporter, the order, the times, the photo (drawn, as the demos use no photos), the shade question
+ * and the swap.
  */
 export const beautyReturnsAndDamage: JourneyPage = {
   slug: "beauty-returns-and-damage",
@@ -171,7 +171,7 @@ export const beautyReturnsAndDamage: JourneyPage = {
       },
       {
         brand: "swayloom",
-        text: "Oh no! Could you send a photo of the back of the brush? The one small hole is the air vent; a second hole means a tuft came out, and we’ll send a new brush, free.",
+        text: "Oh no! Could you send a photo of the brush? If a pin snapped or came out, or the head cracked, we’ll send a new one, free.",
       },
     ],
   },

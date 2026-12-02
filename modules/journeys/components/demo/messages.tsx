@@ -5,6 +5,7 @@ import type { Brand, DemoCard, TextLink } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
+import { GuideArt } from "./cards";
 import { hourName, timeName } from "./day-chart";
 import { StatusBar } from "./frames";
 import { type DemoView, isTapping, keepSizes, plain, routineName, type TextEntry } from "./script";
@@ -89,10 +90,10 @@ const textSize = (web: boolean) => (web ? "text-[14px] leading-[19px]" : "text-[
 const maxWidth = (web: boolean) => (web ? "max-w-[62%]" : "max-w-[78%]");
 
 /**
- * A short titled list in a message, in plain words: the title on a line of its own, then a line per point. WhatsApp
- * sets the same list (whatsapp.tsx).
+ * A short titled list in a message, in plain words: the title on a line of its own, then a line per point, numbered
+ * for a guide's steps. WhatsApp sets the same list (whatsapp.tsx).
  */
-export function cardLines(card: DemoCard): { title: string; lines: string[] } | undefined {
+export function cardLines(card: DemoCard): { title: string; lines: string[]; numbered?: boolean } | undefined {
   switch (card.type) {
     case "note":
       return card;
@@ -136,6 +137,8 @@ export function cardLines(card: DemoCard): { title: string; lines: string[] } | 
       return { title: `${card.title} (${card.line})`, lines: card.slots.map((t) => `${t.time}, ${t.who}`) };
     case "routine":
       return { title: card.title, lines: card.rows.map((r) => `${r.time}: ${routineName(r)}. ${r.line}`) };
+    case "guide":
+      return { title: card.title, lines: card.steps.map((g) => `${routineName(g)}: ${g.line}`), numbered: true };
     case "report":
       return { title: `${card.title}: ${card.batch}, ${card.lab}`, lines: card.rows.map(([k, v]) => `${k}: ${v}`) };
     case "label":
@@ -268,9 +271,10 @@ function Words({ entry, choices }: { entry: AgentEntry; choices: boolean }) {
       {list && (
         <p>
           {title && <span className="block">{keepSizes(title)}</span>}
-          {list.lines.map((l) => (
+          {list.lines.map((l, i) => (
             <span key={l} className="block">
-              • {keepSizes(l)}
+              {list.numbered ? `${i + 1}. ` : "• "}
+              {keepSizes(l)}
             </span>
           ))}
         </p>
@@ -367,13 +371,15 @@ function Thread({ view, brand, device, className }: { view: DemoView; brand: Bra
       if (i === lastMine) nodes.push(<span key={`${e.key}d`} className={cn("-mt-px mr-1.5 self-end font-medium text-[#8E8E93]", web ? "text-[11px]" : "text-[12px]")}>Delivered</span>);
       return;
     }
-    // The store's message comes in parts: its pass (a picture), its words, the link's preview, then its choices. With
-    // a link, the choices follow the preview in a bubble of their own; without one, they end the words.
+    // The store's message comes in parts: its pass or guide (a picture), its words, the link's preview, then its
+    // choices. With a link, the choices follow the preview in a bubble of their own; without one, they end the words.
     const pass = e.card?.type === "pass" ? e.card : undefined;
+    const guide = e.card?.type === "guide" ? e.card : undefined;
     const link = linkOf(e);
     const after = link && e.chips?.length ? e.chips : undefined;
     const last = after ? "choices" : link ? "preview" : "words";
     if (pass) nodes.push(<PassPicture key={`${e.key}p`} card={pass} brand={brand} web={web} />);
+    if (guide) nodes.push(<GuideArt key={`${e.key}g`} card={guide} className={cn("ml-1.5 self-start overflow-hidden rounded-[18px]", web ? "h-[150px] w-[300px]" : "h-[128px] w-[252px]")} />);
     if (hasText(e) || (e.chips?.length && !after))
       nodes.push(
         <Bubble key={e.key} tail={runEnds && last === "words"} web={web}>

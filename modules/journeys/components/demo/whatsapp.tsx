@@ -7,6 +7,7 @@ import type { Brand } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
+import { GuideArt } from "./cards";
 import { StatusBar } from "./frames";
 import { cardLines, lastWrote, MapArt } from "./messages";
 import { boldParts, type DemoView, isTapping, keepSizes, linkButton, plain, type TextEntry } from "./script";
@@ -153,22 +154,23 @@ const textSize = (web: boolean) => (web ? "text-[14.2px] leading-[19px]" : "text
 type AgentEntry = Extract<TextEntry, { from: "agent" }>;
 
 /**
- * The store's message: a picture on top (the product its card shows or its link opens, a map for directions, or its
- * pass), the words, a footer naming the card's product, then its buttons: a reply button for each choice and the
- * link's. `tapped` when the button being tapped is one of them.
+ * The store's message: a picture on top (the product its card shows or its link opens, a map for directions, its pass,
+ * or its guide's steps), the words, a footer naming the card's product, then its buttons: a reply button for each
+ * choice and the link's. `tapped` when the button being tapped is one of them.
  */
 function Theirs({ entry, first, tapped, view, brand, device }: { entry: AgentEntry; first: boolean; tapped: boolean; view: DemoView; brand: Brand; device: Device }) {
   const web = device === "desktop";
   const { link } = entry;
   const shown = entry.card?.type === "product" ? entry.card.product : link?.product;
   const product = shown ? findProduct(shown).product : undefined;
-  // A message has one picture at most: the product, else the pass, else the map that its link opens.
+  // A message has one picture at most: the product, else the pass or the guide, else the map that its link opens.
   const pass = !product && entry.card?.type === "pass" ? entry.card : undefined;
-  const map = !product && !pass && link?.map;
+  const guide = !product && entry.card?.type === "guide" ? entry.card : undefined;
+  const map = !product && !pass && !guide && link?.map;
   const list = entry.card ? cardLines(entry.card) : undefined;
   const note = entry.card?.type === "product" ? entry.card.note : undefined;
   const buttons = [...(entry.chips ?? []).map((label) => ({ label, link: false })), ...(link ? [{ label: linkButton(link), link: true }] : [])];
-  const fixed = Boolean(product || pass || map || buttons.length);
+  const fixed = Boolean(product || pass || guide || map || buttons.length);
   // The last block keeps room on its last line for the time.
   const blocks: { key: string; node: ReactNode }[] = [];
   if (entry.text) blocks.push({ key: "text", node: <Text text={entry.text} /> });
@@ -178,9 +180,10 @@ function Theirs({ entry, first, tapped, view, brand, device }: { entry: AgentEnt
       node: (
         <>
           {list.title && <strong className="block font-semibold">{keepSizes(list.title)}</strong>}
-          {list.lines.map((l) => (
+          {list.lines.map((l, i) => (
             <span key={l} className="block">
-              • {keepSizes(l)}
+              {list.numbered ? `${i + 1}. ` : "• "}
+              {keepSizes(l)}
             </span>
           ))}
         </>
@@ -207,6 +210,7 @@ function Theirs({ entry, first, tapped, view, brand, device }: { entry: AgentEnt
             {product ? <ProductArt product={product} fit className="absolute inset-0 m-auto h-[86%] w-[86%]" /> : <MapArt />}
           </div>
         )}
+        {guide && <GuideArt card={guide} className={cn("m-[3px] mb-0 overflow-hidden rounded-[6px]", web ? "h-[176px]" : "h-[142px]")} />}
         {pass && (
           // The pass as the store sends it, a picture at the top of the message: the scan code and the number.
           <div className={cn("m-[3px] mb-0 flex items-center gap-4 rounded-[6px] bg-(--b-ink) text-white", web ? "h-[118px] px-5" : "h-[104px] px-4")}>

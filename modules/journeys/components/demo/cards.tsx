@@ -10,7 +10,7 @@ import { DayChart } from "./day-chart";
 import { Facts } from "./facts";
 import { GameCard } from "./game";
 import { type Device, Pointer } from "./parts";
-import { type DemoView, isTapping, keepSizes, routineTotal } from "./script";
+import { type DemoView, isTapping, keepSizes, routineTotal, sentence } from "./script";
 
 /**
  * The cards Crossword's agents send, drawn as Storybook draws them in the chat (and in the on-page component, which
@@ -49,7 +49,7 @@ function Check({ className }: { className?: string }) {
   );
 }
 
-/** A habit's mark in a plan: a cup of coffee, or the sun for time outside. */
+/** A habit's mark in a plan: a cup of coffee, or the sun for time outside (or a sunscreen, in a guide). */
 function Habit({ icon, className }: { icon?: "coffee" | "sun"; className?: string }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round">
@@ -59,6 +59,36 @@ function Habit({ icon, className }: { icon?: "coffee" | "sun"; className?: strin
         <path d="M12 7.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2 M5.3 5.3l1.4 1.4 M17.3 17.3l1.4 1.4 M5.3 18.7l1.4-1.4 M17.3 6.7l1.4-1.4" />
       )}
     </svg>
+  );
+}
+
+/**
+ * A guide's steps as the store sends them in a message, a picture: the steps in a row on the brand's soft colour, each
+ * numbered on the brand's ink, with its product drawn, or the mark of a step of the customer's own (their sunscreen) on
+ * a white disc. WhatsApp sets it at the top of the message, and Messages over the words; the words list the same steps,
+ * so screen readers skip it.
+ */
+export function GuideArt({ card, className }: { card: Extract<DemoCard, { type: "guide" }>; className?: string }) {
+  return (
+    <span aria-hidden className={cn("flex items-stretch bg-(--b-soft) px-1 py-2", className)}>
+      {card.steps.map((g, i) => {
+        const product = g.product ? findProduct(g.product).product : undefined;
+        return (
+          <span key={`${i}-${g.product ?? g.habit}`} className="relative flex flex-1 items-center justify-center">
+            {product ? (
+              <ProductArt product={product} fit className="h-[80%] w-[94%]" />
+            ) : (
+              <span className="grid size-10 place-items-center rounded-full bg-white text-(--b-ink)">
+                <Habit icon={g.icon} className="size-6" />
+              </span>
+            )}
+            <span className="absolute top-0 left-1 grid size-[18px] place-items-center rounded-full bg-(--b-ink) text-[10.5px] leading-none font-semibold text-white">
+              {i + 1}
+            </span>
+          </span>
+        );
+      })}
+    </span>
   );
 }
 
@@ -275,6 +305,37 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
             {card.price !== undefined && <s className="ml-1.5 font-normal text-white/60">{formatPrice(total)}</s>}
             {tapping(card.button)}
           </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "guide") {
+    // The kit's line items, a step each, numbered: the product on its grey tile, or the habit's mark on the same tile,
+    // its name, and how, as a line of its own.
+    return (
+      <div className={kit}>
+        <div className="flex flex-col p-[14px] pb-2">
+          <span className={label}>{card.title}</span>
+          {card.steps.map((g, i) => {
+            const product = g.product ? findProduct(g.product).product : undefined;
+            return (
+              <div key={`${i}-${g.product ?? g.habit}`} className="flex items-center gap-3 py-[7px]">
+                <span className="w-3 shrink-0 text-[11.84px] leading-[17.76px] font-semibold text-[#737373]">{i + 1}</span>
+                {product ? (
+                  <Thumb product={product} />
+                ) : (
+                  <span className="grid size-11 shrink-0 place-items-center rounded-[10px] bg-[#f0f0f0] text-(--b-ink)">
+                    <Habit icon={g.icon} className="size-[22px]" />
+                  </span>
+                )}
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className={cn(body, "font-medium")}>{product?.name ?? g.habit}</span>
+                  <span className={small}>{sentence(g.line)}</span>
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
     );

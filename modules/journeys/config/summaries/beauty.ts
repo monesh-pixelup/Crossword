@@ -342,7 +342,7 @@ export const beauty: JourneySummary[] = [
     does: "A few days after delivery, Crossword sends a short guide: how to apply, in what order, and how to clean the tools.",
     trigger: "One to three days after delivery.",
     goal: "Better results, and fewer returns.",
-    channels: ["whatsapp", "website-chat"],
+    channels: ["whatsapp", "texts"],
     agent: "Technique coach",
     scope: "Beauty core",
   },
