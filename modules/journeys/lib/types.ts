@@ -482,6 +482,8 @@ export type DemoStep = {
    * the store's choices come numbered, it's the number they reply with.
    */
   shopper?: string;
+  /** A photo the shopper sends in the chat, over their words. */
+  photo?: ShopperPhoto;
   /** The agent's reply (`**bold**` allowed). In the on-page component while the chat is closed. */
   agent?: string;
   /** Quick replies under the agent's message; in Messages, its choices, as a numbered list in the message. */
@@ -526,6 +528,13 @@ export type DemoStep = {
    */
   time?: string;
 };
+
+/**
+ * A photo the shopper takes and sends in the store's chat: one of the brand's products (an id), close up on a stone
+ * counter, with what's wrong with it drawn on it (`damage`: "cracked", a pressed powder broken across its pan, a piece
+ * out and crumbs around it), and what it shows in words (`alt`), for screen readers and the transcript.
+ */
+export type ShopperPhoto = { product: string; damage: "cracked"; alt: string };
 
 /**
  * A link in a text, as Messages previews it: the page's title (which a step taps it by), its site (the store's own

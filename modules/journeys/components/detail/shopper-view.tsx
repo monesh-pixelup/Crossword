@@ -523,10 +523,15 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                     <span className="font-sans text-[15px] leading-6 text-ink-soft">{[...demo.askBlock, askElse].join(" · ")}</span>
                   </p>
                 )}
-                {says && (
+                {(says || step.photo) && (
                   <p className="flex flex-col gap-1">
                     <Label>{labels.you}</Label>
-                    <span className="font-sans text-[15.5px] leading-6 text-ink-soft">{says}</span>
+                    {step.photo && (
+                      <span className="font-sans text-[15px] leading-6 text-ink-soft">
+                        {labels.photo}: {step.photo.alt}
+                      </span>
+                    )}
+                    {says && <span className="font-sans text-[15.5px] leading-6 text-ink-soft">{says}</span>}
                   </p>
                 )}
                 {bagLines(i) && (

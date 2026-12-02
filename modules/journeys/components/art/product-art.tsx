@@ -9,15 +9,28 @@ import { brandFile } from "./brand-mark";
  *
  * Every drawing sits in the same 400 × 260 frame, so products of a kind line up wherever they're shown. With `fit`,
  * the frame closes in on the drawing instead (see `boxes`), for a thumbnail or a flat lay that sizes each piece on its
- * own: a pair of trousers fills its tile's height, a tee its width.
+ * own: a pair of trousers fills its tile's height, a tee its width. With `crop`, it shows only that region of the frame
+ * (x, y, width, height), as a photo taken close up does.
  *
  * Gradient and filter ids come from the product's id and colours (no hooks), so a drawing works in server and client
  * components alike; the same product twice on a page shares identical definitions, which is harmless.
  */
-export function ProductArt({ product, className, style, fit = false }: { product: Product; className?: string; style?: CSSProperties; fit?: boolean }) {
+export function ProductArt({
+  product,
+  className,
+  style,
+  fit = false,
+  crop,
+}: {
+  product: Product;
+  className?: string;
+  style?: CSSProperties;
+  fit?: boolean;
+  crop?: [number, number, number, number];
+}) {
   const id = `pa-${hash(product.id + JSON.stringify(product.colors))}`;
   const draw = drawings[product.art as keyof typeof drawings];
-  const box = (fit && boxes[product.art]) || [0, 0, 400, 260];
+  const box = crop ?? ((fit && boxes[product.art]) || [0, 0, 400, 260]);
   return (
     <svg viewBox={box.join(" ")} className={className} style={style} role="img" aria-label={`${product.label ? `${product.label} ` : ""}${product.name}`}>
       {draw ? draw(product.colors, id, product) : <Placeholder product={product} id={id} />}

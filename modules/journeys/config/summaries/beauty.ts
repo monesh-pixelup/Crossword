@@ -325,7 +325,7 @@ export const beauty: JourneySummary[] = [
     brand: "melloa",
     title: "Returns, shade swaps and damage",
     problem: "A customer received a broken compact or the wrong shade.",
-    does: "Crossword collects photos of damage, checks that tools are unused, and issues a label and a swap for wrong shades.",
+    does: "Crossword collects photos of damage, replaces what broke, and swaps a wrong shade, with a free return label.",
     trigger: "A return or damage request within the return window.",
     goal: "Fast fixes that keep the customer.",
     channels: ["website-chat"],

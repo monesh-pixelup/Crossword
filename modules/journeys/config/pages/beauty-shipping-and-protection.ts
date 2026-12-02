@@ -256,7 +256,7 @@ export const beautyShippingAndProtection: JourneyPage = {
     ],
     goal: "No surprises at the last step: the shopper knows when the order arrives, what it costs, and what protection covers.",
     handoff:
-      "A shopper who stalls at the total goes to the minis and payment advisor. Once the order is paid, the order concierge takes it, with its delivery day and protection. A claim for a lost, stolen or damaged package goes to your team.",
+      "A shopper who stalls at the total goes to the minis and payment advisor. Once the order is paid, the order concierge takes it, with its delivery day and protection. A lost or stolen package goes to the order concierge, and a damaged one to the returns specialist, who settle claims within your rules and pass the rest to your team.",
     platforms: ["Your checkout’s shipping step, with the AI summary over the ways to ship", "The chat on every page", "Your checkout"],
     data: [
       "Your packing cutoff and the days you pack",

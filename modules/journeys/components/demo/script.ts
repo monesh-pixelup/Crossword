@@ -1,5 +1,5 @@
 import { findProduct, formatPrice } from "../../config/brands";
-import type { AppId, DemoCard, DemoStep, InlineSpot, JourneyDemo, PdpDemo, PdpState, TextLink } from "../../lib/types";
+import type { AppId, DemoCard, DemoStep, InlineSpot, JourneyDemo, PdpDemo, PdpState, ShopperPhoto, TextLink } from "../../lib/types";
 
 /**
  * A demo plays step by step, and each step in phases: the shopper taps a chip, their message lands, the agent
@@ -10,15 +10,17 @@ export type Phase = "tap" | "shopper" | "thinking" | "agent" | "done";
 const phaseOrder: Record<Phase, number> = { tap: 0, shopper: 1, thinking: 2, agent: 3, done: 4 };
 
 /**
- * A message in the chat, from the step that sent it (`step`); the agent's can end on a quiz's question (`ask`),
- * numbered `n` among the demo's questions. A person on the store's team (`demo.person`) sends theirs as "person", and
- * the strip across the chat says when they joined and when they left it (`strip`).
+ * A message in the chat, from the step that sent it (`step`); the shopper's can carry a photo (`photo`), and the
+ * agent's can end on a quiz's question (`ask`), numbered `n` among the demo's questions. A person on the store's team
+ * (`demo.person`) sends theirs as "person", and the strip across the chat says when they joined and when they left it
+ * (`strip`).
  */
 export type ChatEntry = {
   key: string;
   step: number;
   from: "shopper" | "agent" | "person" | "strip";
   text?: string;
+  photo?: ShopperPhoto;
   card?: DemoCard;
   rating?: boolean;
   ask?: string;
@@ -134,7 +136,7 @@ export const inlineSpot = (demo: PdpDemo): InlineSpot => demo.inline.at ?? (demo
 
 export const surfaceOf = (page: Required<PdpState>): Surface => (page.screen === "messages" ? "messages" : page.panel !== "closed" ? "chat" : "page");
 
-const acts = (s: DemoStep) => Boolean(s.tap || s.shopper);
+const acts = (s: DemoStep) => Boolean(s.tap || s.shopper || s.photo);
 
 /** Whether the agent answers at a step (words, a card, or a quiz's question), or a person on the store's team acts. */
 const answers = (s: DemoStep) => Boolean(s.agent || s.card || s.ask || s.person);
@@ -239,8 +241,8 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
       // opens the chat.
       if (step.tap && tapIn === "page" && (view.inline.chips?.includes(step.tap) || demo.askBlock?.includes(step.tap))) view.inline.picked = step.tap;
       const words = onAd ? step.shopper : said(demo, step);
-      if (words && where === "chat") {
-        view.chat.entries.push({ key: `${j}s`, step: j, from: "shopper", text: words });
+      if ((words || step.photo) && where === "chat") {
+        view.chat.entries.push({ key: `${j}s`, step: j, from: "shopper", text: words, photo: step.photo });
         view.chat.chips = undefined;
         view.chat.match = undefined;
       }

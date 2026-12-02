@@ -26,6 +26,8 @@ export const detail = {
     stepOf: "Step {n} of {total}",
     transcript: "Read it as text",
     you: "Shopper",
+    /** Before what a photo the shopper sends in the chat shows. */
+    photo: "Their photo",
     page: "On the page",
     /** After the store's name, for its texts (in Messages), or its messages in WhatsApp. */
     byText: "by text",
