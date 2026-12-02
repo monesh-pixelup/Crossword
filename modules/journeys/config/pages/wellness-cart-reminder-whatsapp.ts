@@ -81,7 +81,7 @@ export const wellnessCartReminderWhatsapp: JourneyPage = {
       placed: ["Paid $36.60 with Apple Pay", "Ships tomorrow", "Tracking on WhatsApp once it ships"],
     },
     // The hero's loop: the reminder, the answer on when they'll feel it, then the taste and the button to checkout.
-    loop: { steps: [1, 2, 3], pace: 0.8 },
+    loop: { steps: [1, 2, 3], pace: 0.75 },
     // The still frame: the answer on when they'll feel it.
     poster: 2,
     steps: [
