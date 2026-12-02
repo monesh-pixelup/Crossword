@@ -261,6 +261,13 @@ export type DemoCard =
    */
   | { type: "guide"; title: string; steps: { product?: string; habit?: string; icon?: "coffee" | "sun"; line: string }[] }
   /**
+   * A refill reminder: what the customer bought that is due again, under its title, a row per product (an id from the
+   * brand's products) with a few words for the picture (`tag`, "7 weeks left") and a line on why it's due,
+   * written to follow the product's name and a colon ("about 7 weeks left, at one pump each morning"). In WhatsApp or
+   * Messages it comes as a picture of the products side by side, each over its tag, then its words.
+   */
+  | { type: "refill"; title: string; rows: { product: string; tag: string; line: string }[] }
+  /**
    * A lab's report on a batch, as the chat shows a document: what it is, the product and batch, who tested it and
    * when, then a row per test with its result, ticked, and the button that opens the whole report.
    */

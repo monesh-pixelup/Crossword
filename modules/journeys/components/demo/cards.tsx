@@ -92,6 +92,29 @@ export function GuideArt({ card, className }: { card: Extract<DemoCard, { type: 
   );
 }
 
+/**
+ * A refill reminder's products as the store sends them in a message, a picture: the products side by side on the
+ * brand's soft colour, each over a white tag with a few words on why it's due (how much is left, or the date it's good
+ * until once open). WhatsApp sets it at the top of the message, and Messages over the words; the words say the same,
+ * so screen readers skip it.
+ */
+export function RefillArt({ card, className }: { card: Extract<DemoCard, { type: "refill" }>; className?: string }) {
+  return (
+    <span aria-hidden className={cn("flex items-stretch gap-2 bg-(--b-soft) px-2 pt-2.5 pb-2", className)}>
+      {card.rows.map((r) => (
+        <span key={r.product} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
+          <span className="relative min-h-0 w-full flex-1">
+            <ProductArt product={findProduct(r.product).product} fit className="absolute inset-0 size-full" />
+          </span>
+          <span className="rounded-full bg-white px-2 py-[3px] text-[10.5px] leading-[13px] font-semibold whitespace-nowrap text-(--b-ink)">
+            {r.tag}
+          </span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** A page with its corner folded and lines of text on it, for a document the chat shows (a lab's report). */
 function Doc({ className }: { className?: string }) {
   return (
@@ -332,6 +355,30 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={cn(body, "font-medium")}>{product?.name ?? g.habit}</span>
                   <span className={small}>{sentence(g.line)}</span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "refill") {
+    // The kit's line items, a product each: its picture on the grey tile, its name, and why it's due, as a line of its
+    // own.
+    return (
+      <div className={kit}>
+        <div className="flex flex-col p-[14px] pb-2">
+          <span className={label}>{card.title}</span>
+          {card.rows.map((r) => {
+            const { product } = findProduct(r.product);
+            return (
+              <div key={r.product} className="flex items-center gap-3 py-[7px]">
+                <Thumb product={product} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className={cn(body, "font-medium")}>{product.name}</span>
+                  <span className={small}>{sentence(r.line)}</span>
                 </span>
               </div>
             );

@@ -263,6 +263,17 @@ function CardText({ card }: { card: DemoCard }) {
           ))}
         </div>
       );
+    case "refill":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {card.rows.map((r) => (
+            <p key={r.product}>
+              <span className="font-semibold text-ink">{findProduct(r.product).product.name}:</span> {r.line}.
+            </p>
+          ))}
+        </div>
+      );
     case "report":
       return (
         <div className="flex flex-col gap-1.5 bg-cream px-4 py-3 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
