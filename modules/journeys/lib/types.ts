@@ -242,6 +242,11 @@ export type DemoCard =
       title: string;
       rows: { time: string; product?: string; habit?: string; icon?: "coffee" | "sun"; line: string; bag?: boolean }[];
       button: string;
+      /**
+       * What the plan's products cost as one of the store's sets (`inline.sets`), less than one by one: the button shows
+       * it, with what they'd cost one by one struck beside it.
+       */
+      price?: number;
     }
   /**
    * A lab's report on a batch, as the chat shows a document: what it is, the product and batch, who tested it and
@@ -354,6 +359,11 @@ export type PdpState = {
   cart?: "closed" | "open";
   /** What the shopper has put in the bag besides the page's shoe (ids from the brand's products); a step gives the whole list. */
   added?: string[];
+  /**
+   * A set from the page's routine section (`inline.sets`), by name, once the chat picks it: ringed in the section, and
+   * once all its products are in the bag, what it saves comes off the bag's subtotal, on a line of its own.
+   */
+  set?: string;
   /**
    * For a product sold by subscription (`demo.plans`), the way the shopper buys it, by name, once a step switches it
    * (in the bag, or from the chat): the plans' `pick` until then. The product page, the bag and the checkout follow it.
@@ -600,6 +610,15 @@ export type PdpDemo = {
     icon?: "shield" | "pin";
     /** The looks a styling section shows: each a name and its pieces (ids from the brand's products), the shoe added. */
     looks?: { name: string; products: string[] }[];
+    /**
+     * In place of looks, the sets a routine section shows, for a product that isn't a shoe: each a name, its products
+     * (ids from the brand's products, the page's own among them), standing side by side, and what they cost as a set,
+     * beside what they'd cost one by one, struck. A set named by `page.set` is ringed, and comes off in the bag.
+     */
+    sets?: { name: string; products: string[]; price: number }[];
+    /** The line under a section's heading below the fold, and its link at the right, in place of a styling section's. */
+    line?: string;
+    more?: string;
     /**
      * What the component in the bag offers to add (ids from the brand's products), each with its price and an Add
      * button. A step taps one by its product's name; the first is the one the agent suggests.

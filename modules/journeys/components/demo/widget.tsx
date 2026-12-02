@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, InlineSpot, PdpDemo } from "../../lib/types";
-import { FlatLay } from "../art/look-art";
+import { FlatLay, Lineup } from "../art/look-art";
 import { ProductArt } from "../art/product-art";
 import { Card } from "./cards";
 import { type Device, Pointer, Text } from "./parts";
 import { AiSummary, AskBlock } from "./pieces";
-import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
+import { type DemoView, inlineSpot, isTapping, oneByOne, shownProduct } from "./script";
 
 /**
  * Crossword's on-page component, as the shopper sees it in the brand's colours (set as --b-* on the demo's root): a
@@ -182,14 +182,21 @@ function InlineBadge({ demo, view, device }: { demo: PdpDemo; view: DemoView; de
  * with its chips (or, at the end, its closing line) beside the looks, each laid flat with the shoe on the page. With an
  * Ask Block (`demo.askBlock`), the block takes the note's place: beside the looks on desktop, under them on the phone.
  * The look the shopper picks, by its chip or by a question that names it, is ringed. On the phone the looks run off the
- * screen's edge, as a carousel's do.
+ * screen's edge, as a carousel's do. A routine section (`inline.sets`) shows the store's sets in the looks' place: each
+ * set's products grouped on its tile, its name, and its price as a set beside what they'd cost one by one, struck; the
+ * set the chat picks (`page.set`) is ringed.
  */
 export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { product: shoe } = findProduct(shownProduct(demo, view));
   const phone = device === "phone";
   const { askBlock } = demo;
   const picked = view.inline.picked?.toLowerCase();
-  const ringed = (name: string) => picked !== undefined && (picked === name.toLowerCase() || picked.includes(name.toLowerCase().replace(/^the /, "")));
+  const ringed = (name: string) =>
+    view.page.set === name || (picked !== undefined && (picked === name.toLowerCase() || picked.includes(name.toLowerCase().replace(/^the /, ""))));
+  const ring = (name: string) => (ringed(name) ? "shadow-[0_0_0_2px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.07)]");
+  const tile = cn("flex shrink-0 flex-col", phone ? "w-[148px]" : "w-[200px]");
+  const name = cn("mt-2 font-semibold", phone ? "text-[12.5px] leading-4" : "text-[13.5px] leading-[18px]");
+  const sub = cn("text-(--b-ink)/60", phone ? "text-[11.5px] leading-4" : "text-[12.5px] leading-[17px]");
   return (
     <section className={phone ? "px-4 pt-3" : "px-8 pt-9"}>
       <div className="flex items-end justify-between gap-4">
@@ -197,9 +204,11 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
           <span className={cn("font-semibold tracking-[-0.01em]", phone ? "text-[19px] leading-6" : "text-[23px] leading-7")} style={{ fontFamily: brand.wordmark.font }}>
             {demo.inline.title}
           </span>
-          <span className={cn("text-(--b-ink)/60", phone ? "text-[12px] leading-4" : "text-[13px] leading-[18px]")}>How our stylists wear the {shoe.name}</span>
+          <span className={cn("text-(--b-ink)/60", phone ? "text-[12px] leading-4" : "text-[13px] leading-[18px]")}>
+            {demo.inline.line ?? <>How our stylists wear the {shoe.name}</>}
+          </span>
         </span>
-        {!phone && <span className="text-[13px] text-(--b-ink)/65 underline underline-offset-2">See all looks</span>}
+        {!phone && <span className="text-[13px] text-(--b-ink)/65 underline underline-offset-2">{demo.inline.more ?? "See all looks"}</span>}
       </div>
       <div className={cn("flex gap-3", phone ? "mt-3 flex-col" : "mt-4")}>
         {askBlock && !phone && <AskBlock questions={askBlock} view={view} device={device} className="mr-3 w-[288px] shrink-0" />}
@@ -223,22 +232,29 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
             const pieces = look.products.map((id) => findProduct(id).product);
             const price = pieces.reduce((sum, p) => sum + p.price, 0);
             return (
-              <div key={look.name} className={cn("flex shrink-0 flex-col", phone ? "w-[148px]" : "w-[200px]")}>
-                <span
-                  className={cn(
-                    "rounded-[16px] bg-white p-2.5 transition-shadow duration-300",
-                    ringed(look.name) ? "shadow-[0_0_0_2px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.07)]",
-                  )}
-                >
+              <div key={look.name} className={tile}>
+                <span className={cn("rounded-[16px] bg-white p-2.5 transition-shadow duration-300", ring(look.name))}>
                   <FlatLay pieces={[...pieces, shoe]} className="w-full" />
                 </span>
-                <span className={cn("mt-2 font-semibold", phone ? "text-[12.5px] leading-4" : "text-[13.5px] leading-[18px]")}>{look.name}</span>
-                <span className={cn("text-(--b-ink)/60", phone ? "text-[11.5px] leading-4" : "text-[12.5px] leading-[17px]")}>
+                <span className={name}>{look.name}</span>
+                <span className={sub}>
                   {pieces.length} pieces · {formatPrice(price)}
                 </span>
               </div>
             );
           })}
+          {demo.inline.sets?.map((set) => (
+            <div key={set.name} className={tile}>
+              <span className={cn("rounded-[16px] bg-white p-2.5 transition-shadow duration-300", ring(set.name))}>
+                <Lineup products={set.products.map((id) => findProduct(id).product)} className="w-full" />
+              </span>
+              <span className={name}>{set.name}</span>
+              <span className={sub}>
+                {set.products.length} products · <span className="font-semibold text-(--b-ink)">{formatPrice(set.price)}</span>{" "}
+                <s>{formatPrice(oneByOne(set.products))}</s>
+              </span>
+            </div>
+          ))}
         </div>
       </div>
       {askBlock && phone && <AskBlock questions={askBlock} view={view} device={device} className="mt-4" />}

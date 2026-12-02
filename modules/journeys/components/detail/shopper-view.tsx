@@ -6,7 +6,7 @@ import type { AppId, Brand, DemoCard, JourneyDemo } from "../../lib/types";
 import { hourName, timeName } from "../demo/day-chart";
 import { DemoStepper } from "../demo/journey-demo";
 import { askElse } from "../demo/pieces";
-import { boldParts, forApp, hasMessages, inlineSpot, linkButton, routineName, routineTotal, said, surfaceOf, viewAt } from "../demo/script";
+import { boldParts, forApp, hasMessages, inlineSpot, linkButton, oneByOne, routineName, routineTotal, said, surfaceOf, viewAt } from "../demo/script";
 import { Label, SectionHead } from "./section-head";
 
 /** A line with its `**bold**` runs set in bold. */
@@ -221,12 +221,13 @@ function CardText({ card }: { card: DemoCard }) {
         <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
           <p className="font-semibold text-ink">{card.title}</p>
           {card.rows.map((r) => (
-            <p key={r.time}>
+            <p key={`${r.time}-${r.product ?? r.habit}`}>
               <span className="font-semibold text-ink">{r.time}</span>: {routineName(r)}. {r.line}.
             </p>
           ))}
           <p>
-            {card.button}, {formatPrice(total)}
+            {card.button}, {formatPrice(card.price ?? total)}
+            {card.price !== undefined && `, not ${formatPrice(total)} one by one`}
           </p>
         </div>
       );
@@ -349,6 +350,8 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   // styling section below the fold or reads down to it in a story, or opens the decoder beside an ingredient list.
   const later = inlineSpot(demo) === "below" || inlineSpot(demo) === "story" || Boolean(demo.decoder);
   const asks = demo.askBlock ? (later ? demo.steps.findIndex((s) => s.page?.fit === "ask") : 0) : -1;
+  // The step where a routine section below the fold shows the store's sets, each read with its products and prices.
+  const sets = demo.inline.sets ? demo.steps.findIndex((s) => s.page?.fit === "ask") : -1;
   // The step where Crossword's decoder opens beside an ingredient list: its title and line, then each group's rows.
   const decodes = demo.decoder ? demo.steps.findIndex((s) => s.page?.fit !== undefined && s.page.fit !== "hidden") : -1;
   // The steps where the Review Line under the stars has new words: as the page opens, and where it reads them again,
@@ -407,6 +410,21 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                       </span>
                     ))}
                     <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.decoder.out}</span>
+                  </p>
+                )}
+                {i === sets && demo.inline.sets && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{demo.inline.title}</Label>
+                    {demo.inline.sets.map((set) => (
+                      <span key={set.name} className="font-sans text-[15px] leading-6 text-ink-soft">
+                        {set.name}:{" "}
+                        {set.products
+                          .map((id) => findProduct(id).product.name)
+                          .join(", ")
+                          .replace(/, ([^,]*)$/, " and $1")}
+                        , {formatPrice(set.price)} as a set, not {formatPrice(oneByOne(set.products))}
+                      </span>
+                    ))}
                   </p>
                 )}
                 {i === asks && demo.askBlock && (

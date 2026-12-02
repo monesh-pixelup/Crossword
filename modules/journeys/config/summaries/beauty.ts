@@ -170,7 +170,7 @@ export const beauty: JourneySummary[] = [
     brand: "doseline",
     title: "Build a morning and night routine",
     problem: "A shopper wants results without buying ten confusing steps.",
-    does: "Crossword puts together a routine of three to five products, or a small makeup kit, with the store’s bundle savings.",
+    does: "Ask AI questions stand beside the store’s sets, and the chat builds a routine of a few products, in order, priced as the set that holds them.",
     trigger: "The shopper scrolls down to ‘Complete the routine’.",
     goal: "A routine that works together.",
     channels: ["on-page", "website-chat"],

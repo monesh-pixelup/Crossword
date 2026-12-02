@@ -239,7 +239,8 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
   if (card.type === "routine") {
     // The kit's line items, one per moment of the day, each after its time: a product on its grey tile, or a habit's
     // mark on the same tile. A product already in the bag says so beside its name. Then the button that puts the
-    // others in the bag, with what they cost together.
+    // others in the bag, with what they cost together: as one of the store's sets (`price`), with what they'd cost one
+    // by one struck beside it.
     const total = routineTotal(card);
     return (
       <div className={kit}>
@@ -248,7 +249,7 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
           {card.rows.map((r) => {
             const product = r.product ? findProduct(r.product).product : undefined;
             return (
-              <div key={r.time} className="flex items-center gap-3 py-[7px]">
+              <div key={`${r.time}-${r.product ?? r.habit}`} className="flex items-center gap-3 py-[7px]">
                 <span className="w-[54px] shrink-0 text-[11.84px] leading-[17.76px] font-semibold text-[#737373]">{r.time}</span>
                 {product ? (
                   <Thumb product={product} />
@@ -270,7 +271,8 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
         </div>
         <div className={cn(rule, "p-[14px]")}>
           <span className="relative flex h-10 items-center justify-center rounded-full bg-(--b-ink) text-[13.12px] leading-[19.68px] font-semibold text-white">
-            {card.button} · {formatPrice(total)}
+            {card.button} · {formatPrice(card.price ?? total)}
+            {card.price !== undefined && <s className="ml-1.5 font-normal text-white/60">{formatPrice(total)}</s>}
             {tapping(card.button)}
           </span>
         </div>

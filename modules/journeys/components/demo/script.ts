@@ -84,6 +84,7 @@ const startPage: Required<PdpState> = {
   items: 1,
   cart: "closed",
   added: [],
+  set: "",
   plan: "",
   shipping: false,
   ship: "",
@@ -528,6 +529,20 @@ type Routine = Extract<DemoCard, { type: "routine" }>;
 
 /** What a routine card's button adds to the bag, in dollars: its products, less any already in the bag. */
 export const routineTotal = (card: Routine) => card.rows.reduce((sum, r) => sum + (r.product && !r.bag ? findProduct(r.product).product.price : 0), 0);
+
+/** What products (ids) cost bought one by one: the price a set (`inline.sets`) is compared with. */
+export const oneByOne = (ids: string[]) => ids.reduce((sum, id) => sum + findProduct(id).product.price, 0);
+
+/**
+ * The set from the page's routine section that the bag holds: the one a step named (`page.set`), once the page's
+ * product and the products added hold all of its own. Its name, and what it saves on them bought one by one.
+ */
+export function bagSet(demo: PdpDemo, view: DemoView, product: { id: string }) {
+  const set = demo.inline.sets?.find((s) => s.name === view.page.set);
+  const held = [product.id, ...view.page.added];
+  if (!set || !set.products.every((id) => held.includes(id))) return undefined;
+  return { name: set.name, off: oneByOne(set.products) - set.price };
+}
 
 /** A routine row's name in words: its product (saying so when it's already in the bag), or its habit. */
 export function routineName(row: Routine["rows"][number]) {

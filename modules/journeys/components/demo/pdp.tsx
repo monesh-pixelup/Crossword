@@ -5,7 +5,7 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt, isPack } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
-import { type DemoView, inlineSpot, isTapping, nudgeStands, planOf, planPrice, rewardOf, shownProduct, sizePrice } from "./script";
+import { type DemoView, bagSet, inlineSpot, isTapping, nudgeStands, planOf, planPrice, rewardOf, shownProduct, sizePrice } from "./script";
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
@@ -348,10 +348,11 @@ export function BagLine(props: { product: Props["product"]; details: string[]; t
 /**
  * The bag, opened as a drawer: the page's shoe in the chosen size (or a product sold by subscription, at the price of
  * the way it's bought, with the ways under it where the store's app shows them in the bag; or a product with a reward
- * the shopper won, at its price after the reward, with the reward's line), then anything added, Crossword's note under
- * them (a demo whose component sits `at: "cart"`), and the subtotal and checkout button at its foot. On desktop it
- * slides in from the right over the dimmed page; on the phone it takes the whole screen under the status bar. Drawn
- * only in a demo that opens it, over the product page, a story in the journal or a page built from an ad.
+ * the shopper won, at its price after the reward, with the reward's line), then anything added, a set's saving on a
+ * line of its own once a set from the page's routine section is all in the bag, Crossword's note under them (a demo
+ * whose component sits `at: "cart"`), and the subtotal and checkout button at its foot. On desktop it slides in from
+ * the right over the dimmed page; on the phone it takes the whole screen under the status bar. Drawn only in a demo
+ * that opens it, over the product page, a story in the journal or a page built from an ad.
  */
 export function BagDrawer({ demo, view, brand, product, device }: Props & { device: Device }) {
   const { cart, added, items, size } = view.page;
@@ -364,7 +365,9 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const qty = demo.qty ?? 1;
   const unit = sizePrice(demo, product, size);
   const price = (planPrice(unit, plan?.save) - reward.off) * qty;
-  const total = extras.reduce((sum, p) => sum + p.price, price);
+  // A set from the page's routine section, once all its products are in the bag: what it saves comes off the subtotal.
+  const set = bagSet(demo, view, product);
+  const total = extras.reduce((sum, p) => sum + p.price, price) - (set?.off ?? 0);
   // "Select size (US)" gives "US 10". A shade (a size picked by its swatch) is in the product's own variant already
   // ("Shade 4 · 30 ml"), so only a quantity over one goes beside it.
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
@@ -395,6 +398,15 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
           {extras.map((p) => (
             <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} fresh />
           ))}
+          {set && (
+            <p className="flex items-center justify-between gap-3 border-b border-black/[0.07] py-3 motion-safe:animate-[jd-in_400ms_ease-out]">
+              <span className="flex min-w-0 items-center gap-2 text-[13px] leading-[18px] font-semibold">
+                <span className="rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_30%,white)] px-2 py-px text-[10.5px] leading-4">Set</span>
+                <span className="truncate">{set.name}</span>
+              </span>
+              <span className="text-[13.5px] font-semibold">−{formatPrice(set.off)}</span>
+            </p>
+          )}
           <BagOffer demo={demo} view={view} device={device} />
         </div>
         <div className={cn("shrink-0 border-t border-black/[0.07] px-5 pt-3.5", phone ? "pb-7" : "pb-5")}>
@@ -863,7 +875,8 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 
 // How far the phone's page scrolls: once the on-page component opens, so the sizes, the component and the button are in
 // view. A closed badge needs less: none above the sizes, and just enough under the button to show it with the shoe.
-// A styling section below the fold takes the page down to it.
+// A styling section below the fold takes the page down to it ("below"), and less far on a page with no sizes above it
+// ("belowNoSizes"), so its heading opens at the same height.
 // How far the phone's page has scrolled. A journey that starts at the chat's orb scrolls just enough for the button and
 // the delivery line to clear the orb and, with starters, the roller over it: a size grid ("launcher", "roller") or a
 // supplement's two plans, which stand taller ("plans").
@@ -884,6 +897,7 @@ const phoneScroll = {
   badge: "-translate-y-[64px]",
   open: "-translate-y-[232px]",
   below: "-translate-y-[626px]",
+  belowNoSizes: "-translate-y-[527.5px]",
   label: "-translate-y-[704px]",
   ask: "-translate-y-[714px]",
   note: "-translate-y-[786px]",
@@ -922,7 +936,9 @@ function PdpPhone({ demo, view, brand, product }: Props) {
                   : "launcher"
               : "none"
           : spot === "below"
-            ? "below"
+            ? demo.sizes
+              ? "below"
+              : "belowNoSizes"
             : spot === "name" && !demo.inline.badge
               ? size
                 ? "open"
