@@ -69,8 +69,8 @@ export const beautyShadeAndUndertoneMatch: JourneyPage = {
     context: "Cloud Tint · Shade 5 or 6",
     placeholder: "Ask about your shade",
     note: "Free shipping over $40, in 2 to 4 business days",
-    // The hero's loop: the chat asking about their skin, then the answer, with the page moving to Shade 6.
-    loop: { steps: [3, 4], pace: 1 },
+    // The hero's loop: the chat asking about their skin, the answer, then the page in Shade 6 with the photos narrowed.
+    loop: { steps: [3, 4, 5], pace: 0.8 },
     // The still frame: the answer in the chat, beside the page in Shade 6 with the photos narrowed.
     poster: 4,
     steps: [
