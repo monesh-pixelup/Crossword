@@ -46,4 +46,5 @@ export const pageSlugs: readonly string[] = [
   "wellness-cart-reminder-whatsapp",
   "wellness-order-tracking",
   "wellness-refill-reminder",
+  "wellness-day-7-and-28-check-ins",
 ];

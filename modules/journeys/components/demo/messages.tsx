@@ -294,12 +294,17 @@ function minutes(time: string) {
   return ((Number(m[1]) % 12) + (m[3] === "PM" ? 12 : 0)) * 60 + Number(m[2]);
 }
 
-/** The line Messages sets over a message after a gap: the day in bold ("Today" for the latest), then the time. */
+/**
+ * The line Messages sets over a message after a gap: the day in bold ("Today" for the latest), then the time. A day
+ * more than a week back is a date ("Tue, Mar 9"), and Messages puts "at" before its time.
+ */
 function Stamp({ day, time, first, web }: { day: string; time: string; first: boolean } & Sized) {
   return (
     <span className={cn("self-center text-center text-[#8E8E93]", web ? "my-2 text-[11px] leading-[15px]" : "my-2.5 text-[12px] leading-4")}>
       {first && <span className="block font-semibold">iMessage</span>}
-      <span className="font-semibold">{day}</span> {time}
+      <span className="font-semibold">{day}</span>
+      {day.includes(",") ? " at " : " "}
+      {time}
     </span>
   );
 }
@@ -456,14 +461,18 @@ const others = [
 
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+/** The weekday a day line names, 0 for Sunday: in full ("Tuesday") or as a date's first word ("Tue, Mar 9"). */
+const weekdayOf = (day: string) => weekdays.findIndex((w) => day === w || day.startsWith(`${w.slice(0, 3)},`));
+
 /**
  * When another conversation last moved, `ago` days before the store's first day line, as the list shows it on the
  * latest one: "Yesterday", else the weekday. So the other chats keep their days while the demo moves on a day or two
- * (no demo spans more than two, so every day named is within the week). A demo whose day lines name no weekday counts
- * from a Wednesday.
+ * (every day named is within the week). Day lines weeks apart are dates ("Tue, Mar 9"), whose first word gives the
+ * weekday; the other chats still count back from the first line. A demo whose day lines name no weekday counts from a
+ * Wednesday.
  */
 export function lastWrote(ago: number, texts: TextEntry[]) {
-  const days = texts.flatMap((e) => (e.from === "day" ? [weekdays.indexOf(e.day)] : []));
+  const days = texts.flatMap((e) => (e.from === "day" ? [weekdayOf(e.day)] : []));
   const first = (days[0] ?? -1) < 0 ? 3 : days[0];
   const today = (days.at(-1) ?? -1) < 0 ? first : days.at(-1)!;
   const gap = ((today - first + 7) % 7) + ago;
