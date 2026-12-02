@@ -197,7 +197,7 @@ export const beautyMinisAndSplitPay: JourneyPage = {
       },
       {
         brand: "doseline",
-        text: "Niacinamide 5% comes in 10 ml for $9: about a month of nightly use, enough to see how your skin takes it.",
+        text: "Niacinamide 5% comes in 10 ml for $9: about a month of daily use, enough to see how your skin takes it.",
       },
       {
         brand: "swayloom",
