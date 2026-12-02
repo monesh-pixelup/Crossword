@@ -230,10 +230,11 @@ export function AiSummary({
 
 /**
  * Crossword's filter for the buyers' photos and reviews (`demo.twins`), under the product page's delivery line, in the
- * look of the dynamic components above, since Storybook has none for it: a white plate headed by its title beside
- * the mark, a pill for each filter, four of the buyers' photos, each tagged with the shade they wear, and a line on how
- * many there are. Once Crossword sets it (`page.twins`), each pill fills in the store's colour with the shopper's
- * answer in place of the filter's name, and the photos and the line fade over to those of buyers who share their skin.
+ * look of the dynamic components above, since Storybook has none for it: a white plate headed by its title beside the
+ * mark, a pill for each filter, four of the buyers' photos, each tagged with the shade they wear (and one just posted
+ * with its own word, "New", in the store's colour), and a line on how many there are. Once Crossword sets it
+ * (`page.twins`), each pill fills in the store's colour with the shopper's answer in place of the filter's name, and
+ * the photos and the line fade over to those of buyers who share their skin.
  */
 export function LookTwins({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   const { twins, sizes } = demo;
@@ -277,6 +278,9 @@ export function LookTwins({ demo, view, device }: { demo: PdpDemo; view: DemoVie
         {shown.photos.map((photo, i) => (
           <span key={i} className="relative aspect-square overflow-hidden rounded-[3px]">
             <WearPhoto skin={photo.skin} shade={sizes?.swatches?.[photo.shade] ?? photo.shade} pose={i} className="absolute inset-0 size-full" />
+            {photo.tag && (
+              <span className="absolute top-1 left-1 rounded-full bg-(--b-ink) px-1.5 text-[10px] leading-[15px] font-medium text-white">{photo.tag}</span>
+            )}
             <span className="absolute bottom-1 left-1 rounded-full bg-white/90 px-1.5 text-[10px] leading-[15px] font-medium text-[#16171b]">
               {[sizes?.label, photo.shade].filter(Boolean).join(" ")}
             </span>

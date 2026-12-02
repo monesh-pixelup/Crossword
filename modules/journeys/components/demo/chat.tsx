@@ -3,7 +3,7 @@ import { cn } from "@/lib/cn";
 import { findProduct } from "../../config/brands";
 import type { Brand, PdpDemo, Person, ShopperPhoto } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
-import { ProductArt } from "../art/product-art";
+import { ProductArt, WearPhoto } from "../art/product-art";
 import { Card } from "./cards";
 import { Wash } from "./game";
 import { type Device, Pointer, Text, widgetFont } from "./parts";
@@ -447,12 +447,20 @@ function HeadButton({ d }: { d: string }) {
 const photoCrop: [number, number, number, number] = [60, 16, 280, 210];
 
 /**
- * A photo the shopper sends (`step.photo`), as their phone took it: the product close up on a pale stone counter, in
- * window light, darker at the corners, with the damage drawn on it. For "cracked", a pressed powder's pan breaks
- * across in a jagged line with two branches, a piece is out at its right, showing the metal under it, and that piece
- * and its crumbs lie on the compact and the counter. It stands over their words in a tile with the bubbles' corners.
+ * A photo the shopper sends (`step.photo`), as their phone took it, 4:3 in a tile with the bubbles' corners over their
+ * words: WhatsApp and Messages give it their own size and corners (`className`). A product shows close up on a pale
+ * stone counter, in window light, darker at the corners, with the damage drawn on it. For "cracked", a pressed
+ * powder's pan breaks across in a jagged line with two branches, a piece is out at its right, showing the metal under
+ * it, and that piece and its crumbs lie on the compact and the counter. A shade on their skin shows its swipe close up,
+ * as the product page draws the buyers' photos, its top and foot cropped.
  */
-function Snapshot({ photo }: { photo: ShopperPhoto }) {
+export function Snapshot({ photo, className = "h-[162px] w-[216px] rounded-[18px]" }: { photo: ShopperPhoto; className?: string }) {
+  if ("wear" in photo)
+    return (
+      <span role="img" aria-label={photo.alt} className={cn("relative block overflow-hidden", className)}>
+        <WearPhoto skin={photo.wear.skin} shade={photo.wear.shade} className="absolute top-1/2 left-0 aspect-square h-auto w-full -translate-y-1/2" />
+      </span>
+    );
   const { product } = findProduct(photo.product);
   const powder = product.colors.powder ?? "#cfa074";
   const view = photoCrop.join(" ");
@@ -479,7 +487,7 @@ function Snapshot({ photo }: { photo: ShopperPhoto }) {
     [103, 207, 1.4],
   ];
   return (
-    <span role="img" aria-label={photo.alt} className="relative block h-[162px] w-[216px] overflow-hidden rounded-[18px] bg-[#e4e1dc]">
+    <span role="img" aria-label={photo.alt} className={cn("relative block overflow-hidden bg-[#e4e1dc]", className)}>
       <svg aria-hidden viewBox={view} className="absolute inset-0 size-full">
         <defs>
           <linearGradient id="jd-photo-stone" x1="0" y1="0" x2="0" y2="1">

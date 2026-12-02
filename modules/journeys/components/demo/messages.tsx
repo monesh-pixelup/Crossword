@@ -5,7 +5,8 @@ import type { Brand, DemoCard, TextLink } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
-import { GuideArt, RefillArt } from "./cards";
+import { GuideArt, RefillArt, ReviewArt } from "./cards";
+import { Snapshot } from "./chat";
 import { hourName, timeName } from "./day-chart";
 import { StatusBar } from "./frames";
 import { type DemoView, isTapping, keepSizes, plain, routineName, type TextEntry } from "./script";
@@ -141,6 +142,8 @@ export function cardLines(card: DemoCard): { title: string; lines: string[]; num
       return { title: card.title, lines: card.steps.map((g) => `${routineName(g)}: ${g.line}`), numbered: true };
     case "refill":
       return { title: card.title, lines: card.rows.map((r) => `${findProduct(r.product).product.name}: ${r.line}`) };
+    case "review":
+      return { title: card.title, lines: [`${card.stars} of 5 stars: “${card.text}”`, `Tags: ${card.tags.join(", ")}`, card.note] };
     case "report":
       return { title: `${card.title}: ${card.batch}, ${card.lab}`, lines: card.rows.map(([k, v]) => `${k}: ${v}`) };
     case "label":
@@ -365,26 +368,32 @@ function Thread({ view, brand, device, className }: { view: DemoView; brand: Bra
     const k = entries.findIndex((n, j) => j > i && n.from !== "day");
     const runEnds = k < 0 || entries[k].from !== e.from || stamps.has(k);
     if (e.from === "shopper") {
-      nodes.push(
-        <Bubble key={e.key} mine tail={runEnds} web={web}>
-          <p>{keepSizes(e.text)}</p>
-        </Bubble>,
-      );
+      // A photo comes on its own, with rounded corners and no bubble, over the words.
+      if (e.photo)
+        nodes.push(<Snapshot key={`${e.key}p`} photo={e.photo} className={cn("mr-1.5 self-end rounded-[18px]", web ? "h-[180px] w-[240px]" : "h-[159px] w-[212px]")} />);
+      if (e.text)
+        nodes.push(
+          <Bubble key={e.key} mine tail={runEnds} web={web}>
+            <p>{keepSizes(e.text)}</p>
+          </Bubble>,
+        );
       if (i === lastMine) nodes.push(<span key={`${e.key}d`} className={cn("-mt-px mr-1.5 self-end font-medium text-[#8E8E93]", web ? "text-[11px]" : "text-[12px]")}>Delivered</span>);
       return;
     }
-    // The store's message comes in parts: its pass, guide or refill reminder (a picture), its words, the link's
+    // The store's message comes in parts: its pass, guide, refill reminder or review (a picture), its words, the link's
     // preview, then its choices. With a link, the choices follow the preview in a bubble of their own; without one,
     // they end the words.
     const pass = e.card?.type === "pass" ? e.card : undefined;
     const guide = e.card?.type === "guide" ? e.card : undefined;
     const refill = e.card?.type === "refill" ? e.card : undefined;
+    const review = e.card?.type === "review" ? e.card : undefined;
     const link = linkOf(e);
     const after = link && e.chips?.length ? e.chips : undefined;
     const last = after ? "choices" : link ? "preview" : "words";
     if (pass) nodes.push(<PassPicture key={`${e.key}p`} card={pass} brand={brand} web={web} />);
     if (guide) nodes.push(<GuideArt key={`${e.key}g`} card={guide} className={cn("ml-1.5 self-start overflow-hidden rounded-[18px]", web ? "h-[150px] w-[300px]" : "h-[128px] w-[252px]")} />);
     if (refill) nodes.push(<RefillArt key={`${e.key}r`} card={refill} className={cn("ml-1.5 self-start overflow-hidden rounded-[18px]", web ? "h-[150px] w-[300px]" : "h-[128px] w-[252px]")} />);
+    if (review) nodes.push(<ReviewArt key={`${e.key}v`} card={review} className={cn("ml-1.5 self-start overflow-hidden rounded-[18px]", web ? "h-[150px] w-[300px]" : "h-[128px] w-[252px]")} />);
     if (hasText(e) || (e.chips?.length && !after))
       nodes.push(
         <Bubble key={e.key} tail={runEnds && last === "words"} web={web}>
@@ -420,7 +429,7 @@ function productTitle(id: string) {
 function latestWords(view: DemoView) {
   const latest = view.texts.entries.findLast((e): e is Exclude<TextEntry, { from: "day" }> => e.from !== "day");
   if (!latest) return { words: "", time: "" };
-  if (latest.from === "shopper") return { words: latest.text, time: latest.time };
+  if (latest.from === "shopper") return { words: latest.text || "Photo", time: latest.time };
   return { words: latest.text ? plain(latest.text) : (linkOf(latest)?.title ?? ""), time: latest.time };
 }
 

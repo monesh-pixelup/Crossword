@@ -29,12 +29,12 @@ export type ChatEntry = {
 };
 
 /**
- * A line in the store's texts (Messages), with the time it was sent: a day line, the shopper's message, or the
- * store's message with its choices (numbered in the message) and a link.
+ * A line in the store's texts (Messages), with the time it was sent: a day line, the shopper's message (with the photo
+ * they took over their words, if any), or the store's message with its choices (numbered in the message) and a link.
  */
 export type TextEntry =
   | { key: string; from: "day"; day: string }
-  | { key: string; from: "shopper"; text: string; time: string }
+  | { key: string; from: "shopper"; text: string; photo?: ShopperPhoto; time: string }
   | { key: string; from: "agent"; text?: string; card?: DemoCard; chips?: string[]; link?: TextLink; time: string };
 
 /** The words on the strip across the chat as a person on the store's team joins it (after their name) or leaves it. */
@@ -246,7 +246,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
         view.chat.chips = undefined;
         view.chat.match = undefined;
       }
-      if (words && where === "messages") view.texts.entries.push({ key: `${j}s`, from: "shopper", text: words, time });
+      if ((words || step.photo) && where === "messages") view.texts.entries.push({ key: `${j}s`, from: "shopper", text: words ?? "", photo: step.photo, time });
     }
 
     if (answers(step)) {
@@ -519,11 +519,12 @@ function holdFor(step: DemoStep, demo: JourneyDemo) {
  * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict; looks to
  * pick from by their names and lines; picks by their title and names; the product a quiz ends on by its name, its lines
  * and its button; a plan for the day by its heading, its rows and button; a guide by its heading and its steps; a
- * refill reminder by its heading, its products and their lines; a lab's report by its heading, its rows and button; a
- * label by its serving, its ingredients and the other ingredients; a video by its title and line; times to book by its
- * title, line and each time with who it's with; a chart of the day by its title and names; what the studies found by
- * its title, its rows and the line under them (the FDA's line is fine print); a note for the store's team by its title,
- * its rows and its line. A game counts nothing: its run takes its own time, which its steps' holds cover.
+ * refill reminder by its heading, its products and their lines; a review by its heading, its words, its tags and the
+ * line under it; a lab's report by its heading, its rows and button; a label by its serving, its ingredients and the
+ * other ingredients; a video by its title and line; times to book by its title, line and each time with who it's with;
+ * a chart of the day by its title and names; what the studies found by its title, its rows and the line under them (the
+ * FDA's line is fine print); a note for the store's team by its title, its rows and its line. A game counts nothing:
+ * its run takes its own time, which its steps' holds cover.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -537,6 +538,7 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "routine") return [card.title, ...card.rows.map((r) => [r.time, routineName(r), r.line].join(" ")), card.button].join(" ");
   if (card?.type === "guide") return [card.title, ...card.steps.map((g) => [routineName(g), g.line].join(" "))].join(" ");
   if (card?.type === "refill") return [card.title, ...card.rows.map((r) => [findProduct(r.product).product.name, r.line].join(" "))].join(" ");
+  if (card?.type === "review") return [card.title, card.text, ...card.tags, card.note].join(" ");
   if (card?.type === "report") return [card.title, card.batch, card.lab, ...card.rows.flat(), card.button].join(" ");
   if (card?.type === "clip") return [card.title, card.line].join(" ");
   if (card?.type === "slots") return [card.title, card.line, ...card.slots.map((t) => `${t.time} ${t.who}`)].join(" ");

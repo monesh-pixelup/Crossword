@@ -7,7 +7,8 @@ import type { Brand } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
-import { GuideArt, RefillArt } from "./cards";
+import { GuideArt, RefillArt, ReviewArt } from "./cards";
+import { Snapshot } from "./chat";
 import { StatusBar } from "./frames";
 import { cardLines, lastWrote, MapArt } from "./messages";
 import { boldParts, type DemoView, isTapping, keepSizes, linkButton, plain, type TextEntry } from "./script";
@@ -155,24 +156,26 @@ type AgentEntry = Extract<TextEntry, { from: "agent" }>;
 
 /**
  * The store's message: a picture on top (the product its card shows or its link opens, a map for directions, its pass,
- * its guide's steps, or the products a refill reminder holds), the words, a footer naming the card's product, then its
- * buttons: a reply button for each choice and the link's. `tapped` when the button being tapped is one of them.
+ * its guide's steps, the products a refill reminder holds, or a review's photo, stars and tags), the words, a footer
+ * naming the card's product, then its buttons: a reply button for each choice and the link's. `tapped` when the button
+ * being tapped is one of them.
  */
 function Theirs({ entry, first, tapped, view, brand, device }: { entry: AgentEntry; first: boolean; tapped: boolean; view: DemoView; brand: Brand; device: Device }) {
   const web = device === "desktop";
   const { link } = entry;
   const shown = entry.card?.type === "product" ? entry.card.product : link?.product;
   const product = shown ? findProduct(shown).product : undefined;
-  // A message has one picture at most: the product, else the pass, the guide or the refill reminder, else the map that
-  // its link opens.
+  // A message has one picture at most: the product, else the pass, the guide, the refill reminder or the review, else
+  // the map that its link opens.
   const pass = !product && entry.card?.type === "pass" ? entry.card : undefined;
   const guide = !product && entry.card?.type === "guide" ? entry.card : undefined;
   const refill = !product && entry.card?.type === "refill" ? entry.card : undefined;
-  const map = !product && !pass && !guide && !refill && link?.map;
+  const review = !product && entry.card?.type === "review" ? entry.card : undefined;
+  const map = !product && !pass && !guide && !refill && !review && link?.map;
   const list = entry.card ? cardLines(entry.card) : undefined;
   const note = entry.card?.type === "product" ? entry.card.note : undefined;
   const buttons = [...(entry.chips ?? []).map((label) => ({ label, link: false })), ...(link ? [{ label: linkButton(link), link: true }] : [])];
-  const fixed = Boolean(product || pass || guide || refill || map || buttons.length);
+  const fixed = Boolean(product || pass || guide || refill || review || map || buttons.length);
   // The last block keeps room on its last line for the time.
   const blocks: { key: string; node: ReactNode }[] = [];
   if (entry.text) blocks.push({ key: "text", node: <Text text={entry.text} /> });
@@ -216,6 +219,7 @@ function Theirs({ entry, first, tapped, view, brand, device }: { entry: AgentEnt
         {/* On the web the picture is 16 px shorter than a photo's, so a reminder with two rows and three buttons still
             starts in view. */}
         {refill && <RefillArt card={refill} className={cn("m-[3px] mb-0 overflow-hidden rounded-[6px]", web ? "h-[160px]" : "h-[142px]")} />}
+        {review && <ReviewArt card={review} className={cn("m-[3px] mb-0 overflow-hidden rounded-[6px]", web ? "h-[160px]" : "h-[142px]")} />}
         {pass && (
           // The pass as the store sends it, a picture at the top of the message: the scan code and the number.
           <div className={cn("m-[3px] mb-0 flex items-center gap-4 rounded-[6px] bg-(--b-ink) text-white", web ? "h-[118px] px-5" : "h-[104px] px-4")}>
@@ -262,10 +266,15 @@ function Theirs({ entry, first, tapped, view, brand, device }: { entry: AgentEnt
   );
 }
 
-/** The shopper's message, green, with the store's message it answers quoted on top when they tapped one of its buttons. */
+/**
+ * The shopper's message, green, with the store's message it answers quoted on top when they tapped one of its buttons,
+ * or the photo they took over their words, as wide as the photo.
+ */
 function Mine({ entry, quote, first, brand, web }: { entry: Extract<TextEntry, { from: "shopper" }>; quote?: string; first: boolean; brand: Brand } & Sized) {
+  const { photo } = entry;
+  const width = photo ? (web ? "w-[286px]" : "w-[250px]") : web ? "max-w-[65%]" : "max-w-[82%]";
   return (
-    <div className={cn("relative self-end rounded-[8px] bg-[#d9fdd3]", shadow, web ? "max-w-[65%]" : "max-w-[82%]", first ? "mt-2 rounded-tr-none" : "mt-[3px]")}>
+    <div className={cn("relative self-end rounded-[8px] bg-[#d9fdd3]", shadow, width, first ? "mt-2 rounded-tr-none" : "mt-[3px]")}>
       {first && <Tail mine />}
       {quote && (
         <span className="m-[3px] mb-0 flex flex-col rounded-[6px] border-l-4 border-[#06cf9c] bg-black/[0.05] px-2 py-1.5">
@@ -273,6 +282,7 @@ function Mine({ entry, quote, first, brand, web }: { entry: Extract<TextEntry, {
           <span className="line-clamp-2 text-[13px] leading-[17px] text-[#667781]">{keepSizes(quote)}</span>
         </span>
       )}
+      {photo && <Snapshot photo={photo} className={cn("m-[3px] mb-0 rounded-[6px]", web ? "h-[210px]" : "h-[183px]")} />}
       <p className={cn("px-[9px] pt-[6px] pb-[8px] [overflow-wrap:anywhere]", textSize(web))}>
         {keepSizes(entry.text)}
         <Room mine />
@@ -407,7 +417,7 @@ function Row({ picture, name, last, when, unread, selected, typing }: { picture:
 function StoreRow({ view, brand }: { view: DemoView; brand: Brand }) {
   const latest = view.texts.entries.findLast((e): e is Exclude<TextEntry, { from: "day" }> => e.from !== "day");
   const link = latest?.from === "agent" ? latest.link : undefined;
-  const words = latest?.text ? plain(latest.text) : link ? linkButton(link) : "";
+  const words = latest?.text ? plain(latest.text) : link ? linkButton(link) : latest?.from === "shopper" && latest.photo ? "Photo" : "";
   return (
     <Row
       selected

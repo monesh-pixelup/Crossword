@@ -339,6 +339,17 @@ function CardText({ card }: { card: DemoCard }) {
           <p>{card.note}</p>
         </div>
       );
+    case "review":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          <p>
+            {card.stars} of 5 stars{card.photo && ", with their photo"}: “{card.text}”
+          </p>
+          <p>Tags: {card.tags.join(", ")}</p>
+          <p>{card.note}</p>
+        </div>
+      );
     case "game":
       // What the game gives is read at the step where it's won (RewardText).
       return (
@@ -424,9 +435,11 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   // The step where Crossword's impact card opens below the fold, once the shopper taps a badge: its title and line, the
   // figure behind each badge, then what the brand hasn't done yet.
   const impacts = demo.impact ? demo.steps.findIndex((s) => s.page?.fit !== undefined && s.page.fit !== "hidden") : -1;
-  // The steps where the Review Line under the stars has new words: as the page opens, and where it reads them again,
-  // after the chat's answer.
-  const reviewLine = (i: number) => (demo.reviews ? (i === 0 ? demo.steps[0].page?.review || demo.reviews.line : demo.steps[i].page?.review) : undefined);
+  // The steps where the Review Line under the stars has new words: as the page opens (at once, or once a link in the
+  // store's messages opens it), and where it reads them again, after the chat's answer.
+  const screens = demo.steps.reduce<string[]>((seen, s) => [...seen, s.page?.screen ?? seen.at(-1) ?? "site"], []);
+  const opens = screens.indexOf("site");
+  const reviewLine = (i: number) => (demo.reviews ? (i === opens ? demo.steps[i].page?.review || demo.reviews.line : demo.steps[i].page?.review) : undefined);
   // The step where Crossword sets the photo filter under the delivery line to the shopper's skin: its filters, then
   // what the photos and reviews it narrowed to show.
   const filtered = demo.twins ? demo.steps.findIndex((s) => s.page?.twins) : -1;

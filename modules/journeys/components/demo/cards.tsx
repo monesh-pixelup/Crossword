@@ -4,7 +4,7 @@ import { findProduct, formatPrice } from "../../config/brands";
 import type { DemoCard, Product } from "../../lib/types";
 import { HabitFigure } from "../art/habit-figure";
 import { PassCode } from "../art/pass-code";
-import { ProductArt } from "../art/product-art";
+import { ProductArt, WearPhoto } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { DayChart } from "./day-chart";
 import { Facts } from "./facts";
@@ -115,6 +115,33 @@ export function RefillArt({ card, className }: { card: Extract<DemoCard, { type:
   );
 }
 
+/**
+ * A review before it's posted, as the store sends it in a message, a picture: the customer's photo beside their stars
+ * and the tags it's filed under (their shade and skin), on the brand's soft colour. WhatsApp sets it at the top of the
+ * message, and Messages over the words; the words say the same, so screen readers skip it.
+ */
+export function ReviewArt({ card, className }: { card: Extract<DemoCard, { type: "review" }>; className?: string }) {
+  return (
+    <span aria-hidden className={cn("flex items-stretch gap-3 bg-(--b-soft) p-2.5", className)}>
+      {card.photo && (
+        <span className="relative aspect-square h-full shrink-0 overflow-hidden rounded-[6px]">
+          <WearPhoto skin={card.photo.skin} shade={card.photo.shade} className="absolute inset-0 size-full" />
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-2">
+        <Stars stars={card.stars} className="size-4" />
+        <span className="flex flex-wrap gap-1">
+          {card.tags.map((t) => (
+            <span key={t} className="rounded-full bg-white px-2 py-[3px] text-[10.5px] leading-[13px] font-semibold whitespace-nowrap text-(--b-ink)">
+              {t}
+            </span>
+          ))}
+        </span>
+      </span>
+    </span>
+  );
+}
+
 /** A page with its corner folded and lines of text on it, for a document the chat shows (a lab's report). */
 function Doc({ className }: { className?: string }) {
   return (
@@ -153,12 +180,12 @@ function Phosphor({ d, className }: { d: string; className?: string }) {
   );
 }
 
-/** A review's stars out of five: filled in the brand's colour, the rest in the kit's grey. */
-function Stars({ stars }: { stars: number }) {
+/** A review's stars out of five, each `className` big: filled in the brand's colour, the rest in the kit's grey. */
+function Stars({ stars, className = "size-3" }: { stars: number; className?: string }) {
   return (
     <span role="img" aria-label={`${stars} out of 5 stars`} className="flex gap-0.5">
       {[0, 1, 2, 3, 4].map((i) => (
-        <svg key={i} aria-hidden viewBox="0 0 20 20" className={cn("size-3", i < stars ? "text-(--b-ink)" : "text-[#e0e0e0]")} fill="currentColor">
+        <svg key={i} aria-hidden viewBox="0 0 20 20" className={cn(className, i < stars ? "text-(--b-ink)" : "text-[#e0e0e0]")} fill="currentColor">
           <path d="M10 1.6l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.5l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7Z" />
         </svg>
       ))}
@@ -542,6 +569,35 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
               <p className={small}>{r.who}</p>
             </div>
           ))}
+        </div>
+        <p className={cn(rule, small, "px-[14px] py-2.5")}>{card.note}</p>
+      </div>
+    );
+  }
+
+  if (card.type === "review") {
+    // The kit's card: the customer's photo on a tile beside the card's title, their stars, their words and the tags
+    // it's filed under; under a rule, the line on who wrote it and what they got for reviewing.
+    return (
+      <div className={kit}>
+        <div className="flex gap-3 p-[14px]">
+          {card.photo && (
+            <span className="relative size-16 shrink-0 overflow-hidden rounded-[10px]">
+              <WearPhoto skin={card.photo.skin} shade={card.photo.shade} className="absolute inset-0 size-full" />
+            </span>
+          )}
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <span className={label}>{card.title}</span>
+            <Stars stars={card.stars} />
+            <p className={body}>“{card.text}”</p>
+            <div className="flex flex-wrap gap-1">
+              {card.tags.map((t) => (
+                <span key={t} className="rounded-full bg-[#f5f5f5] px-2 text-[11.84px] leading-[20px] text-[#262626]">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
         <p className={cn(rule, small, "px-[14px] py-2.5")}>{card.note}</p>
       </div>

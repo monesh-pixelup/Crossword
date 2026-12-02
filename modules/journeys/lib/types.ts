@@ -268,6 +268,13 @@ export type DemoCard =
    */
   | { type: "refill"; title: string; rows: { product: string; tag: string; line: string }[] }
   /**
+   * The customer's review before it's posted, as shoppers will see it: their photo (`photo`, the shade they wear swiped
+   * on their skin, both colours), their stars out of five, their words, the tags it's filed under (their shade and
+   * skin), and a line under it (`note`: that they bought it, and what they got for reviewing). In WhatsApp or Messages
+   * it comes as a picture of the photo beside its stars and tags, then its words.
+   */
+  | { type: "review"; title: string; stars: number; text: string; tags: string[]; photo?: { skin: string; shade: string }; note: string }
+  /**
    * A lab's report on a batch, as the chat shows a document: what it is, the product and batch, who tested it and
    * when, then a row per test with its result, ticked, and the button that opens the whole report.
    */
@@ -544,11 +551,12 @@ export type DemoStep = {
 };
 
 /**
- * A photo the shopper takes and sends in the store's chat: one of the brand's products (an id), close up on a stone
- * counter, with what's wrong with it drawn on it (`damage`: "cracked", a pressed powder broken across its pan, a piece
- * out and crumbs around it), and what it shows in words (`alt`), for screen readers and the transcript.
+ * A photo the shopper takes and sends in the store's chat or messages, with what it shows in words (`alt`), for screen
+ * readers and the transcript: one of the brand's products (an id), close up on a stone counter, with what's wrong with
+ * it drawn on it (`damage`: "cracked", a pressed powder broken across its pan, a piece out and crumbs around it); or
+ * the shade they wear swiped on their skin (`wear`: both colours), as the buyers' photos on a product page are drawn.
  */
-export type ShopperPhoto = { product: string; damage: "cracked"; alt: string };
+export type ShopperPhoto = { alt: string } & ({ product: string; damage: "cracked" } | { wear: { skin: string; shade: string } });
 
 /**
  * A link in a text, as Messages previews it: the page's title (which a step taps it by), its site (the store's own
@@ -606,9 +614,10 @@ export type StoreInfo = {
 /** A journey that happens on a product page, with Crossword's on-page component and chat. */
 /**
  * What the buyers' photos and reviews filter shows (`PdpDemo.twins`): four photos, each the shade a buyer wears
- * (`shade`, one of the page's swatches) swiped on their skin (`skin`), and the line under them ("38 photos...").
+ * (`shade`, one of the page's swatches) swiped on their skin (`skin`), with a word in its top corner if it has one
+ * (`tag`, "New" on a photo just posted), and the line under them ("38 photos...").
  */
-export type TwinsView = { photos: { skin: string; shade: string }[]; line: string };
+export type TwinsView = { photos: { skin: string; shade: string; tag?: string }[]; line: string };
 
 /**
  * Someone on the store's team, by name and role (as their messages are signed), with what their drawn face shows, and
