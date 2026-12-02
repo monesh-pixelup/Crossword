@@ -655,6 +655,30 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
     );
   }
 
+  if (card.type === "handoff") {
+    // The note for the store's team: a page's mark beside its title, then each point's name over its words, and under a
+    // rule, where the note goes.
+    return (
+      <div className={kit}>
+        <div className="flex flex-col gap-2.5 p-[14px]">
+          <span className={cn(label, "flex items-center gap-2")}>
+            <Doc className="size-4 shrink-0 text-(--b-ink)" />
+            {card.title}
+          </span>
+          <dl className="flex flex-col gap-2">
+            {card.rows.map(([name, value]) => (
+              <div key={name} className="flex flex-col">
+                <dt className={small}>{name}</dt>
+                <dd className={body}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <p className={cn(rule, small, "px-[14px] py-2.5")}>{card.line}</p>
+      </div>
+    );
+  }
+
   return (
     <div className={kit}>
       <div className="flex flex-col gap-2 p-[14px]">

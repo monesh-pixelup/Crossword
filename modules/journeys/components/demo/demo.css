@@ -518,6 +518,64 @@
 }
 
 /*
+ * A person on the store's team in the chat, as Storybook's Help Desk moves them (chat.tsx): the note that they joined
+ * drops in under the head (wm-pc-from-top), the strip's words swap in place (nw-win-join-swap) and, while it connects,
+ * its two lines roll one into the other (nw-win-join-roll), their message rises in whole (nw-win-human-in), and their
+ * typing dots brighten and lift in turn (nw-win-typing). The connecting lines shimmer to the chat's ink, not to grey.
+ */
+@keyframes jd-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@keyframes jd-swap {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@keyframes jd-join-roll {
+  0%,
+  42% {
+    transform: translateY(0);
+  }
+  50%,
+  92% {
+    transform: translateY(-33.3333%);
+  }
+  100% {
+    transform: translateY(-66.6667%);
+  }
+}
+
+@keyframes jd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes jd-type {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-0.125rem);
+  }
+}
+
+.jd-shimmer.jd-shimmer-ink {
+  background-image: linear-gradient(100deg, #6f7178 0%, #6f7178 38%, #16171b 50%, #6f7178 62%, #6f7178 100%);
+}
+
+/*
  * Storybook's game in the chat (game.tsx; Interaction › Games and Rewards). Its night sky, and the road's dashes,
  * which roll left with the hurdles (jd-mj-roll, jd-mj-slide) from `--at` for `--for`, from `--r0` and `--x0` to
  * `--r1` and `--x1`; the runner hops from `--at` (jd-mj-hop: up as gravity slows it, the top a third of the stage's

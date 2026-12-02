@@ -6,7 +6,7 @@ import type { AppId, Brand, DemoCard, JourneyDemo } from "../../lib/types";
 import { hourName, timeName } from "../demo/day-chart";
 import { DemoStepper } from "../demo/journey-demo";
 import { askElse } from "../demo/pieces";
-import { boldParts, forApp, hasMessages, inlineSpot, linkButton, oneByOne, routineName, routineTotal, said, surfaceOf, viewAt } from "../demo/script";
+import { boldParts, forApp, hasMessages, inlineSpot, linkButton, oneByOne, routineName, routineTotal, said, stripWords, surfaceOf, viewAt } from "../demo/script";
 import { Label, SectionHead } from "./section-head";
 
 /** A line with its `**bold**` runs set in bold. */
@@ -311,6 +311,21 @@ function CardText({ card }: { card: DemoCard }) {
           </p>
         </div>
       );
+    case "handoff":
+      return (
+        <div className="flex flex-col gap-1.5 bg-cream px-4 py-3 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+          <p className="font-sans text-[13px] font-semibold text-ink">{card.title}</p>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 font-sans text-[14px] leading-5">
+            {card.rows.map(([k, v]) => (
+              <Fragment key={k}>
+                <dt className="text-ink-muted">{k}</dt>
+                <dd className="text-ink-soft">{v}</dd>
+              </Fragment>
+            ))}
+          </dl>
+          <p className="font-sans text-[14px] text-ink-soft">{card.line}</p>
+        </div>
+      );
     default: {
       // Every kind of card needs its words here: a new kind fails the type check until it has them.
       const unwritten: never = card;
@@ -372,6 +387,8 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   // The step where a game in the chat is won and turns into its reward, read with the store's name.
   const game = demo.steps.find((s) => s.card?.type === "game")?.card;
   const won = demo.steps.findIndex((s) => s.page?.game?.move === "won");
+  // A person on the store's team who joins the chat: their messages are signed with their name and role.
+  const { person } = demo;
   return (
     <details className="group bg-[#fffdf6] shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-7 py-5 font-serif text-[21px] leading-6 tracking-[-0.03em] text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon max-md:px-5 [&::-webkit-details-marker]:hidden">
@@ -470,9 +487,25 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                     <span className="font-sans text-[15.5px] leading-6 text-ink-soft">{says}</span>
                   </p>
                 )}
+                {step.person === "joins" && person && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.inChat}</Label>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">
+                      {person.connecting}. {person.name} {stripWords.joined}.
+                    </span>
+                  </p>
+                )}
                 {(step.agent || step.ask) && (
                   <p className="flex flex-col gap-1">
-                    <Label>{where === "messages" ? `${brand.name} ${demo.app === "whatsapp" ? labels.onWhatsApp : labels.byText}` : where === "chat" ? brand.name : labels.page}</Label>
+                    <Label>
+                      {where === "messages"
+                        ? `${brand.name} ${demo.app === "whatsapp" ? labels.onWhatsApp : labels.byText}`
+                        : where === "chat"
+                          ? step.person && person
+                            ? `${person.name} · ${person.role}`
+                            : brand.name
+                          : labels.page}
+                    </Label>
                     {step.agent && (
                       <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
                         <Rich text={step.agent} />
@@ -486,6 +519,12 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                   </p>
                 )}
                 {step.card && <CardText card={step.card} />}
+                {step.person === "leaves" && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.inChat}</Label>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{stripWords.left}</span>
+                  </p>
+                )}
                 {i === won && game?.type === "game" && (
                   <div className="flex flex-col gap-1">
                     <Label>{brand.name}</Label>

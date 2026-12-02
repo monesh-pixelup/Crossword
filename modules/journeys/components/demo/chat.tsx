@@ -1,11 +1,12 @@
 import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import type { Brand, PdpDemo } from "../../lib/types";
+import type { Brand, PdpDemo, Person } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { Card } from "./cards";
 import { Wash } from "./game";
 import { type Device, Pointer, Text, widgetFont } from "./parts";
-import { boldParts, type ChatEntry, type DemoView, gameAt, isTapping, keepSizes, launcher, nudgeStands, pickWait, quizTimes } from "./script";
+import { ThinkingMark } from "./pieces";
+import { boldParts, type ChatEntry, type DemoView, gameAt, isTapping, keepSizes, launcher, nudgeStands, pickWait, quizTimes, stripWords } from "./script";
 import { Reveal } from "./widget";
 
 /**
@@ -242,7 +243,10 @@ function Nudge({ nudge, view, device, shelf }: { nudge: NonNullable<PdpDemo["nud
  */
 function Window({ demo, view, brand, device, open }: Props & { open: boolean }) {
   const phone = device === "phone";
-  const { notice } = demo;
+  const { notice, person } = demo;
+  // The note that a person joined drops in under the head as they join, and stays while their dots show.
+  const joins = demo.steps.findIndex((s) => s.person === "joins");
+  const joined = view.chat.human && (view.step === joins || (view.step === joins + 1 && view.chat.wait === "type")) ? person : undefined;
   return (
     <section
       aria-label={`${brand.name} chat`}
@@ -257,7 +261,8 @@ function Window({ demo, view, brand, device, open }: Props & { open: boolean }) 
       )}
     >
       {phone && <Grab />}
-      <Head brand={brand} phone={phone} />
+      <Head brand={brand} phone={phone} person={view.chat.human ? person : undefined} />
+      {joined && <Joined person={joined} phone={phone} />}
       {/* Short, the messages start under the head or the notice; long, the newest sit just over the composer. */}
       {notice ? (
         <div className={cn("absolute inset-x-0 bottom-0 flex flex-col", phone ? "top-[79px]" : "top-[60px]")}>
@@ -302,7 +307,7 @@ export function PageChat({ demo, view, brand, device, className }: Omit<Props, "
       )}
     >
       {phone && <Grab />}
-      <Head brand={brand} phone={phone} centered />
+      <Head brand={brand} phone={phone} person={view.chat.human ? demo.person : undefined} centered />
       <Scroll phone={phone}>
         <Messages demo={demo} view={{ ...view, chat }} brand={brand} device={device} latest />
       </Scroll>
@@ -323,9 +328,10 @@ function Grab() {
 
 /**
  * The window's head: history and new chat on the left, the store's logo and name in a pill, and close on the right.
- * Set into a page (`centered`), the pill stands in the middle, with expand before close on desktop.
+ * Set into a page (`centered`), the pill stands in the middle, with expand before close on desktop. While a person on
+ * the store's team is in the chat, the pill holds their face, with its presence dot, and their name.
  */
-function Head({ brand, phone, centered }: { brand: Brand; phone: boolean; centered?: boolean }) {
+function Head({ brand, phone, person, centered }: { brand: Brand; phone: boolean; person?: Person; centered?: boolean }) {
   return (
     <header className={cn("absolute inset-x-0 z-[2] flex h-14 items-center justify-between gap-2 px-4 pt-4 pb-1", phone ? "top-[19px]" : "top-0")}>
       <span className="flex gap-2">
@@ -338,8 +344,10 @@ function Head({ brand, phone, centered }: { brand: Brand; phone: boolean; center
           centered ? "absolute bottom-1 left-1/2 -translate-x-1/2" : "mx-1.5",
         )}
       >
-        <Logo brand={brand} size={26} mark={17} />
-        <span className="truncate text-[14px] leading-[16.1px] font-medium">{brand.name}</span>
+        <span key={person ? "person" : "store"} className="flex min-w-0 items-center gap-2 motion-safe:animate-[jd-fade_300ms_ease]">
+          {person ? <Avatar person={person} size={26} /> : <Logo brand={brand} size={26} mark={17} />}
+          <span className="truncate text-[14px] leading-[16.1px] font-medium">{person ? person.name : brand.name}</span>
+        </span>
       </span>
       <span className="flex gap-2">
         {centered && !phone && <HeadButton d={icons.expand} />}
@@ -442,7 +450,8 @@ function HeadButton({ d }: { d: string }) {
  * word.
  */
 function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { latest?: boolean }) {
-  const { entries, chips, match, thinking } = view.chat;
+  const { entries, chips, match, thinking, wait } = view.chat;
+  const { person } = demo;
   const stack = latest && device === "phone";
   let from = 0;
   if (latest) entries.forEach((e, i) => e.from === "shopper" && (from = i));
@@ -461,6 +470,22 @@ function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { late
         const game = e.card?.type === "game";
         const times = quizTimes({ agent: e.text, ask: e.ask });
         const landing = fresh(e);
+        if (e.from === "strip" && person) return <Strip key={e.key} person={person} kind={e.strip ?? "joined"} />;
+        if (e.from === "person" && person)
+          return (
+            <Fragment key={e.key}>
+              {e.text && (
+                <Plate person={person}>
+                  <Text text={e.text} />
+                </Plate>
+              )}
+              {e.card && (
+                <div className="flex flex-col motion-safe:animate-[jd-in_350ms_ease-out]">
+                  <Card card={e.card} view={view} device={device} />
+                </div>
+              )}
+            </Fragment>
+          );
         return e.from === "shopper" ? (
           <p key={e.key} className="max-w-[78%] self-end rounded-[18px] bg-[#f5f5f5] p-3 text-[14px] leading-[20.3px] motion-safe:animate-[jd-in_350ms_ease-out]">
             {e.text && keepSizes(e.text)}
@@ -495,7 +520,9 @@ function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { late
           </Fragment>
         );
       })}
-      {thinking && (
+      {thinking && person && wait === "connect" && <Strip person={person} kind="connect" />}
+      {thinking && person && wait === "type" && <Typing person={person} />}
+      {thinking && !wait && (
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center justify-items-start gap-x-3 self-start motion-safe:animate-[jd-fade_367ms_ease]">
           <span aria-hidden className="jd-star" />
           <span className="jd-shimmer text-[13px] leading-[18px] whitespace-nowrap">Thinking…</span>
@@ -590,6 +617,172 @@ function Arrival({ at, children }: { at: number; children: ReactNode }) {
       <div style={{ animationDelay: `${at + pickWait}ms` }} className="flex origin-left flex-col motion-safe:animate-[jd-card-in_450ms_cubic-bezier(0.22,1,0.36,1)_both]">
         {children}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A person's face, drawn, since the demos use no photos (Storybook's are portraits): their hair falling to their
+ * shoulders behind their head, their neck, their top in its colour, their face, then their fringe, on a warm ground.
+ */
+function Face({ face, size, className }: { face: Person["face"]; size: number; className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 40 40" width={size} height={size} className={cn("block shrink-0", className)}>
+      <rect width="40" height="40" fill="#efe4da" />
+      <g transform="translate(20 20.6) scale(1.14) translate(-20 -20)">
+        <path d="M11.2 31c-1.5-8.2-.5-15 2.5-18.8C15.7 9.6 17.8 8.6 20 8.6s4.3 1 6.3 3.6c3 3.8 4 10.6 2.5 18.8Z" fill={face.hair} />
+        <path d="M17.3 24.6h5.4v6.6c-1.4 1.4-4 1.4-5.4 0Z" fill={face.skin} />
+        <path d="M17.3 27.4c1.6.9 3.8.9 5.4 0v-2c-1.6.8-3.8.8-5.4 0Z" fill="#000" opacity={0.12} />
+        <path d="M3.6 41c1-6.4 6.6-10 16.4-10S35.4 34.6 36.4 41Z" fill={face.top} />
+        <ellipse cx="20" cy="19.2" rx="6.5" ry="7.9" fill={face.skin} />
+        <path d="M13.4 18.4c-.5-5.6 2.4-9.4 6.7-9.4 4.1 0 6.9 3.2 6.6 8-3.4-.4-6.4-2-8.2-4.4-.9 2.7-2.8 4.9-5.1 5.8Z" fill={face.hair} />
+      </g>
+    </svg>
+  );
+}
+
+/** A person's face in a circle, with Storybook's green presence dot on its lower corner, ringed in white. */
+function Avatar({ person, size }: { person: Person; size: number }) {
+  return (
+    <span className="relative shrink-0" style={{ width: size, height: size }}>
+      <Face face={person.face} size={size} className="rounded-full" />
+      <Dot />
+    </span>
+  );
+}
+
+/** The green dot that says a person can be reached now. */
+function Dot() {
+  return <span className="absolute -right-px -bottom-px size-1.5 rounded-full bg-[#22c55e] shadow-[0_0_0_1px_white]" />;
+}
+
+/**
+ * The note that drops in under the chat's head as a person joins it, as Storybook's Help Desk shows it: the proactive
+ * message's card, in the store's colour, with their face where the hand waves, their name and "Just now", then "Joined
+ * the conversation". It drops in from the head, and goes after a few seconds (Storybook's after 5, the demo's sooner,
+ * before their first words land). With reduced motion it doesn't drop, but it still fades out.
+ */
+function Joined({ person, phone }: { person: Person; phone: boolean }) {
+  return (
+    <div
+      role="status"
+      className={cn(
+        "absolute inset-x-4 z-[3] flex items-start gap-3 rounded-[16px] bg-(--b-ink) p-3 text-white",
+        "shadow-[0_0_0_1px_var(--b-ink),0_3px_10px_color-mix(in_srgb,var(--b-ink)_10%,transparent),0_14px_36px_color-mix(in_srgb,var(--b-ink)_14%,transparent)]",
+        "motion-safe:[animation:jd-drop_450ms_cubic-bezier(0.22,1,0.36,1)_both,jd-gone_300ms_ease_2.6s_forwards]",
+        "motion-reduce:[animation:jd-gone_300ms_ease_2.6s_forwards]",
+        phone ? "top-[83px]" : "top-16",
+      )}
+    >
+      <span className="absolute top-2 right-3 grid size-[18px] place-items-center">
+        <Phosphor d={icons.close} className="size-3.5" />
+      </span>
+      <span className="relative size-11 shrink-0 rounded-[12px] bg-white shadow-[0_0_0_1px_var(--b-ink)]">
+        <Face face={person.face} size={44} className="rounded-[12px]" />
+        <Dot />
+      </span>
+      <span className="flex min-w-0 flex-col self-center">
+        <span className="truncate pr-6 text-[13px] leading-[18.2px]">
+          {person.name}
+          <span className="text-[12px] leading-[16.2px]"> · Just now</span>
+        </span>
+        <span className="text-[13px] leading-[16.25px] text-[color-mix(in_srgb,var(--b-ink)_8%,white)]">Joined the conversation</span>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The strip across the chat while a person on the store's team is on the way, and as they join or leave, as Storybook's
+ * Help Desk draws it (`.nw-win__closedbar`): a white pill between two dashed rules. Connecting, it holds the Thinking
+ * Orb's mark and two lines that roll one into the other, shimmering; joined, their face, their name and "joined the
+ * conversation", in the same place; left, "Conversation closed. Handed off to AI." A new strip rises in, and the words
+ * of the one that turns from connecting to joined swap in place.
+ */
+function Strip({ person, kind }: { person: Person; kind: "connect" | "joined" | "left" }) {
+  return (
+    <div
+      role="status"
+      className={cn(
+        "flex items-center gap-3 self-stretch",
+        "before:h-0 before:flex-1 before:border-t before:border-dashed before:border-[rgba(22,23,27,0.16)]",
+        "after:h-0 after:flex-1 after:border-t after:border-dashed after:border-[rgba(22,23,27,0.16)]",
+        kind !== "joined" && "motion-safe:animate-[jd-in_400ms_cubic-bezier(0.22,1,0.36,1)_both]",
+      )}
+    >
+      <span
+        className={cn(
+          "flex h-8 shrink-0 items-center rounded-full bg-white text-[13px] leading-[19.5px] text-[#6f7178] shadow-[0_0_0_1px_rgba(22,23,27,0.08)]",
+          kind === "joined" ? "pr-3.5 pl-1" : "px-3.5",
+        )}
+      >
+        <span className="flex items-center gap-2 motion-safe:animate-[jd-swap_360ms_cubic-bezier(0.22,1,0.36,1)_both]">
+          {kind === "connect" && (
+            <>
+              <ThinkingMark className="size-4 shrink-0 text-(--b-ink)" />
+              <span className="block h-5 overflow-hidden">
+                <span className="flex flex-col motion-safe:animate-[jd-join-roll_5.2s_cubic-bezier(0.22,1,0.36,1)_infinite]">
+                  {[person.connecting, person.replies, person.connecting].map((w, k) => (
+                    <span key={k} className="jd-shimmer jd-shimmer-ink h-5 leading-5 whitespace-nowrap">
+                      {w}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            </>
+          )}
+          {kind === "joined" && (
+            <>
+              <Face face={person.face} size={24} className="rounded-full shadow-[0_0_0_2px_white]" />
+              <span className="font-medium text-[#16171b]">{person.name}</span>
+              <span>{stripWords.joined}</span>
+            </>
+          )}
+          {kind === "left" && <span>{stripWords.left}</span>}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * A message from a person on the store's team, as Storybook's Support Message Bubble ships it: one plate on the
+ * store's lightest step (its colour at 8% on white) holding their words, a hairline, then their face with its presence
+ * dot, their name, a middle dot and their role. It rises in whole.
+ */
+function Plate({ person, children }: { person: Person; children: ReactNode }) {
+  return (
+    <div className="flex max-w-[78%] flex-col gap-2 self-start rounded-[18px] bg-[color-mix(in_srgb,var(--b-ink)_8%,white)] p-3 motion-safe:animate-[jd-rise_400ms_cubic-bezier(0.22,1,0.36,1)]">
+      <p className="text-[14px] leading-[20.3px]">{children}</p>
+      <i aria-hidden className="block border-t border-[rgba(22,23,27,0.08)]" />
+      <span className="flex items-center gap-2 text-[13px] leading-[17.55px]">
+        <Avatar person={person} size={20} />
+        <span className="font-medium">{person.name}</span>
+        <span aria-hidden className="text-[#6f7178]">
+          ·
+        </span>
+        <span className="text-[#6f7178]">{person.role}</span>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * A person's typing dots, as Storybook's: on the plate their words will land on, with no face or name until they do,
+ * three grey dots brighten and lift in turn.
+ */
+function Typing({ person }: { person: Person }) {
+  return (
+    <div
+      role="status"
+      aria-label={`${person.name} is typing`}
+      className="flex self-start rounded-[18px] bg-[color-mix(in_srgb,var(--b-ink)_8%,white)] p-3 motion-safe:animate-[jd-fade_300ms_ease]"
+    >
+      <span className="inline-flex h-5 items-center gap-[4.8px]">
+        {[0, 150, 300].map((d) => (
+          <i key={d} style={{ animationDelay: `${d}ms` }} className="size-1.5 rounded-full bg-[#6f7178] motion-safe:animate-[jd-type_1.2s_ease-in-out_infinite_both]" />
+        ))}
+      </span>
     </div>
   );
 }

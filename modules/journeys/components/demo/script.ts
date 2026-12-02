@@ -11,9 +11,20 @@ const phaseOrder: Record<Phase, number> = { tap: 0, shopper: 1, thinking: 2, age
 
 /**
  * A message in the chat, from the step that sent it (`step`); the agent's can end on a quiz's question (`ask`),
- * numbered `n` among the demo's questions.
+ * numbered `n` among the demo's questions. A person on the store's team (`demo.person`) sends theirs as "person", and
+ * the strip across the chat says when they joined and when they left it (`strip`).
  */
-export type ChatEntry = { key: string; step: number; from: "shopper" | "agent"; text?: string; card?: DemoCard; rating?: boolean; ask?: string; n?: number };
+export type ChatEntry = {
+  key: string;
+  step: number;
+  from: "shopper" | "agent" | "person" | "strip";
+  text?: string;
+  card?: DemoCard;
+  rating?: boolean;
+  ask?: string;
+  n?: number;
+  strip?: "joined" | "left";
+};
 
 /**
  * A line in the store's texts (Messages), with the time it was sent: a day line, the shopper's message, or the
@@ -23,6 +34,9 @@ export type TextEntry =
   | { key: string; from: "day"; day: string }
   | { key: string; from: "shopper"; text: string; time: string }
   | { key: string; from: "agent"; text?: string; card?: DemoCard; chips?: string[]; link?: TextLink; time: string };
+
+/** The words on the strip across the chat as a person on the store's team joins it (after their name) or leaves it. */
+export const stripWords = { joined: "joined the conversation", left: "Conversation closed. Handed off to AI." };
 
 /** Where the shopper is: on the store's page, in its chat over the page, or in Messages, reading its texts. */
 export type Surface = "page" | "chat" | "messages";
@@ -34,8 +48,12 @@ export type DemoView = {
    * they typed in its field.
    */
   inline: { text?: string; card?: DemoCard; chips?: string[]; picked?: string; typed?: string; thinking: boolean };
-  /** The chat: its messages, the agent's latest chips with the one that buys (`match`), and whether it's thinking. */
-  chat: { entries: ChatEntry[]; chips?: string[]; match?: string; thinking: boolean };
+  /**
+   * The chat: its messages, the agent's latest chips with the one that buys (`match`), and whether it's thinking, or
+   * while a person is on the way or in it (`demo.person`), what the wait shows (`wait`): the strip connecting to them,
+   * or their typing dots. `human` while the person is in the chat: its head shows them.
+   */
+  chat: { entries: ChatEntry[]; chips?: string[]; match?: string; thinking: boolean; wait?: "connect" | "type"; human: boolean };
   /** Whether the shopper has done anything yet (a tap or a message has landed): the starters over the launcher go then. */
   acted: boolean;
   /** Whether the shopper has tapped a button on the proactive message: it has done its work and doesn't rise again. */
@@ -113,8 +131,8 @@ export const surfaceOf = (page: Required<PdpState>): Surface => (page.screen ===
 
 const acts = (s: DemoStep) => Boolean(s.tap || s.shopper);
 
-/** Whether the agent answers at a step: words, a card, or a quiz's question. */
-const answers = (s: DemoStep) => Boolean(s.agent || s.card || s.ask);
+/** Whether the agent answers at a step (words, a card, or a quiz's question), or a person on the store's team acts. */
+const answers = (s: DemoStep) => Boolean(s.agent || s.card || s.ask || s.person);
 
 /** A line without its `**bold**` marks. */
 export const plain = (text: string) => text.replace(/\*\*/g, "");
@@ -177,7 +195,15 @@ export function forApp(demo: JourneyDemo, app: AppId = demo.app ?? "texts"): Jou
 /** What the demo shows at `index`, in `phase` of that step (every earlier step is done). */
 export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"): DemoView {
   let page = { ...startPage };
-  const view: DemoView = { page, inline: { thinking: false }, chat: { entries: [], thinking: false }, texts: { entries: [], typing: false }, acted: false, answered: false, step: index };
+  const view: DemoView = {
+    page,
+    inline: { thinking: false },
+    chat: { entries: [], thinking: false, human: false },
+    texts: { entries: [], typing: false },
+    acted: false,
+    answered: false,
+    step: index,
+  };
   let time = "";
 
   demo.steps.slice(0, index + 1).forEach((step, j) => {
@@ -221,6 +247,8 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
         if (where === "messages") view.texts.typing = true;
         else if (where === "chat") view.chat.thinking = true;
         else view.inline.thinking = true;
+        // Waiting on a person, the strip connects to them, or their dots show they're typing.
+        if (step.person && where === "chat") view.chat.wait = step.person === "joins" ? "connect" : "type";
       }
       if (reached("agent")) {
         // A quiz's question is numbered among the demo's questions; outside the chat it ends the agent's words.
@@ -228,6 +256,14 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
         const text = step.ask ? [step.agent, `Q${n}. ${step.ask}`].filter(Boolean).join(" ") : step.agent;
         if (where === "messages") {
           view.texts.entries.push({ key: `${j}a`, from: "agent", text, card: step.card, chips: step.chips, link: step.link, time });
+        } else if (where === "chat" && step.person) {
+          // A person joins (the strip says so), says their words, or says their last and leaves.
+          if (step.person === "joins") view.chat.entries.push({ key: `${j}j`, step: j, from: "strip", strip: "joined" });
+          if (step.agent || step.card) view.chat.entries.push({ key: `${j}a`, step: j, from: "person", text: step.agent, card: step.card });
+          if (step.person === "leaves") view.chat.entries.push({ key: `${j}l`, step: j, from: "strip", strip: "left" });
+          view.chat.human = step.person !== "leaves";
+          view.chat.chips = step.chips;
+          view.chat.match = step.match;
         } else if (where === "chat") {
           view.chat.entries.push({ key: `${j}a`, step: j, from: "agent", text: step.agent, card: step.card, rating: step.rating, ask: step.ask, n });
           view.chat.chips = step.chips;
@@ -349,7 +385,9 @@ export function timeline(demo: JourneyDemo, loop?: JourneyDemo["loop"]): Beat[] 
     const step = demo.steps[index];
     if (step.tap) beat(index, "tap", 700);
     if (acts(step)) beat(index, "shopper", answers(step) ? 550 : 400);
-    if (answers(step)) beat(index, "thinking", 900);
+    // A person takes longer than the agent: the strip connects for long enough to roll to its second line and hold it
+    // a second (Storybook's roll turns 2.2 seconds in), and their dots hold as long as Storybook's (1.8 seconds).
+    if (answers(step)) beat(index, "thinking", step.person === "joins" ? 3600 : step.person ? 1800 : 900);
     // The answer lands as the step finishes ("done" is past "agent"), then holds to be read.
     beat(index, "done", step.hold ?? holdFor(step, demo));
   });
@@ -470,7 +508,8 @@ function holdFor(step: DemoStep, demo: JourneyDemo) {
  * lab's report by its heading, its rows and button; a label by its serving, its ingredients and the other ingredients;
  * a video by its title and line; times to book by its title, line and each time with who it's with; a chart of the day
  * by its title and names; what the studies found by its title, its rows and the line under them (the FDA's line is fine
- * print). A game counts nothing: its run takes its own time, which its steps' holds cover.
+ * print); a note for the store's team by its title, its rows and its line. A game counts nothing: its run takes its own
+ * time, which its steps' holds cover.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -488,6 +527,7 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "label") return [card.facts.serving, ...card.facts.ingredients.map((g) => `${g.name} ${g.part} ${g.amount}`), card.facts.other].join(" ");
   if (card?.type === "chart") return [card.title, card.label, card.here].join(" ");
   if (card?.type === "studies") return [card.title, ...card.rows.map((r) => `${r.name} ${r.studied} ${r.found}`), card.note].join(" ");
+  if (card?.type === "handoff") return [card.title, ...card.rows.flat(), card.line].join(" ");
   return "";
 }
 

@@ -299,7 +299,13 @@ export type DemoCard =
       goal: number;
       hearts: number;
       reward: { title: string; line: string; product: string; price: number; note: string; button: string };
-    };
+    }
+  /**
+   * The note Crossword writes for the store's team before it hands the chat to a person (`demo.person`): its title, a
+   * row per point the person would otherwise ask about (the shopper's skin, the shades they looked at, what worries
+   * them), and a line on where it goes.
+   */
+  | { type: "handoff"; title: string; rows: [string, string][]; line: string };
 
 /**
  * A supplement's label, as the FDA's Supplement Facts panel sets it out: the serving and how many a container holds, a
@@ -473,6 +479,13 @@ export type DemoStep = {
   link?: TextLink;
   card?: DemoCard;
   page?: PdpState;
+  /**
+   * The store's person in the chat (`demo.person`) at this step. "joins": the chat connects the shopper to them (the
+   * strip rolls its words where the agent would think), then the strip says they joined, and the chat's head takes
+   * their face and name. "says": the step's words, card and chips are theirs, after their typing dots. "leaves": their
+   * last words, then the strip says the chat went back to the AI, and the head goes back to the store.
+   */
+  person?: "joins" | "says" | "leaves";
   /** How long autoplay holds the step once it has played, in ms (a default from its text otherwise). */
   hold?: number;
   /**
@@ -546,6 +559,13 @@ export type StoreInfo = {
  * (`shade`, one of the page's swatches) swiped on their skin (`skin`), and the line under them ("38 photos...").
  */
 export type TwinsView = { photos: { skin: string; shade: string }[]; line: string };
+
+/**
+ * Someone on the store's team, by name and role (as their messages are signed), with what their drawn face shows, and
+ * the strip's two lines while the chat connects to them ("Connecting you to a makeup artist", then "Usually replies in
+ * minutes").
+ */
+export type Person = { name: string; role: string; face: { skin: string; hair: string; top: string }; connecting: string; replies: string };
 
 export type PdpDemo = {
   kind: "pdp";
@@ -880,6 +900,12 @@ export type PdpDemo = {
    * type, word for word. It unfolds across the chat the first time.
    */
   notice?: { title: string; text: string; fine: string };
+  /**
+   * A person on the store's team who joins the chat (Storybook's Help Desk), at the steps that name them (`person`).
+   * The demos use no photos, so their face is drawn: their skin, their hair and the colour of their top. While the
+   * chat connects to them, its strip rolls from `connecting` to `replies`.
+   */
+  person?: Person;
   /**
    * The conversation starters on the roller over the chat's orb, one at a time, for a journey that begins there (where
    * the on-page component asks first, there are none, so the page doesn't ask twice). They go once the shopper does

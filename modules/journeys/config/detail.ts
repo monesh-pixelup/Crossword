@@ -47,6 +47,8 @@ export const detail = {
     impact: "The impact card, on the page",
     /** Products an on-page component offers to add to the bag, each with its price. */
     addons: "Add-ons offered",
+    /** The strip across the chat as a person on the store's team joins it or leaves it. */
+    inChat: "In the chat",
   },
   value: { eyebrow: "Value", title: "What each side gets", shopper: "For the shopper", brand: "For the brand" },
   how: {
