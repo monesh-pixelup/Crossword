@@ -84,10 +84,10 @@ export const beauty: JourneySummary[] = [
     brand: "melloa",
     title: "Limited shade launch",
     problem: "On a seasonal launch, fans fear missing the new shades.",
-    does: "Crossword shows what’s left, offers mini discovery kits and takes sign-ups for restock alerts.",
+    does: "A banner counts down what’s left. Crossword offers minis when a shade runs low, and a text when it’s back once it sells out.",
     trigger: "A visit during a limited collection launch.",
     goal: "Launch-day sales without the chaos.",
-    channels: ["on-page", "texts"],
+    channels: ["on-page", "website-chat", "whatsapp", "texts"],
     agent: "Launch concierge",
   },
   {

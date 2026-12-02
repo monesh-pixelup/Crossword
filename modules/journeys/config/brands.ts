@@ -629,6 +629,28 @@ export const brands: Record<BrandId, Brand> = {
         printed: "SKIN VEIL",
         logo: "melloa",
       },
+      // The Winter Edit, a limited run of Petal Flush in three new shades (Ember, Fig and Frost), for a page about its
+      // launch: the full size in Fig, and a set of all three as minis.
+      {
+        id: "melloa-petal-flush-fig",
+        name: "Petal Flush",
+        variant: "Fig · 8 ml",
+        price: 24,
+        art: "blush-bottle",
+        colors: { glass: "#b5768a", body: "#7a2e4a", swipe: "#8a3352", ink: "#fff6f1" },
+        printed: "PETAL FLUSH",
+        logo: "melloa",
+      },
+      {
+        id: "melloa-winter-minis",
+        name: "Winter Edit Minis",
+        variant: "Ember, Fig, Frost · 3 ml each",
+        price: 30,
+        art: "mini-set",
+        colors: { lid: "#e7bfa8", face: "#f8e4d6", wall: "#efcdb7", glass: "#f4e0da", ink: "#7a3426", s1: "#b0442f", s2: "#7a2e4a", s3: "#e3a1b0" },
+        printed: "WINTER EDIT",
+        logo: "melloa",
+      },
     ],
   },
   doseline: {

@@ -53,6 +53,7 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "blush-bottle": [112, 26, 182, 212],
   "lip-oil": [40, 140, 322, 94],
   compact: [92, 12, 216, 226],
+  "mini-set": [84, 14, 232, 220],
   "pump-bottle": [100, 30, 162, 204],
   "metal-tube": [134, 14, 194, 220],
   "airless-pump": [148, 30, 150, 204],
@@ -1609,6 +1610,78 @@ const beauty = {
           pressed powder
         </text>
         <path d={top} fill={`url(#${id}-sh)`} />
+      </>
+    );
+  },
+
+  /**
+   * A set of three mini liquid blushes in their box, seen from the front: the lid standing open behind (`colors.lid`,
+   * its inside in `colors.face`) with the logo and the set's name (`printed`) in `colors.ink`, then the tray, where the
+   * three small frosted bottles stand in their shades (`colors.s1` to `colors.s3`) under copper caps, and the box's
+   * front wall (`colors.wall`) with each shade's name under its bottle, from the variant ("Ember, Fig, Frost · 3 ml").
+   */
+  "mini-set": (c: Colors, id: string, product: Product) => {
+    const lid = "M104 32C104 25.4 109.4 20 116 20L284 20C290.6 20 296 25.4 296 32L296 124L104 124Z";
+    const face = "M112 34C112 30.7 114.7 28 118 28L282 28C285.3 28 288 30.7 288 34L288 120L112 120Z";
+    const wall = "M94 184L306 184L306 214C306 220.6 300.6 226 294 226L106 226C99.4 226 94 220.6 94 214Z";
+    const mini = (x: number, shade: string, name: string) => {
+      const body = `M${x - 15} 150C${x - 15} 147.2 ${x - 12.8} 145 ${x - 10} 145L${x + 10} 145C${x + 12.8} 145 ${x + 15} 147.2 ${x + 15} 150L${x + 15} 196L${x - 15} 196Z`;
+      return (
+        <g key={name}>
+          <path d={body} fill={c.glass} />
+          <rect x={x - 12.5} y={148} width={25} height={48} rx={3} fill={shade} />
+          <path d={body} fill={`url(#${id}-frost)`} />
+          <rect x={x - 11} y={116} width={22} height={30} rx={2.5} fill={`url(#${id}-cu)`} />
+          <path d={`M${x - 9} 117.2L${x + 9} 117.2`} stroke="#fff" strokeOpacity={0.35} strokeWidth={1} />
+          <rect x={x - 11} y={143} width={22} height={3} fill="#000" fillOpacity={0.2} />
+        </g>
+      );
+    };
+    const names = product.variant?.split(" · ")[0].split(", ") ?? [];
+    const shades: [number, string, string][] = [
+      [148, c.s1, names[0] ?? ""],
+      [200, c.s2, names[1] ?? ""],
+      [252, c.s3, names[2] ?? ""],
+    ];
+    return (
+      <>
+        <defs>
+          <Copper id={`${id}-cu`} />
+          <linearGradient id={`${id}-frost`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.3} />
+            <stop offset="0.3" stopColor="#fff" stopOpacity={0.12} />
+            <stop offset="0.6" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.16} />
+          </linearGradient>
+          <Sheen id={`${id}-sh`} from={0.3} to={0.1} />
+        </defs>
+        <Ground id={id} cx={200} cy={226} rx={116} />
+        {/* The lid, open behind the tray: its rim, then its inside, with the logo and the set's name. */}
+        <path d={lid} fill={c.lid} />
+        <path d={lid} fill="#000" fillOpacity={0.08} />
+        <path d={face} fill={c.face} />
+        <path d={face} fill={`url(#${id}-sh)`} />
+        {product.logo && <image href={brandFile({ id: product.logo }, "logo")} x={166} y={40} width={68} height={18.6} />}
+        {product.printed && (
+          <text x={200} y={78} textAnchor="middle" fontFamily="var(--font-quicksand)" fontWeight={700} {...fitWord(product.printed, 9, 2.2, 150)} fill={c.ink}>
+            {product.printed}
+          </text>
+        )}
+        <text x={200} y={90} textAnchor="middle" fontFamily="var(--font-quicksand)" fontWeight={600} fontSize={6.4} fill={c.ink}>
+          three liquid blush minis
+        </text>
+        {/* The tray in shade behind the bottles, the bottles, then the front wall over their feet. */}
+        <rect x={98} y={122} width={204} height={66} rx={5} fill={c.wall} />
+        <rect x={98} y={122} width={204} height={66} rx={5} fill="#000" fillOpacity={0.12} />
+        {shades.map(([x, shade, name]) => mini(x, shade, name))}
+        <path d={wall} fill={c.wall} />
+        <path d="M94 184L306 184" stroke="#fff" strokeOpacity={0.55} strokeWidth={2} />
+        {shades.map(([x, , name]) => (
+          <text key={name} x={x} y={206} textAnchor="middle" fontFamily="var(--font-quicksand)" fontWeight={700} fontSize={7} letterSpacing={1.4} fill={c.ink}>
+            {name.toUpperCase()}
+          </text>
+        ))}
+        <path d={wall} fill={`url(#${id}-sh)`} />
       </>
     );
   },

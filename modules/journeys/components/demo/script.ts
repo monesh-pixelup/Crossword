@@ -98,6 +98,9 @@ const startPage: Required<PdpState> = {
   notice: false,
   proof: "",
   review: "",
+  left: -1,
+  soldOut: [],
+  alerts: false,
   game: { move: "run", cleared: 0, hearts: 3 },
 };
 
@@ -291,8 +294,9 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // On the home page, the proactive message over the chat's launcher, with the hero beside and above it.
       if (page.screen === "home") return { x: 0, y: 128, width: 670, height: 512 };
       // A shopper in a drop's line: the whole page under the store's header, the banner with their place across its top
-      // and, at its foot, the proactive message over the chat's launcher and the button that waits for their turn.
-      if (demo.queue) return { x: 0, y: 40, width: 1000, height: 600 };
+      // and, at its foot, the proactive message over the chat's launcher and the button that waits for their turn. On a
+      // limited edition's page, the same, with the banner counting what's left and the stock beside the shade.
+      if (demo.queue || demo.edition) return { x: 0, y: 40, width: 1000, height: 600 };
       // A proactive message that rose as the journey starts, over the chat's launcher: in a story in the store's
       // journal, with the part the reader has reached above it, across the story's column; on a product page or a
       // collection's, with the pictures above it, up to the gap before the buying column (or the third product).

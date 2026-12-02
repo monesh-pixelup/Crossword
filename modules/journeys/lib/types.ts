@@ -86,6 +86,7 @@ export type ArtKind =
   | "blush-bottle"
   | "lip-oil"
   | "compact"
+  | "mini-set"
   | "pump-bottle"
   | "metal-tube"
   | "airless-pump"
@@ -394,6 +395,12 @@ export type PdpState = {
    * it does when the page opens.
    */
   review?: string;
+  /** With `edition`, how many are left from this step on, as the banner counts them (until then, `edition.left`). */
+  left?: number;
+  /** Shades or sizes that have sold out since the page opened, beside the demo's own `sizes.soldOut`. */
+  soldOut?: string[];
+  /** In a demo with `edition`, whether the shopper has asked for restock alerts: the banner's switch is on. */
+  alerts?: boolean;
   /**
    * The game in the chat (a `game` card), as the step leaves it: the hurdles cleared and the hearts left, and what
    * happens in the step (`move`). "load" is the wash in the store's colours over the chat while the game loads; "run",
@@ -520,9 +527,17 @@ export type PdpDemo = {
   /**
    * The sizes the product page offers, under their label ("Select size (US)"), and any sold out. With `swatches`, they
    * are shades (each option's colour): round swatches under the label and the shade picked ("Shade: Rose"), and
-   * `guide` in place of the size guide's link ("Find your shade").
+   * `guide` in place of the size guide's link ("Find your shade"). With `stock`, how many of each are left: beside the
+   * shade picked, the label says so once ten or fewer are ("Only 9 left"), and when it has sold out.
    */
-  sizes?: { label: string; options: string[]; soldOut?: string[]; swatches?: Record<string, string>; guide?: string };
+  sizes?: {
+    label: string;
+    options: string[];
+    soldOut?: string[];
+    swatches?: Record<string, string>;
+    guide?: string;
+    stock?: Record<string, number>;
+  };
   /**
    * How a product sold by subscription is bought, in place of the sizes: under the label, a row for each way, with its
    * name, a line on it and its price (less `save`, a fraction: 0.15 takes 15% off), the one `pick` names chosen. The
@@ -669,6 +684,13 @@ export type PdpDemo = {
    * opens. A step's `page.review` reads them again for a new line (reviews from buyers who share the shopper's skin).
    */
   reviews?: { rating: number; count: number; line: string };
+  /**
+   * A limited edition on sale now, for a demo set on its page: a banner across the top (on the phone, under the store's
+   * header) names it and counts how many of the `made` are left (`left`, then `page.left`), with a bar along its foot
+   * that empties as they sell, and how soon orders ship (`ships`, desktop only); at its right, the switch for restock
+   * alerts, with its words (`alerts`, a bell on the phone), on once the shopper has asked for them (`page.alerts`).
+   */
+  edition?: { name: string; made: number; left: number; ships: string; alerts: string };
   /**
    * A limited drop's line, for a demo that starts in it: a banner across the top of the product page (on the phone,
    * under the store's header) shows how many people are ahead of the shopper (`page.queue`), about how long that takes

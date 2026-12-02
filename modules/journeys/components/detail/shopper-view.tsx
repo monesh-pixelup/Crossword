@@ -435,8 +435,8 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                 {choices.length > 0 && (
                   <p className="flex flex-col gap-1">
                     <Label>{labels.choices}</Label>
-                    {/* A quiz's answers, a line each, since one can carry its price after a dot. */}
-                    {step.ask ? (
+                    {/* A line each when an answer or a choice carries its price after a dot, as a quiz's can. */}
+                    {step.ask || choices.some((c) => c.includes(" · ")) ? (
                       choices.map((c) => (
                         <span key={c} className="font-sans text-[15px] leading-6 text-ink-soft">
                           {c}

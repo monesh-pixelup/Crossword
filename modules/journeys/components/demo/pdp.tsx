@@ -43,20 +43,25 @@ const icons = {
   close: "m6 6 12 12M18 6 6 18",
   truck: "M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z",
   watch: "M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Zm0-11v3.8l2.4 1.6M9.5 3h5",
+  bell: "M6.5 16.5v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14l1.5-2ZM10 20.5a2.1 2.1 0 0 0 4 0",
 };
+
+/** The sizes or shades sold out at this step: the demo's own, and any that have sold out since the page opened. */
+const soldOutAt = (demo: PdpDemo, view: DemoView) => [...(demo.sizes?.soldOut ?? []), ...view.page.soldOut];
 
 function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   const { hover, size, bag } = view.page;
   const { sizes } = demo;
   if (!sizes) return null;
-  if (sizes.swatches) return <Swatches swatches={sizes.swatches} options={sizes.options} view={view} device={device} />;
+  const out = soldOutAt(demo, view);
+  if (sizes.swatches) return <Swatches swatches={sizes.swatches} options={sizes.options} out={out} view={view} device={device} />;
   return (
     <div className={cn("grid gap-2", device === "phone" ? "grid-cols-7 gap-1.5" : "grid-cols-7")}>
       {sizes.options.map((s) => {
         const selected = size === s;
         // A sold-out size the shopper picks stays struck through while the button offers the waitlist. Set any other
         // way (a pair held for them), the size is theirs.
-        const soldOut = sizes.soldOut?.includes(s) && (!selected || bag === "waitlist");
+        const soldOut = out.includes(s) && (!selected || bag === "waitlist");
         const hovered = !selected && hover === s;
         const tapping = isTapping(view, s, "page");
         return (
@@ -86,9 +91,11 @@ function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: 
 
 /**
  * Shades in place of sizes, as a makeup store's product page shows them: a round swatch of each, lit from the top left,
- * the one picked ringed in the brand's ink past a gap in the page's colour.
+ * the one picked ringed in the brand's ink past a gap in the page's colour. A shade that has sold out (`out`) fades
+ * under a veil of white, struck through from corner to corner.
  */
-function Swatches({ swatches, options, view, device }: { swatches: Record<string, string>; options: string[]; view: DemoView; device: Device }) {
+function Swatches(props: { swatches: Record<string, string>; options: string[]; out: string[]; view: DemoView; device: Device }) {
+  const { swatches, options, out, view, device } = props;
   return (
     <div className="flex gap-3">
       {options.map((s) => (
@@ -101,10 +108,32 @@ function Swatches({ swatches, options, view, device }: { swatches: Record<string
           )}
           style={{ background: `radial-gradient(circle at 34% 30%, rgba(255,255,255,0.4), rgba(255,255,255,0) 58%), ${swatches[s]}` }}
         >
+          {out.includes(s) && (
+            <span aria-hidden className="absolute inset-0 overflow-hidden rounded-full bg-white/45 motion-safe:animate-[jd-fade_600ms_ease-out]">
+              <span className="absolute top-1/2 left-1/2 h-[1.5px] w-[120%] -translate-1/2 -rotate-45 bg-white" />
+            </span>
+          )}
           {isTapping(view, s, "page") && <Pointer device={device} pressing />}
         </span>
       ))}
     </div>
+  );
+}
+
+/**
+ * Beside the shade picked, how many are left (`sizes.stock`), as a store's stock app prints it: "Only 9 left" once ten
+ * or fewer are, and "Sold out" once the last has gone.
+ */
+function Stock({ demo, view }: { demo: PdpDemo; view: DemoView }) {
+  const { size } = view.page;
+  const left = size ? demo.sizes?.stock?.[size] : undefined;
+  if (!size || left === undefined) return null;
+  const out = soldOutAt(demo, view).includes(size);
+  if (!out && left > 10) return null;
+  return (
+    <span key={String(out)} className="inline-block font-semibold text-(--b-accent) motion-safe:animate-[jd-fade_600ms_ease-out]">
+      &nbsp;· {out ? "Sold out" : `Only ${left} left`}
+    </span>
   );
 }
 
@@ -154,12 +183,15 @@ function Plans({ plans, picked, product, device }: { plans: NonNullable<PdpDemo[
 function Options({ demo, view, product, device }: { demo: PdpDemo; view: DemoView; product: Props["product"]; device: Device }) {
   const phone = device === "phone";
   const { plans } = demo;
+  // The shades are the demo's own product's: on the page of another (a set of minis), none show.
+  if (demo.sizes?.swatches && product.name !== findProduct(demo.product).product.name) return null;
   return (
     <>
       <p className={cn("flex items-center justify-between", phone ? "mt-4 mb-2 text-[12.5px]" : "mt-5 mb-2.5 text-[13px]")}>
         <span className="font-semibold">
           {plans?.label ?? demo.sizes?.label}
           {demo.sizes?.swatches && view.page.size && <span className="font-normal">: {view.page.size}</span>}
+          <Stock demo={demo} view={view} />
         </span>
         {!plans && <span className="text-(--b-ink)/65 underline underline-offset-2">{demo.sizes?.guide ?? "Size guide"}</span>}
       </p>
@@ -609,9 +641,52 @@ export function QueueBanner({ demo, view, device }: { demo: PdpDemo; view: DemoV
   );
 }
 
+/** A switch on the store's dark banner: a pill and a knob, which slides right as the pill takes the second accent. */
+function Switch({ on }: { on: boolean }) {
+  return (
+    <span aria-hidden className={cn("relative h-4 w-7 shrink-0 rounded-full transition-colors duration-500", on ? "bg-(--b-accent2)" : "bg-[rgb(255_255_255/0.28)]")}>
+      <span className={cn("absolute top-0.5 left-0.5 size-3 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-transform duration-500", on && "translate-x-3")} />
+    </span>
+  );
+}
+
 /**
- * The store's header on desktop: the promo line (or the banner for a visitor from a video, or for a shopper in a
- * drop's line), then the logo, the menu (`active` marked) and the icons.
+ * The banner across the top of a limited edition's page (`demo.edition`): a live dot, the edition's name and how many
+ * of all made are left, which drops as they sell (`page.left`), and on desktop how soon orders ship. At its right, the
+ * switch for restock alerts (on the phone, a bell for its words), on once the shopper has asked (`page.alerts`). A bar
+ * along its foot empties with the stock. On desktop it takes the promo line's place; on the phone it sits under the
+ * store's header.
+ */
+function EditionBanner({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  const { edition } = demo;
+  if (!edition) return null;
+  const phone = device === "phone";
+  const left = view.page.left < 0 ? edition.left : view.page.left;
+  return (
+    <p className={cn("relative flex h-9 shrink-0 items-center gap-2 overflow-hidden bg-(--b-ink) text-white", phone ? "px-4 text-[11.5px]" : "justify-center px-8 text-[12.5px]")}>
+      <span className="size-2 shrink-0 rounded-full bg-(--b-accent2) motion-safe:animate-[jd-live_1.6s_ease-out_infinite]" />
+      <span className="truncate">
+        <span className="font-semibold">{edition.name}:</span>{" "}
+        <span key={left} className="inline-block font-semibold tabular-nums motion-safe:animate-[jd-in_400ms_ease-out]">
+          {left.toLocaleString("en-US")}
+        </span>{" "}
+        of {edition.made.toLocaleString("en-US")} left
+        {!phone && <span className="text-[rgb(255_255_255/0.65)]"> · {edition.ships}</span>}
+      </span>
+      <span className={cn("flex shrink-0 items-center gap-2 font-medium", phone ? "ml-auto" : "absolute right-8")}>
+        {phone ? <Icon d={icons.bell} className="size-4" /> : edition.alerts}
+        <Switch on={view.page.alerts} />
+      </span>
+      <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[rgb(255_255_255/0.16)]">
+        <span className="block h-full bg-(--b-accent2) transition-[width] duration-700 ease-out" style={{ width: `${Math.round((left / edition.made) * 1000) / 10}%` }} />
+      </span>
+    </p>
+  );
+}
+
+/**
+ * The store's header on desktop: the promo line (or the banner for a visitor from a video, for a shopper in a drop's
+ * line, or for a limited edition), then the logo, the menu (`active` marked) and the icons.
  */
 export function DesktopHeader({ demo, view, brand, active }: { demo: PdpDemo; view: DemoView; brand: Brand; active?: string }) {
   return (
@@ -620,6 +695,8 @@ export function DesktopHeader({ demo, view, brand, active }: { demo: PdpDemo; vi
         <VideoBanner demo={demo} device="desktop" />
       ) : demo.queue ? (
         <QueueBanner demo={demo} view={view} device="desktop" />
+      ) : demo.edition ? (
+        <EditionBanner demo={demo} view={view} device="desktop" />
       ) : (
         brand.promo && <p className="grid h-[26px] shrink-0 place-items-center bg-(--b-ink) text-[11.5px] tracking-[0.02em] text-white/90">{brand.promo}</p>
       )}
@@ -830,10 +907,11 @@ function PdpPhone({ demo, view, brand, product }: Props) {
       <PhoneHeader demo={demo} view={view} brand={brand} />
       <VideoBanner demo={demo} device="phone" />
       <QueueBanner demo={demo} view={view} device="phone" />
+      <EditionBanner demo={demo} view={view} device="phone" />
 
-      <div className={cn("absolute inset-x-0 bottom-0 overflow-hidden bg-(--b-paper)", demo.video || demo.queue ? "top-[130px]" : "top-[94px]")}>
+      <div className={cn("absolute inset-x-0 bottom-0 overflow-hidden bg-(--b-paper)", demo.video || demo.queue || demo.edition ? "top-[130px]" : "top-[94px]")}>
         <div className={cn("transition-transform duration-700 ease-in-out", phoneScroll[scroll])}>
-          {brand.promo && !demo.video && !demo.queue && (
+          {brand.promo && !demo.video && !demo.queue && !demo.edition && (
             <p className="grid h-7 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>
           )}
           <div className="relative h-[268px] overflow-hidden bg-(--b-soft)">

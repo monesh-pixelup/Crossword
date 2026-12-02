@@ -39,7 +39,7 @@ export const agentSetups: Record<VerticalId, { brand: { name: string; role: stri
       role: "Speaks as the brand and holds its rules in every reply: safety lines, what it may claim and which offers apply.",
     },
     clusters: [
-      { id: "discover", name: "Discovery", role: "Meets visitors from ads and creators, and runs the match quizzes." },
+      { id: "discover", name: "Discovery", role: "Meets visitors from ads, creators and launches, and runs the match quizzes." },
       { id: "consult", name: "Shade, skin and safety", role: "Matches shades, reads ingredient lists, builds routines and calls in a person when needed." },
       { id: "convert", name: "Checkout and recovery", role: "Handles free-shipping goals, subscriptions, policies, split pay and cart reminders." },
       { id: "care", name: "Care, refills and reviews", role: "Handles orders and returns, teaches application, times refills and gathers reviews." },
