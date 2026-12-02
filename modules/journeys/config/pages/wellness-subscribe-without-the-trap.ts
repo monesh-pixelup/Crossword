@@ -13,20 +13,22 @@ import type { JourneyPage } from "../../lib/types";
  * night shifts meant missed mornings, so half the pouch is left; they reply 1, and the refill is skipped. Shown on
  * Daygrove, a Denver brand; every brand, product and person is made up.
  *
- * Kept from the board: the trigger (switching between buying once and subscribing, on the bag), its three questions
- * (in the setup's conversation starters, two of them in the chat), the message 5 days before each order ships with
- * one reply to pause, skip or cancel, the switch to the subscription from the chat, and the hand-off to payment. Its
+ * Kept from the board: the trigger (switching between buying once and subscribing, on the bag), its three questions (in
+ * the setup's conversation starters, two of them in the chat), the message 5 days before each order ships with one
+ * reply to pause, skip or cancel, the switch to the subscription from the chat, and the hand-off to payment. Its
  * "visual lock-in guarantee" under the toggle is the store's subscription app's own line, since it states the store's
- * terms and no Storybook piece draws it; Crossword speaks in its message over the chat button, which the board fires on
- * hover, and here on the switch back, since a phone has no hover. Its 20% becomes Daygrove's 15%, the board's own
- * lower figure and the one on every Daygrove page, and its "free priority shipping on every refill" goes: Daygrove
- * ships free over $50, so one pouch pays $4.95. Its case for three months ("compounding cellular resilience", Month 1
- * "immediate stamina", "permanent wellness changes") goes, with the video it asks for: the page promises no feeling,
- * so the chat gives Daygrove's four weeks before deciding, and the price of stopping after one pouch (none). Its
- * WhatsApp alert is a message by text or WhatsApp, as on every page with texts, and the chat says "message", which
- * fits both. Its welcome ("100% stress-free", "no trapped memberships, no fine print") is made plainer, in the setup.
- * Its "experts", for products that need a consultation, are Daygrove's customer care, in the setup. Mine alone: the
- * text 25 days later and the skip that answers it, which show the board's promise kept.
+ * terms and no Storybook piece draws it. It keeps "No hidden fees" and "swap, pause or cancel", adds skip, and drops
+ * "via WhatsApp in 1 tap", since the message comes by text or WhatsApp and a text takes a typed reply. Crossword speaks
+ * in its message over the chat button, which the board fires on hover, and here on the switch back, since a phone has
+ * no hover. Its 20% becomes Daygrove's 15%, the board's own lower figure and the one on every Daygrove page, and its
+ * "free priority shipping on every refill" goes: Daygrove ships free over $50, so one pouch pays $4.95. Its case for
+ * three months ("compounding cellular resilience", Month 1 "immediate stamina", "permanent wellness changes") goes,
+ * with the video it asks for: the page promises no feeling, so the chat gives Daygrove's four weeks before deciding,
+ * and the price of stopping after one pouch (none). Its WhatsApp alert is a message by text or WhatsApp, as on every
+ * page with texts, and the chat says "message", which fits both. Its welcome ("100% stress-free", "no trapped
+ * memberships, no fine print") is made plainer, in the setup. Its "experts", for products that need a consultation, are
+ * Daygrove's customer care, in the setup. Mine alone: the text 25 days later and the skip that answers it, which show
+ * the board's promise kept.
  */
 export const wellnessSubscribeWithoutTheTrap: JourneyPage = {
   slug: "wellness-subscribe-without-the-trap",
@@ -53,7 +55,7 @@ export const wellnessSubscribeWithoutTheTrap: JourneyPage = {
         { name: "Subscribe and save 15%", line: "Every 30 days. Skip or cancel any time.", save: 0.15, short: "Every 30 days" },
         { name: "One-time purchase", line: "One pouch, no subscription." },
       ],
-      cart: "Skip, pause or cancel any time. No fee.",
+      cart: "No hidden fees. Swap, skip, pause or cancel any time.",
     },
     badges: ["No caffeine", "Lab tested"],
     inline: { title: "" },
