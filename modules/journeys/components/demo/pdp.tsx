@@ -5,7 +5,7 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
-import { type DemoView, inlineSpot, isTapping, nudgeStands, planOf, planPrice, shownProduct } from "./script";
+import { type DemoView, inlineSpot, isTapping, nudgeStands, planOf, planPrice, rewardOf, shownProduct } from "./script";
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
@@ -276,10 +276,11 @@ export function BagLine(props: { product: Props["product"]; details: string[]; t
 
 /**
  * The bag, opened as a drawer: the page's shoe in the chosen size (or a product sold by subscription, at the price of
- * the way it's bought, with the ways under it where the store's app shows them in the bag), then anything added,
- * Crossword's note under them (a demo whose component sits `at: "cart"`), and the subtotal and checkout button at its
- * foot. On desktop it slides in from the right over the dimmed page; on the phone it takes the whole screen under the
- * status bar. Drawn only in a demo that opens it, over the product page or a story in the journal.
+ * the way it's bought, with the ways under it where the store's app shows them in the bag; or a product with a reward
+ * the shopper won, at its price after the reward, with the reward's line), then anything added, Crossword's note under
+ * them (a demo whose component sits `at: "cart"`), and the subtotal and checkout button at its foot. On desktop it
+ * slides in from the right over the dimmed page; on the phone it takes the whole screen under the status bar. Drawn
+ * only in a demo that opens it, over the product page, a story in the journal or a page built from an ad.
  */
 export function BagDrawer({ demo, view, brand, product, device }: Props & { device: Device }) {
   const { cart, added, items, size } = view.page;
@@ -288,11 +289,12 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const phone = device === "phone";
   const extras = added.map((id) => findProduct(id).product);
   const plan = planOf(demo, view);
-  const price = planPrice(product.price, plan?.save);
+  const reward = rewardOf(demo);
+  const price = planPrice(product.price, plan?.save) - reward.off;
   const total = extras.reduce((sum, p) => sum + p.price, price);
   // "Select size (US)" gives "US 10".
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
-  const details = [product.variant ?? "", size ? `${system ? `${system} ` : "Size "}${size} · Qty 1` : ""];
+  const details = [product.variant ?? "", size ? `${system ? `${system} ` : "Size "}${size} · Qty 1` : "", reward.line ?? ""];
   return (
     <>
       {!phone && <div className={cn("absolute inset-0 z-[24] bg-black/30 transition-opacity duration-500", open ? "opacity-100" : "pointer-events-none opacity-0")} />}

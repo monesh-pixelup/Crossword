@@ -278,7 +278,8 @@
  * The Thinking Orb's mark (Storybook's dh-thinker, Loader6; see ThinkingMark), drawn in once as it first shows, over
  * 3 seconds: the star at its centre bursts and shrinks back, the squares fly out from the centre, the petals pop past
  * their place and settle, the whole turns once, and the star goes. Under reduced motion it stands drawn, without its
- * star. Each part scales about its own centre; the whole turns about the mark's.
+ * star. Each part scales about its own centre; the whole turns about the mark's, the centre of its view box (which
+ * starts at 0 0: a view box's reference box starts at the origin of its coordinates, not at its own top left corner).
  */
 .jd-l6 .jd-l6-petal,
 .jd-l6 .jd-l6-sq,
@@ -428,5 +429,162 @@
   from {
     opacity: 0;
     transform: translateY(0.5rem) scale(0.96);
+  }
+}
+
+/*
+ * Storybook's game in the chat (game.tsx; Interaction › Games and Rewards). Its night sky, and the road's dashes,
+ * which roll left with the hurdles (jd-mj-roll, jd-mj-slide) from `--at` for `--for`, from `--r0` and `--x0` to
+ * `--r1` and `--x1`; the runner hops from `--at` (jd-mj-hop: up as gravity slows it, the top a third of the stage's
+ * height over the road, then down as it pulls, 0.72 seconds); a count or a line shows from `--at` for `--for`
+ * (jd-mj-show), or waits `--for` before it shows for good (jd-mj-hide); and the pointer presses Jump at `--at`.
+ * Under reduced motion each stands where its run ends.
+ */
+.jd-mj-sky {
+  background: linear-gradient(180deg, #172048 10%, #2b3a70 72%, #34427a 100%);
+}
+
+.jd-mj-dashes {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(157, 179, 238, 0.7) 0 11%,
+    transparent 11% 17%,
+    rgba(157, 179, 238, 0.7) 17% 25%,
+    transparent 25% 33%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-mj-roll {
+    animation: jd-mj-roll var(--for) linear var(--at) both;
+  }
+  .jd-mj-slide {
+    animation: jd-mj-slide var(--for) linear var(--at) both;
+  }
+  .jd-mj-hop {
+    animation: jd-mj-hop 720ms var(--at) both;
+  }
+  .jd-mj-while {
+    animation: jd-mj-show var(--for) linear var(--at);
+  }
+  .jd-mj-later {
+    animation: jd-mj-hide var(--for) linear var(--at);
+  }
+  .jd-mj-press {
+    animation: jd-mj-press 300ms ease-out var(--at);
+  }
+}
+
+@keyframes jd-mj-roll {
+  from {
+    background-position: var(--r0) 0;
+  }
+  to {
+    background-position: var(--r1) 0;
+  }
+}
+
+@keyframes jd-mj-slide {
+  from {
+    left: var(--x0);
+  }
+  to {
+    left: var(--x1);
+  }
+}
+
+/* The hop's height as Storybook's: 0.32 of the stage's height, which is 3.26 times the runner's. */
+@keyframes jd-mj-hop {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  50% {
+    transform: translateY(-325.8%);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes jd-mj-show {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes jd-mj-hide {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes jd-mj-press {
+  40% {
+    transform: scale(0.82);
+  }
+}
+
+/*
+ * The wash over the chat while the game loads (Wash, as Storybook's animation runs, 3 seconds): it fades in white,
+ * the store's colour rises from the foot from 0.5s (jd-mj-rise), a soft ring of light rises behind the mark from 1.3s
+ * (jd-mj-ring), and from 1.95s a white disc grows from the mark until the chat is white (jd-mj-white), as the game's
+ * message comes. Where the wash stays (a step looked at on its own), the disc goes again after 3.4s.
+ */
+.jd-mj-tint {
+  background: linear-gradient(
+    0deg,
+    var(--b-ink) 0%,
+    color-mix(in srgb, var(--b-ink) 62%, white) 42%,
+    color-mix(in srgb, var(--b-ink) 12%, white) 84%,
+    white 100%
+  );
+}
+
+.jd-mj-disc {
+  transform: scale(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-mj-wash {
+    animation: jd-fade 250ms ease both;
+  }
+  .jd-mj-rise {
+    animation: jd-mj-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both;
+  }
+  .jd-mj-ring {
+    animation: jd-mj-ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 1300ms both;
+  }
+  .jd-mj-white {
+    animation: jd-mj-white 3400ms linear backwards;
+  }
+}
+
+@keyframes jd-mj-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes jd-mj-ring {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+}
+
+@keyframes jd-mj-white {
+  0%,
+  57.4% {
+    transform: scale(0);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  87.4%,
+  100% {
+    transform: scale(7);
   }
 }

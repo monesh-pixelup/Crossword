@@ -148,6 +148,7 @@ export function cardLines(card: DemoCard): { title: string; lines: string[] } | 
     case "studies":
       return { title: card.title, lines: [...card.rows.map((r) => `${r.name}, studied for ${r.studied}: ${r.found}`), card.note, card.warning] };
     case "product":
+    case "game":
       return undefined;
   }
 }

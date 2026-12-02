@@ -282,12 +282,39 @@ function CardText({ card }: { card: DemoCard }) {
           <p className="text-[13px] text-ink-muted">{card.warning}</p>
         </div>
       );
+    case "game":
+      // What the game gives is read at the step where it's won (RewardText).
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.name}, a game in the chat</p>
+          <p>
+            A runner on a road at night hops the hurdles that come at it: {card.goal} to win, with {card.hearts} hearts. Under it, Jump ↑ and Pause.
+          </p>
+        </div>
+      );
     default: {
       // Every kind of card needs its words here: a new kind fails the type check until it has them.
       const unwritten: never = card;
       return unwritten;
     }
   }
+}
+
+/** The reward a game turns into once it's won: its title and line, the product at its new price, the button. */
+function RewardText({ card }: { card: Extract<DemoCard, { type: "game" }> }) {
+  const { reward } = card;
+  const { product } = findProduct(reward.product);
+  return (
+    <div className="flex flex-col gap-1 bg-cream px-4 py-3 font-sans text-[14px] leading-5 text-ink-soft shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+      <p className="text-[13px] font-semibold text-ink">{reward.title}</p>
+      <p>{reward.line}</p>
+      <p>
+        <span className="font-semibold text-ink">{product.name}</span>
+        {product.variant && ` (${product.variant})`}: {formatPrice(product.price)}, now {formatPrice(reward.price)}. {reward.note}.
+      </p>
+      <p>{reward.button}</p>
+    </div>
+  );
 }
 
 /**
@@ -307,6 +334,9 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   // The step where the Ask Block first shows its questions: as the page opens, or once the shopper scrolls down to a
   // styling section below the fold.
   const asks = demo.askBlock ? (inlineSpot(demo) === "below" ? demo.steps.findIndex((s) => s.page?.fit === "ask") : 0) : -1;
+  // The step where a game in the chat is won and turns into its reward, read with the store's name.
+  const game = demo.steps.find((s) => s.card?.type === "game")?.card;
+  const won = demo.steps.findIndex((s) => s.page?.game?.move === "won");
   return (
     <details className="group bg-[#fffdf6] shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-7 py-5 font-serif text-[21px] leading-6 tracking-[-0.03em] text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon max-md:px-5 [&::-webkit-details-marker]:hidden">
@@ -370,6 +400,12 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                   </p>
                 )}
                 {step.card && <CardText card={step.card} />}
+                {i === won && game?.type === "game" && (
+                  <div className="flex flex-col gap-1">
+                    <Label>{brand.name}</Label>
+                    <RewardText card={game} />
+                  </div>
+                )}
                 {i === offer && (
                   <p className="flex flex-col gap-1">
                     <Label>{labels.addons}</Label>

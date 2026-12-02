@@ -1,4 +1,4 @@
-import { findProduct } from "../../config/brands";
+import { findProduct, formatPrice } from "../../config/brands";
 import type { AppId, DemoCard, DemoStep, InlineSpot, JourneyDemo, PdpDemo, PdpState, TextLink } from "../../lib/types";
 
 /**
@@ -48,6 +48,11 @@ export type DemoView = {
   tapping?: { label: string; in: Surface };
   /** The step this view shows, by its index in the demo's steps. */
   step: number;
+  /**
+   * The step that last set the game in the chat (`page.game`): its run plays out only at that step, and at a later one
+   * (the next step's tap, or the hero's loop starting there) it stands as that run left it.
+   */
+  gameStep?: number;
 };
 
 /**
@@ -92,6 +97,7 @@ const startPage: Required<PdpState> = {
   edit: false,
   notice: false,
   proof: "",
+  game: { move: "run", cleared: 0, hearts: 3 },
 };
 
 /** Where a demo's on-page component sits: where its `at` says, else under the name for a badge, above the sizes for a note. */
@@ -172,8 +178,10 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
     const current = j === index;
     const reached = (p: Phase) => !current || phaseOrder[phase] >= phaseOrder[p];
 
-    // A tap lands where the shopper is before this step: in Messages, in the chat if it's open, else on the page.
+    // A tap lands where the shopper is before this step: in Messages, in the chat if it's open, else on the page. The
+    // store's ad is no part of the chat, so a tap on its button says nothing there, even one in a chip's words.
     const tapIn = surfaceOf(page);
+    const onAd = page.screen === "ad";
     if (current && phase === "tap" && step.tap) view.tapping = { label: step.tap, in: tapIn };
     // Words for the on-page component's field (a ZIP code) are in it as the shopper taps its button.
     if (step.shopper && tapIn === "page" && demo.inline.zip) view.inline.typed = step.shopper;
@@ -181,6 +189,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
     // The page changes when the shopper acts (a tap opens the chat, say), or at once on a step where they don't.
     if (!reached(acts(step) ? "shopper" : "tap")) return;
     page = { ...page, ...step.page };
+    if (step.page?.game) view.gameStep = j;
     // Where the step's messages land: a tap can take the shopper somewhere new (a link in a text opens the site).
     const where = surfaceOf(page);
     if (step.time) time = step.time;
@@ -192,7 +201,7 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
       // A chip tapped in the on-page component (or a question in the Ask Block) stays marked there, even when the tap
       // opens the chat.
       if (step.tap && tapIn === "page" && (view.inline.chips?.includes(step.tap) || demo.askBlock?.includes(step.tap))) view.inline.picked = step.tap;
-      const words = said(demo, step);
+      const words = onAd ? step.shopper : said(demo, step);
       if (words && where === "chat") {
         view.chat.entries.push({ key: `${j}s`, step: j, from: "shopper", text: words });
         view.chat.chips = undefined;
@@ -325,7 +334,7 @@ export function timeline(demo: JourneyDemo, loop?: JourneyDemo["loop"]): Beat[] 
     if (acts(step)) beat(index, "shopper", answers(step) ? 550 : 400);
     if (answers(step)) beat(index, "thinking", 900);
     // The answer lands as the step finishes ("done" is past "agent"), then holds to be read.
-    beat(index, "done", step.hold ?? holdFor(step));
+    beat(index, "done", step.hold ?? holdFor(step, demo));
   });
   return out;
 }
@@ -357,11 +366,76 @@ export function quizTimes(step: Pick<DemoStep, "agent" | "ask">) {
 }
 
 /**
+ * Storybook's game in the chat (Interaction › Games and Rewards), its sizes in widths of its stage and its times in
+ * seconds, as its code sets them: hurdles come in at the stage's right edge (`enter`) and slide left at `speed`, the
+ * first `spawn` after the game starts; the runner, its left edge at `runner`, is in the air for `hop`; and the reward
+ * takes the game's place `won` after the last hurdle counts. Storybook spaces its hurdles at random, 1.15 to 1.85
+ * seconds apart; the demo's come `gap` apart (1.5 seconds). The runner hops a hurdle as it reaches `jump`, so the top
+ * of the hop is over the middle of the stretch where the two would touch, and the hurdle counts once it has passed the
+ * runner (its right edge left of the runner's left edge, at `pass`).
+ */
+export const run = { speed: 0.4, hop: 0.72, spawn: 0.9, enter: 1.02, runner: 0.15, gap: 0.6, jump: 0.3055, pass: 0.108, won: 0.45 };
+
+/** How long the wash over the chat lasts while the game loads, in ms, as Storybook's animation runs. */
+export const washTime = 3000;
+
+/** When the game shows under its message, in ms after the message lands: as Storybook's, 700ms after the last word. */
+export const gameAt = (text?: string) => wordCount(text) * 42 + 700;
+
+type Game = Required<PdpState>["game"];
+
+/**
+ * What one step of the game does, in ms from when its state shows (the run's from when the game first shows, `start`
+ * in): how far the road has rolled at its start and at its end (`from`, `to`, in stage widths, so hurdle k, counted
+ * from 1, stands at its place on the road less the distance rolled), when it rolls (`rolls` to `stops`), when the
+ * runner hops (`hops`), when each hurdle it hops counts (`counts`), and when the step's run is over (`ends`). A run
+ * ends with the next hurdle at the jump, waiting for the shopper's tap: the road stops while their finger finds the
+ * button. The last hurdle's run ends as the reward takes the game's place, and the road stops as the last hurdle
+ * counts, as Storybook's does.
+ */
+export function gameRun(game: Game, goal: number, start = 0) {
+  const ms = (s: number) => Math.round(s * 1000);
+  // Where hurdle k stands on the road, and how far the road has rolled once it reaches the jump.
+  const place = (k: number) => run.enter + run.speed * run.spawn + (k - 1) * run.gap;
+  const at = (k: number) => place(k) - run.jump;
+  const hopped = game.move === "hop" ? (game.hops ?? 1) : 0;
+  const before = game.cleared - hopped;
+  if (game.move === "run") {
+    const to = at(1);
+    return { place, from: 0, to, rolls: start, stops: start + ms(to / run.speed), hops: [] as number[], counts: [] as number[], ends: start + ms(to / run.speed) };
+  }
+  if (game.move !== "hop") return undefined;
+  const hops = Array.from({ length: hopped }, (_, k) => ms((k * run.gap) / run.speed));
+  const counts = hops.map((t) => t + ms((run.jump - run.pass) / run.speed));
+  const from = at(before + 1);
+  const last = game.cleared >= goal;
+  const stops = last ? counts[counts.length - 1] : ms((hopped * run.gap) / run.speed);
+  return { place, from, to: from + (run.speed * stops) / 1000, rolls: 0, stops, hops, counts, ends: last ? stops + ms(run.won) : stops };
+}
+
+/**
+ * How long a step that sets the game holds, in ms, so its run plays out before the next step: the wash, while the game
+ * loads; the run to the first hurdle, from the game's message; each hop's run, to the next hurdle or to the reward. A
+ * step that acts holds less its shopper's beat, when its state shows.
+ */
+function gameHold(step: DemoStep, demo: JourneyDemo) {
+  const game = step.page?.game;
+  const card = demo.steps.find((s) => s.card?.type === "game")?.card;
+  if (!game || card?.type !== "game") return undefined;
+  const beat = acts(step) ? (answers(step) ? 550 : 400) : 0;
+  if (game.move === "load") return washTime - beat;
+  const ran = gameRun(game, card.goal, game.move === "run" ? gameAt(step.agent) : 0);
+  return ran && ran.ends - beat;
+}
+
+/**
  * Long enough to read: about 60ms a word, between 1.5 and 4.5 seconds; 1.8s for a step with nothing to read. A quiz's
  * question holds until its answers have risen in and been read, and the product it ends on until it has shown and been
- * read.
+ * read. A step of the game holds until its run has played out (gameHold).
  */
-function holdFor(step: DemoStep) {
+function holdFor(step: DemoStep, demo: JourneyDemo) {
+  const game = gameHold(step, demo);
+  if (game !== undefined) return game;
   const count = (parts: (string | undefined)[]) => parts.join(" ").split(/\s+/).filter(Boolean).length;
   const words = count([step.agent, step.ask, ...(step.chips ?? []), step.link?.title, cardWords(step.card)]);
   const read = words ? Math.min(4500, Math.max(1500, 900 + words * 60)) : 1800;
@@ -379,7 +453,7 @@ function holdFor(step: DemoStep) {
  * lab's report by its heading, its rows and button; a label by its serving, its ingredients and the other ingredients;
  * a video by its title and line; times to book by its title, line and each time with who it's with; a chart of the day
  * by its title and names; what the studies found by its title, its rows and the line under them (the FDA's line is fine
- * print).
+ * print). A game counts nothing: its run takes its own time, which its steps' holds cover.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -408,6 +482,15 @@ export const planOf = (demo: PdpDemo, view: DemoView) => demo.plans?.options.fin
 
 /** A price less a way to buy's saving (`save`, a fraction), to the cent. */
 export const planPrice = (price: number, save = 0) => Math.round(price * (1 - save) * 100) / 100;
+/**
+ * What a reward the shopper won (`checkout.discount`) takes off the demo's product, in dollars, and its line under the
+ * product's name in the bag and the order summary ("Game reward · $3 off"). Nothing comes off without one.
+ */
+export function rewardOf(demo: PdpDemo) {
+  const reward = demo.checkout?.discount;
+  return { off: reward?.amount ?? 0, line: reward && `${reward.label} · ${formatPrice(reward.amount)} off` };
+}
+
 /** On a checkout with `methods`, the way the order ships: the one a step picked (`page.ship`), else the first. */
 export const shipOf = (demo: PdpDemo, view: DemoView) => {
   const methods = demo.checkout?.methods;

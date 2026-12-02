@@ -3,8 +3,9 @@ import { cn } from "@/lib/cn";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { Card } from "./cards";
+import { Wash } from "./game";
 import { type Device, Pointer, Text, widgetFont } from "./parts";
-import { boldParts, type ChatEntry, type DemoView, isTapping, keepSizes, launcher, nudgeStands, pickWait, quizTimes } from "./script";
+import { boldParts, type ChatEntry, type DemoView, gameAt, isTapping, keepSizes, launcher, nudgeStands, pickWait, quizTimes } from "./script";
 import { Reveal } from "./widget";
 
 /**
@@ -284,7 +285,7 @@ function Window({ demo, view, brand, device, open }: Props & { open: boolean }) 
  * with a grab handle and no expand. A tap on a chip carries on inside it: the shopper's message sits under the head,
  * then the answer with its rating buttons and the next chips (on the phone, one under another), the earlier messages
  * scrolled up out of view. Its size and place come from the page (`className`, which must position it, since its
- * parts are placed inside it).
+ * parts are placed inside it). While a game loads in it (`page.game`), a wash in the store's colour covers it all.
  */
 export function PageChat({ demo, view, brand, device, className }: Omit<Props, "raised"> & { className: string }) {
   const phone = device === "phone";
@@ -306,6 +307,7 @@ export function PageChat({ demo, view, brand, device, className }: Omit<Props, "
         <Messages demo={demo} view={{ ...view, chat }} brand={brand} device={device} latest />
       </Scroll>
       <Composer demo={demo} phone={phone} />
+      {view.page.game.move === "load" && <Wash live={view.gameStep === view.step} />}
     </section>
   );
 }
@@ -435,7 +437,9 @@ function HeadButton({ d }: { d: string }) {
  *
  * A quiz writes as Storybook's does (Interaction › Quiz): its messages' words fade in one after another, its question
  * follows on a line of its own (Q1., Q2.), and its answers rise in under it, full width and lettered, once the last
- * word is in. The product it ends on stands as a skeleton first, then rises in with the rating buttons.
+ * word is in. The product it ends on stands as a skeleton first, then rises in with the rating buttons. A game's
+ * message writes the same way (Interaction › Games and Rewards), and the game comes in under it 700ms after its last
+ * word.
  */
 function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { latest?: boolean }) {
   const { entries, chips, match, thinking } = view.chat;
@@ -454,6 +458,7 @@ function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { late
       {entries.slice(from).map((e, k) => {
         const i = from + k;
         const pick = e.card?.type === "pick";
+        const game = e.card?.type === "game";
         const times = quizTimes({ agent: e.text, ask: e.ask });
         const landing = fresh(e);
         return e.from === "shopper" ? (
@@ -464,7 +469,7 @@ function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { late
           <Fragment key={e.key}>
             {(e.text || e.ask) && (
               <p className="self-start text-[14px] leading-[20.3px] motion-safe:animate-[jd-in_350ms_ease-out]">
-                {(e.ask || pick) && landing ? <Words text={e.text ?? ""} /> : <Text text={e.text ?? ""} />}
+                {(e.ask || pick || game) && landing ? <Words text={e.text ?? ""} /> : <Text text={e.text ?? ""} />}
                 {e.ask && (
                   <span className={cn("block text-[16px] leading-[23.2px] font-medium", e.text && "mt-2")}>
                     {landing ? <Words text={`Q${e.n}. ${e.ask}`} from={times.ask} /> : `Q${e.n}. ${e.ask}`}
@@ -479,7 +484,10 @@ function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { late
               </Arrival>
             )}
             {e.card && !pick && (
-              <div className="flex flex-col motion-safe:animate-[jd-in_350ms_ease-out]">
+              <div
+                style={game && landing ? { animationDelay: `${gameAt(e.text)}ms` } : undefined}
+                className={cn("flex flex-col", game ? landing && "motion-safe:animate-[jd-in_400ms_ease-out_both]" : "motion-safe:animate-[jd-in_350ms_ease-out]")}
+              >
                 <Card card={e.card} view={view} device={device} picked={entries.slice(i + 1).find((n) => n.from === "shopper")?.text} />
               </div>
             )}

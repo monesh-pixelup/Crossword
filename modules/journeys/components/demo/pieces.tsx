@@ -9,8 +9,8 @@ import { type DemoView, isTapping, plain } from "./script";
  * words changed. Each is led by the Thinking Orb's mark.
  */
 
-// The mark's parts on its 300 box (Storybook's dh-thinker, Loader6): four hexagon petals on the axes, four squares on
-// the diagonals, and a star at the centre that only shows while the mark draws in.
+// The mark's parts about its centre, on a 300 box (Storybook's dh-thinker, Loader6): four hexagon petals on the axes,
+// four squares on the diagonals, and a star at the centre that only shows while the mark draws in.
 const petal = {
   across: "M34.66 20.34L51.94 0L34.66 -20.34L-34.66 -20.34L-51.94 0L-34.66 20.34Z",
   down: "M20.34 -34.66L0 -51.94L-20.34 -34.66L-20.34 34.66L0 51.94L20.34 34.66Z",
@@ -40,19 +40,22 @@ const squares = [
  */
 export function ThinkingMark({ className }: { className?: string }) {
   return (
-    <svg aria-hidden viewBox="-150 -150 300 300" className={cn("jd-l6 overflow-visible", className)} fill="currentColor">
+    <svg aria-hidden viewBox="0 0 300 300" className={cn("jd-l6 overflow-visible", className)} fill="currentColor">
+      {/* The turn is about the box's centre (demo.css), so the box starts at 0 0 and the mark is moved into its middle. */}
       <g className="jd-l6-turn">
-        {petals.map((p) => (
-          <g key={`${p.x} ${p.y}`} transform={`translate(${p.x} ${p.y})`}>
-            <path className="jd-l6-petal" d={p.d} style={{ "--px": `${p.out[0]}px`, "--py": `${p.out[1]}px` } as CSSProperties} />
-          </g>
-        ))}
-        {squares.map((s) => (
-          <g key={`${s.x} ${s.y}`} transform={`translate(${s.x} ${s.y})${s.mirrored ? " scale(-1 1)" : ""}`}>
-            <path className="jd-l6-sq" d={square} style={{ "--sx": `${s.mirrored ? s.x : -s.x}px`, "--sy": `${-s.y}px` } as CSSProperties} />
-          </g>
-        ))}
-        <path className="jd-l6-star" d={star} />
+        <g transform="translate(150 150)">
+          {petals.map((p) => (
+            <g key={`${p.x} ${p.y}`} transform={`translate(${p.x} ${p.y})`}>
+              <path className="jd-l6-petal" d={p.d} style={{ "--px": `${p.out[0]}px`, "--py": `${p.out[1]}px` } as CSSProperties} />
+            </g>
+          ))}
+          {squares.map((s) => (
+            <g key={`${s.x} ${s.y}`} transform={`translate(${s.x} ${s.y})${s.mirrored ? " scale(-1 1)" : ""}`}>
+              <path className="jd-l6-sq" d={square} style={{ "--sx": `${s.mirrored ? s.x : -s.x}px`, "--sy": `${-s.y}px` } as CSSProperties} />
+            </g>
+          ))}
+          <path className="jd-l6-star" d={star} />
+        </g>
       </g>
     </svg>
   );

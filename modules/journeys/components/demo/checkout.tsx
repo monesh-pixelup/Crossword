@@ -6,7 +6,7 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { BagLine, Icon, QueueBanner } from "./pdp";
-import { type DemoView, inlineSpot, isTapping, planOf, planPrice, shipOf, shownProduct } from "./script";
+import { type DemoView, inlineSpot, isTapping, planOf, planPrice, rewardOf, shipOf, shownProduct } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
 import { InlineFit } from "./widget";
@@ -67,15 +67,16 @@ const holding = (demo: PdpDemo, view: DemoView) => Boolean(demo.queue && view.pa
 
 /**
  * What the shopper pays for: the page's shoe in the chosen size ("US 10"), or a product sold by subscription the way
- * they buy it, at that way's price ("Every 30 days"); anything added to the bag; the subtotal; shipping, when the
- * checkout charges for it (the way it ships, at a checkout with `methods`); the sales tax the store adds on the goods
- * (to the cent); and the total.
+ * they buy it, at that way's price ("Every 30 days"), less any reward the shopper won (`off`, on a line of its own
+ * under the product's name); anything added to the bag; the subtotal; shipping, when the checkout charges for it (the
+ * way it ships, at a checkout with `methods`); the sales tax the store adds on the goods (to the cent); and the total.
  */
 function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const { product } = findProduct(shownProduct(demo, view));
   const extras = view.page.added.map((id) => findProduct(id).product);
   const plan = planOf(demo, view);
-  const price = planPrice(product.price, plan?.save);
+  const reward = rewardOf(demo);
+  const price = planPrice(product.price, plan?.save) - reward.off;
   const subtotal = extras.reduce((sum, p) => sum + p.price, price);
   const shipping = shipOf(demo, view)?.price ?? demo.checkout?.shipping ?? 0;
   const tax = Math.round(subtotal * (brand.tax ?? 0) * 100) / 100;
@@ -84,8 +85,9 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   // A product with neither sizes nor ways to buy (a supplement bought once) has nothing to show there.
   const size = plan ? (plan.short ?? plan.name) : demo.sizes ? `${system ? `${system} ` : "Size "}${view.page.size}` : "";
   // Its line in the summary: the variant, then the size or the way they buy it and how many; else as an added item's.
-  const details = size ? [product.variant ?? "", `${size} · Qty 1`].filter(Boolean) : [product.variant ?? "Qty 1"];
-  return { product, price, extras, subtotal, shipping, tax, total: Math.round((subtotal + shipping + tax) * 100) / 100, size, details };
+  // A reward the shopper won follows, on a line of its own.
+  const details = [...(size ? [product.variant ?? "", `${size} · Qty 1`].filter(Boolean) : [product.variant ?? "Qty 1"]), ...(reward.line ? [reward.line] : [])];
+  return { product, price, extras, subtotal, shipping, tax, total: Math.round((subtotal + shipping + tax) * 100) / 100, size, details, off: reward.off };
 }
 
 /** What the option picked takes today, when that's less than the total (a split plan's first payment). */
@@ -461,7 +463,7 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
 }
 
 function CheckoutPhone({ demo, checkout, view, brand }: Props) {
-  const { product, price, extras, total, size, details } = orderOf(demo, view, brand);
+  const { product, price, extras, total, size, details, off } = orderOf(demo, view, brand);
   const { placed, fit, shipping } = view.page;
   const method = shipOf(demo, view);
   const label = payLabel(checkout, view, total);
@@ -507,7 +509,7 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-[13px] leading-4 font-semibold">Order summary</span>
                 <span className="truncate text-[11.5px] leading-4 text-(--b-ink)/55">
-                  {extras.length ? `${extras.length + 1} items` : size ? `${product.name} · ${size}` : product.name}
+                  {extras.length ? `${extras.length + 1} items` : [product.name, size, off ? `${formatPrice(off)} off` : ""].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <span className="text-[15px] font-semibold">{formatPrice(total)}</span>

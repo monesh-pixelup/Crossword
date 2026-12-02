@@ -8,6 +8,7 @@ import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { DayChart } from "./day-chart";
 import { Facts } from "./facts";
+import { GameCard } from "./game";
 import { type Device, Pointer } from "./parts";
 import { type DemoView, isTapping, keepSizes, routineTotal } from "./script";
 
@@ -577,6 +578,11 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
         <Lines lines={card.lines} className={cn(rule, "p-[14px]")} />
       </div>
     );
+  }
+
+  if (card.type === "game") {
+    // The game plays in the chat alone, where the view and the device are known.
+    return view && device ? <GameCard card={card} view={view} device={device} /> : null;
   }
 
   if (card.type === "match") {

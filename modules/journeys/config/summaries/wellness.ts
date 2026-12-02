@@ -3,8 +3,10 @@ import type { JourneySummary } from "../../lib/types";
 /**
  * Health & wellness: 17 of the board's 27 journeys, all shown on Daygrove: the ones for functional edibles and the ones
  * the board says fit every kind of wellness brand ("Universal"). The board's 10 journeys for a habit band and a
- * doctor-led weight clinic are left out, as Anant asked on 1 Dec 2026, since the brand pack has no brand for them. The
- * board's rule for the whole vertical holds on every page: the agent never diagnoses or prescribes.
+ * doctor-led weight clinic are left out, as Anant asked on 1 Dec 2026, since the brand pack has no brand for them. One
+ * journey is Crossword's own, not the board's: TOFU-07, the game that earns a discount (Anant chose it on 2 Dec 2026 to
+ * show Storybook's game), numbered after the board's last discovery journey. The board's rule for the whole vertical
+ * holds on every page: the agent never diagnoses or prescribes.
  */
 export const wellness: JourneySummary[] = [
   {
@@ -66,6 +68,20 @@ export const wellness: JourneySummary[] = [
     channels: ["landing-page", "website-chat"],
     agent: "Clean energy specialist",
     scope: "Functional edibles",
+  },
+  {
+    ref: "TOFU-07",
+    slug: "wellness-game-for-a-discount",
+    vertical: "wellness",
+    stage: "discovery",
+    brand: "daygrove",
+    title: "A short game that earns a discount",
+    problem: "A shopper taps an ad for a game and wants a reason to try the brand.",
+    does: "Crossword opens a page with the chat set into it, runs a short game there and takes the $3 they win off the kit.",
+    trigger: "A visit from a Meta or Instagram ad for the game, read from its campaign tags.",
+    goal: "The shopper plays, wins and buys the kit on the same visit.",
+    channels: ["landing-page", "website-chat"],
+    agent: "Games specialist",
   },
   {
     ref: "MOFU-01",

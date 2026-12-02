@@ -265,7 +265,22 @@ export type DemoCard =
    * What the studies on each ingredient found: its title, a row per ingredient with what it was studied for and what
    * was found, a line under them, and the FDA's line (`warning`) at its foot.
    */
-  | { type: "studies"; title: string; rows: { name: string; studied: string; found: string }[]; note: string; warning: string };
+  | { type: "studies"; title: string; rows: { name: string; studied: string; found: string }[]; note: string; warning: string }
+  /**
+   * Storybook's game in the chat (Interaction › Games and Rewards, `.mj`), named `name`: a runner on a road at night
+   * hops the hurdles that come at it, `goal` of them to win, with `hearts` to lose; the count and the hearts across the
+   * top, the Jump button and Pause under it, and a line on how it's going. Each step sets the run (`page.game`). Once
+   * won, the card turns into the reward (`.mj-reward`): its title and line, the product (an id from the brand's
+   * products) with its price struck and the price after the reward (`price`), a note on the reward, and the button that
+   * adds it, which the shopper taps by its words.
+   */
+  | {
+      type: "game";
+      name: string;
+      goal: number;
+      hearts: number;
+      reward: { title: string; line: string; product: string; price: number; note: string; button: string };
+    };
 
 /**
  * A supplement's label, as the FDA's Supplement Facts panel sets it out: the serving and how many a container holds, a
@@ -363,6 +378,13 @@ export type PdpState = {
    * `label`), an ingredient's row, by its name; on a page built from a search ad, a row of its comparison, by its name.
    */
   proof?: string;
+  /**
+   * The game in the chat (a `game` card), as the step leaves it: the hurdles cleared and the hearts left, and what
+   * happens in the step (`move`). "load" is the wash in the store's colours over the chat while the game loads; "run",
+   * the game, with the first hurdle coming; "hop", the runner hopping `hops` hurdles (1 when left out), the last of
+   * them the `cleared`th, and the next coming unless that was the last; "won", the card turned into the reward.
+   */
+  game?: { move: "load" | "run" | "hop" | "won"; cleared: number; hearts: number; hops?: number };
 };
 
 /**
@@ -547,12 +569,17 @@ export type PdpDemo = {
    * order can ship, each with when it arrives and its price (0 for free), and `packing`, the store's own line on how it
    * packs orders, as a pill under them. The way picked (`page.ship`) sets the shipping in the order summary, and the
    * payment step shows it under the address.
+   *
+   * A `discount` (a reward the shopper won in a game, say) comes off the demo's product before the sales tax: the bag
+   * and the order summary show the product's price struck beside its price after the discount, with the discount's
+   * `label` and amount on a line under its name ("Game reward · $3 off").
    */
   checkout?: {
     address: string;
     pickup?: boolean;
     /** What shipping costs this order, in dollars, free when left out. The sales tax here is on the goods alone. */
     shipping?: number;
+    discount?: { label: string; amount: number };
     methods?: { label: string; note: string; price: number }[];
     packing?: string;
     options: { label: string; note: string; icon: PayIcon; off?: boolean; due?: number }[];
