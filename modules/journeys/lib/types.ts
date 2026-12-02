@@ -859,6 +859,15 @@ export type PdpDemo = {
    */
   decoder?: { title: string; line: string; groups: { name: string; rows: { name: string; does: string }[] }[]; out: string };
   /**
+   * Crossword's impact card (the board's "Impact Card") for a demo whose section below the fold is about the store's
+   * badges (`inline.at: "below"`, under the section's heading, `inline.title`), in the look of Storybook's dynamic
+   * components: its title beside the mark, a line on where the figures come from, a tile per badge (its name, the
+   * figure behind it and a line on that figure), then, under a rule, what the brand hasn't done yet (`yet`). It opens
+   * once the shopper taps a badge beside the price (`page.fit` past hidden), as the page scrolls down to it, with the
+   * Ask Block (`askBlock`) beside it, under it on the phone.
+   */
+  impact?: { title: string; line: string; figures: { name: string; value: string; line: string }[]; yet: string };
+  /**
    * A proactive message over the chat's orb, until the shopper opens the chat: its words (the first line a greeting,
    * "Hey!", the card's head line, and the rest the message under it, cut at two lines) and its two buttons, the first
    * opening the chat and the second, the primary, acting at once. The shopper taps a button by its words. It stands

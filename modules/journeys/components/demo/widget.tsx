@@ -6,7 +6,7 @@ import { FlatLay, Lineup } from "../art/look-art";
 import { ProductArt } from "../art/product-art";
 import { Card } from "./cards";
 import { type Device, Pointer, Text } from "./parts";
-import { AiSummary, AskBlock } from "./pieces";
+import { AiSummary, AskBlock, ImpactCard } from "./pieces";
 import { type DemoView, inlineSpot, isTapping, oneByOne, shownProduct } from "./script";
 
 /**
@@ -184,7 +184,9 @@ function InlineBadge({ demo, view, device }: { demo: PdpDemo; view: DemoView; de
  * The look the shopper picks, by its chip or by a question that names it, is ringed. On the phone the looks run off the
  * screen's edge, as a carousel's do. A routine section (`inline.sets`) shows the store's sets in the looks' place: each
  * set's products grouped on its tile, its name, and its price as a set beside what they'd cost one by one, struck; the
- * set the chat picks (`page.set`) is ringed.
+ * set the chat picks (`page.set`) is ringed. A section about the store's badges (`demo.impact`) shows Crossword's
+ * impact card in the looks' place once the shopper taps a badge: at the right on desktop, the Ask Block at the left,
+ * and under the heading on the phone, the Ask Block under it.
  */
 export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { product: shoe } = findProduct(shownProduct(demo, view));
@@ -211,7 +213,9 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
         {!phone && <span className="text-[13px] text-(--b-ink)/65 underline underline-offset-2">{demo.inline.more ?? "See all looks"}</span>}
       </div>
       <div className={cn("flex gap-3", phone ? "mt-3 flex-col" : "mt-4")}>
-        {askBlock && !phone && <AskBlock questions={askBlock} view={view} device={device} className="mr-3 w-[288px] shrink-0" />}
+        {askBlock && !phone && (
+          <AskBlock questions={askBlock} view={view} device={device} className={cn("shrink-0", demo.impact ? "w-[320px]" : "mr-3 w-[288px]")} />
+        )}
         {!askBlock && (
           <div className={cn("shrink-0 rounded-[16px] bg-(--b-soft)", phone ? "p-3.5" : "w-[288px] p-4")}>
             <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
@@ -227,35 +231,40 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
             )}
           </div>
         )}
-        <div className={cn("flex gap-3", phone && "w-max")}>
-          {demo.inline.looks?.map((look) => {
-            const pieces = look.products.map((id) => findProduct(id).product);
-            const price = pieces.reduce((sum, p) => sum + p.price, 0);
-            return (
-              <div key={look.name} className={tile}>
-                <span className={cn("rounded-[16px] bg-white p-2.5 transition-shadow duration-300", ring(look.name))}>
-                  <FlatLay pieces={[...pieces, shoe]} className="w-full" />
+        {/* The impact card stands at the right on desktop, clear of the chat's sidebar (400px down the left), so it
+            stays in view while the chat answers. */}
+        {demo.impact && view.page.fit !== "hidden" && <ImpactCard impact={demo.impact} device={device} className={phone ? undefined : "ml-auto w-[556px] shrink-0 self-start"} />}
+        {(demo.inline.looks || demo.inline.sets) && (
+          <div className={cn("flex gap-3", phone && "w-max")}>
+            {demo.inline.looks?.map((look) => {
+              const pieces = look.products.map((id) => findProduct(id).product);
+              const price = pieces.reduce((sum, p) => sum + p.price, 0);
+              return (
+                <div key={look.name} className={tile}>
+                  <span className={cn("rounded-[16px] bg-white p-2.5 transition-shadow duration-300", ring(look.name))}>
+                    <FlatLay pieces={[...pieces, shoe]} className="w-full" />
+                  </span>
+                  <span className={name}>{look.name}</span>
+                  <span className={sub}>
+                    {pieces.length} pieces · {formatPrice(price)}
+                  </span>
+                </div>
+              );
+            })}
+            {demo.inline.sets?.map((set) => (
+              <div key={set.name} className={tile}>
+                <span className={cn("rounded-[16px] bg-white p-2.5 transition-shadow duration-300", ring(set.name))}>
+                  <Lineup products={set.products.map((id) => findProduct(id).product)} className="w-full" />
                 </span>
-                <span className={name}>{look.name}</span>
+                <span className={name}>{set.name}</span>
                 <span className={sub}>
-                  {pieces.length} pieces · {formatPrice(price)}
+                  {set.products.length} products · <span className="font-semibold text-(--b-ink)">{formatPrice(set.price)}</span>{" "}
+                  <s>{formatPrice(oneByOne(set.products))}</s>
                 </span>
               </div>
-            );
-          })}
-          {demo.inline.sets?.map((set) => (
-            <div key={set.name} className={tile}>
-              <span className={cn("rounded-[16px] bg-white p-2.5 transition-shadow duration-300", ring(set.name))}>
-                <Lineup products={set.products.map((id) => findProduct(id).product)} className="w-full" />
-              </span>
-              <span className={name}>{set.name}</span>
-              <span className={sub}>
-                {set.products.length} products · <span className="font-semibold text-(--b-ink)">{formatPrice(set.price)}</span>{" "}
-                <s>{formatPrice(oneByOne(set.products))}</s>
-              </span>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
       {askBlock && phone && <AskBlock questions={askBlock} view={view} device={device} className="mt-4" />}
     </section>

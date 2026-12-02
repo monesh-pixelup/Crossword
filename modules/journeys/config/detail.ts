@@ -41,6 +41,8 @@ export const detail = {
     twins: "Photos and reviews, under the delivery line",
     /** Crossword's decoder for a product's ingredient list, on the page beside the list. */
     decoder: "The list decoded, on the page",
+    /** Crossword's impact card, on the page below the fold: the figure behind each of the store's badges. */
+    impact: "The impact card, on the page",
     /** Products an on-page component offers to add to the bag, each with its price. */
     addons: "Add-ons offered",
   },

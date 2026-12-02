@@ -184,7 +184,7 @@ export const beauty: JourneySummary[] = [
     brand: "melloa",
     title: "Check the sustainability claims",
     problem: "A shopper who cares about the planet wants to know if the green claims hold up.",
-    does: "Crossword answers with the figures and certifications behind each badge.",
+    does: "A tap on a badge opens the figure behind it and its source, and the chat answers hard questions, like why a program ended, plainly.",
     trigger: "A tap on a sustainability or giving badge.",
     goal: "Trust built on facts.",
     channels: ["on-page", "website-chat"],

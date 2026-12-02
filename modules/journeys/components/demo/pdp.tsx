@@ -875,8 +875,9 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 
 // How far the phone's page scrolls: once the on-page component opens, so the sizes, the component and the button are in
 // view. A closed badge needs less: none above the sizes, and just enough under the button to show it with the shoe.
-// A styling section below the fold takes the page down to it ("below"), and less far on a page with no sizes above it
-// ("belowNoSizes"), so its heading opens at the same height.
+// A styling section below the fold takes the page down to it ("below"), and less far on a page whose sizes are shades
+// ("belowSwatches", a row of swatches being shorter than a size grid) or that has no sizes above it ("belowNoSizes"),
+// so its heading opens at the same height.
 // How far the phone's page has scrolled. A journey that starts at the chat's orb scrolls just enough for the button and
 // the delivery line to clear the orb and, with starters, the roller over it: a size grid ("launcher", "roller") or a
 // supplement's two plans, which stand taller ("plans").
@@ -897,6 +898,7 @@ const phoneScroll = {
   badge: "-translate-y-[64px]",
   open: "-translate-y-[232px]",
   below: "-translate-y-[626px]",
+  belowSwatches: "-translate-y-[606.25px]",
   belowNoSizes: "-translate-y-[527.5px]",
   label: "-translate-y-[704px]",
   ask: "-translate-y-[714px]",
@@ -937,7 +939,9 @@ function PdpPhone({ demo, view, brand, product }: Props) {
               : "none"
           : spot === "below"
             ? demo.sizes
-              ? "below"
+              ? demo.sizes.swatches
+                ? "belowSwatches"
+                : "below"
               : "belowNoSizes"
             : spot === "name" && !demo.inline.badge
               ? size

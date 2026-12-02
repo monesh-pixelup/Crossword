@@ -354,6 +354,9 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   const sets = demo.inline.sets ? demo.steps.findIndex((s) => s.page?.fit === "ask") : -1;
   // The step where Crossword's decoder opens beside an ingredient list: its title and line, then each group's rows.
   const decodes = demo.decoder ? demo.steps.findIndex((s) => s.page?.fit !== undefined && s.page.fit !== "hidden") : -1;
+  // The step where Crossword's impact card opens below the fold, once the shopper taps a badge: its title and line, the
+  // figure behind each badge, then what the brand hasn't done yet.
+  const impacts = demo.impact ? demo.steps.findIndex((s) => s.page?.fit !== undefined && s.page.fit !== "hidden") : -1;
   // The steps where the Review Line under the stars has new words: as the page opens, and where it reads them again,
   // after the chat's answer.
   const reviewLine = (i: number) => (demo.reviews ? (i === 0 ? demo.steps[0].page?.review || demo.reviews.line : demo.steps[i].page?.review) : undefined);
@@ -410,6 +413,20 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                       </span>
                     ))}
                     <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.decoder.out}</span>
+                  </p>
+                )}
+                {i === impacts && demo.impact && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.impact}</Label>
+                    <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
+                      <span className="font-semibold text-ink">{demo.impact.title}.</span> {demo.impact.line}
+                    </span>
+                    {demo.impact.figures.map((f) => (
+                      <span key={f.name} className="font-sans text-[15px] leading-6 text-ink-soft">
+                        {f.name}: {f.value} {f.line}
+                      </span>
+                    ))}
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.impact.yet}</span>
                   </p>
                 )}
                 {i === sets && demo.inline.sets && (

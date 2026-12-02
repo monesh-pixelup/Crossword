@@ -262,6 +262,61 @@ export function Decoder({ decoder, device }: { decoder: NonNullable<PdpDemo["dec
 }
 
 /**
+ * Crossword's impact card (`demo.impact`), in the look of the dynamic components above, since Storybook has none for
+ * it: a white plate headed by its title beside the mark, a line on where its figures come from, then a tile per badge
+ * (its name in small capitals, the figure behind it, a line on that figure), side by side on desktop and one under
+ * another on the phone, each figure at its left there, and, under a rule, what the brand hasn't done yet. It fades in
+ * as it opens.
+ */
+export function ImpactCard({ impact, device, className }: { impact: NonNullable<PdpDemo["impact"]>; device: Device; className?: string }) {
+  const phone = device === "phone";
+  const tile = "rounded-[3px] bg-[color-mix(in_srgb,var(--b-ink)_6%,white)]";
+  const name = "text-[10.5px] leading-[14px] font-semibold tracking-[0.1em] text-(--b-ink) uppercase";
+  return (
+    <div
+      style={widgetFont}
+      className={cn(
+        "flex flex-col rounded-[3px] bg-white text-[#16171b] shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)] motion-safe:animate-[jd-fade_500ms_ease_both]",
+        phone ? "gap-2.5 p-3" : "gap-3 p-4",
+        className,
+      )}
+    >
+      <div className="flex flex-col gap-1">
+        <p className={cn("flex items-center gap-2 font-medium", phone ? "text-[14px] leading-[19px]" : "text-[15px] leading-[20.25px]")}>
+          <ThinkingMark className="size-4 shrink-0 text-(--b-ink)" />
+          {impact.title}
+        </p>
+        <p className={cn("text-[#16171b]/70", phone ? "text-[12px] leading-[17px]" : "text-[13px] leading-[18px]")}>{impact.line}</p>
+      </div>
+      {phone ? (
+        <div className="flex flex-col gap-1.5">
+          {impact.figures.map((f) => (
+            <p key={f.name} className={cn(tile, "grid grid-cols-[68px_minmax(0,1fr)] items-center gap-2 px-2.5 py-2")}>
+              <span className="text-[17px] leading-[22px] font-semibold text-(--b-ink)">{f.value}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className={name}>{f.name}</span>
+                <span className="text-[11.5px] leading-[15px] text-[#16171b]/70">{f.line}</span>
+              </span>
+            </p>
+          ))}
+        </div>
+      ) : (
+        <div className="grid grid-cols-3 gap-2">
+          {impact.figures.map((f) => (
+            <p key={f.name} className={cn(tile, "flex min-w-0 flex-col px-3 pt-2.5 pb-3")}>
+              <span className={name}>{f.name}</span>
+              <span className="mt-1 text-[22px] leading-[27px] font-semibold text-(--b-ink)">{f.value}</span>
+              <span className="text-[12.5px] leading-[17px] text-[#16171b]/70">{f.line}</span>
+            </p>
+          ))}
+        </div>
+      )}
+      <p className={cn("border-t border-[#16171b]/10 pt-2.5 font-medium", phone ? "text-[12px] leading-4" : "text-[12.5px] leading-[17px]")}>{impact.yet}</p>
+    </div>
+  );
+}
+
+/**
  * The Review Line (Dynamic components › Review Line), under a product's stars: the mark, then one line of what buyers
  * say in their reviews, cut short with an ellipsis where it runs out of room, and See more, which asks the chat what
  * buyers are saying. As it first shows, the mark draws in while "Reading the reviews…" waits under a sweep of the
