@@ -102,6 +102,7 @@ export const footerCompanyLinks: FooterLink[] = [
   { label: "Dashboard", href: "https://app.crossword.ai" },
   { label: "Book a Demo", href: ctaLinks.bookDemo },
   { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
 ];
 
 /** Platform links in two groups; Figma fades only the "Sell" label. */

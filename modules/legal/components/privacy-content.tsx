@@ -1,67 +1,10 @@
-import type { ReactNode } from "react";
+import { A, Item, Lettered, P, Section, Sub } from "./legal-text";
 
 /*
- * The Privacy Policy's text (the Crossword Privacy Policy, last updated October 26, 2026), set in the type and spacing
- * of Figma "Privacy" (1662:8194 → 1667:9218): Geist Light 16/24 copy, Crimson 22 caps sub-heads (h3), and each numbered
- * section (Tangerine numeral, Parisienne swash and Crimson Light 32, an h2) 40px from a black/20 rule. Each section
- * carries an id (section-01 … section-15) for the sidebar's contents (PrivacyBody lists the same titles). Underlined
- * maroon text is a link.
+ * The Privacy Policy's text (the Crossword Privacy Policy, last updated October 26, 2026), set in the legal pages'
+ * type and spacing (legal-text.tsx, from Figma "Privacy" 1662:8194 → 1667:9218). Each section carries an id
+ * (section-01 … section-15) for the sidebar's contents (PrivacyBody lists the same titles).
  */
-
-const copy = "[word-break:break-word] font-sans font-light leading-[24px] relative shrink-0 text-[16px] text-black tracking-[-0.32px] w-full";
-
-/** A paragraph of copy. */
-function P({ children }: { children: ReactNode }) {
-  return <p className={copy}>{children}</p>;
-}
-
-/** An underlined maroon link. */
-function A({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a
-      href={href}
-      className="[text-underline-position:from-font] [word-break:break-word] decoration-from-font decoration-solid font-sans font-normal leading-[24px] text-[#7d0034] underline hover:opacity-70"
-    >
-      {children}
-    </a>
-  );
-}
-
-/** A sub-head (Crimson 22 caps) 4px over its copy. */
-function Sub({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-[4px] items-start relative shrink-0 w-full">
-      <h3 className="[word-break:break-word] font-serif font-normal leading-[1.1] relative shrink-0 text-[#141414] text-[22px] tracking-[-1.1px] uppercase w-full">
-        {title}
-      </h3>
-      {children}
-    </div>
-  );
-}
-
-/** A numbered section: the rule, then its numeral and title (the first letter a swash) 24px over its blocks, 24px apart. */
-function Section({ n, title, children }: { n: number; title: string; children: ReactNode }) {
-  const number = String(n).padStart(2, "0");
-  return (
-    <>
-      <hr className="h-0 w-full shrink-0 border-0 border-t border-black/20" />
-      <div className="flex flex-col items-start relative shrink-0 w-full scroll-mt-[112px]" id={`section-${number}`}>
-        <div className="flex flex-col items-start pb-[24px] relative shrink-0 w-full">
-          <div className="[word-break:break-word] flex gap-[16px] items-center relative shrink-0 w-full md:whitespace-nowrap max-md:items-baseline">
-            <p className="[text-box-edge:cap_alphabetic] [text-box-trim:trim-both] font-calligraphy leading-[1.1] not-italic relative shrink-0 text-[#353535] text-[48px] max-md:text-[40px] tracking-[-2.4px]">
-              {number}
-            </p>
-            <h2 className="font-serif font-light leading-[0] relative min-w-0 md:shrink-0 text-[#040404] text-[0px] tracking-[-1.28px]">
-              <span className="font-script leading-[1.18] not-italic text-[#141414] text-[53px] max-md:text-[42px]">{title[0]}</span>
-              <span className="leading-[1.1] text-[32px] max-md:text-[26px]">{title.slice(1)}</span>
-            </h2>
-          </div>
-        </div>
-        <div className="flex flex-col gap-[24px] items-start relative shrink-0 w-full">{children}</div>
-      </div>
-    </>
-  );
-}
 
 /** Section 1's lettered kinds of Personal Information: the letter, then what it covers. */
 const collected: [string, string, string][] = [
@@ -117,17 +60,14 @@ export function PrivacyContent() {
           “Personal Information” means information that identifies, relates to, describes, or is reasonably capable of
           being associated with or linked to you or your household. Depending on how you interact with us, we may collect:
         </P>
-        <ul className="[word-break:break-word] flex flex-col gap-[8px] font-sans font-light leading-[24px] list-none relative shrink-0 text-[16px] text-black tracking-[-0.32px] w-full">
+        <Lettered>
           {collected.map(([letter, name, rest]) => (
-            <li key={letter} className="flex gap-[8px]">
-              <span className="w-[24px] shrink-0">{letter}</span>
-              <span className="min-w-0">
-                <span className="font-medium">{name}</span>
-                {rest}
-              </span>
-            </li>
+            <Item key={letter} letter={letter}>
+              <span className="font-medium">{name}</span>
+              {rest}
+            </Item>
           ))}
-        </ul>
+        </Lettered>
       </Section>
 
       <Section n={2} title="How We Collect Personal Information">
