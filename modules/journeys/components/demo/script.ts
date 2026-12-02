@@ -302,9 +302,10 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // A proactive message that rose as the journey starts, over the chat's launcher: in a story in the store's
       // journal, with the part the reader has reached above it, across the story's column; on a product page or a
       // collection's, with the pictures above it, up to the gap before the buying column (or the third product). On a
-      // product page with the photo filter, where it rises as the shopper switches shades, the page under the store's
-      // header, so the shades and the button show beside it.
-      if (demo.twins && demo.nudge?.at !== undefined && nudgeStands(demo, view)) return { x: 0, y: 122, width: 1000, height: 518 };
+      // product page with the photo filter, where it rises as the shopper switches shades, or with sizes at their own
+      // prices, where it rises as they switch sizes, the page under the store's header, so the shades and the button
+      // (or the sizes and the price) show beside it.
+      if ((demo.twins || demo.sizes?.prices) && demo.nudge?.at !== undefined && nudgeStands(demo, view)) return { x: 0, y: 122, width: 1000, height: 518 };
       if (demo.nudge?.at !== undefined && nudgeStands(demo, view) && inlineSpot(demo) !== "label")
         return page.screen === "article" ? { x: 0, y: 236, width: 820, height: 404 } : { x: 0, y: 200, width: 500, height: 440 };
       // In the store's ad, the story, from its handle down to its button.
@@ -495,6 +496,10 @@ export const planOf = (demo: PdpDemo, view: DemoView) => demo.plans?.options.fin
 
 /** A price less a way to buy's saving (`save`, a fraction), to the cent. */
 export const planPrice = (price: number, save = 0) => Math.round(price * (1 - save) * 100) / 100;
+
+/** What the page's product costs in the size picked, where its sizes have their own prices (`sizes.prices`). */
+export const sizePrice = (demo: PdpDemo, product: { id: string; price: number }, size?: string) =>
+  (product.id === demo.product && size && demo.sizes?.prices?.[size]) || product.price;
 /**
  * What a reward the shopper won (`checkout.discount`) takes off the demo's product, in dollars, and its line under the
  * product's name in the bag and the order summary ("Game reward · $3 off"). Nothing comes off without one.

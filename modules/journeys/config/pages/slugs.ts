@@ -57,4 +57,5 @@ export const pageSlugs: readonly string[] = [
   "beauty-shade-and-undertone-match",
   "beauty-ingredient-list-decoder",
   "beauty-layering-actives-safely",
+  "beauty-brush-build-and-size",
 ];

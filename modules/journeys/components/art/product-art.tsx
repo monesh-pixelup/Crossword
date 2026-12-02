@@ -58,6 +58,10 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "metal-tube": [134, 14, 194, 220],
   "airless-pump": [148, 30, 150, 204],
   "cream-jar": [100, 60, 250, 174],
+  "shampoo-bottle": [146, 38, 116, 196],
+  "squeeze-tube": [140, 16, 120, 216],
+  "curler-set": [120, 20, 160, 212],
+  "detangling-brush": [158, 34, 84, 212],
 };
 
 /** A drawing's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it, or the whole frame for one with none. */
@@ -1922,6 +1926,275 @@ const skincare = {
   },
 };
 
+/**
+ * Swayloom's print on a pack, centered on `x` as its board sets it: the logo (`logo`, its cocoa or white file) `width`
+ * across at `y`, then the product's name a word to a line in spaced capitals, a short wave under it, and what it is
+ * (`kind`) in small type.
+ */
+function SwayloomPrint(props: { x: number; y: number; width: number; lines: string[]; kind?: string; color: string; size: number; logo?: "logo" | "logo-white" }) {
+  const { x, y, width, lines, kind, color, size, logo } = props;
+  const first = y + (logo ? width / 4.063 + size * 1.8 : size);
+  const last = first + (lines.length - 1) * size * 1.32;
+  const w = size * 1.25;
+  return (
+    <g fill={color} fontFamily="var(--font-geist)" textAnchor="middle">
+      {logo && <image href={brandFile({ id: "swayloom" }, logo)} x={x - width / 2} y={y} width={width} height={width / 4.063} />}
+      {lines.map((line, i) => (
+        <text key={line} x={x} y={first + i * size * 1.32} fontWeight={500} {...fitWord(line, size, size * 0.34, width * 1.3)}>
+          {line}
+        </text>
+      ))}
+      <path
+        d={`M${x - w} ${last + size * 0.95}c${w * 0.33} ${-size * 0.32} ${w * 0.67} ${-size * 0.32} ${w} 0s${w * 0.67} ${size * 0.32} ${w} 0`}
+        fill="none"
+        stroke={color}
+        strokeWidth={Math.max(0.6, size * 0.09)}
+        strokeLinecap="round"
+      />
+      {kind && (
+        <text x={x} y={last + size * 2.35} fontWeight={500} fontSize={size * 0.52} letterSpacing={size * 0.05}>
+          {kind}
+        </text>
+      )}
+    </g>
+  );
+}
+
+/**
+ * A vented brush's head (see the detangling brush): its open slots and the rows of pins on the ribs between them, as
+ * the slots' paths and each pin's base. Slots and ribs dip a little in the middle, as the pack's brush curves them, and
+ * stop short of the solid rim (`rim` inside the head's edge); each other row of pins is set half a step across.
+ */
+function brushVents(cx: number, cy: number, rx: number, ry: number, rim: number) {
+  const inner = (y: number) => (rx - rim) * Math.sqrt(Math.max(0, 1 - ((y - cy) / (ry - rim)) ** 2));
+  const dip = (dx: number) => 2 - 3.5 * (dx / (rx - rim)) ** 2;
+  const round = (n: number) => Math.round(n * 10) / 10;
+  const slots = [-42, -29, -16, -3, 10, 23, 36].map((d) => {
+    const y = cy + d;
+    const half = inner(y) - 5.5;
+    const end = round(y + dip(half));
+    return `M${round(cx - half)} ${end}Q${cx} ${round(y + 4 - dip(half))} ${round(cx + half)} ${end}`;
+  });
+  const pins: [number, number][] = [];
+  [-48.5, -35.5, -22.5, -9.5, 3.5, 16.5, 29.5, 42.5].forEach((d, row) => {
+    const y = cy + d;
+    const half = inner(y) - 3.5;
+    const step = 8.6;
+    for (let dx = row % 2 ? -Math.floor(half / step - 0.5) * step - step / 2 : -Math.floor(half / step) * step; dx <= half; dx += step) {
+      pins.push([round(cx + dx), round(y + dip(dx))]);
+    }
+  });
+  return { slots, pins };
+}
+
+const haircare = {
+  /**
+   * A shampoo in a tall opaque bottle (`colors.body`) with round shoulders, under a pump (`colors.pump`) with a long
+   * spout to the right, Swayloom's print on it in `colors.ink`, and a cream wave across its foot (`colors.wave`, with a
+   * line of `colors.wave2` under it), as on the brand's board.
+   */
+  "shampoo-bottle": (c: Colors, id: string, product: Product) => {
+    const body = "M160 112C160 102 166 96 176 96L224 96C234 96 240 102 240 112L240 214C240 218.4 236.4 222 232 222L168 222C163.6 222 160 218.4 160 214Z";
+    const collar = "M183 84C183 82.3 184.3 81 186 81L214 81C215.7 81 217 82.3 217 84L217 97L183 97Z";
+    const head = "M186 51C186 48.8 187.8 47 190 47L210 47C212.2 47 214 48.8 214 51L214 60L186 60Z";
+    const spout = "M212 48.5L244 48.5C247.6 48.5 250 51 250 54.5L250 60.5L245 60.5L245 56C245 55.2 244.4 54.5 243.6 54.5L212 54.5Z";
+    return (
+      <>
+        <defs>
+          <Round id={`${id}-rd`} light={0.32} shade={0.16} />
+          <clipPath id={`${id}-cl`}>
+            <path d={body} />
+          </clipPath>
+        </defs>
+        <Ground id={id} cx={200} cy={222} rx={46} />
+        <path d={body} fill={c.body} />
+        <g clipPath={`url(#${id}-cl)`}>
+          <path d="M156 190C182 172 208 204 244 180L244 197C208 220 184 190 156 207Z" fill={c.wave} />
+          <path d="M156 210C186 194 210 222 244 202L244 205C210 226 186 198 156 213Z" fill={c.wave2} fillOpacity={0.7} />
+        </g>
+        {product.printed && <SwayloomPrint x={200} y={118} width={50} lines={product.printed.split("\n")} kind="Daily Shampoo" color={c.ink} size={9.6} logo={product.logo && "logo"} />}
+        <path d={body} fill={`url(#${id}-rd)`} />
+        <path d="M167 116C167 108 170 104 176 103" fill="none" stroke="#fff" strokeOpacity={0.6} strokeWidth={2} strokeLinecap="round" />
+        {/* The pump: its collar, the stem, the head and the spout, in a deeper peach, with the light from the left. */}
+        <rect x={195} y={59} width={10} height={23} fill={c.pump} />
+        <rect x={195} y={59} width={10} height={23} fill={`url(#${id}-rd)`} />
+        <path d={spout} fill={c.pump} />
+        <path d={spout} fill="#000" fillOpacity={0.06} />
+        <path d={head} fill={c.pump} />
+        <path d={head} fill={`url(#${id}-rd)`} />
+        <path d={collar} fill={c.pump} />
+        <path d={collar} fill={`url(#${id}-rd)`} />
+        <rect x={183} y={94} width={34} height={3} fill="#000" fillOpacity={0.1} />
+        <path d="M186 86L214 86M186 90L214 90" stroke="#000" strokeOpacity={0.08} strokeWidth={1} />
+      </>
+    );
+  },
+
+  /**
+   * A conditioner in a soft squeeze tube (`colors.body`) standing on its flip cap (`colors.cap`), sealed flat at the
+   * top with a ridged crimp, Swayloom's print on it in `colors.ink`, and a cream wave across its lower half
+   * (`colors.wave`, edged in `colors.wave2`).
+   */
+  "squeeze-tube": (c: Colors, id: string, product: Product) => {
+    const tube = "M151 40L249 40L241 168C240.4 178 232.6 186 222.6 186L177.4 186C167.4 186 159.6 178 159 168Z";
+    const cap = "M174 184L226 184L226 216C226 219.3 223.3 222 220 222L180 222C176.7 222 174 219.3 174 216Z";
+    return (
+      <>
+        <defs>
+          <Round id={`${id}-rd`} light={0.3} shade={0.15} />
+          <clipPath id={`${id}-cl`}>
+            <path d={tube} />
+          </clipPath>
+        </defs>
+        <Ground id={id} cx={200} cy={222} rx={42} />
+        <path d={tube} fill={c.body} />
+        <g clipPath={`url(#${id}-cl)`}>
+          <path d="M146 150C176 132 206 168 254 138L254 158C206 188 176 152 146 170Z" fill={c.wave} />
+          <path d="M146 170C176 152 206 188 254 158L254 162C206 192 176 156 146 174Z" fill={c.wave2} />
+        </g>
+        {product.printed && <SwayloomPrint x={200} y={60} width={56} lines={product.printed.split("\n")} kind="Conditioner" color={c.ink} size={11} logo={product.logo && "logo"} />}
+        <path d={tube} fill={`url(#${id}-rd)`} />
+        {/* The crimp: a flat band, ridged across, a shade under it where the tube swells. */}
+        <rect x={148} y={24} width={104} height={17} rx={2} fill={c.cap} />
+        <rect x={148} y={24} width={104} height={17} rx={2} fill={`url(#${id}-rd)`} />
+        <path d={[28, 31.5, 35, 38.5].map((y) => `M150 ${y}L250 ${y}`).join("")} stroke="#000" strokeOpacity={0.08} strokeWidth={0.8} />
+        <path d="M151 42L249 42" stroke="#000" strokeOpacity={0.12} strokeWidth={1.4} />
+        {/* The flip cap, its lid's seam and the notch for a thumb. */}
+        <path d={cap} fill={c.cap} />
+        <path d={cap} fill={`url(#${id}-rd)`} />
+        <rect x={174} y={184} width={52} height={3} fill="#000" fillOpacity={0.16} />
+        <path d="M174 199L226 199" stroke="#000" strokeOpacity={0.16} strokeWidth={1} />
+        <path d="M194 199C194 202.5 206 202.5 206 199" fill="none" stroke="#000" strokeOpacity={0.16} strokeWidth={1} />
+      </>
+    );
+  },
+
+  /**
+   * A heatless curler set in a clear box: the satin rod (`colors.satin`, gathered in `colors.shade`) looped over the
+   * top, two scrunchies of the same satin at the foot, and a paper sleeve (`colors.sleeve`) across the middle with
+   * Swayloom's print in `colors.ink` and a lilac wave in its corner (`colors.wave`).
+   */
+  "curler-set": (c: Colors, id: string, product: Product) => {
+    const box = "M134 34C134 30.7 136.7 28 140 28L260 28C263.3 28 266 30.7 266 34L266 216C266 219.3 263.3 222 260 222L140 222C136.7 222 134 219.3 134 216Z";
+    const rod = "M160 158C152 118 152 74 170 60C188 46 212 46 230 60C248 74 248 118 240 158";
+    const scrunchie = (x: number, y: number, r: number) => (
+      <g key={x}>
+        <circle cx={x} cy={y} r={r} fill="none" stroke={c.satin} strokeWidth={r * 0.72} />
+        <circle cx={x} cy={y} r={r} fill="none" stroke={`url(#${id}-st)`} strokeWidth={r * 0.72} />
+        <path
+          d={Array.from({ length: 9 }, (_, i) => {
+            const a = (i / 9) * Math.PI * 2;
+            const [x1, y1] = [x + Math.cos(a) * r * 0.7, y + Math.sin(a) * r * 0.7];
+            const [x2, y2] = [x + Math.cos(a + 0.18) * r * 1.3, y + Math.sin(a + 0.18) * r * 1.3];
+            return `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+          }).join("")}
+          stroke={c.shade}
+          strokeOpacity={0.55}
+          strokeWidth={1.2}
+          strokeLinecap="round"
+        />
+      </g>
+    );
+    return (
+      <>
+        <defs>
+          <linearGradient id={`${id}-st`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.45} />
+            <stop offset="0.45" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.14} />
+          </linearGradient>
+          <linearGradient id={`${id}-gl`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.5} />
+            <stop offset="0.1" stopColor="#fff" stopOpacity={0.12} />
+            <stop offset="0.5" stopColor="#fff" stopOpacity={0.04} />
+            <stop offset="0.92" stopColor="#fff" stopOpacity={0.14} />
+            <stop offset="1" stopColor="#fff" stopOpacity={0.4} />
+          </linearGradient>
+        </defs>
+        <Ground id={id} cx={200} cy={222} rx={74} />
+        {/* Inside the box: the rod looped over the top, gathered along its length, and the scrunchies at the foot. */}
+        <path d={box} fill="#fff" fillOpacity={0.35} />
+        <path d={rod} fill="none" stroke={c.shade} strokeWidth={25} strokeLinecap="round" />
+        <path d={rod} fill="none" stroke={c.satin} strokeWidth={22} strokeLinecap="round" />
+        <path d={rod} fill="none" stroke="#fff" strokeOpacity={0.45} strokeWidth={6} strokeLinecap="round" transform="translate(-3 -3)" />
+        <path
+          d="M158 96C165 92 169 96 172 101M160 124C167 120 171 124 174 129M171 70C177 69 180 74 181 79M198 52C200 58 199 63 196 66M226 62C223 68 224 73 228 76M240 96C233 92 229 96 226 101M240 124C233 120 229 124 226 129"
+          fill="none"
+          stroke={c.shade}
+          strokeOpacity={0.7}
+          strokeWidth={1.3}
+          strokeLinecap="round"
+        />
+        {scrunchie(178, 190, 15)}
+        {scrunchie(222, 194, 14)}
+        {/* The sleeve: paper across the middle, its lilac wave, and the print. */}
+        <rect x={134} y={116} width={132} height={50} fill={c.sleeve} />
+        <path d="M134 116L150 116C146 132 142 148 134 158Z" fill={c.wave} />
+        <path d="M266 150C252 154 244 160 240 166L266 166Z" fill={c.wave} fillOpacity={0.8} />
+        {product.printed && <SwayloomPrint x={202} y={121} width={46} lines={[product.printed]} kind="Heatless Curler" color={c.ink} size={8.4} logo={product.logo && "logo"} />}
+        <rect x={134} y={164} width={132} height={2} fill="#000" fillOpacity={0.06} />
+        {/* The box's clear face: a sheen at each side, its edge, and a fold of light at the top. */}
+        <path d={box} fill={`url(#${id}-gl)`} />
+        <path d={box} fill="none" stroke="#fff" strokeOpacity={0.9} strokeWidth={1.6} />
+        <path d={box} fill="none" stroke="#000" strokeOpacity={0.12} strokeWidth={0.8} />
+        <path d="M138 32L262 32" stroke="#fff" strokeOpacity={0.8} strokeWidth={1.4} />
+      </>
+    );
+  },
+
+  /**
+   * A vented detangling brush standing on its handle, one piece in `colors.body`, as the pack's board draws it: an oval
+   * head with a solid rim, open slots across it that the ground shows through, rows of flexible pins on the ribs
+   * between them (`colors.pin`), each with its rounded tip molded on (`colors.tip`), and Swayloom's print in white on
+   * the handle.
+   */
+  "detangling-brush": (c: Colors, id: string, product: Product) => {
+    const handle = "M189 128C189.5 138 189 144 189 150C189 162 180 175 180 198C180 218 189 230 200 230C211 230 220 218 220 198C220 175 211 162 211 150C211 144 210.5 138 211 128Z";
+    const { slots, pins } = brushVents(200, 76, 35, 61, 7);
+    return (
+      <>
+        <defs>
+          <Round id={`${id}-rd`} light={0.26} shade={0.28} />
+          {/* The slots, cut through the head. */}
+          <mask id={`${id}-vt`} maskUnits="userSpaceOnUse" x={0} y={0} width={400} height={260}>
+            <rect width={400} height={260} fill="#fff" />
+            {slots.map((d) => (
+              <path key={d} d={d} fill="none" stroke="#000" strokeWidth={6} strokeLinecap="round" />
+            ))}
+          </mask>
+        </defs>
+        {/* Drawn tall, then set a little smaller, so the head clears the top of the phone's gallery as it scrolls. */}
+        <g transform="matrix(0.89 0 0 0.89 22 27.3)">
+          <Ground id={id} cx={200} cy={228} rx={30} />
+          <path d={handle} fill={c.body} />
+          <path d={handle} fill={`url(#${id}-rd)`} />
+          {/* Each slot's far wall, in shade along its top: it shows only through the slot. */}
+          {slots.map((d) => (
+            <path key={d} d={d} transform="translate(0 -2.2)" fill="none" stroke={c.pin} strokeOpacity={0.55} strokeWidth={1.6} strokeLinecap="round" />
+          ))}
+          <g mask={`url(#${id}-vt)`}>
+            <ellipse cx={200} cy={76} rx={35} ry={61} fill={c.body} />
+            <ellipse cx={200} cy={76} rx={35} ry={61} fill={`url(#${id}-rd)`} />
+            <ellipse cx={200} cy={76} rx={28} ry={54} fill="none" stroke="#000" strokeOpacity={0.16} strokeWidth={1} />
+          </g>
+          <path d="M169.6 61.1A31.5 57.5 0 0 1 191.9 20.5" fill="none" stroke="#fff" strokeOpacity={0.3} strokeWidth={2} strokeLinecap="round" />
+          {/* The pins: each stem leans a touch to the left, toward the light, and ends in its rounded tip. */}
+          <g strokeLinecap="round">
+            {pins.map(([x, y]) => (
+              <g key={`${x}-${y}`}>
+                <path d={`M${x} ${y}L${x - 1} ${y - 3.2}`} stroke={c.pin} strokeWidth={1.6} />
+                <circle cx={x - 1.1} cy={y - 3.5} r={2.1} fill={c.tip} />
+                <circle cx={x - 1.7} cy={y - 4.2} r={0.7} fill="#fff" fillOpacity={0.45} />
+              </g>
+            ))}
+          </g>
+          {product.printed && <SwayloomPrint x={200} y={180} width={26} lines={product.printed.split("\n")} color="#f6ebe4" size={4.8} logo={product.logo && "logo-white"} />}
+        </g>
+      </>
+    );
+  },
+};
+
 const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: Product) => ReactNode>> = {
   ...sneakers,
   ...garments,
@@ -1929,6 +2202,7 @@ const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: 
   ...wellness,
   ...beauty,
   ...skincare,
+  ...haircare,
 };
 
 /** Until a kind has its drawing: a soft tile with the product's name, in its first colour. */

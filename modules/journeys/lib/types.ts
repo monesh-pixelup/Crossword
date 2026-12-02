@@ -91,8 +91,10 @@ export type ArtKind =
   | "metal-tube"
   | "airless-pump"
   | "cream-jar"
+  | "shampoo-bottle"
+  | "squeeze-tube"
+  | "curler-set"
   | "detangling-brush"
-  | "rollers"
   | "bangle"
   | "charm-bracelet"
   | "ring"
@@ -543,7 +545,9 @@ export type PdpDemo = {
    * The sizes the product page offers, under their label ("Select size (US)"), and any sold out. With `swatches`, they
    * are shades (each option's colour): round swatches under the label and the shade picked ("Shade: Rose"), and
    * `guide` in place of the size guide's link ("Find your shade"). With `stock`, how many of each are left: beside the
-   * shade picked, the label says so once ten or fewer are ("Only 9 left"), and when it has sold out.
+   * shade picked, the label says so once ten or fewer are ("Only 9 left"), and when it has sold out. With `prices`,
+   * each size costs its own amount (a brush's Full and Mini): the sizes show it beside their names, two to a row, and
+   * the page's price, the bag and the checkout follow the size picked.
    */
   sizes?: {
     label: string;
@@ -552,6 +556,7 @@ export type PdpDemo = {
     swatches?: Record<string, string>;
     guide?: string;
     stock?: Record<string, number>;
+    prices?: Record<string, number>;
   };
   /**
    * How a product sold by subscription is bought, in place of the sizes: under the label, a row for each way, with its

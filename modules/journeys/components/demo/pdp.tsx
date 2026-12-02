@@ -5,7 +5,7 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt, isPack } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
-import { type DemoView, inlineSpot, isTapping, nudgeStands, planOf, planPrice, rewardOf, shownProduct } from "./script";
+import { type DemoView, inlineSpot, isTapping, nudgeStands, planOf, planPrice, rewardOf, shownProduct, sizePrice } from "./script";
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
@@ -55,8 +55,10 @@ function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: 
   if (!sizes) return null;
   const out = soldOutAt(demo, view);
   if (sizes.swatches) return <Swatches swatches={sizes.swatches} options={sizes.options} out={out} view={view} device={device} />;
+  // Sizes with their own prices (a brush's Full and Mini) are words, not numbers: two to a row, each with its price.
+  const { prices } = sizes;
   return (
-    <div className={cn("grid gap-2", device === "phone" ? "grid-cols-7 gap-1.5" : "grid-cols-7")}>
+    <div className={cn("grid gap-2", prices ? "grid-cols-2" : device === "phone" ? "grid-cols-7 gap-1.5" : "grid-cols-7")}>
       {sizes.options.map((s) => {
         const selected = size === s;
         // A sold-out size the shopper picks stays struck through while the button offers the waitlist. Set any other
@@ -68,7 +70,8 @@ function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: 
           <span
             key={s}
             className={cn(
-              "relative grid place-items-center rounded-[10px] font-medium transition-[background-color,color,box-shadow] duration-300",
+              "relative rounded-[10px] font-medium transition-[background-color,color,box-shadow] duration-300",
+              prices ? "flex items-center justify-between px-4" : "grid place-items-center",
               device === "phone" ? "h-10 text-[13px]" : "h-[42px] text-[14px]",
               selected
                 ? soldOut
@@ -81,6 +84,7 @@ function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: 
             )}
           >
             {s}
+            {prices?.[s] !== undefined && <span className={cn("font-normal", selected ? "text-white/75" : "text-(--b-ink)/60")}>{formatPrice(prices[s])}</span>}
             {(hovered || tapping) && <Pointer device={device} pressing={tapping} />}
           </span>
         );
@@ -309,10 +313,11 @@ function MoreDetails({ device }: { device: Device }) {
  * unless the ways to buy follow it (`open`); then its price keeps one width, so the details wrap the same at either
  * price, and the line holds its height.
  */
-export function BagLine(props: { product: Props["product"]; details: string[]; tag?: string; fresh?: boolean; price?: number; open?: boolean; qty?: number }) {
-  const { product, details, tag, fresh, price, open, qty = 1 } = props;
-  // The full price for as many as they buy (`qty`); `price`, when less, shows in its place, with this struck under it.
-  const full = product.price * qty;
+export function BagLine(props: { product: Props["product"]; details: string[]; tag?: string; fresh?: boolean; price?: number; unit?: number; open?: boolean; qty?: number }) {
+  const { product, details, tag, fresh, price, unit = product.price, open, qty = 1 } = props;
+  // The full price for as many as they buy (`qty`), at the size's own price (`unit`) where it has one; `price`, when
+  // less, shows in its place, with this struck under it.
+  const full = unit * qty;
   const less = price !== undefined && price < full;
   return (
     <div className={cn("flex items-center gap-3.5 py-3", !open && "border-b border-black/[0.07]", fresh && "motion-safe:animate-[jd-in_400ms_ease-out]")}>
@@ -357,7 +362,8 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const plan = planOf(demo, view);
   const reward = rewardOf(demo);
   const qty = demo.qty ?? 1;
-  const price = (planPrice(product.price, plan?.save) - reward.off) * qty;
+  const unit = sizePrice(demo, product, size);
+  const price = (planPrice(unit, plan?.save) - reward.off) * qty;
   const total = extras.reduce((sum, p) => sum + p.price, price);
   // "Select size (US)" gives "US 10". A shade (a size picked by its swatch) is in the product's own variant already
   // ("Shade 4 · 30 ml"), so only a quantity over one goes beside it.
@@ -384,7 +390,7 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5">
           {/* A product with no size (a supplement) shows its variant, as the products added after it do. */}
-          <BagLine product={product} price={price} qty={qty} details={details.filter(Boolean)} open={Boolean(demo.plans?.cart)} />
+          <BagLine product={product} price={price} unit={unit} qty={qty} details={details.filter(Boolean)} open={Boolean(demo.plans?.cart)} />
           {demo.plans?.cart && <CartPlans plans={demo.plans} picked={plan?.name} product={product} view={view} device={device} />}
           {extras.map((p) => (
             <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} fresh />
@@ -821,7 +827,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
               <InlineFit demo={demo} view={view} device="desktop" at="name" />
               <div className="mt-3 flex items-center justify-between gap-3">
                 <p className="flex items-baseline gap-2">
-                  <span className="text-[22px] font-semibold">{formatPrice(product.price)}</span>
+                  <span className="text-[22px] font-semibold">{formatPrice(sizePrice(demo, product, view.page.size))}</span>
                 </p>
                 <Badges demo={demo} view={view} device="desktop" />
               </div>
@@ -961,7 +967,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             <StoreLine demo={demo} at="name" device="phone" />
             <InlineFit demo={demo} view={view} device="phone" at="name" />
             <p className="mt-2 flex items-baseline gap-2">
-              <span className="text-[19px] font-semibold">{formatPrice(product.price)}</span>
+              <span className="text-[19px] font-semibold">{formatPrice(sizePrice(demo, product, view.page.size))}</span>
             </p>
             <div className="mt-2">
               <Badges demo={demo} view={view} device="phone" />

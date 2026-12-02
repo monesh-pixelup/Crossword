@@ -6,7 +6,7 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { BagLine, Icon, QueueBanner } from "./pdp";
-import { type DemoView, inlineSpot, isTapping, planOf, planPrice, rewardOf, shipOf, shownProduct } from "./script";
+import { type DemoView, inlineSpot, isTapping, planOf, planPrice, rewardOf, shipOf, shownProduct, sizePrice } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
 import { InlineFit } from "./widget";
@@ -78,7 +78,8 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const plan = planOf(demo, view);
   const reward = rewardOf(demo);
   const qty = demo.qty ?? 1;
-  const price = (planPrice(product.price, plan?.save) - reward.off) * qty;
+  const unit = sizePrice(demo, product, view.page.size);
+  const price = (planPrice(unit, plan?.save) - reward.off) * qty;
   const subtotal = extras.reduce((sum, p) => sum + p.price, price);
   const shipping = shipOf(demo, view)?.price ?? demo.checkout?.shipping ?? 0;
   const tax = Math.round(subtotal * (brand.tax ?? 0) * 100) / 100;
@@ -93,7 +94,7 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const lines = size ? [product.variant, `${size} · ${count}`] : qty > 1 ? [product.variant, count] : [product.variant ?? count];
   const details = [...lines.filter((l): l is string => Boolean(l)), ...(reward.line ? [reward.line] : [])];
   const total = Math.round((subtotal + shipping + tax) * 100) / 100;
-  return { product, qty, price, extras, subtotal, shipping, tax, total, size, details, off: reward.off };
+  return { product, qty, price, unit, extras, subtotal, shipping, tax, total, size, details, off: reward.off };
 }
 
 /** What the option picked takes today, when that's less than the total (a split plan's first payment). */
@@ -318,14 +319,14 @@ function ConfirmationLines({ lines }: { lines: string[] }) {
  * split plan), which says paid once the order is placed. Beside the shipping step, its button goes on to payment.
  */
 function Summary({ demo, checkout, view, brand }: Props) {
-  const { product, qty, price, extras, subtotal, shipping, tax, total, details } = orderOf(demo, view, brand);
+  const { product, qty, price, unit, extras, subtotal, shipping, tax, total, details } = orderOf(demo, view, brand);
   const due = dueToday(checkout, view);
   const label = payLabel(checkout, view, total);
   const row = "flex items-baseline justify-between";
   return (
     <aside className="flex w-[336px] shrink-0 flex-col self-start rounded-[16px] bg-white px-5 pt-4 pb-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
       <p className="text-[15px] leading-5 font-semibold">Order summary</p>
-      <BagLine product={product} price={price} qty={qty} details={details} tag={demo.badges[0]} />
+      <BagLine product={product} price={price} unit={unit} qty={qty} details={details} tag={demo.badges[0]} />
       {extras.map((p) => (
         <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} />
       ))}
@@ -481,7 +482,7 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
 }
 
 function CheckoutPhone({ demo, checkout, view, brand }: Props) {
-  const { product, qty, price, extras, total, size, details, off } = orderOf(demo, view, brand);
+  const { product, qty, price, unit, extras, total, size, details, off } = orderOf(demo, view, brand);
   const { placed, fit, shipping } = view.page;
   const method = shipOf(demo, view);
   const label = payLabel(checkout, view, total);
@@ -508,7 +509,7 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
             </p>
             <p className="mt-1 text-[13.5px] text-(--b-ink)/60">Order {checkout.placed.order}</p>
             <div className="mt-5 w-full rounded-[14px] bg-white px-4 pb-4 text-left shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
-              <BagLine product={product} price={price} qty={qty} details={details} />
+              <BagLine product={product} price={price} unit={unit} qty={qty} details={details} />
               {extras.map((p) => (
                 <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} />
               ))}
