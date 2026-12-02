@@ -5,7 +5,7 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
-import { type DemoView, inlineSpot, isTapping, nudgeStands, shownProduct } from "./script";
+import { type DemoView, inlineSpot, isTapping, nudgeStands, planOf, planPrice, shownProduct } from "./script";
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
@@ -87,13 +87,13 @@ function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: 
  * colour for the one picked, its row ringed), the way's name and the line under it, then its price, with the full
  * price struck through under it where the way saves.
  */
-function Plans({ plans, product, device }: { plans: NonNullable<PdpDemo["plans"]>; product: Props["product"]; device: Device }) {
+function Plans({ plans, picked, product, device }: { plans: NonNullable<PdpDemo["plans"]>; picked?: string; product: Props["product"]; device: Device }) {
   const phone = device === "phone";
   return (
     <div className="flex flex-col gap-2">
       {plans.options.map((o) => {
-        const on = o.name === plans.pick;
-        const price = Math.round(product.price * (1 - (o.save ?? 0)) * 100) / 100;
+        const on = o.name === picked;
+        const price = planPrice(product.price, o.save);
         return (
           <span
             key={o.name}
@@ -134,7 +134,7 @@ function Options({ demo, view, product, device }: { demo: PdpDemo; view: DemoVie
         <span className="font-semibold">{plans?.label ?? demo.sizes?.label}</span>
         {!plans && <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>}
       </p>
-      {plans ? <Plans plans={plans} product={product} device={device} /> : <Sizes demo={demo} view={view} device={device} />}
+      {plans ? <Plans plans={plans} picked={planOf(demo, view)?.name} product={product} device={device} /> : <Sizes demo={demo} view={view} device={device} />}
     </>
   );
 }
@@ -242,12 +242,14 @@ function MoreDetails({ device }: { device: Device }) {
 /**
  * A line in the bag (and the checkout's order summary): the product's picture, maker, name and details, a tag such as
  * "Limited drop" under them, and its price: `price` where the line sells for less (a subscription), with the full price
- * struck through under it. New lines rise into place.
+ * struck through under it. New lines rise into place. A rule closes it, unless the ways to buy follow it (`open`); then
+ * its price keeps one width, so the details wrap the same at either price, and the line holds its height.
  */
-export function BagLine({ product, details, tag, fresh, price }: { product: Props["product"]; details: string[]; tag?: string; fresh?: boolean; price?: number }) {
+export function BagLine(props: { product: Props["product"]; details: string[]; tag?: string; fresh?: boolean; price?: number; open?: boolean }) {
+  const { product, details, tag, fresh, price, open } = props;
   const less = price !== undefined && price < product.price;
   return (
-    <div className={cn("flex items-center gap-3.5 border-b border-black/[0.07] py-3", fresh && "motion-safe:animate-[jd-in_400ms_ease-out]")}>
+    <div className={cn("flex items-center gap-3.5 py-3", !open && "border-b border-black/[0.07]", fresh && "motion-safe:animate-[jd-in_400ms_ease-out]")}>
       <span className="grid h-[58px] w-[72px] shrink-0 place-items-center rounded-[11px] bg-(--b-soft) p-1.5">
         <ProductArt product={product} fit className="size-full" />
       </span>
@@ -264,7 +266,7 @@ export function BagLine({ product, details, tag, fresh, price }: { product: Prop
           <span className="mt-1 self-start rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_30%,white)] px-2 py-px text-[10.5px] leading-4 font-semibold">{tag}</span>
         )}
       </span>
-      <span className="flex flex-col items-end self-start pt-3.5">
+      <span className={cn("flex flex-col items-end self-start pt-3.5", open && "min-w-12")}>
         <span className="text-[13.5px] font-semibold">{formatPrice(less ? price : product.price)}</span>
         {less && <span className="text-[11px] leading-[14px] text-(--b-ink)/45 line-through">{formatPrice(product.price)}</span>}
       </span>
@@ -273,10 +275,11 @@ export function BagLine({ product, details, tag, fresh, price }: { product: Prop
 }
 
 /**
- * The bag, opened as a drawer: the page's shoe in the chosen size, then anything added, Crossword's note under them (a
- * demo whose component sits `at: "cart"`), and the subtotal and checkout button at its foot. On desktop it slides in
- * from the right over the dimmed page; on the phone it takes the whole screen under the status bar. Drawn only in a
- * demo that opens it, over the product page or a story in the journal.
+ * The bag, opened as a drawer: the page's shoe in the chosen size (or a product sold by subscription, at the price of
+ * the way it's bought, with the ways under it where the store's app shows them in the bag), then anything added,
+ * Crossword's note under them (a demo whose component sits `at: "cart"`), and the subtotal and checkout button at its
+ * foot. On desktop it slides in from the right over the dimmed page; on the phone it takes the whole screen under the
+ * status bar. Drawn only in a demo that opens it, over the product page or a story in the journal.
  */
 export function BagDrawer({ demo, view, brand, product, device }: Props & { device: Device }) {
   const { cart, added, items, size } = view.page;
@@ -284,9 +287,12 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const open = cart === "open";
   const phone = device === "phone";
   const extras = added.map((id) => findProduct(id).product);
-  const total = extras.reduce((sum, p) => sum + p.price, product.price);
+  const plan = planOf(demo, view);
+  const price = planPrice(product.price, plan?.save);
+  const total = extras.reduce((sum, p) => sum + p.price, price);
   // "Select size (US)" gives "US 10".
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
+  const details = [product.variant ?? "", size ? `${system ? `${system} ` : "Size "}${size} · Qty 1` : ""];
   return (
     <>
       {!phone && <div className={cn("absolute inset-0 z-[24] bg-black/30 transition-opacity duration-500", open ? "opacity-100" : "pointer-events-none opacity-0")} />}
@@ -306,7 +312,8 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5">
           {/* A product with no size (a supplement) shows its variant, as the products added after it do. */}
-          <BagLine product={product} details={[product.variant ?? "", size ? `${system ? `${system} ` : "Size "}${size} · Qty 1` : ""].filter(Boolean)} />
+          <BagLine product={product} price={price} details={details.filter(Boolean)} open={Boolean(demo.plans?.cart)} />
+          {demo.plans?.cart && <CartPlans plans={demo.plans} picked={plan?.name} product={product} view={view} device={device} />}
           {extras.map((p) => (
             <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} fresh />
           ))}
@@ -325,6 +332,52 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * The ways to buy a product sold by subscription, in the bag (`demo.plans` with `cart`), as the store's subscription
+ * app draws them under the product: a row each, with a round button (filled in the brand's colour for the way picked,
+ * its row ringed), the way's name and its price, then the app's own line on its terms beside a shield. The shopper
+ * switches by tapping a way's name, and the line's price above follows.
+ */
+function CartPlans(props: { plans: NonNullable<PdpDemo["plans"]>; picked?: string; product: Props["product"]; view: DemoView; device: Device }) {
+  const { plans, picked, product, view, device } = props;
+  return (
+    <div className="flex flex-col gap-1.5 border-b border-black/[0.07] pb-3">
+      {plans.options.map((o) => {
+        const on = o.name === picked;
+        return (
+          <span
+            key={o.name}
+            className={cn(
+              "relative flex h-10 items-center gap-2.5 rounded-[10px] px-3 transition-shadow duration-300",
+              on ? "shadow-[0_0_0_1.5px_var(--b-ink)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.12)]",
+            )}
+          >
+            <span
+              className={cn(
+                "grid size-4 shrink-0 place-items-center rounded-full transition-[background-color,box-shadow] duration-300",
+                on ? "bg-(--b-ink)" : "shadow-[inset_0_0_0_1.5px_rgba(0,0,0,0.25)]",
+              )}
+            >
+              <span className={cn("size-1.5 rounded-full bg-white transition-opacity duration-300", on ? "opacity-100" : "opacity-0")} />
+            </span>
+            <span className="min-w-0 flex-1 truncate text-[12.5px] leading-4 font-semibold">{o.name}</span>
+            <span className="text-[12.5px] leading-4 font-semibold">{formatPrice(planPrice(product.price, o.save))}</span>
+            {isTapping(view, o.name, "page") && <Pointer device={device} pressing />}
+          </span>
+        );
+      })}
+      <span className="mt-1 flex items-center gap-1.5 text-[11.5px] leading-4 font-medium text-(--b-ink)/70">
+        <svg aria-hidden viewBox="0 0 16 16" className="size-4 shrink-0 text-(--b-ink)/70" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+          {badgeIcons.shield.map((d) => (
+            <path key={d} d={d} />
+          ))}
+        </svg>
+        {plans.cart}
+      </span>
+    </div>
   );
 }
 

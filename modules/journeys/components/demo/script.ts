@@ -79,6 +79,7 @@ const startPage: Required<PdpState> = {
   items: 1,
   cart: "closed",
   added: [],
+  plan: "",
   pay: "",
   payment: "none",
   placed: false,
@@ -399,6 +400,12 @@ function cardWords(card?: DemoCard) {
 
 /** The product a frame's page shows: the one the shopper moved to, or the demo's own. */
 export const shownProduct = (demo: JourneyDemo, view: DemoView) => view.page.product || demo.product;
+
+/** How the shopper buys a product sold by subscription (`demo.plans`): the way a step switched to, else the plans' pick. */
+export const planOf = (demo: PdpDemo, view: DemoView) => demo.plans?.options.find((o) => o.name === (view.page.plan || demo.plans?.pick));
+
+/** A price less a way to buy's saving (`save`, a fraction), to the cent. */
+export const planPrice = (price: number, save = 0) => Math.round(price * (1 - save) * 100) / 100;
 
 /** The still frame for a demo that can't play: the last step with a card in the chat or Messages, or the last step. */
 export function posterStep(demo: JourneyDemo) {

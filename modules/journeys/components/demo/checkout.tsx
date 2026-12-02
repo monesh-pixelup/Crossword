@@ -6,7 +6,7 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { BagLine, Icon, QueueBanner } from "./pdp";
-import { type DemoView, inlineSpot, isTapping, shownProduct } from "./script";
+import { type DemoView, inlineSpot, isTapping, planOf, planPrice, shownProduct } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
 import { InlineFit } from "./widget";
@@ -64,14 +64,14 @@ const holding = (demo: PdpDemo, view: DemoView) => Boolean(demo.queue && view.pa
 
 /**
  * What the shopper pays for: the page's shoe in the chosen size ("US 10"), or a product sold by subscription the way
- * its plans pick, at that way's price ("Every 30 days"); anything added to the bag; the subtotal; shipping, when the
+ * they buy it, at that way's price ("Every 30 days"); anything added to the bag; the subtotal; shipping, when the
  * checkout charges for it; the sales tax the store adds on the goods (to the cent); and the total.
  */
 function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const { product } = findProduct(shownProduct(demo, view));
   const extras = view.page.added.map((id) => findProduct(id).product);
-  const plan = demo.plans?.options.find((o) => o.name === demo.plans?.pick);
-  const price = Math.round(product.price * (1 - (plan?.save ?? 0)) * 100) / 100;
+  const plan = planOf(demo, view);
+  const price = planPrice(product.price, plan?.save);
   const subtotal = extras.reduce((sum, p) => sum + p.price, price);
   const shipping = demo.checkout?.shipping ?? 0;
   const tax = Math.round(subtotal * (brand.tax ?? 0) * 100) / 100;

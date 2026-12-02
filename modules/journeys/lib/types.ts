@@ -318,6 +318,11 @@ export type PdpState = {
   cart?: "closed" | "open";
   /** What the shopper has put in the bag besides the page's shoe (ids from the brand's products); a step gives the whole list. */
   added?: string[];
+  /**
+   * For a product sold by subscription (`demo.plans`), the way the shopper buys it, by name, once a step switches it
+   * (in the bag, or from the chat): the plans' `pick` until then. The product page, the bag and the checkout follow it.
+   */
+  plan?: string;
   /** On the checkout, the payment option picked, by its label ("" for none yet). */
   pay?: string;
   /**
@@ -473,8 +478,10 @@ export type PdpDemo = {
    * How a product sold by subscription is bought, in place of the sizes: under the label, a row for each way, with its
    * name, a line on it and its price (less `save`, a fraction: 0.15 takes 15% off), the one `pick` names chosen. The
    * checkout sells the product the way `pick` names, at its price, under its `short` name ("Every 30 days") or its name.
+   * With `cart`, the bag shows the ways too, under the product, as the store's subscription app draws them there, so
+   * the shopper can switch in the bag; `cart` is the app's own line under them, its terms beside a shield.
    */
-  plans?: { label: string; pick: string; options: { name: string; line: string; save?: number; short?: string }[] };
+  plans?: { label: string; pick: string; options: { name: string; line: string; save?: number; short?: string }[]; cart?: string };
   /** Tags beside the price, e.g. "Limited drop". */
   badges: string[];
   /**
