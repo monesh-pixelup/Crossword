@@ -43,4 +43,5 @@ export const pageSlugs: readonly string[] = [
   "wellness-game-for-a-discount",
   "wellness-split-the-cost",
   "wellness-evening-routine-add-on",
+  "wellness-cart-reminder-whatsapp",
 ];

@@ -29,7 +29,7 @@ export const agentSetups: Record<VerticalId, { brand: { name: string; role: stri
     clusters: [
       { id: "discover", name: "Discovery and goals", role: "Turns what a visitor feels, like poor sleep or low energy, into the right place to start." },
       { id: "proof", name: "Proof and safety questions", role: "Explains ingredients, formats and safety, and which products go together." },
-      { id: "convert", name: "Plans, subscriptions and payment", role: "Sets up subscriptions people trust, cost per day, split payments and heat-safe shipping." },
+      { id: "convert", name: "Plans, subscriptions and payment", role: "Sets up subscriptions people trust, cost per day, split payments, heat-safe shipping and cart reminders." },
       { id: "care", name: "Habits and care", role: "Tracks orders and refills, and checks in on WhatsApp while the routine settles in." },
     ],
   },

@@ -35,6 +35,7 @@ import { wellnessHeatSafeShipping } from "./wellness-heat-safe-shipping";
 import { wellnessGameForADiscount } from "./wellness-game-for-a-discount";
 import { wellnessSplitTheCost } from "./wellness-split-the-cost";
 import { wellnessEveningRoutineAddOn } from "./wellness-evening-routine-add-on";
+import { wellnessCartReminderWhatsapp } from "./wellness-cart-reminder-whatsapp";
 import { wellnessRoutineBuilder } from "./wellness-routine-builder";
 import { wellnessSafetyQuestions } from "./wellness-safety-questions";
 import { wellnessSprayOrGummies } from "./wellness-spray-or-gummies";
@@ -81,6 +82,7 @@ const written: JourneyPage[] = [
   wellnessGameForADiscount,
   wellnessSplitTheCost,
   wellnessEveningRoutineAddOn,
+  wellnessCartReminderWhatsapp,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */
