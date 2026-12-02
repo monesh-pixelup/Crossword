@@ -794,6 +794,38 @@ export const brands: Record<BrandId, Brand> = {
         printed: "WINTER EDIT",
         logo: "melloa",
       },
+      // Melloa's small sizes, for a bag with one product in it: Cloud Tint in Shade 3 as a 10 ml travel size, and Petal
+      // Flush in Terracotta as a 3 ml mini. Their sizes and prices are made up.
+      {
+        id: "melloa-cloud-tint-3-travel",
+        name: "Cloud Tint",
+        variant: "Shade 3 · 10 ml",
+        price: 15,
+        art: "tint-mini",
+        colors: {
+          glass: "#eacbb2",
+          body: "#d9a57d",
+          ink: "#7a3426",
+          s1: "#f3d7c0",
+          s2: "#e9bf9b",
+          s3: "#dda77e",
+          s4: "#c98a5a",
+          s5: "#a8693c",
+          s6: "#6e3b22",
+        },
+        printed: "CLOUD TINT",
+        logo: "melloa",
+      },
+      {
+        id: "melloa-petal-flush-terracotta-mini",
+        name: "Petal Flush",
+        variant: "Terracotta · 3 ml",
+        price: 11,
+        art: "blush-mini",
+        colors: { glass: "#cf8a70", body: "#b2523a", swipe: "#c55a3c", ink: "#fff6f1" },
+        printed: "PETAL FLUSH",
+        logo: "melloa",
+      },
     ],
   },
   doseline: {

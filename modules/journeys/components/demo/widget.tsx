@@ -5,9 +5,9 @@ import type { Brand, InlineSpot, PdpDemo } from "../../lib/types";
 import { FlatLay, Lineup } from "../art/look-art";
 import { ProductArt } from "../art/product-art";
 import { Card } from "./cards";
-import { type Device, Pointer, Text } from "./parts";
-import { AiSummary, AskBlock, ImpactCard } from "./pieces";
-import { type DemoView, inlineSpot, isTapping, oneByOne, shownProduct } from "./script";
+import { type Device, Pointer, Text, widgetFont } from "./parts";
+import { AiSummary, AskBlock, Bars, ImpactCard, ThinkingMark } from "./pieces";
+import { type DemoView, inlineSpot, isTapping, oneByOne, plain, shownProduct } from "./script";
 
 /**
  * Crossword's on-page component, as the shopper sees it in the brand's colours (set as --b-* on the demo's root): a
@@ -275,59 +275,74 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
 }
 
 /**
- * Crossword in the bag drawer (a demo whose component sits `at: "cart"`): the agent's note, the add-ons it offers, each
- * with its price and an Add button (the one it suggests ringed), and its chips; then the closing line once the shopper
- * has added one.
+ * Crossword's shelf in the bag drawer (a demo whose component sits `at: "cart"`), in the look of the dynamic
+ * components, since Storybook has none for it: a white plate headed by its title beside the mark, the agent's words
+ * (two grey bars while it writes), then what it offers to add, a row each with its picture, size and price and a ringed
+ * Add button. A step taps one by its product's name; once it's in the bag, its button fills and says Added. A ZIP code
+ * field, or an answer's card, can stand under the words instead. With `inline.done`, the shelf folds into that one
+ * line, beside the mark, once a step sets `page.fit` to done (as the shopper's pick goes in, so the bag keeps room for
+ * what follows).
  */
 export function BagOffer({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   const { fit, added } = view.page;
   if (inlineSpot(demo) !== "cart") return null;
   const addons = (demo.inline.addons ?? []).map((id) => findProduct(id).product);
+  const { text, thinking } = view.inline;
+  const said = Boolean(text && !thinking);
   return (
     <Reveal shown={fit !== "hidden"} gap="mt-3.5">
       {fit === "done" && demo.inline.done ? (
-        <Done text={demo.inline.done} />
+        <p
+          style={widgetFont}
+          className="flex items-center gap-2 rounded-[3px] bg-white px-4 py-3 text-[14px] leading-[20.3px] text-[#16171b] shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)] motion-safe:animate-[jd-fade_400ms_ease_both]"
+        >
+          <ThinkingMark className="size-4 shrink-0 text-(--b-ink)" />
+          <span className="min-w-0">
+            <Text text={demo.inline.done} />
+          </span>
+        </p>
       ) : (
-        <div className="rounded-[14px] bg-(--b-soft) p-3.5">
-          <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
-            <Sparkle className="size-3.5 text-(--b-accent)" />
+        <div style={widgetFont} className="flex flex-col gap-2 rounded-[3px] bg-white p-4 text-[#16171b] shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)]">
+          <p className="flex items-center gap-2 text-[15px] leading-[20.25px] font-medium">
+            <ThinkingMark className="size-4 shrink-0 text-(--b-ink)" />
             {demo.inline.title}
           </p>
-          <Asking view={view} device={device}>
-            {/* Once the ZIP code is checked, the answer's card (which names it) takes the field's place. */}
-            {demo.inline.zip && !view.inline.card && <ZipField zip={demo.inline.zip} view={view} device={device} />}
-            {view.inline.card && (
-              <div className="mt-2.5 flex flex-col [&>div]:w-full">
-                <Card card={view.inline.card} />
-              </div>
-            )}
-            {addons.length > 0 && (
-              <div className="mt-3 grid grid-cols-3 gap-2">
-                {addons.map((p, i) => {
-                  const inBag = added.includes(p.id);
-                  return (
-                    <div
-                      key={p.id}
+          {said && text ? <p className="text-[14px] leading-[20.3px] motion-safe:animate-[jd-fade_400ms_ease_both]">{plain(text)}</p> : <Bars />}
+          {/* Once the ZIP code is checked, the answer's card (which names it) takes the field's place. */}
+          {demo.inline.zip && !view.inline.card && <ZipField zip={demo.inline.zip} view={view} device={device} />}
+          {view.inline.card && (
+            <div className="mt-0.5 flex flex-col [&>div]:w-full">
+              <Card card={view.inline.card} />
+            </div>
+          )}
+          {addons.length > 0 && said && (
+            <ul className="flex flex-col motion-safe:animate-[jd-fade_400ms_ease_both]">
+              {addons.map((p) => {
+                const inBag = added.includes(p.id);
+                return (
+                  <li key={p.id} className="flex items-center gap-3 border-t border-[rgba(22,23,27,0.08)] py-2.5 last:pb-0">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-[3px] bg-(--b-soft)">
+                      <ProductArt product={p} fit className="size-10" />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="truncate text-[13.5px] leading-[18px] font-medium">{p.name}</span>
+                      <span className="truncate text-[12px] leading-4 text-[#6f7178]">{p.variant}</span>
+                    </span>
+                    <span className="text-[13.5px] leading-[18px] font-medium tabular-nums">{formatPrice(p.price)}</span>
+                    <span
                       className={cn(
-                        "flex min-w-0 flex-col rounded-[12px] bg-white p-2",
-                        i === 0 ? "shadow-[0_0_0_1.5px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.06)]",
+                        "relative rounded-full px-3 py-[5px] text-[12.5px] leading-4 font-medium transition-colors duration-300",
+                        inBag ? "bg-(--b-ink) text-white" : "shadow-[inset_0_0_0_1px_rgba(22,23,27,0.16)]",
                       )}
                     >
-                      <ProductArt product={p} fit className="h-[50px] w-full" />
-                      <span className="mt-1.5 line-clamp-2 min-h-7 text-[11.5px] leading-[14px] font-semibold text-(--b-ink)">{p.name}</span>
-                      <span className="mt-1.5 flex items-center justify-between gap-1">
-                        <span className="text-[11.5px] text-(--b-ink)/65">{formatPrice(p.price)}</span>
-                        <span className={cn("relative rounded-full px-2 py-[3px] text-[11px] leading-[13px] font-semibold", inBag ? "bg-(--b-ink) text-white" : "bg-(--b-soft) text-(--b-ink)")}>
-                          {inBag ? "Added" : "Add"}
-                          {isTapping(view, p.name, "page") && <Pointer device={device} pressing />}
-                        </span>
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </Asking>
+                      {inBag ? "Added" : "Add"}
+                      {isTapping(view, p.name, "page") && <Pointer device={device} pressing />}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       )}
     </Reveal>

@@ -51,6 +51,8 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "test-kit": [64, 66, 278, 162],
   "tint-bottle": [126, 18, 166, 218],
   "blush-bottle": [112, 26, 182, 212],
+  "tint-mini": [126, 18, 166, 218],
+  "blush-mini": [112, 26, 182, 212],
   "lip-oil": [40, 140, 322, 94],
   compact: [92, 12, 216, 226],
   "mini-set": [84, 14, 232, 220],
@@ -2195,12 +2197,25 @@ const haircare = {
   },
 };
 
+/**
+ * Melloa's small sizes (a travel size, a mini): the full size's drawing at three fifths, shrunk toward the foot of its
+ * bottle, so it stands on the same line and, beside the full size in the bag, reads as the small one. Their boxes are
+ * the full size's, so a thumbnail keeps the room the full size would fill.
+ */
+const small = (drawing: ReactNode, x: number, y: number) => <g transform={`translate(${x} ${y}) scale(0.6) translate(${-x} ${-y})`}>{drawing}</g>;
+
+const minis = {
+  "tint-mini": (c: Colors, id: string, product: Product) => small(beauty["tint-bottle"](c, id, product), 236, 222),
+  "blush-mini": (c: Colors, id: string, product: Product) => small(beauty["blush-bottle"](c, id, product), 168, 222),
+};
+
 const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: Product) => ReactNode>> = {
   ...sneakers,
   ...garments,
   ...kits,
   ...wellness,
   ...beauty,
+  ...minis,
   ...skincare,
   ...haircare,
 };

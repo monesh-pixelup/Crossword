@@ -135,7 +135,7 @@ export function AskButton({ label, small, view, device, className }: { label: st
 }
 
 /** The AI Summary's two grey bars, waiting in the place of words still being written. */
-function Bars() {
+export function Bars() {
   return (
     <span aria-hidden className="flex flex-col gap-2 py-1">
       <span className="h-3 rounded-full bg-[#f0f0f1] motion-safe:animate-pulse" />

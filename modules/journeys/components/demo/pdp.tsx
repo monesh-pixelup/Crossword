@@ -25,8 +25,8 @@ import {
 } from "./script";
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
-import { type Device, Pointer } from "./parts";
-import { AskButton, LookTwins, ReviewLine } from "./pieces";
+import { type Device, Pointer, widgetFont } from "./parts";
+import { AskButton, LookTwins, ReviewLine, ThinkingMark } from "./pieces";
 import { BagOffer, InlineFit, LookSection, Reveal, badgeIcons } from "./widget";
 
 /**
@@ -517,6 +517,7 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
             <span className="text-[16px] font-semibold">{formatPrice(total)}</span>
           </p>
           <p className="mt-0.5 text-[12px] text-(--b-ink)/55">{demo.note}</p>
+          <PayNote demo={demo} view={view} device={device} />
           <span className="relative mt-3 flex h-12 items-center justify-center rounded-[12px] bg-(--b-ink) text-[15px] font-semibold text-white">
             Checkout
             {isTapping(view, "Checkout", "page") && <Pointer device={device} pressing />}
@@ -533,6 +534,54 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * Crossword's line on paying in installments, above the bag's Checkout button (`demo.payNote`), in the look of
+ * Storybook's Review Line, as Storybook has no piece for it: the mark, then what each payment comes to, with its link
+ * dashed under. It rises once a step sets `page.payNote`; once the shopper taps the link (`open`), the link goes and
+ * the line unfolds to each payment's day and amount in a ringed plate, with the terms under them.
+ */
+function PayNote({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  const note = demo.payNote;
+  if (!note) return null;
+  const open = view.page.payNote === "open";
+  return (
+    <Reveal shown={view.page.payNote !== "hidden"} gap="mt-2.5">
+      <div style={widgetFont} className="text-[#16171b]">
+        <p className="flex gap-2 text-[13px] leading-[17.55px] text-(--b-ink)">
+          <ThinkingMark className="mt-px size-3.5 shrink-0" />
+          <span className="min-w-0">
+            {note.line}
+            {!open && (
+              <>
+                {" "}
+                <span className="relative whitespace-nowrap underline decoration-[color-mix(in_srgb,var(--b-ink)_70%,transparent)] decoration-dashed decoration-1 underline-offset-[0.3em]">
+                  {note.link}
+                  {isTapping(view, note.link, "page") && <Pointer device={device} pressing />}
+                </span>
+              </>
+            )}
+          </span>
+        </p>
+        <div className={cn("grid transition-[grid-template-rows] duration-300 ease-out", open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+          <div className="overflow-hidden">
+            <div className="mt-2 flex flex-col gap-1.5 rounded-[3px] px-3 py-2.5 shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)]">
+              <dl className="flex flex-col gap-1">
+                {note.rows.map(([when, amount]) => (
+                  <div key={when} className="flex items-baseline justify-between gap-3 text-[13px] leading-[18px]">
+                    <dt>{when}</dt>
+                    <dd className="font-medium tabular-nums">{amount}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-[12px] leading-4 text-[#6f7178]">{note.foot}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Reveal>
   );
 }
 

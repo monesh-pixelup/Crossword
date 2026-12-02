@@ -109,6 +109,7 @@ const startPage: Required<PdpState> = {
   shipping: false,
   ship: "",
   protect: false,
+  payNote: "hidden",
   pay: "",
   payment: "none",
   placed: false,
@@ -295,15 +296,16 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
  * buying column (the name and price, the sizes and the button), with the banner over it for a visitor from the store's
  * video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when the page
- * has scrolled down to it, the bag drawer when it's open (its foot, with Crossword's button under Checkout), the chat
- * under its head when the chat is open, the conversation in Messages (or WhatsApp), or on the checkout the payment
- * options, or the message over them once the shopper has tapped Pay, on the stores page the heading and the note, with
- * the first column of shops, on the home page the proactive message over the chat's launcher with the hero beside it
- * (on a product page, a collection's or a story, a message that rises once the journey starts, over the launcher, and
- * with the photo filter, the shades beside it), on a collection's page the note among the products (on a look's page,
- * under the band with the look's name; on one with a door, the door by the heading over the products), in the store's
- * ad the story itself, on the page built from an ad its hero over the chat set into the page, in a story in the store's
- * journal the Ask Block under its paragraph, or beside a supplement's label the note with the label.
+ * has scrolled down to it, the bag drawer when it's open (its foot, with Crossword's button under Checkout, or with
+ * Crossword's shelf in the bag, the one product and the whole shelf under it), the chat under its head when the chat is
+ * open, the conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message over them
+ * once the shopper has tapped Pay, on the stores page the heading and the note, with the first column of shops, on the
+ * home page the proactive message over the chat's launcher with the hero beside it (on a product page, a collection's
+ * or a story, a message that rises once the journey starts, over the launcher, and with the photo filter, the shades
+ * beside it), on a collection's page the note among the products (on a look's page, under the band with the look's
+ * name; on one with a door, the door by the heading over the products), in the store's ad the story itself, on the page
+ * built from an ad its hero over the chat set into the page, in a story in the store's journal the Ask Block under its
+ * paragraph, or beside a supplement's label the note with the label.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -365,6 +367,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // The bag drawer: the pair in the bag, and the note under it down to its products. With Crossword's button under
       // the Checkout button, the drawer's foot: the subtotal, the Checkout button, Crossword's under it and the link.
       if (page.cart === "open" && demo.checkoutDoor && page.fit !== "hidden") return { x: 600, y: 380, width: 400, height: 260 };
+      // With Crossword's shelf in the bag (`inline.at: "cart"`), the one product and the whole shelf under it.
+      if (page.cart === "open" && inlineSpot(demo) === "cart" && page.fit === "ask") return { x: 600, y: 98, width: 400, height: 380 };
       if (page.cart === "open") return { x: 600, y: 98, width: 400, height: 336 };
       // A visitor from the store's video: the banner across the top, over the name, the note and the sizes.
       if (demo.video) return { x: 290, y: 40, width: 700, height: 470 };

@@ -45,9 +45,11 @@ export const detail = {
     waitlist: "Buttons on the page",
     /** Crossword's button under the bag's Checkout button, with the store's policy in short. */
     underCheckout: "Under the Checkout button",
+    /** Crossword's line on paying in installments above the bag's Checkout button, and the payments it unfolds to. */
+    aboveCheckout: "Above the Checkout button",
     /** Crossword's impact card, on the page below the fold: the figure behind each of the store's badges. */
     impact: "The impact card, on the page",
-    /** Products an on-page component offers to add to the bag, each with its price. */
+    /** Products an on-page component offers to add to the bag, each with its size and price. */
     addons: "Add-ons offered",
     /** The strip across the chat as a person on the store's team joins it or leaves it. */
     inChat: "In the chat",

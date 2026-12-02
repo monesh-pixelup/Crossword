@@ -84,6 +84,8 @@ export type ArtKind =
   | "test-kit"
   | "tint-bottle"
   | "blush-bottle"
+  | "tint-mini"
+  | "blush-mini"
   | "lip-oil"
   | "compact"
   | "mini-set"
@@ -400,6 +402,11 @@ export type PdpState = {
   ship?: string;
   /** On a checkout with `protection`, whether the shopper has added the store's package protection: its switch is on. */
   protect?: boolean;
+  /**
+   * On a demo with `payNote`, whether Crossword's line on paying in installments shows above the bag's Checkout button
+   * (`shown`), and whether the shopper has unfolded it to each payment (`open`).
+   */
+  payNote?: "hidden" | "shown" | "open";
   /** On the checkout, the payment option picked, by its label ("" for none yet). */
   pay?: string;
   /**
@@ -999,6 +1006,13 @@ export type PdpDemo = {
    * a step sets `page.fit` past hidden, and a step taps it by its words to open the chat.
    */
   checkoutDoor?: string;
+  /**
+   * Crossword's line on paying in installments, above the bag's Checkout button, in the look of Storybook's Review
+   * Line, as Storybook has no piece for it: `line` gives what each payment comes to, and `link`, dashed under, unfolds
+   * it to `rows` (each a day and its amount) with `foot`, the terms, under them. It rises once a step sets
+   * `page.payNote`, and a step taps the link by its words.
+   */
+  payNote?: { line: string; link: string; rows: [string, string][]; foot: string };
   /** The app the store's messages arrive in (`page.screen: "messages"`): texts unless it says WhatsApp. */
   app?: AppId;
   /** The words that change when the messages arrive by WhatsApp; see forApp. */

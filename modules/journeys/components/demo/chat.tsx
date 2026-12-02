@@ -79,11 +79,12 @@ type Props = { demo: PdpDemo; view: DemoView; brand: Brand; device: Device; rais
  * while it's open. `raised` lifts the phone's orb over a bar fixed at the foot of the screen (the checkout's). The orb,
  * its starters and a proactive message stand over the bag drawer's dim and the checkout's, as the widget stands over
  * the store's own layers; on the phone they rise over the drawer's foot or the checkout's message. The orb steps aside
- * while the on-page component asks, since it would sit on its chips or on the button under it, and while an AI summary
- * stands over the checkout's ways to ship, since it pushes them down onto the orb. On a phone's product page it would
- * sit on the sizes and the button (in a story in the journal, on its words), so there it shows only once the on-page
- * component has done its work, or from the start when the journey begins at the orb. A page built from an ad has the
- * chat set into it (PageChat) in place of this.
+ * while the on-page component asks, since it would sit on its chips or on the button under it, while an AI summary
+ * stands over the checkout's ways to ship, since it pushes them down onto the orb, and on a phone while Crossword's
+ * line on paying in installments stands at the foot of an open bag, where the orb would sit on it. On a phone's product
+ * page it would sit on the sizes and the button (in a story in the journal, on its words), so there it shows only once
+ * the on-page component has done its work, or from the start when the journey begins at the orb. A page built from an
+ * ad has the chat set into it (PageChat) in place of this.
  */
 export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   const phone = device === "phone";
@@ -98,7 +99,9 @@ export function ChatPanel({ demo, view, brand, device, raised }: Props) {
   // An AI summary asks nothing, so on a desk the orb stays beside it; over the checkout's ways to ship, though, it
   // pushes them down onto the orb, so there the orb steps aside while it shows.
   const overShipping = view.page.shipping && view.page.fit !== "hidden" && inlineSpot(demo) === "ship";
-  const asks = (view.page.fit === "ask" && (phone || demo.inline.kind !== "summary")) || overShipping;
+  // On a phone, the orb would stand on the bag's foot, where Crossword's line on paying in installments sits.
+  const overPayNote = phone && view.page.cart === "open" && Boolean(demo.payNote) && view.page.payNote !== "hidden";
+  const asks = (view.page.fit === "ask" && (phone || demo.inline.kind !== "summary")) || overShipping || overPayNote;
   const hidden = open || asks || (waits && view.page.fit !== "done" && !startsHere);
   // The orb itself, or a starter where none show.
   const tapped = view.tapping?.in === "page" && (view.tapping.label === launcher || (!starters && Boolean(demo.starters?.includes(view.tapping.label))));
