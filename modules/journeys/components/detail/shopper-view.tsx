@@ -383,6 +383,8 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   const rises = demo.nudge ? (demo.nudge.at ?? 0) : -1;
   // The step where the add-to-bag button turns into the waitlist, with Crossword's button under it: read with both.
   const doors = demo.waitlistDoor ? demo.steps.findIndex((s) => s.page?.bag === "waitlist") : -1;
+  // The step where Crossword's button rises under the bag's Checkout button, read with its words.
+  const underCheckout = demo.checkoutDoor ? demo.steps.findIndex((s) => s.page?.fit !== undefined && s.page.fit !== "hidden") : -1;
   // The step where the Ask Block first shows its questions: as the page opens, or once the shopper scrolls down to a
   // styling section below the fold or reads down to it in a story, or opens the decoder beside an ingredient list.
   const later = inlineSpot(demo) === "below" || inlineSpot(demo) === "story" || Boolean(demo.decoder);
@@ -458,6 +460,12 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                     <span className="font-sans text-[15px] leading-6 text-ink-soft">
                       {demo.waitlist} · {demo.waitlistDoor}
                     </span>
+                  </p>
+                )}
+                {i === underCheckout && demo.checkoutDoor && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.underCheckout}</Label>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.checkoutDoor}</span>
                   </p>
                 )}
                 {i === decodes && demo.decoder && (

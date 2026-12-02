@@ -112,7 +112,9 @@ export function Reveal({ shown, gap, fill, children }: { shown: boolean; gap: st
  */
 export function InlineFit({ demo, view, device, at, cell }: { demo: PdpDemo; view: DemoView; device: Device; at: InlineSpot; cell?: boolean }) {
   const { fit } = view.page;
-  if (inlineSpot(demo) !== at) return null;
+  // A demo whose on-page piece is Crossword's button under the bag's Checkout button draws nothing here: `page.fit`
+  // raises that button instead.
+  if (inlineSpot(demo) !== at || demo.checkoutDoor) return null;
   if (demo.inline.badge) return <InlineBadge demo={demo} view={view} device={device} />;
   if (demo.inline.kind === "summary")
     return (

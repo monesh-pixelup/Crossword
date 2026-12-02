@@ -56,6 +56,7 @@ import { beautySoldOutShade } from "./beauty-sold-out-shade";
 import { beautyTalkToAnArtist } from "./beauty-talk-to-an-artist";
 import { beautyFreeShippingAndRewards } from "./beauty-free-shipping-and-rewards";
 import { beautyRefillTiming } from "./beauty-refill-timing";
+import { beautyShadeGuarantee } from "./beauty-shade-guarantee";
 import { wellnessRoutineBuilder } from "./wellness-routine-builder";
 import { wellnessSafetyQuestions } from "./wellness-safety-questions";
 import { wellnessSprayOrGummies } from "./wellness-spray-or-gummies";
@@ -123,6 +124,7 @@ const written: JourneyPage[] = [
   beautyTalkToAnArtist,
   beautyFreeShippingAndRewards,
   beautyRefillTiming,
+  beautyShadeGuarantee,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

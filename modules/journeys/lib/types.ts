@@ -344,7 +344,10 @@ export type PdpState = {
   screen?: "site" | "home" | "checkout" | "stores" | "collection" | "article" | "messages" | "ad" | "landing";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
   product?: string;
-  /** The size under the shopper's pointer, or, in the open list of how often a subscription ships, the gap. */
+  /**
+   * The size under the shopper's pointer; in the open list of how often a subscription ships, the gap; or, in the bag
+   * drawer, the store's returns link (`returnsLink`).
+   */
   hover?: string;
   /**
    * The picture the product page's gallery shows, counted along its thumbnails from 0 (the first, where it opens): 1
@@ -968,6 +971,17 @@ export type PdpDemo = {
    * its words ("Find the closest shade"), which a step taps to open the chat.
    */
   waitlistDoor?: string;
+  /**
+   * The store's own link to its returns policy at the foot of the bag drawer, under the Checkout button ("Returns and
+   * exchanges"), which a step's `page.hover` names while the shopper's pointer rests on it.
+   */
+  returnsLink?: string;
+  /**
+   * Crossword's button in the bag drawer (Dynamic components › Button), directly under the Checkout button and over the
+   * store's returns link: the store's policy in short ("Wrong shade? Free swap, even opened"). It rises into place once
+   * a step sets `page.fit` past hidden, and a step taps it by its words to open the chat.
+   */
+  checkoutDoor?: string;
   /** The app the store's messages arrive in (`page.screen: "messages"`): texts unless it says WhatsApp. */
   app?: AppId;
   /** The words that change when the messages arrive by WhatsApp; see forApp. */

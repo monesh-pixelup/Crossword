@@ -27,7 +27,7 @@ import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
 import { AskButton, LookTwins, ReviewLine } from "./pieces";
-import { BagOffer, InlineFit, LookSection, badgeIcons } from "./widget";
+import { BagOffer, InlineFit, LookSection, Reveal, badgeIcons } from "./widget";
 
 /**
  * The brand's product page with Crossword on it: desktop (1000 × 600, gallery beside the details) or phone
@@ -521,9 +521,36 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
             Checkout
             {isTapping(view, "Checkout", "page") && <Pointer device={device} pressing />}
           </span>
+          <CheckoutDoor demo={demo} view={view} device={device} />
+          {demo.returnsLink && (
+            <p className={cn("flex justify-center", demo.checkoutDoor ? "mt-1" : "mt-3")}>
+              <span className="relative text-[12px] leading-4 font-medium text-(--b-ink)/70 underline decoration-(--b-ink)/30 underline-offset-2">
+                {demo.returnsLink}
+                {view.page.hover === demo.returnsLink && <Pointer device={device} />}
+              </span>
+            </p>
+          )}
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * Crossword's button directly under the bag's Checkout button (`demo.checkoutDoor`), centred over the store's returns
+ * link: it grows into place once the journey starts (`page.fit` past hidden), so the Checkout button and the subtotal
+ * rise over it while the link under it, and the pointer resting there, stay put. Its padding leaves room for the
+ * button's glow, which the growing row would otherwise clip.
+ */
+function CheckoutDoor({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  if (!demo.checkoutDoor) return null;
+  const shown = view.page.fit !== "hidden";
+  return (
+    <Reveal shown={shown} gap="mt-0.5">
+      <span className="flex justify-center px-4 py-2.5">
+        {shown && <AskButton label={demo.checkoutDoor} small={device === "phone"} view={view} device={device} />}
+      </span>
+    </Reveal>
   );
 }
 
