@@ -70,6 +70,8 @@ export const beautySoldOutShade: JourneyPage = {
         2: { chips: ["How close on lips?", "Message me when it’s back"] },
         3: { chips: ["Add Peach · $20", "Message me when it’s back"] },
         4: {
+          caption:
+            "They tap Add Peach · $20. Peach goes in the bag, and the page behind the chat switches to it. The chat asks if they’d still like a WhatsApp message when Amber pink is back.",
           agent: "**Peach** is in your bag. Want a WhatsApp message when Amber pink is back, too?",
           chips: ["Message me when it’s back", "Check out"],
         },
