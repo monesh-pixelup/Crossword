@@ -1,23 +1,23 @@
-import { Fragment } from "react";
 import { cn } from "@/lib/cn";
-import { findProduct, formatPrice } from "../../config/brands";
+import { findProduct } from "../../config/brands";
 import type { Brand, PdpDemo } from "../../lib/types";
-import { ProductArt } from "../art/product-art";
+import { ProductArt, artBox } from "../art/product-art";
 import { ChatPanel } from "./chat";
 import { hourName } from "./day-chart";
 import { BagDrawer, DesktopHeader, PhoneHeader } from "./pdp";
 import type { DemoView } from "./script";
 import type { Device } from "./parts";
-import { Asking, Reveal, Sparkle } from "./widget";
+import { AskBlock } from "./pieces";
+import { Reveal } from "./widget";
 
 type Article = NonNullable<PdpDemo["article"]>;
 type Science = NonNullable<Article["science"]>;
 type Props = { demo: PdpDemo; article: Article; view: DemoView; brand: Brand; device: Device };
 
 /**
- * How far the story has scrolled once Crossword's card shows: the paragraph the card follows and the card, together,
- * sit in the middle of the window (for the shoe story; a story with no card sets its own). And how much of the story
- * the reading line marks, before and after (the board waits for 40% of the story).
+ * How far the story has scrolled once Crossword's Ask Block shows or its proactive message rises (for the shoe story;
+ * a story sets its own). And how much of the story the reading line marks, before and after (the board waits for 40%
+ * of the story).
  */
 const scroll = { desktop: 626, phone: 628 };
 const read = { start: 6, card: 44 };
@@ -25,10 +25,10 @@ const read = { start: 6, card: 44 };
 /**
  * A story in the store's journal (`page.screen: "article"`): desktop (1000 × 600) or phone (360 × 740). Under the
  * store's header, a reading line in the brand's accent, then the story in one column: its section, title, the line
- * under it, its byline, its picture and its paragraphs. Once Crossword's card shows (`page.fit` past hidden), it opens
- * under paragraph `after`, the story has scrolled down to it and the reading line has moved on; a story with no card
- * has done so once the proactive message rises. The chat opens over the story, and so does the bag, in a demo that
- * ends there.
+ * under it, its byline, its picture and its paragraphs. Once Crossword's Ask Block shows (`page.fit` past hidden), it
+ * opens under paragraph `after`, the story has scrolled down to it and the reading line has moved on; a story with no
+ * Ask Block has done so once the proactive message rises. The chat opens over the story, and so does the bag, in a
+ * demo that ends there.
  */
 export function ArticlePage({ demo, view, brand, device }: Omit<Props, "article">) {
   const { article, nudge } = demo;
@@ -57,12 +57,13 @@ export function ArticlePage({ demo, view, brand, device }: Omit<Props, "article"
 }
 
 /**
- * The story itself: its head, its picture, then its paragraphs, with Crossword's card under paragraph `after` if it has
- * one.
+ * The story itself: its head, its picture, then its paragraphs, with Crossword's Ask Block under paragraph `after` if
+ * the demo has one. It opens there once the reader has read that far, its chips rising in as it does.
  */
 function Story({ demo, article, view, brand, device }: Props) {
   const phone = device === "phone";
   const shown = view.page.fit !== "hidden";
+  const { askBlock } = demo;
   return (
     <article className={phone ? "px-4 pt-6 pb-16" : "mx-auto w-[600px] pt-9 pb-16"}>
       <p className="text-[11px] leading-4 font-semibold tracking-[0.16em] text-(--b-accent) uppercase">{article.section}</p>
@@ -85,18 +86,27 @@ function Story({ demo, article, view, brand, device }: Props) {
         <span aria-hidden>·</span>
         {article.read}
       </p>
-      {article.science ? <Slump science={article.science} phone={phone} /> : <Terraces article={article} phone={phone} />}
+      {article.science ? (
+        <Slump science={article.science} phone={phone} />
+      ) : article.picture === "shelf" ? (
+        <Shelf article={article} phone={phone} />
+      ) : (
+        <Terraces article={article} phone={phone} />
+      )}
       <div className={cn("flex flex-col", phone ? "mt-5 gap-3.5 text-[15px] leading-[24px]" : "mt-6 gap-4 text-[15.5px] leading-[26px]")}>
-        {article.paragraphs.map((p, i) => (
-          <Fragment key={p}>
-            <p>{p}</p>
-            {i + 1 === article.after && (
-              <Reveal shown={shown} gap="">
-                <StoryCard demo={demo} article={article} view={view} device={device} />
+        {article.paragraphs.map((p, i) =>
+          // The paragraph and the Ask Block under it share a box, so while it's closed the paragraphs keep their gap.
+          askBlock && i + 1 === article.after ? (
+            <div key={p}>
+              <p>{p}</p>
+              <Reveal shown={shown} gap={phone ? "mt-3.5" : "mt-4"}>
+                {shown && <AskBlock questions={askBlock} view={view} device={device} className="pb-2" />}
               </Reveal>
-            )}
-          </Fragment>
-        ))}
+            </div>
+          ) : (
+            <p key={p}>{p}</p>
+          ),
+        )}
       </div>
     </article>
   );
@@ -152,38 +162,43 @@ function Terraces({ article, phone }: { article: Article; phone: boolean }) {
 }
 
 /**
- * Crossword's card in the story, in the brand's soft colour so it reads as the journal's own: its heading, its line,
- * the pairs the story follows (each drawn, with its name, its price and that it's in stock), then its chips.
+ * The picture for a skincare guide: the products it talks about standing side by side on an oak shelf, before a wall
+ * of tiles twice as wide as they're high, lit from the top left. A caption names them under it.
  */
-function StoryCard({ demo, article, view, device }: Omit<Props, "brand">) {
-  const phone = device === "phone";
+function Shelf({ article, phone }: { article: Article; phone: boolean }) {
+  const items = (article.products ?? []).map((id) => findProduct(id).product);
+  // In pixels: the picture's width and height, the line the products stand on (halfway back on the shelf's top), the
+  // gap between them and a tile's height; and how big a unit of the drawings' 400 × 260 frame is drawn.
+  const [width, height, stand, gap, tile, unit] = phone ? [328, 170, 128, 10, 16, 0.46] : [600, 230, 176, 28, 22, 0.6];
+  const boxes = items.map((p) => artBox(p));
+  const across = boxes.reduce((sum, [, , w]) => sum + w * unit, 0) + gap * (items.length - 1);
+  const lefts = boxes.map((_, i) => (width - across) / 2 + boxes.slice(0, i).reduce((sum, [, , w]) => sum + w * unit + gap, 0));
+  // The grout: a line under each row of tiles, and the joints between them, each row set half a tile over.
+  const grout = Array.from({ length: Math.ceil(height / tile) }, (_, row) => {
+    const joints = Array.from({ length: Math.ceil(width / (tile * 2)) + 1 }, (_, k) => `M${k * tile * 2 - (row % 2) * tile} ${row * tile}v${tile}`);
+    return `M0 ${row * tile}h${width}${joints.join("")}`;
+  }).join("");
   return (
-    <div className={cn("rounded-[16px] bg-(--b-soft)", phone ? "mt-1 p-3.5" : "mt-1 p-4")}>
-      <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
-        <Sparkle className="size-3.5 text-(--b-accent)" />
-        {demo.inline.title}
-      </p>
-      <Asking view={view} device={device}>
-        <div className={cn("grid grid-cols-3", phone ? "mt-2.5 gap-1.5" : "mt-3 gap-2")}>
-          {(article.products ?? []).map((id) => {
-            const { product } = findProduct(id);
-            return (
-              <div key={id} className={cn("flex min-w-0 flex-col rounded-[12px] bg-white", phone ? "p-1.5" : "p-2")}>
-                <span className={cn("relative grid place-items-center rounded-[9px] bg-(--b-paper)", phone ? "h-[52px]" : "h-[64px]")}>
-                  <ProductArt product={product} fit className="h-[78%] w-[86%]" />
-                </span>
-                <span className={cn("mt-1.5 truncate font-semibold", phone ? "text-[12px] leading-4" : "text-[13px] leading-[18px]")}>{product.name}</span>
-                <span className={cn("text-(--b-ink)/80", phone ? "text-[11.5px] leading-4" : "text-[12px] leading-4")}>{formatPrice(product.price)}</span>
-                <span className={cn("mt-0.5 flex items-center gap-1 text-(--b-ink)/60", phone ? "text-[11px] leading-[14px]" : "text-[11.5px] leading-[15px]")}>
-                  <span className="size-[6px] shrink-0 rounded-full bg-[#2f8a57]" />
-                  In stock
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      </Asking>
-    </div>
+    <figure className={phone ? "mt-5" : "mt-6"}>
+      <div className="relative overflow-hidden rounded-[16px] bg-(--b-soft)" style={{ height }}>
+        <svg aria-hidden viewBox={`0 0 ${width} ${height}`} className="absolute inset-0 size-full">
+          <path d={grout} fill="none" stroke="#fff" strokeOpacity={0.9} strokeWidth={1.5} />
+        </svg>
+        <span className="absolute -top-24 -left-16 size-[300px] rounded-full bg-white opacity-50 blur-3xl" />
+        {/* The shelf: its top in the light, its front edge, and its shadow on the tiles under it. */}
+        <span className="absolute inset-x-0 bg-[#e9dbc6]" style={{ top: stand - 9, height: 18 }} />
+        <span className="absolute inset-x-0 bg-[#d2bd9c]" style={{ top: stand + 9, height: phone ? 10 : 13 }} />
+        <span className="absolute inset-x-0 h-4 bg-linear-to-b from-black/10 to-transparent" style={{ top: stand + (phone ? 19 : 22) }} />
+        {items.map((p, i) => {
+          // Each drawing stands on y 222 of its frame.
+          const [, y, w, h] = boxes[i];
+          return <ProductArt key={p.id} product={p} fit className="absolute" style={{ left: lefts[i], top: stand - (222 - y) * unit, width: w * unit, height: h * unit }} />;
+        })}
+      </div>
+      <figcaption className={cn("text-(--b-ink)/55", phone ? "mt-2 text-[11.5px] leading-4" : "mt-2.5 text-[12px] leading-4")}>
+        {items.map((p) => p.name).join(", ").replace(/, ([^,]*)$/, " and $1")}, on a bathroom shelf.
+      </figcaption>
+    </figure>
   );
 }
 

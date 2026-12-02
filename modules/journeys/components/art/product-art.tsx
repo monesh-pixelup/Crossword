@@ -59,6 +59,9 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "cream-jar": [100, 60, 250, 174],
 };
 
+/** A drawing's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it, or the whole frame for one with none. */
+export const artBox = (product: Product): [number, number, number, number] => boxes[product.art] ?? [0, 0, 400, 260];
+
 /**
  * A word printed on a label at most `width` across: at its set size and spacing, or both scaled down until it fits
  * (Space Grotesk's bold capitals run about 0.64 em).

@@ -50,4 +50,5 @@ export const pageSlugs: readonly string[] = [
   "beauty-goal-finder",
   "beauty-shade-matched-landing-page",
   "beauty-ingredient-search",
+  "beauty-shop-the-routine-in-the-article",
 ];

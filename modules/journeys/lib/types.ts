@@ -725,11 +725,12 @@ export type PdpDemo = {
   /**
    * A story in the store's journal, for a demo that starts there (`page.screen: "article"`): its address after the
    * store's domain, its section, its title and the line under it, its byline and reading time, then its paragraphs.
-   * Under paragraph `after` (counted from 1), Crossword's card (`inline.at: "story"`); once it shows, the story has
-   * scrolled down to it. A story with no card has scrolled on once a proactive message rises (`nudge.at`), since the
-   * reader has read to what sets it off. After the byline, a picture. A story that follows products (`products`, ids
-   * from the brand's products) shows them on a football ground's terraces, and the card shows them too. A story about a
-   * symptom (`science`) shows a clock with the slump's hours shaded.
+   * Under paragraph `after` (counted from 1), Crossword's card (`inline.at: "story"`), or its Ask Block where the demo
+   * has one (`askBlock`); once it shows (`page.fit` past hidden), the story has scrolled down to it. A story with no
+   * card has scrolled on once a proactive message rises (`nudge.at`), since the reader has read to what sets it off.
+   * After the byline, a picture. A story that follows products (`products`, ids from the brand's products) shows them
+   * on a football ground's terraces, or on a bathroom shelf (`picture: "shelf"`), and the card shows them too. A story
+   * about a symptom (`science`) shows a clock with the slump's hours shaded.
    */
   article?: {
     path: string;
@@ -741,6 +742,8 @@ export type PdpDemo = {
     paragraphs: string[];
     after?: number;
     products?: string[];
+    /** Where the products stand in the story's picture: on a bathroom shelf, for a skincare guide (terraces if left out). */
+    picture?: "shelf";
     /**
      * A story about a symptom. Its picture: a clock at 3:00 with the slump's hours (`slump`, from and to on a 24-hour
      * clock) shaded, and those hours beside it over `figure`.
@@ -781,11 +784,12 @@ export type PdpDemo = {
   starters?: string[];
   /**
    * The page's questions in Crossword's Ask Block (Storybook's Dynamic components › Ask Block), under the Ask AI door,
-   * with Ask something else after them. It stands on the page from the start: beside a supplement's label
-   * (`inline.at: "label"`), under the label's notes (under the label on the phone), or on the stores page, under its
-   * heading. In a styling section below the fold (`inline.at: "below"`), it takes the stylist's note's place beside the
-   * looks (under them on the phone), and a look a question names is ringed once it's tapped. A step taps a question by
-   * its words, says it (`shopper`) and opens the chat (`page.panel`).
+   * with Ask something else after them. It stands on the page from the start: beside a supplement's label (`inline.at:
+   * "label"`), under the label's notes (under the label on the phone), or on the stores page, under its heading. In a
+   * story in the store's journal (`inline.at: "story"`), it shows under paragraph `after` once the reader has read that
+   * far (`page.fit: "ask"`). In a styling section below the fold (`inline.at: "below"`), it takes the stylist's note's
+   * place beside the looks (under them on the phone), and a look a question names is ringed once it's tapped. A step
+   * taps a question by its words, says it (`shopper`) and opens the chat (`page.panel`).
    */
   askBlock?: string[];
   /** The chat's first line when the on-page component or the proactive message opens it (what it passes along). */

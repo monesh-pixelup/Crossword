@@ -255,8 +255,8 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * the proactive message over the chat's launcher with the hero beside it (on a product page, a collection's or a story,
  * a message that rises once the journey starts, over the launcher), on a collection's page the note among the products
  * (on a look's page, under the band with the look's name), in the store's ad the story itself, on the page built from
- * an ad its hero over the chat set into the page, in a story in the store's journal the card under its paragraph, or
- * beside a supplement's label the note with the label.
+ * an ad its hero over the chat set into the page, in a story in the store's journal the Ask Block under its paragraph,
+ * or beside a supplement's label the note with the label.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -299,8 +299,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
         return page.screen === "article" ? { x: 0, y: 236, width: 820, height: 404 } : { x: 0, y: 200, width: 500, height: 440 };
       // In the store's ad, the story, from its handle down to its button.
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };
-      // In a story in the store's journal, the card with the paragraph it follows above it.
-      if (page.screen === "article") return { x: 180, y: 188, width: 640, height: 386 };
+      // In a story in the store's journal, the Ask Block, with the paragraph it follows above it and the next under it.
+      if (page.screen === "article") return { x: 180, y: 154, width: 640, height: 346 };
       // On a look's page, its band (the look's name and its first two shapes), with the note and a product under it.
       if (page.screen === "collection" && demo.collection?.mood) return { x: 16, y: 124, width: 760, height: 480 };
       // On a collection's page, the note between its rows, with the products around it.

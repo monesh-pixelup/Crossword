@@ -344,8 +344,9 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   // The step where a proactive message rises over the chat button, read with its two buttons.
   const rises = demo.nudge ? (demo.nudge.at ?? 0) : -1;
   // The step where the Ask Block first shows its questions: as the page opens, or once the shopper scrolls down to a
-  // styling section below the fold.
-  const asks = demo.askBlock ? (inlineSpot(demo) === "below" ? demo.steps.findIndex((s) => s.page?.fit === "ask") : 0) : -1;
+  // styling section below the fold or reads down to it in a story.
+  const later = inlineSpot(demo) === "below" || inlineSpot(demo) === "story";
+  const asks = demo.askBlock ? (later ? demo.steps.findIndex((s) => s.page?.fit === "ask") : 0) : -1;
   // The step where a game in the chat is won and turns into its reward, read with the store's name.
   const game = demo.steps.find((s) => s.card?.type === "game")?.card;
   const won = demo.steps.findIndex((s) => s.page?.game?.move === "won");
