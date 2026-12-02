@@ -49,4 +49,5 @@ export const pageSlugs: readonly string[] = [
   "wellness-day-7-and-28-check-ins",
   "beauty-goal-finder",
   "beauty-shade-matched-landing-page",
+  "beauty-ingredient-search",
 ];

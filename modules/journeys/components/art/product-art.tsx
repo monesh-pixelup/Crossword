@@ -53,6 +53,10 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "blush-bottle": [112, 26, 182, 212],
   "lip-oil": [40, 140, 322, 94],
   compact: [92, 12, 216, 226],
+  "pump-bottle": [100, 30, 162, 204],
+  "metal-tube": [134, 14, 194, 220],
+  "airless-pump": [148, 30, 150, 204],
+  "cream-jar": [100, 60, 250, 174],
 };
 
 /**
@@ -1604,7 +1608,210 @@ const beauty = {
   },
 };
 
-const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: Product) => ReactNode>> = { ...sneakers, ...garments, ...kits, ...wellness, ...beauty };
+/**
+ * Doseline's print on a pack, set left at `x` as its board sets it: the logo (`logo`, its navy or white file) `width`
+ * across at `y`, then the active and its strength a line each in bold capitals, a short sage rule (`rule`), and what it
+ * is in small spaced capitals.
+ */
+function DoselinePrint(props: { x: number; y: number; width: number; lines: string[]; kind: string; color: string; rule: string; size: number; logo?: "logo" | "logo-white" }) {
+  const { x, y, width, lines, kind, color, rule, size, logo } = props;
+  const first = y + width / 6.847 + size * 2.1;
+  const last = first + (lines.length - 1) * size * 1.18;
+  return (
+    <g fill={color} fontFamily="var(--font-geist)">
+      {logo && <image href={brandFile({ id: "doseline" }, logo)} x={x} y={y} width={width} height={width / 6.847} />}
+      {lines.map((line, i) => (
+        <text key={line} x={x} y={first + i * size * 1.18} fontWeight={600} {...fitWord(line, size, size * 0.05, width * 1.12)}>
+          {line}
+        </text>
+      ))}
+      <path d={`M${x} ${last + size * 0.85}h${width * 0.92}`} stroke={rule} strokeWidth={Math.max(1, size * 0.15)} />
+      <text x={x} y={last + size * 2.05} fontWeight={500} fontSize={size * 0.52} letterSpacing={size * 0.09}>
+        {kind}
+      </text>
+    </g>
+  );
+}
+
+/** A dab of serum or gel on the surface beside its pack: a low blob in `color` (a clear gel in a pale tint), with its shine. */
+function Gel({ x, y, s = 1, color }: { x: number; y: number; s?: number; color: string }) {
+  const d = "M-20 1C-20 -5 -11 -8 0 -8C12 -8 21 -5 21 1C21 6 12 8 0 8C-11 8 -20 6 -20 1Z";
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path d={d} transform="translate(1 2)" fill="#000" fillOpacity={0.07} />
+      <path d={d} fill={color} />
+      <path d="M-20 1C-20 6 -11 8 0 8C12 8 21 6 21 1" fill="none" stroke="#000" strokeOpacity={0.1} strokeWidth={1} />
+      <path d="M-13 -3.4C-8 -6 3 -6.6 10 -4.8" fill="none" stroke="#fff" strokeOpacity={0.9} strokeWidth={1.6} strokeLinecap="round" />
+      <circle cx={13} cy={1.6} r={1.3} fill="#fff" fillOpacity={0.85} />
+      <circle cx={-9} cy={3} r={0.9} fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth={0.6} />
+    </g>
+  );
+}
+
+/** Light across an upright cylinder (a bottle, a tube, a jar): bright left of center, shaded at both edges. */
+function Round({ id, light = 0.3, shade = 0.16 }: { id: string; light?: number; shade?: number }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stopColor="#000" stopOpacity={shade} />
+      <stop offset="0.12" stopColor="#fff" stopOpacity={light * 0.2} />
+      <stop offset="0.3" stopColor="#fff" stopOpacity={light} />
+      <stop offset="0.5" stopColor="#fff" stopOpacity={0} />
+      <stop offset="0.86" stopColor="#000" stopOpacity={shade * 0.4} />
+      <stop offset="1" stopColor="#000" stopOpacity={shade} />
+    </linearGradient>
+  );
+}
+
+const skincare = {
+  /**
+   * A serum in a frosted glass bottle (`colors.glass`) with round shoulders, under a white pump (`colors.pump`) with its
+   * spout to the left, Doseline's print on the glass in `colors.ink` with its rule in `colors.rule`, and a dab of the
+   * clear serum beside it (`colors.gel`).
+   */
+  "pump-bottle": (c: Colors, id: string, product: Product) => {
+    const body = "M152 128C152 113 160 106 175 106L225 106C240 106 248 113 248 128L248 211C248 217.1 243.1 222 237 222L163 222C156.9 222 152 217.1 152 211Z";
+    const collar = "M176 74C176 71.8 177.8 70 180 70L220 70C222.2 70 224 71.8 224 74L224 101L176 101Z";
+    const head = "M186 44C186 41.8 187.8 40 190 40L210 40C212.2 40 214 41.8 214 44L214 70L186 70Z";
+    const spout = "M163 45C163 42.8 164.8 41 167 41L188 41L188 51.5L167 51.5C164.8 51.5 163 49.7 163 47.5Z";
+    return (
+      <>
+        <defs>
+          <Round id={`${id}-rd`} light={0.36} shade={0.14} />
+          <Round id={`${id}-pm`} light={0.5} shade={0.12} />
+        </defs>
+        <Ground id={id} cx={200} cy={222} rx={52} />
+        <Gel x={128} y={215} s={1.05} color={c.gel} />
+        {/* The glass: frosted, a touch clearer where the serum fills it, and thick at the foot. */}
+        <rect x={182} y={96} width={36} height={12} fill={c.glass} />
+        <rect x={182} y={96} width={36} height={12} fill="#000" fillOpacity={0.08} />
+        <path d={body} fill={c.glass} />
+        <path d="M158 130C158 118 164 113 176 113L224 113C236 113 242 118 242 130L242 206L158 206Z" fill="#000" fillOpacity={0.025} />
+        <path d="M156 208L244 208" stroke="#fff" strokeOpacity={0.55} strokeWidth={1.4} />
+        {product.printed && <DoselinePrint x={165} y={140} width={58} lines={product.printed.split("\n")} kind="SERUM" color={c.ink} rule={c.rule} size={9.6} logo={product.logo && "logo"} />}
+        <path d={body} fill={`url(#${id}-rd)`} />
+        <path d="M160 124C160 116 165 112 172 111" fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth={2} strokeLinecap="round" />
+        {/* The pump: its collar, the head and the spout, in white plastic with the light from the left. */}
+        <path d={spout} fill={c.pump} />
+        <path d={spout} fill="#000" fillOpacity={0.06} />
+        <path d={head} fill={c.pump} />
+        <path d={head} fill={`url(#${id}-pm)`} />
+        <path d={collar} fill={c.pump} />
+        <path d={collar} fill={`url(#${id}-pm)`} />
+        <rect x={176} y={70} width={48} height={3} fill="#000" fillOpacity={0.08} />
+        <rect x={176} y={98} width={48} height={3} fill="#000" fillOpacity={0.1} />
+      </>
+    );
+  },
+
+  /**
+   * A cream in a brushed aluminum tube standing on its ribbed cap (`colors.cap`), crimped flat at the top, Doseline's
+   * print on the metal in `colors.ink` with its rule in `colors.rule`, and a swipe of the cream beside it (`colors.cream`).
+   */
+  "metal-tube": (c: Colors, id: string, product: Product) => {
+    const tube = "M148 36L252 36L243.5 168C242.8 178 235 186 225 186L175 186C165 186 157.2 178 156.5 168Z";
+    const cap = "M177 184L223 184L223 218C223 220.2 221.2 222 219 222L181 222C178.8 222 177 220.2 177 218Z";
+    return (
+      <>
+        <defs>
+          <linearGradient id={`${id}-al`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#8f969d" />
+            <stop offset="0.08" stopColor="#c4c9ce" />
+            <stop offset="0.22" stopColor="#eef0f2" />
+            <stop offset="0.34" stopColor="#d4d8dc" />
+            <stop offset="0.56" stopColor="#b8bec4" />
+            <stop offset="0.78" stopColor="#d8dce0" />
+            <stop offset="0.93" stopColor="#a9afb6" />
+            <stop offset="1" stopColor="#868d94" />
+          </linearGradient>
+          <Round id={`${id}-cp`} light={0.22} shade={0.3} />
+          <SwipeGloss id={`${id}-sw`} />
+        </defs>
+        <Ground id={id} cx={200} cy={222} rx={40} />
+        <Swipe x={246} y={213} s={1.12} sy={1.1} r={-6} color={c.cream} gloss={`${id}-sw`} />
+        {/* The tube: brushed metal, a seam of crimp lines at the top, the shoulder easing into the cap. */}
+        <path d={tube} fill={`url(#${id}-al)`} />
+        <path d={Array.from({ length: 16 }, (_, i) => `M${153 + i * 6} 40L${160 + i * 5.2} 180`).join("")} stroke="#fff" strokeOpacity={0.06} strokeWidth={1} />
+        <rect x={145} y={22} width={110} height={16} rx={1.5} fill={`url(#${id}-al)`} />
+        <path d={[25, 28.5, 32, 35.5].map((y) => `M147 ${y}L253 ${y}`).join("")} stroke="#000" strokeOpacity={0.1} strokeWidth={0.8} />
+        <path d="M148 38L252 38" stroke="#000" strokeOpacity={0.16} strokeWidth={1.4} />
+        {product.printed && <DoselinePrint x={162} y={62} width={60} lines={product.printed.split("\n")} kind="CREAM" color={c.ink} rule={c.rule} size={11.6} logo={product.logo && "logo"} />}
+        {/* The cap, navy and ribbed, with its rim under the shoulder. */}
+        <path d={cap} fill={c.cap} />
+        <path d={Array.from({ length: 12 }, (_, i) => `M${180.5 + i * 3.6} 188L${180.5 + i * 3.6} 219`).join("")} stroke="#000" strokeOpacity={0.22} strokeWidth={1.1} />
+        <path d={cap} fill={`url(#${id}-cp)`} />
+        <rect x={177} y={184} width={46} height={3} fill="#000" fillOpacity={0.25} />
+      </>
+    );
+  },
+
+  /**
+   * A night serum in an opaque airless pump (`colors.body`): a tall cylinder under a stepped collar and head, with the
+   * spout's hole on top, Doseline's print in `colors.ink` (white, so its white logo) with its rule in `colors.rule`, and
+   * a dab of the serum beside it (`colors.gel`).
+   */
+  "airless-pump": (c: Colors, id: string, product: Product) => {
+    const body = "M162 100L234 100L234 214C234 218.4 230.4 222 226 222L170 222C165.6 222 162 218.4 162 214Z";
+    const collar = "M168 75C168 73.3 169.3 72 171 72L225 72C226.7 72 228 73.3 228 75L228 101L168 101Z";
+    const head = "M180 43C180 41.3 181.3 40 183 40L213 40C214.7 40 216 41.3 216 43L216 73L180 73Z";
+    return (
+      <>
+        <defs>
+          <Round id={`${id}-rd`} light={0.2} shade={0.32} />
+        </defs>
+        <Ground id={id} cx={198} cy={222} rx={44} />
+        <Gel x={266} y={215} s={0.95} color={c.gel} />
+        <path d={body} fill={c.body} />
+        {product.printed && <DoselinePrint x={173} y={128} width={52} lines={product.printed.split("\n")} kind="NIGHT SERUM" color={c.ink} rule={c.rule} size={10.4} logo={product.logo && "logo-white"} />}
+        <path d={body} fill={`url(#${id}-rd)`} />
+        {/* The collar and the head, each a step narrower, with a shade under each step and the spout's hole on top. */}
+        <path d={collar} fill={c.body} />
+        <path d={collar} fill={`url(#${id}-rd)`} />
+        <rect x={162} y={98} width={72} height={4} fill="#000" fillOpacity={0.28} />
+        <path d={head} fill={c.body} />
+        <path d={head} fill={`url(#${id}-rd)`} />
+        <rect x={168} y={71} width={60} height={3} fill="#000" fillOpacity={0.3} />
+        <path d="M180 58L216 58" stroke="#000" strokeOpacity={0.22} strokeWidth={1} />
+        <ellipse cx={198} cy={44.5} rx={5.5} ry={2.2} fill="#000" fillOpacity={0.5} />
+        <path d="M182 41.2L214 41.2" stroke="#fff" strokeOpacity={0.22} strokeWidth={1} />
+      </>
+    );
+  },
+
+  /**
+   * A moisturizer in a wide matte jar (`colors.body`) under its lid (`colors.lid`), Doseline's print on the jar in
+   * `colors.ink` with its rule in `colors.rule`, and a swipe of the cream beside it (`colors.cream`).
+   */
+  "cream-jar": (c: Colors, id: string, product: Product) => {
+    const jar = "M116 120L276 120L276 208C276 215.7 269.7 222 262 222L130 222C122.3 222 116 215.7 116 208Z";
+    const lid = "M112 84C112 76.3 118.3 70 126 70L266 70C273.7 70 280 76.3 280 84L280 120C280 121.1 279.1 122 278 122L114 122C112.9 122 112 121.1 112 120Z";
+    return (
+      <>
+        <defs>
+          <Round id={`${id}-rd`} light={0.26} shade={0.14} />
+          <SwipeGloss id={`${id}-sw`} />
+        </defs>
+        <Ground id={id} cx={196} cy={222} rx={92} />
+        <Swipe x={284} y={214} s={0.95} sy={1.05} r={-5} color={c.cream} gloss={`${id}-sw`} />
+        <path d={jar} fill={c.body} />
+        {product.printed && <DoselinePrint x={133} y={140} width={74} lines={product.printed.split("\n")} kind="CERAMIDE MOISTURIZER" color={c.ink} rule={c.rule} size={11} logo={product.logo && "logo"} />}
+        <path d={jar} fill={`url(#${id}-rd)`} />
+        <path d={lid} fill={c.lid} />
+        <path d={lid} fill={`url(#${id}-rd)`} />
+        <path d="M124 72.6L268 72.6" stroke="#fff" strokeOpacity={0.4} strokeWidth={1.4} />
+        <rect x={116} y={120} width={160} height={5} fill="#000" fillOpacity={0.12} />
+      </>
+    );
+  },
+};
+
+const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: Product) => ReactNode>> = {
+  ...sneakers,
+  ...garments,
+  ...kits,
+  ...wellness,
+  ...beauty,
+  ...skincare,
+};
 
 /** Until a kind has its drawing: a soft tile with the product's name, in its first colour. */
 function Placeholder({ product, id }: { product: Product; id: string }) {
