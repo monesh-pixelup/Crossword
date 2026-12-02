@@ -1424,11 +1424,17 @@ function MelloaPrint({ x, y, name, kind, color, size, width }: { x: number; y: n
   );
 }
 
+/** Whether a colour ("#rrggbb") is light, by how bright it looks: print in a light ink goes with the white logo. */
+const isLight = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 186;
+};
+
 const beauty = {
   /**
    * A complexion tint: a tall frosted bottle (`colors.glass`, the tint inside in `colors.body`) under a squared copper
    * cap, with the brand's logo and the name printed on the glass, and beside it a column of six swipes, its shades
-   * from very fair to deep (`colors.s1` to `colors.s6`).
+   * from very fair to deep (`colors.s1` to `colors.s6`). A deep tint's print is light (`colors.ink`), its logo white.
    */
   "tint-bottle": (c: Colors, id: string, product: Product) => {
     const body = "M198 94C198 89.6 201.6 86 206 86L266 86C270.4 86 274 89.6 274 94L274 212C274 217.5 269.5 222 264 222L208 222C202.5 222 198 217.5 198 212Z";
@@ -1456,7 +1462,7 @@ const beauty = {
         <path d={body} fill={c.glass} />
         <path d={tint} fill={c.body} />
         <path d={body} fill="#fff" fillOpacity={0.14} />
-        {product.logo && <image href={brandFile({ id: product.logo }, "logo")} x={208} y={108} width={56} height={15.3} />}
+        {product.logo && <image href={brandFile({ id: product.logo }, isLight(c.ink) ? "logo-white" : "logo")} x={208} y={108} width={56} height={15.3} />}
         {product.printed && <MelloaPrint x={236} y={152} name={product.printed} kind={["sheer", "complexion tint"]} color={c.ink} size={9.6} width={58} />}
         <path d={body} fill={`url(#${id}-frost)`} />
         {/* The cap, with the light along its top edge and a shade where it meets the bottle. */}

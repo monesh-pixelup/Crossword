@@ -275,6 +275,36 @@
 }
 
 /*
+ * The Ask AI Button's glow (Storybook's nww-btn-glow, its is-glow): a light of the store's colour breathes out and back
+ * over the door's own ring, one lap in 2.4 seconds, without end. Under reduced motion the door stands still, ringed.
+ */
+.jd-btn-glow {
+  box-shadow: inset 0 0 0 1px var(--b-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-btn-glow {
+    animation: jd-btn-glow 2400ms ease-in-out infinite;
+  }
+}
+
+@keyframes jd-btn-glow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px var(--b-ink),
+      0 0 0 0 color-mix(in srgb, var(--b-ink) 25%, transparent),
+      0 0 12px color-mix(in srgb, var(--b-ink) 20%, transparent);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1px var(--b-ink),
+      0 0 0 4px color-mix(in srgb, var(--b-ink) 8%, transparent),
+      0 0 20px color-mix(in srgb, var(--b-ink) 35%, transparent);
+  }
+}
+
+/*
  * The Thinking Orb's mark (Storybook's dh-thinker, Loader6; see ThinkingMark), drawn in once as it first shows, over
  * 3 seconds: the star at its centre bursts and shrinks back, the squares fly out from the centre, the petals pop past
  * their place and settle, the whole turns once, and the star goes. Under reduced motion it stands drawn, without its

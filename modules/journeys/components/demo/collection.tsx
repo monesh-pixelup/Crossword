@@ -7,6 +7,7 @@ import { BagDrawer, DesktopHeader, Icon, PhoneHeader } from "./pdp";
 import { type DemoView, inlineSpot, isTapping } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
+import { AskButton } from "./pieces";
 import { InlineFit, Sparkle } from "./widget";
 
 type Collection = NonNullable<PdpDemo["collection"]>;
@@ -17,7 +18,8 @@ type Props = { demo: PdpDemo; collection: Collection; view: DemoView; brand: Bra
  * A collection's page with Crossword on it: desktop (1000 × 600, the heading, filters and sort order over a grid four
  * across) or phone (360 × 740, two across). At the start the page is scrolled part way down, and Crossword's note opens
  * between two rows. Once Crossword sorts the page, it goes back to its top: the note first, then its picks, each
- * tagged, then the rest. A look's page (`collection.mood`) is drawn its own way: see LookDesktop and LookPhone.
+ * tagged, then the rest. With `door`, Storybook's Ask AI Button stands beside the heading, which stays in view as the
+ * page scrolls. A look's page (`collection.mood`) is drawn its own way: see LookDesktop and LookPhone.
  */
 export function CollectionPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { collection } = demo;
@@ -136,10 +138,14 @@ function Grid({ demo, collection, view, device }: Props & { device: Device }) {
   const grid = phone ? "grid grid-cols-2 gap-3" : "grid grid-cols-4 gap-4";
   const tile = (id: string, pick = false) => <ProductTile key={id} id={id} pick={pick} tag={collection.tags?.[id]} view={view} device={device} />;
   if (view.page.sorted) {
+    // While the chat is open over the first two columns on desktop, two picks or fewer start beside it, where the
+    // shopper sees them; once it closes, they move back to the start of the grid.
+    const beside = !phone && view.page.panel !== "closed" && collection.picks.length <= 2;
     return (
       <div key="sorted" className={cn("motion-safe:animate-[jd-in_400ms_ease-out]", phone ? "px-4 pt-0.5" : "px-8 pt-1")}>
         <InlineFit demo={demo} view={view} device={device} at="grid" />
         <div className={cn(grid, phone ? "mt-3" : "mt-4")}>
+          {beside && <div aria-hidden className="col-span-2" />}
           {collection.picks.map((id) => tile(id, true))}
           {collection.rest.map((id) => tile(id))}
         </div>
@@ -171,12 +177,15 @@ function CollectionDesktop({ demo, collection, view, brand }: Props) {
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
       <DesktopHeader demo={demo} view={view} brand={brand} active={collection.title} />
       <div className="relative z-[1] flex h-16 shrink-0 items-center justify-between gap-6 border-b border-black/[0.06] bg-(--b-paper) px-8">
-        <p className="flex items-baseline gap-2.5">
-          <span className="text-[24px] leading-7 font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
-            {collection.title}
-          </span>
-          <span className="text-[13px] text-(--b-ink)/55">{collection.count}{` ${collection.unit ?? "styles"}`}</span>
-        </p>
+        <span className="flex items-center gap-5">
+          <p className="flex items-baseline gap-2.5">
+            <span className="text-[24px] leading-7 font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
+              {collection.title}
+            </span>
+            <span className="text-[13px] text-(--b-ink)/55">{collection.count}{` ${collection.unit ?? "styles"}`}</span>
+          </p>
+          {collection.door && <AskButton label={collection.door} view={view} device="desktop" />}
+        </span>
         <span className="flex items-center gap-2">
           {collection.filters.map((f) => (
             <Pill key={f} set>
@@ -211,12 +220,16 @@ function CollectionPhone({ demo, collection, view, brand }: Props) {
         {/* The promo line has scrolled away with the page, and is back once the page returns to its top. */}
         {view.page.sorted && brand.promo && <p className="grid h-7 shrink-0 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>}
         <div className="relative z-[1] shrink-0 border-b border-black/[0.06] bg-(--b-paper) px-4 pt-3 pb-2.5">
-          <p className="flex items-baseline justify-between">
-            <span className="text-[21px] leading-[26px] font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
-              {collection.title}
-            </span>
-            <span className="text-[12px] text-(--b-ink)/55">{collection.count}{` ${collection.unit ?? "styles"}`}</span>
-          </p>
+          {/* With a door, the count sits beside the heading, and the door at the row's end. */}
+          <div className="flex items-center justify-between">
+            <p className={cn("flex items-baseline", collection.door ? "gap-2" : "w-full justify-between")}>
+              <span className="text-[21px] leading-[26px] font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
+                {collection.title}
+              </span>
+              <span className="text-[12px] text-(--b-ink)/55">{collection.count}{` ${collection.unit ?? "styles"}`}</span>
+            </p>
+            {collection.door && <AskButton label={collection.door} small view={view} device="phone" />}
+          </div>
           <div className="mt-2 flex items-center gap-1.5 overflow-hidden">
             <Pill phone>
               <Icon d={sliders} className="size-3.5" />

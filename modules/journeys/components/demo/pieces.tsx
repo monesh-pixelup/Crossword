@@ -109,6 +109,30 @@ export function AskBlock({ questions, view, device, className }: { questions: st
 }
 
 /**
+ * The Ask AI Button (Dynamic components › Button), a store page's door to the chat, as a store dresses it: a white
+ * plate, its ring and words in the store's colour, the Thinking Orb's mark before the words (drawn in once), and a
+ * light of the store's colour breathing out and back over the ring, as the store's own door does (still under reduced
+ * motion). Its words are the store's ("Find my match"), and a step taps it by them. Large: 40px tall, 14px words, the
+ * mark at 18px; small, on the phone: 32px, 12px, the mark at 16px.
+ */
+export function AskButton({ label, small, view, device, className }: { label: string; small?: boolean; view: DemoView; device: Device; className?: string }) {
+  return (
+    <span
+      style={widgetFont}
+      className={cn(
+        "jd-btn-glow relative flex shrink-0 items-center gap-1.5 rounded-full bg-white px-4 whitespace-nowrap text-(--b-ink)",
+        small ? "h-8 text-[12px] leading-[18px]" : "h-10 text-[14px] leading-[21px]",
+        className,
+      )}
+    >
+      <ThinkingMark className={small ? "size-4" : "size-[18px]"} />
+      {label}
+      {isTapping(view, label, "page") && <Pointer device={device} pressing />}
+    </span>
+  );
+}
+
+/**
  * The AI Summary (Dynamic components › AI Summary), under a product's price: a white plate headed AI summary beside the
  * mark, then the summary, whole, with Show more at its end. While the agent writes it, two grey bars wait in its place.
  */

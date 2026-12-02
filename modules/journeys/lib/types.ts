@@ -639,8 +639,8 @@ export type PdpDemo = {
    * holds, the filters the shopper has set and its sort order; the rows in view at the start, four products each, the
    * page scrolled part way down (Crossword's note opens after the first row, and the phone shows each row's first
    * two); then, once Crossword sorts the page (`page.sorted`), its picks after the note, the products that follow them
-   * and the sort order's new name. `tags` puts a word on a product's picture ("Just dropped"); a pick's tag reads
-   * "Picked for you".
+   * and the sort order's new name (on desktop, two picks or fewer start beside the chat while it's open). `tags` puts a
+   * word on a product's picture ("Just dropped"); a pick's tag reads "Picked for you".
    *
    * With `mood`, the page is a look's own page instead (an edit Crossword builds for a style search, at `path`): a band
    * at its top with the look's name, a line on what it means and a line under that, and a card for each shape the look
@@ -668,6 +668,11 @@ export type PdpDemo = {
     unit?: string;
     /** The filters offered besides those the shopper has set, where they aren't a fashion store's (price, style, brand, color). */
     more?: string[];
+    /**
+     * The words on Storybook's Ask AI Button beside the heading ("Find my match"), the store's door to the chat, which
+     * stays in view as the page scrolls; a step taps it by them.
+     */
+    door?: string;
     mood?: { title: string; line: string; meta: string; tone: string; styles: { name: string; product: string; line: string }[] };
     filter?: { label: string; products: string[]; count: number };
   };

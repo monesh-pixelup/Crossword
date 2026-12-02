@@ -258,9 +258,10 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * shopper has tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page
  * the proactive message over the chat's launcher with the hero beside it (on a product page, a collection's or a story,
  * a message that rises once the journey starts, over the launcher), on a collection's page the note among the products
- * (on a look's page, under the band with the look's name), in the store's ad the story itself, on the page built from
- * an ad its hero over the chat set into the page, in a story in the store's journal the Ask Block under its paragraph,
- * or beside a supplement's label the note with the label.
+ * (on a look's page, under the band with the look's name; on one with a door, the door by the heading over the
+ * products), in the store's ad the story itself, on the page built from an ad its hero over the chat set into the
+ * page, in a story in the store's journal the Ask Block under its paragraph, or beside a supplement's label the note
+ * with the label.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -308,7 +309,10 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (page.screen === "article") return { x: 180, y: 154, width: 640, height: 346 };
       // On a look's page, its band (the look's name and its first two shapes), with the note and a product under it.
       if (page.screen === "collection" && demo.collection?.mood) return { x: 16, y: 124, width: 760, height: 480 };
-      // On a collection's page, the note between its rows, with the products around it.
+      // On a collection's page with Storybook's Ask AI Button beside its heading, that bar over the first three columns
+      // of products, down to the second row's prices and short of the filters past the third column; without it, the
+      // note between the page's rows, with the products around it.
+      if (page.screen === "collection" && demo.collection?.door) return { x: 28, y: 122, width: 706, height: 418 };
       if (page.screen === "collection") return { x: 16, y: 180, width: 730, height: 460 };
       // The bag drawer: the pair in the bag, and the note under it down to its products.
       if (page.cart === "open") return { x: 600, y: 98, width: 400, height: 336 };
