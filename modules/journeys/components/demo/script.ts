@@ -305,7 +305,7 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // product page with the photo filter, where it rises as the shopper switches shades, the page under the store's
       // header, so the shades and the button show beside it.
       if (demo.twins && demo.nudge?.at !== undefined && nudgeStands(demo, view)) return { x: 0, y: 122, width: 1000, height: 518 };
-      if (demo.nudge?.at !== undefined && nudgeStands(demo, view))
+      if (demo.nudge?.at !== undefined && nudgeStands(demo, view) && inlineSpot(demo) !== "label")
         return page.screen === "article" ? { x: 0, y: 236, width: 820, height: 404 } : { x: 0, y: 200, width: 500, height: 440 };
       // In the store's ad, the story, from its handle down to its button.
       if (page.screen === "ad") return { x: 340, y: 64, width: 320, height: 552 };
@@ -324,8 +324,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (demo.video) return { x: 290, y: 40, width: 700, height: 470 };
       // Scrolled down to the styling section: its heading, the note (or the Ask Block) and the first look.
       if (inlineSpot(demo) === "below" && page.fit !== "hidden") return { x: 20, y: 130, width: demo.askBlock ? 536 : 518, height: 380 };
-      // Scrolled down to a supplement's label: the section's heading, the note or the Ask Block, and the label beside it,
-      // down to the chat's launcher under them.
+      // Scrolled down to a supplement's label or a cosmetic's ingredient list: the section's heading, the note, the Ask
+      // Block or the decoder, and the label beside it, down to the chat's launcher under them, and any message over it.
       if (inlineSpot(demo) === "label") return { x: 16, y: 128, width: 780, height: 496 };
       return { x: 500, y: 128, width: 490, height: 348 };
     }

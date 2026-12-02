@@ -346,9 +346,11 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   // The step where a proactive message rises over the chat button, read with its two buttons.
   const rises = demo.nudge ? (demo.nudge.at ?? 0) : -1;
   // The step where the Ask Block first shows its questions: as the page opens, or once the shopper scrolls down to a
-  // styling section below the fold or reads down to it in a story.
-  const later = inlineSpot(demo) === "below" || inlineSpot(demo) === "story";
+  // styling section below the fold or reads down to it in a story, or opens the decoder beside an ingredient list.
+  const later = inlineSpot(demo) === "below" || inlineSpot(demo) === "story" || Boolean(demo.decoder);
   const asks = demo.askBlock ? (later ? demo.steps.findIndex((s) => s.page?.fit === "ask") : 0) : -1;
+  // The step where Crossword's decoder opens beside an ingredient list: its title and line, then each group's rows.
+  const decodes = demo.decoder ? demo.steps.findIndex((s) => s.page?.fit !== undefined && s.page.fit !== "hidden") : -1;
   // The steps where the Review Line under the stars has new words: as the page opens, and where it reads them again,
   // after the chat's answer.
   const reviewLine = (i: number) => (demo.reviews ? (i === 0 ? demo.steps[0].page?.review || demo.reviews.line : demo.steps[i].page?.review) : undefined);
@@ -392,6 +394,20 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                       <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.nudge.ctas.join(" · ")}</span>
                     </p>
                   </>
+                )}
+                {i === decodes && demo.decoder && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.decoder}</Label>
+                    <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
+                      <span className="font-semibold text-ink">{demo.decoder.title}.</span> {demo.decoder.line}
+                    </span>
+                    {demo.decoder.groups.map((g) => (
+                      <span key={g.name} className="font-sans text-[15px] leading-6 text-ink-soft">
+                        {g.name}: {g.rows.map((r) => `${r.name}, ${r.does}`).join(" · ")}
+                      </span>
+                    ))}
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.decoder.out}</span>
+                  </p>
                 )}
                 {i === asks && demo.askBlock && (
                   <p className="flex flex-col gap-1">

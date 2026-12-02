@@ -39,6 +39,8 @@ export const detail = {
     reviewLine: "What buyers say, under the stars",
     /** The buyers' photos and reviews under the delivery line, once Crossword sets their filter to the shopper's skin. */
     twins: "Photos and reviews, under the delivery line",
+    /** Crossword's decoder for a product's ingredient list, on the page beside the list. */
+    decoder: "The list decoded, on the page",
     /** Products an on-page component offers to add to the bag, each with its price. */
     addons: "Add-ons offered",
   },

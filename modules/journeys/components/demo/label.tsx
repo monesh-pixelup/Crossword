@@ -2,9 +2,9 @@ import { cn } from "@/lib/cn";
 import { findProduct } from "../../config/brands";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { ProductArt } from "../art/product-art";
-import { Facts } from "./facts";
+import { Facts, Inci } from "./facts";
 import type { Device } from "./parts";
-import { AskBlock } from "./pieces";
+import { AskBlock, Decoder } from "./pieces";
 import { type DemoView, shownProduct } from "./script";
 import { Asking, Reveal, Sparkle } from "./widget";
 
@@ -12,15 +12,23 @@ type Label = NonNullable<PdpDemo["label"]>;
 
 /**
  * The part of a supplement's product page that holds its label (`demo.label`), which the page opens scrolled down to:
- * its heading and the line under it, then the FDA's Supplement Facts panel, with the other ingredients under it. On
- * desktop, Crossword's component (`inline.at: "label"`) and the label's notes sit to the panel's left, with the Ask
- * Block under the notes (`demo.askBlock`), where the chat covers them once it opens and leaves the label in view, and
- * the pack to its right; on the phone the component and the Ask Block sit under the panel.
+ * its heading and the line under it, then the FDA's Supplement Facts panel, with the other ingredients under it, or a
+ * cosmetic's ingredient list as its pack prints it. On desktop, Crossword's component (`inline.at: "label"`) and the
+ * label's notes sit to the panel's left, with the Ask Block under the notes (`demo.askBlock`), where the chat covers
+ * them once it opens and leaves the label in view, and the pack to its right; on the phone the component and the Ask
+ * Block sit under the panel. A cosmetic's list has its notes beside it on desktop and under it on the phone, and
+ * Crossword's decoder (`demo.decoder`) takes their place once it opens; the Ask Block shows from then on, under the
+ * list on desktop, where the chat leaves both in view, and under the decoder on the phone.
  */
 export function LabelSection({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
-  const { label } = demo;
+  const { label, decoder } = demo;
   if (!label) return null;
   const phone = device === "phone";
+  const decoded = decoder && view.page.fit !== "hidden" ? decoder : undefined;
+  const list = "inci" in label ? <Inci list={label} proof={view.page.proof} phone={phone} /> : <Facts facts={label} proof={view.page.proof} phone={phone} />;
+  const asks = demo.askBlock && (!decoder || decoded) && (
+    <AskBlock questions={demo.askBlock} view={view} device={device} className={cn(phone ? "mt-4" : "mt-5", decoder && "motion-safe:animate-[jd-fade_500ms_ease_both]")} />
+  );
   return (
     <section className={phone ? "px-4 pt-5 pb-10" : "px-8 pt-8"}>
       <p className={cn("font-semibold tracking-[-0.01em]", phone ? "text-[19px] leading-6" : "text-[23px] leading-7")} style={{ fontFamily: brand.wordmark.font }}>
@@ -29,19 +37,26 @@ export function LabelSection({ demo, view, brand, device }: { demo: PdpDemo; vie
       <p className={cn("text-(--b-ink)/60", phone ? "mt-0.5 text-[12px] leading-4" : "mt-1 text-[13px] leading-[18px]")}>{label.line}</p>
       {phone ? (
         <div className="mt-3.5 flex flex-col">
-          <Facts facts={label} proof={view.page.proof} phone />
-          <LabelNote demo={demo} view={view} device={device} />
-          {demo.askBlock && <AskBlock questions={demo.askBlock} view={view} device={device} className="mt-4" />}
+          {list}
+          {!decoder && <LabelNote demo={demo} view={view} device={device} />}
+          {decoder && !decoded && <Notes label={label} phone className="mt-5" />}
+          {decoded && (
+            <div className="mt-4">
+              <Decoder decoder={decoded} device={device} />
+            </div>
+          )}
+          {asks}
         </div>
       ) : (
         <div className="mt-5 flex items-start">
           <div className="flex w-[400px] shrink-0 flex-col">
-            <LabelNote demo={demo} view={view} device={device} />
-            <Notes label={label} />
-            {demo.askBlock && <AskBlock questions={demo.askBlock} view={view} device={device} className="mt-5" />}
+            {!decoder && <LabelNote demo={demo} view={view} device={device} />}
+            {decoded ? <Decoder decoder={decoded} device={device} /> : <Notes label={label} />}
+            {!decoder && asks}
           </div>
-          <div className="ml-10">
-            <Facts facts={label} proof={view.page.proof} />
+          <div className="ml-10 flex w-[310px] shrink-0 flex-col">
+            {list}
+            {decoder && asks}
           </div>
           <span className="relative ml-8 h-[296px] w-[160px] shrink-0 rounded-[16px] bg-(--b-soft)">
             <span className="absolute inset-x-4 inset-y-10">
@@ -84,14 +99,17 @@ function LabelNote({ demo, view, device }: { demo: PdpDemo; view: DemoView; devi
   );
 }
 
-/** The label's notes on desktop, each under its title: how to take it, who should ask a doctor first, how it's tested. */
-function Notes({ label }: { label: Label }) {
+/**
+ * The label's notes, each under its title: how to take it, who should ask a doctor first, how it's tested. On desktop,
+ * beside the label; on the phone, only under a cosmetic's list, until the decoder takes their place.
+ */
+function Notes({ label, phone, className }: { label: Label; phone?: boolean; className?: string }) {
   return (
-    <div className="flex flex-col gap-3.5">
+    <div className={cn("flex flex-col", phone ? "gap-3" : "gap-3.5", className)}>
       {label.side.map((n) => (
         <p key={n.title} className="flex flex-col">
-          <span className="text-[13.5px] leading-[18px] font-semibold">{n.title}</span>
-          <span className="text-[12.5px] leading-[17px] text-(--b-ink)/65">{n.text}</span>
+          <span className={cn("font-semibold", phone ? "text-[13px] leading-[17px]" : "text-[13.5px] leading-[18px]")}>{n.title}</span>
+          <span className={cn("text-(--b-ink)/65", phone ? "text-[12px] leading-4" : "text-[12.5px] leading-[17px]")}>{n.text}</span>
         </p>
       ))}
     </div>

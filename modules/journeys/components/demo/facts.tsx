@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import type { SupplementFacts } from "../../lib/types";
+import type { IngredientList, SupplementFacts } from "../../lib/types";
 
 /**
  * The FDA's Supplement Facts panel, as printed on the pack: black on white in a hairline box, its title in heavy type,
@@ -65,5 +65,51 @@ export function Facts({ facts, proof, phone, card }: { facts: SupplementFacts; p
         <span className={cn("font-semibold", card ? "text-[#262626]" : "text-(--b-ink)")}>Other ingredients:</span> {facts.other}
       </p>
     </div>
+  );
+}
+
+/**
+ * A cosmetic's ingredient list as its pack prints it (see IngredientList): black on white in a hairline box, the word
+ * Ingredients in capitals, then the names run on with commas, each kept whole on its line; under a rule, how much the
+ * pack holds and, beside the open jar, how long it keeps once opened. The name Crossword's answer points to (`proof`)
+ * is ringed in the brand's colour. Beside the notes it is 310px wide; on the phone it fills the width it has.
+ */
+export function Inci({ list, proof, phone }: { list: IngredientList; proof?: string; phone?: boolean }) {
+  return (
+    <div className={cn("flex flex-col border border-[#111] bg-white px-2.5 pt-2 pb-1.5 font-sans text-[#111]", phone ? "w-full" : "w-[310px] shrink-0")}>
+      <p className={phone ? "text-[11px] leading-[18px]" : "text-[11.5px] leading-[19px]"}>
+        <span className="font-bold tracking-[0.04em]">INGREDIENTS: </span>
+        {list.inci.map((name, i) => (
+          <span key={name}>
+            <span
+              className={cn(
+                "-mx-[3px] rounded-[3px] px-[3px] py-px whitespace-nowrap transition-[background-color,box-shadow] duration-300",
+                proof === name && "bg-[color-mix(in_srgb,var(--b-ink)_8%,white)] shadow-[inset_0_0_0_1.5px_var(--b-ink)]",
+              )}
+            >
+              {name}
+            </span>
+            {i < list.inci.length - 1 ? ", " : "."}
+          </span>
+        ))}
+      </p>
+      <p className="mt-2 flex items-center justify-between border-t border-[#111]/30 pt-1.5 text-[10px] leading-[14px]">
+        <span>{list.size}</span>
+        <span className="flex items-center gap-1">
+          <OpenJar className="size-3.5" />
+          {list.opened}
+        </span>
+      </p>
+    </div>
+  );
+}
+
+/** The open jar that cosmetics print beside how many months they keep once opened. */
+function OpenJar({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth={1.1} strokeLinejoin="round">
+      <path d="M3.4 7.6h9.2l-.95 5.9a1.1 1.1 0 0 1-1.1.95H5.45a1.1 1.1 0 0 1-1.1-.95Z" />
+      <path d="m3.9 5.5 7.6-3.3.6 1.4-7.6 3.3Z" />
+    </svg>
   );
 }

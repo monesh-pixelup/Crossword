@@ -308,6 +308,13 @@ export type SupplementFacts = {
   other: string;
 };
 
+/**
+ * A cosmetic's ingredients as its pack prints them: each by its name on the pack (its INCI name), the most first and
+ * the colors last (`inci`), then how much the pack holds (`size`) and how long it keeps once opened (`opened`, the
+ * months beside the open jar).
+ */
+export type IngredientList = { inci: string[]; size: string; opened: string };
+
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
   /**
@@ -813,11 +820,20 @@ export type PdpDemo = {
   /**
    * A supplement's label, for a demo that starts with the shopper reading it (`inline.at: "label"`): the product page
    * opens scrolled down to the section that holds it, under its heading and the line under that. The label is drawn as
-   * the FDA's Supplement Facts panel (see SupplementFacts). Beside it, `side`, short notes under their titles (on
-   * desktop only). Crossword's component sits beside the label (under it on the phone); a row its answer points to
-   * (`page.proof`, by its name) is ringed.
+   * the FDA's Supplement Facts panel (see SupplementFacts), or, for makeup or skincare, as the ingredient list the pack
+   * prints (see IngredientList). Beside it, `side`, short notes under their titles (on desktop only). Crossword's
+   * component sits beside the label (under it on the phone); a row or an ingredient its answer points to (`page.proof`,
+   * by its name) is ringed.
    */
-  label?: SupplementFacts & { title: string; line: string; side: { title: string; text: string }[] };
+  label?: (SupplementFacts | IngredientList) & { title: string; line: string; side: { title: string; text: string }[] };
+  /**
+   * Crossword's decoder for a cosmetic's ingredient list (a `label` with `inci`), in the look of Storybook's Dynamic
+   * components: its title beside the mark, a line, the ingredients in groups by where they come from (`groups`, each
+   * with its name and a row per ingredient on what it does), then what the formula leaves out (`out`). It opens once
+   * the shopper asks for it (`page.fit` past hidden): on desktop in place of the label's notes, on the phone under the
+   * list. The Ask Block (`askBlock`) waits until then.
+   */
+  decoder?: { title: string; line: string; groups: { name: string; rows: { name: string; does: string }[] }[]; out: string };
   /**
    * A proactive message over the chat's orb, until the shopper opens the chat: its words (the first line a greeting,
    * "Hey!", the card's head line, and the rest the message under it, cut at two lines) and its two buttons, the first

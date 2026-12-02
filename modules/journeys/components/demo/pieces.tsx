@@ -222,6 +222,46 @@ export function LookTwins({ demo, view, device }: { demo: PdpDemo; view: DemoVie
 }
 
 /**
+ * Crossword's decoder for a cosmetic's ingredient list (`demo.decoder`), in the look of the dynamic components above,
+ * since Storybook has none for it: a white plate headed by its title beside the mark, a line under it, then the
+ * ingredients in groups by where they come from, each group's name in small capitals over a row per ingredient (its
+ * name, then what it does), and, under a rule, what the formula leaves out. It fades in as it opens.
+ */
+export function Decoder({ decoder, device }: { decoder: NonNullable<PdpDemo["decoder"]>; device: Device }) {
+  const phone = device === "phone";
+  const row = phone ? "text-[12px] leading-[16px]" : "text-[12.5px] leading-[17px]";
+  return (
+    <div
+      style={widgetFont}
+      className={cn(
+        "flex flex-col rounded-[3px] bg-white text-[#16171b] shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)] motion-safe:animate-[jd-fade_500ms_ease_both]",
+        phone ? "gap-2.5 p-3" : "gap-3 p-4",
+      )}
+    >
+      <div className="flex flex-col gap-1">
+        <p className={cn("flex items-center gap-2 font-medium", phone ? "text-[14px] leading-[19px]" : "text-[15px] leading-[20.25px]")}>
+          <ThinkingMark className="size-4 shrink-0 text-(--b-ink)" />
+          {decoder.title}
+        </p>
+        <p className={cn("text-[#16171b]/70", phone ? "text-[12px] leading-[17px]" : "text-[13px] leading-[18px]")}>{decoder.line}</p>
+      </div>
+      {decoder.groups.map((g) => (
+        <div key={g.name} className="flex flex-col gap-[3px]">
+          <p className="text-[10.5px] leading-[14px] font-semibold tracking-[0.1em] text-(--b-ink) uppercase">{g.name}</p>
+          {g.rows.map((r) => (
+            <p key={r.name} className={cn("grid gap-2", row, phone ? "grid-cols-[108px_minmax(0,1fr)]" : "grid-cols-[120px_minmax(0,1fr)]")}>
+              <span className="font-medium">{r.name}</span>
+              <span className="text-[#16171b]/70">{r.does}</span>
+            </p>
+          ))}
+        </div>
+      ))}
+      <p className={cn("border-t border-[#16171b]/10 pt-2.5 font-medium", row)}>{decoder.out}</p>
+    </div>
+  );
+}
+
+/**
  * The Review Line (Dynamic components › Review Line), under a product's stars: the mark, then one line of what buyers
  * say in their reviews, cut short with an ellipsis where it runs out of room, and See more, which asks the chat what
  * buyers are saying. As it first shows, the mark draws in while "Reading the reviews…" waits under a sweep of the

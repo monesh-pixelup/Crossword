@@ -860,7 +860,9 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // the delivery line to clear the orb and, with starters, the roller over it: a size grid ("launcher", "roller") or a
 // supplement's two plans, which stand taller ("plans").
 // A supplement's label opens in view ("label"), and the page goes on down to the note under it once it opens ("note"),
-// or opens a little further down, to the Ask Block under it ("ask").
+// or opens a little further down, to the Ask Block under it ("ask"). A cosmetic's ingredient list, on a page with no
+// plans above it, opens in view under its heading ("inci"), and once the decoder opens under the list, the page goes on
+// down to it and the Ask Block under it ("decoder").
 // The store's own line under the name or the button takes the delivery line lower, so a journey that starts at the orb
 // scrolls a little further for it ("line"). A proactive message that rises once the shopper picks a size would sit on
 // the sizes and the button, so the page scrolls them clear of it, as far as an open note takes it ("open"). Once
@@ -877,6 +879,8 @@ const phoneScroll = {
   label: "-translate-y-[704px]",
   ask: "-translate-y-[714px]",
   note: "-translate-y-[786px]",
+  inci: "-translate-y-[585px]",
+  decoder: "-translate-y-[798px]",
   twins: "-translate-y-[450px]",
 };
 
@@ -888,11 +892,15 @@ function PdpPhone({ demo, view, brand, product }: Props) {
     demo.twins && view.page.twins
       ? "twins"
       : spot === "label"
-        ? fit === "hidden"
-          ? demo.askBlock
-            ? "ask"
-            : "label"
-          : "note"
+        ? demo.decoder
+          ? fit === "hidden"
+            ? "inci"
+            : "decoder"
+          : fit === "hidden"
+            ? demo.askBlock
+              ? "ask"
+              : "label"
+            : "note"
         : fit === "hidden"
           ? demo.starters
             ? demo.plans
