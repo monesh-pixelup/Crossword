@@ -9,7 +9,7 @@ import { type DemoView, inlineSpot, isTapping, nudgeStands, planOf, planPrice, r
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
-import { ReviewLine } from "./pieces";
+import { LookTwins, ReviewLine } from "./pieces";
 import { BagOffer, InlineFit, LookSection, badgeIcons } from "./widget";
 
 /**
@@ -742,9 +742,12 @@ const packArt = ["", "origin-[50%_30%] scale-[1.2]", "origin-[45%_38%] scale-[1.
 
 function PdpDesktop({ demo, view, brand, product }: Props) {
   // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put. A
-  // supplement's label is below the fold too, and the page opens scrolled down to it.
+  // supplement's label is below the fold too, and the page opens scrolled down to it. Once Crossword sets the photo
+  // filter under the delivery line, the page scrolls down far enough to show it whole, the price and shades above it
+  // (the Review Line just under the header).
   const below = inlineSpot(demo) === "below";
   const label = inlineSpot(demo) === "label";
+  const twins = Boolean(demo.twins && view.page.twins);
   const { photo } = view.page;
   const shoe = product.art.startsWith("sneaker");
   const pack = isPack(product);
@@ -753,7 +756,13 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
       <DesktopHeader demo={demo} view={view} brand={brand} />
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        <div className={cn(below && "transition-transform duration-700 ease-in-out", ((below && view.page.fit !== "hidden") || label) && "-translate-y-[500px]")}>
+        <div
+          className={cn(
+            (below || demo.twins) && "transition-transform duration-700 ease-in-out",
+            ((below && view.page.fit !== "hidden") || label) && "-translate-y-[500px]",
+            twins && "-translate-y-[138px]",
+          )}
+        >
           <div className="flex gap-9 px-8 pt-6">
             <div className="flex w-[452px] shrink-0 flex-col gap-3">
               <div className="relative h-[392px] overflow-hidden rounded-[18px] bg-(--b-soft)">
@@ -825,6 +834,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
                 <Icon d={icons.truck} className="size-4" />
                 {demo.note}
               </p>
+              <LookTwins demo={demo} view={view} device="desktop" />
             </div>
           </div>
           {below && (
@@ -853,7 +863,8 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // or opens a little further down, to the Ask Block under it ("ask").
 // The store's own line under the name or the button takes the delivery line lower, so a journey that starts at the orb
 // scrolls a little further for it ("line"). A proactive message that rises once the shopper picks a size would sit on
-// the sizes and the button, so the page scrolls them clear of it, as far as an open note takes it ("open").
+// the sizes and the button, so the page scrolls them clear of it, as far as an open note takes it ("open"). Once
+// Crossword sets the photo filter under the delivery line, the page goes down to it, the shades above it ("twins").
 const phoneScroll = {
   none: "translate-y-0",
   launcher: "-translate-y-[64px]",
@@ -866,6 +877,7 @@ const phoneScroll = {
   label: "-translate-y-[704px]",
   ask: "-translate-y-[714px]",
   note: "-translate-y-[786px]",
+  twins: "-translate-y-[450px]",
 };
 
 function PdpPhone({ demo, view, brand, product }: Props) {
@@ -873,35 +885,37 @@ function PdpPhone({ demo, view, brand, product }: Props) {
   const spot = inlineSpot(demo);
   // A note under the name shows with the pictures above it, until a size is set.
   const scroll =
-    spot === "label"
-      ? fit === "hidden"
-        ? demo.askBlock
-          ? "ask"
-          : "label"
-        : "note"
-      : fit === "hidden"
-        ? demo.starters
-          ? demo.plans
-            ? "plans"
-            : "roller"
-          : demo.nudge
-            ? size && nudgeStands(demo, view)
-              ? "open"
-              : demo.storeLine
-                ? "line"
-                : "launcher"
-            : "none"
-        : spot === "below"
-          ? "below"
-          : spot === "name" && !demo.inline.badge
-            ? size
-              ? "open"
+    demo.twins && view.page.twins
+      ? "twins"
+      : spot === "label"
+        ? fit === "hidden"
+          ? demo.askBlock
+            ? "ask"
+            : "label"
+          : "note"
+        : fit === "hidden"
+          ? demo.starters
+            ? demo.plans
+              ? "plans"
+              : "roller"
+            : demo.nudge
+              ? size && nudgeStands(demo, view)
+                ? "open"
+                : demo.storeLine
+                  ? "line"
+                  : "launcher"
               : "none"
-            : fit !== "badge"
-              ? "open"
-              : spot === "bag"
-                ? "badge"
-                : "none";
+          : spot === "below"
+            ? "below"
+            : spot === "name" && !demo.inline.badge
+              ? size
+                ? "open"
+                : "none"
+              : fit !== "badge"
+                ? "open"
+                : spot === "bag"
+                  ? "badge"
+                  : "none";
   return (
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
       <PhoneHeader demo={demo} view={view} brand={brand} />
@@ -953,6 +967,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
               <Icon d={icons.truck} className="size-4" />
               {demo.note}
             </p>
+            <LookTwins demo={demo} view={view} device="phone" />
           </div>
           {spot === "below" && (
             <>

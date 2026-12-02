@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/lib/cn";
+import type { PdpDemo } from "../../lib/types";
+import { WearPhoto } from "../art/product-art";
 import { type Device, Pointer, widgetFont } from "./parts";
 import { type DemoView, isTapping, plain } from "./script";
 
@@ -153,6 +155,68 @@ export function AiSummary({ text, thinking }: { text?: string; thinking: boolean
           <span className="h-3 w-3/5 rounded-full bg-[#f0f0f1] motion-safe:animate-pulse" />
         </span>
       )}
+    </div>
+  );
+}
+
+/**
+ * Crossword's filter for the buyers' photos and reviews (`demo.twins`), under the product page's delivery line, in the
+ * look of the dynamic components above, since Storybook has none for it: a white plate headed by its title beside
+ * the mark, a pill for each filter, four of the buyers' photos, each tagged with the shade they wear, and a line on how
+ * many there are. Once Crossword sets it (`page.twins`), each pill fills in the store's colour with the shopper's
+ * answer in place of the filter's name, and the photos and the line fade over to those of buyers who share their skin.
+ */
+export function LookTwins({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  const { twins, sizes } = demo;
+  if (!twins) return null;
+  const on = Boolean(view.page.twins);
+  const shown = on ? twins.matched : twins.all;
+  const phone = device === "phone";
+  return (
+    <div
+      style={widgetFont}
+      className={cn(
+        "mt-4 flex flex-col rounded-[3px] bg-white text-[#16171b] shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)]",
+        phone ? "gap-2.5 p-3" : "gap-3 p-4",
+      )}
+    >
+      <p className={cn("flex items-center gap-2 font-medium", phone ? "text-[14px] leading-[19px]" : "text-[15px] leading-[20.25px]")}>
+        <ThinkingMark className="size-4 shrink-0 text-(--b-ink)" />
+        {twins.title}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {twins.filters.map((name, i) => (
+          <span
+            key={name}
+            className={cn(
+              "flex items-center gap-1.5 rounded-full transition-[background-color,color,box-shadow] duration-500",
+              phone ? "h-7 pr-2.5 pl-3 text-[12px]" : "h-8 pr-3 pl-3.5 text-[13px]",
+              on
+                ? "bg-(--b-ink) text-white"
+                : "bg-[color-mix(in_srgb,var(--b-ink)_8%,white)] shadow-[0_0_0_1px_color-mix(in_srgb,var(--b-ink)_15%,white)]",
+            )}
+          >
+            {on ? twins.set[i] : name}
+            {/* A filter's menu opens from its chevron; once set, a cross clears it. */}
+            <svg aria-hidden viewBox="0 0 12 12" className="size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round">
+              <path d={on ? "m3.5 3.5 5 5m0-5-5 5" : "m3 4.6 3 3 3-3"} />
+            </svg>
+          </span>
+        ))}
+      </div>
+      <div key={String(on)} className={cn("grid grid-cols-4 motion-safe:animate-[jd-fade_500ms_ease_both]", phone ? "gap-1.5" : "gap-2")}>
+        {shown.photos.map((photo, i) => (
+          <span key={i} className="relative aspect-square overflow-hidden rounded-[3px]">
+            <WearPhoto skin={photo.skin} shade={sizes?.swatches?.[photo.shade] ?? photo.shade} pose={i} className="absolute inset-0 size-full" />
+            <span className="absolute bottom-1 left-1 rounded-full bg-white/90 px-1.5 text-[10px] leading-[15px] font-medium text-[#16171b]">
+              {[sizes?.label, photo.shade].filter(Boolean).join(" ")}
+            </span>
+          </span>
+        ))}
+      </div>
+      <p key={shown.line} className={cn("text-[#16171b]/70 motion-safe:animate-[jd-fade_500ms_ease_both]", phone ? "text-[12px] leading-[17px]" : "text-[13px] leading-[18px]")}>
+        {shown.line}
+      </p>
     </div>
   );
 }

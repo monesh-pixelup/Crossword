@@ -352,6 +352,9 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   // The steps where the Review Line under the stars has new words: as the page opens, and where it reads them again,
   // after the chat's answer.
   const reviewLine = (i: number) => (demo.reviews ? (i === 0 ? demo.steps[0].page?.review || demo.reviews.line : demo.steps[i].page?.review) : undefined);
+  // The step where Crossword sets the photo filter under the delivery line to the shopper's skin: its filters, then
+  // what the photos and reviews it narrowed to show.
+  const filtered = demo.twins ? demo.steps.findIndex((s) => s.page?.twins) : -1;
   // The step where a game in the chat is won and turns into its reward, read with the store's name.
   const game = demo.steps.find((s) => s.card?.type === "game")?.card;
   const won = demo.steps.findIndex((s) => s.page?.game?.move === "won");
@@ -453,6 +456,13 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                     <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
                       <Rich text={demo.inline.done} />
                     </span>
+                  </p>
+                )}
+                {i === filtered && demo.twins && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.twins}</Label>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.twins.set.join(" · ")}</span>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.twins.matched.line}</span>
                   </p>
                 )}
                 {reviewLine(i) && (

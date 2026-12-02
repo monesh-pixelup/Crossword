@@ -37,6 +37,8 @@ export const detail = {
     askBlock: "Ask AI on the page",
     /** Crossword's line of what buyers say in their reviews, under the product's stars on the page. */
     reviewLine: "What buyers say, under the stars",
+    /** The buyers' photos and reviews under the delivery line, once Crossword sets their filter to the shopper's skin. */
+    twins: "Photos and reviews, under the delivery line",
     /** Products an on-page component offers to add to the bag, each with its price. */
     addons: "Add-ons offered",
   },

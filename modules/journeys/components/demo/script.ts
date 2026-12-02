@@ -98,6 +98,7 @@ const startPage: Required<PdpState> = {
   notice: false,
   proof: "",
   review: "",
+  twins: false,
   left: -1,
   soldOut: [],
   alerts: false,
@@ -257,11 +258,11 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message over them once the
  * shopper has tapped Pay, on the stores page the heading and the note, with the first column of shops, on the home page
  * the proactive message over the chat's launcher with the hero beside it (on a product page, a collection's or a story,
- * a message that rises once the journey starts, over the launcher), on a collection's page the note among the products
- * (on a look's page, under the band with the look's name; on one with a door, the door by the heading over the
- * products), in the store's ad the story itself, on the page built from an ad its hero over the chat set into the
- * page, in a story in the store's journal the Ask Block under its paragraph, or beside a supplement's label the note
- * with the label.
+ * a message that rises once the journey starts, over the launcher, and with the photo filter, the shades beside it), on
+ * a collection's page the note among the products (on a look's page, under the band with the look's name; on one with a
+ * door, the door by the heading over the products), in the store's ad the story itself, on the page built from an ad
+ * its hero over the chat set into the page, in a story in the store's journal the Ask Block under its paragraph, or
+ * beside a supplement's label the note with the label.
  */
 export function momentCrop(demo: JourneyDemo, step: number): Crop {
   switch (demo.kind) {
@@ -300,7 +301,10 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (demo.queue || demo.edition) return { x: 0, y: 40, width: 1000, height: 600 };
       // A proactive message that rose as the journey starts, over the chat's launcher: in a story in the store's
       // journal, with the part the reader has reached above it, across the story's column; on a product page or a
-      // collection's, with the pictures above it, up to the gap before the buying column (or the third product).
+      // collection's, with the pictures above it, up to the gap before the buying column (or the third product). On a
+      // product page with the photo filter, where it rises as the shopper switches shades, the page under the store's
+      // header, so the shades and the button show beside it.
+      if (demo.twins && demo.nudge?.at !== undefined && nudgeStands(demo, view)) return { x: 0, y: 122, width: 1000, height: 518 };
       if (demo.nudge?.at !== undefined && nudgeStands(demo, view))
         return page.screen === "article" ? { x: 0, y: 236, width: 820, height: 404 } : { x: 0, y: 200, width: 500, height: 440 };
       // In the store's ad, the story, from its handle down to its button.

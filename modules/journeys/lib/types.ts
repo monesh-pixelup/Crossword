@@ -395,6 +395,8 @@ export type PdpState = {
    * it does when the page opens.
    */
   review?: string;
+  /** In a demo with `twins`, whether Crossword has set the filter to the shopper's skin, showing `twins.matched`. */
+  twins?: boolean;
   /** With `edition`, how many are left from this step on, as the banner counts them (until then, `edition.left`). */
   left?: number;
   /** Shades or sizes that have sold out since the page opened, beside the demo's own `sizes.soldOut`. */
@@ -520,6 +522,12 @@ export type StoreInfo = {
 };
 
 /** A journey that happens on a product page, with Crossword's on-page component and chat. */
+/**
+ * What the buyers' photos and reviews filter shows (`PdpDemo.twins`): four photos, each the shade a buyer wears
+ * (`shade`, one of the page's swatches) swiped on their skin (`skin`), and the line under them ("38 photos...").
+ */
+export type TwinsView = { photos: { skin: string; shade: string }[]; line: string };
+
 export type PdpDemo = {
   kind: "pdp";
   /** The product on the page at the start (an id from the brand's products). */
@@ -689,6 +697,14 @@ export type PdpDemo = {
    * opens. A step's `page.review` reads them again for a new line (reviews from buyers who share the shopper's skin).
    */
   reviews?: { rating: number; count: number; line: string };
+  /**
+   * Crossword's filter for the buyers' photos and reviews (the board's "Look-Twin Filter"), set into the product page
+   * under the delivery line: a white plate led by the Thinking Orb's mark, its title, a pill for each of `filters` (by
+   * name until set), four of the buyers' photos and a line on how many there are. Once a step sets `page.twins`, the
+   * pills show `set` in their place and the photos and line are `matched`'s, from buyers who share the shopper's skin;
+   * the page scrolls down to it then (on the phone, once the chat closes).
+   */
+  twins?: { title: string; filters: string[]; set: string[]; all: TwinsView; matched: TwinsView };
   /**
    * A limited edition on sale now, for a demo set on its page: a banner across the top (on the phone, under the store's
    * header) names it and counts how many of the `made` are left (`left`, then `page.left`), with a bar along its foot

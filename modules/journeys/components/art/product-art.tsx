@@ -1400,6 +1400,39 @@ function SwipeGloss({ id }: { id: string }) {
   );
 }
 
+/** Where a buyer's photo has its swipe, by `pose` (see WearPhoto): a little apart, as four buyers would frame it. */
+const wearPoses = [
+  { x: 14, y: 56, r: -12 },
+  { x: 20, y: 44, r: 6 },
+  { x: 12, y: 64, r: -24 },
+  { x: 18, y: 52, r: -2 },
+];
+
+/**
+ * A buyer's photo of a shade on their skin, as a store's reviews show them: the swipe they made, close up, across their
+ * skin (`skin`), lit from the top left and shaded toward the bottom right, in the shade they wear (`shade`). `pose`
+ * (0 to 3) moves and turns the swipe a little, so four photos side by side don't look the same.
+ */
+export function WearPhoto({ skin, shade, pose = 0, className }: { skin: string; shade: string; pose?: number; className?: string }) {
+  const id = `wp-${hash(skin + shade + pose)}`;
+  const at = wearPoses[pose % wearPoses.length];
+  return (
+    <svg aria-hidden viewBox="0 0 100 100" className={className}>
+      <defs>
+        <radialGradient id={`${id}-l`} cx="0.28" cy="0.18" r="1">
+          <stop offset="0" stopColor="#fff" stopOpacity={0.26} />
+          <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.16} />
+        </radialGradient>
+        <SwipeGloss id={`${id}-sw`} />
+      </defs>
+      <rect width={100} height={100} fill={skin} />
+      <rect width={100} height={100} fill={`url(#${id}-l)`} />
+      <Swipe x={at.x} y={at.y} s={1.22} sy={1.12} r={at.r} color={shade} gloss={`${id}-sw`} />
+    </svg>
+  );
+}
+
 /**
  * Melloa's print on a bottle: the product's name (`name`) in spaced capitals, a word to a line, centered on `x` with its
  * first line at `y`; then a short rule and, smaller, what it is (`kind`, a line each).
