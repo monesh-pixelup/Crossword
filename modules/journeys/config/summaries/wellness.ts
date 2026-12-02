@@ -75,7 +75,7 @@ export const wellness: JourneySummary[] = [
     brand: "daygrove",
     title: "Build my routine",
     problem: "A shopper wants a routine made for them, and will share a few details to get it.",
-    does: "Crossword asks four quick questions about their goals, their day and what they take now, keeps the answers in view, and builds a daily routine from them.",
+    does: "Crossword asks four quick questions about their goals, their day and what they take now, one tap each, and builds a daily routine from them.",
     trigger: "20 seconds on a page of products without opening one, or a tap on ‘Build my routine’.",
     goal: "A personal routine the shopper understands and buys.",
     channels: ["website-chat"],

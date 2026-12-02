@@ -177,15 +177,19 @@ function CardText({ card }: { card: DemoCard }) {
         </div>
       );
     }
-    case "quiz":
+    case "pick": {
+      const { product } = findProduct(card.product);
       return (
         <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
-          <p className="font-semibold text-ink">{card.title}</p>
-          {card.options.map((o) => (
-            <p key={o}>{o}</p>
-          ))}
+          <p>
+            <span className="font-semibold text-ink">{product.name}</span>, {card.line}, {formatPrice(product.price)}
+          </p>
+          <p>
+            {card.plan}. Its button: {card.button}.
+          </p>
         </div>
       );
+    }
     case "clip":
       return (
         <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
@@ -318,7 +322,9 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
           const says = said(demo, step);
           // A link is offered by its title in Messages, and by its button in WhatsApp.
           const link = step.link && (demo.app === "whatsapp" ? linkButton(step.link) : step.link.title);
-          const choices = [...(step.chips ?? []), ...(link ? [link] : [])];
+          // A quiz's answers go by their letters, as the chat shows them.
+          const chips = step.ask ? step.chips?.map((c, k) => `${String.fromCharCode(65 + k)}. ${c}`) : step.chips;
+          const choices = [...(chips ?? []), ...(link ? [link] : [])];
           return (
             <li key={i} className="grid gap-x-6 gap-y-3 border-t-[0.5px] border-line py-5 md:grid-cols-[40px_minmax(0,1fr)]">
               <span className="font-serif text-[22px] leading-6 font-light text-label-olive tabular-nums">{i + 1}</span>
@@ -348,12 +354,19 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                     <span className="font-sans text-[15.5px] leading-6 text-ink-soft">{says}</span>
                   </p>
                 )}
-                {step.agent && (
+                {(step.agent || step.ask) && (
                   <p className="flex flex-col gap-1">
                     <Label>{where === "messages" ? `${brand.name} ${demo.app === "whatsapp" ? labels.onWhatsApp : labels.byText}` : where === "chat" ? brand.name : labels.page}</Label>
-                    <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
-                      <Rich text={step.agent} />
-                    </span>
+                    {step.agent && (
+                      <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
+                        <Rich text={step.agent} />
+                      </span>
+                    )}
+                    {step.ask && (
+                      <span className="font-sans text-[15.5px] leading-6 font-semibold text-ink">
+                        Q{demo.steps.slice(0, i + 1).filter((s) => s.ask).length}. {step.ask}
+                      </span>
+                    )}
                   </p>
                 )}
                 {step.card && <CardText card={step.card} />}
@@ -368,7 +381,16 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                 {choices.length > 0 && (
                   <p className="flex flex-col gap-1">
                     <Label>{labels.choices}</Label>
-                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{choices.join(" · ")}</span>
+                    {/* A quiz's answers, a line each, since one can carry its price after a dot. */}
+                    {step.ask ? (
+                      choices.map((c) => (
+                        <span key={c} className="font-sans text-[15px] leading-6 text-ink-soft">
+                          {c}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="font-sans text-[15px] leading-6 text-ink-soft">{choices.join(" · ")}</span>
+                    )}
                   </p>
                 )}
                 {i === finish && demo.inline.done && (

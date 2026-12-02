@@ -16,7 +16,8 @@ import { type DemoView, isTapping, keepSizes, routineTotal } from "./script";
  * shows the same cards). Most use the custom-card kit (the `cometchat-content` look): a white card with a 1px #ebebeb
  * border, 14px corners and a soft shadow, 14px boxes split by 1px rules, labels in 12px grey, line items with a 44px
  * thumbnail, and a timeline whose done steps are green. A row of products is the chat's product cards (`.nw-win__card`,
- * 216px wide, in a row that runs past the window's edge). Only the brand's colour (--b-ink) is the store's own.
+ * 216px wide, in a row that runs past the window's edge), and a quiz ends on one of them. Only the brand's colour
+ * (--b-ink) is the store's own.
  */
 
 const kit = "w-full max-w-[350px] self-start overflow-hidden rounded-[14px] border border-[#ebebeb] bg-white text-[#262626] shadow-[0_2px_8px_rgba(0,0,0,0.06)]";
@@ -99,31 +100,50 @@ function Phosphor({ d, className }: { d: string; className?: string }) {
 }
 
 /**
- * The chat's product card: the product on a grey tile with an expand button, its maker in grey, its name, its price,
- * then a heart and the store's add button in the brand's colour.
+ * The chat's product card (`.nw-win__card`): the product on a grey tile with an expand button, a line in grey (`line`:
+ * its maker, or what's in it), its name and price, then a heart and the store's add button in the brand's colour. The
+ * card a quiz ends on (`.nw-win__card.is-static`, `still`) moves the heart onto the tile beside the expand button, adds
+ * a line on how it's bought (`plan`) and runs its button (`button`) across the card. The shopper taps the card by its
+ * name (`children` holds the pointer), or the button by its words (`pressing`).
  */
-function ProductCard({ product, children }: { product: Product; children?: ReactNode }) {
+function ProductCard(props: { product: Product; still?: boolean; line?: string; plan?: string; button?: string; pressing?: ReactNode; children?: ReactNode }) {
+  const { product, still, line = product.label, plan, button = "Add to bag", pressing, children } = props;
+  const add = (
+    <span className={cn("relative flex h-10 items-center justify-center rounded-full bg-(--b-ink) text-[14px] leading-[21px] text-white", !still && "flex-1")}>
+      {button}
+      {pressing}
+    </span>
+  );
   return (
     <div className="relative flex w-[216px] shrink-0 flex-col gap-2.5 rounded-[20px] bg-white p-[2px] pb-3 text-[#16171b] shadow-[0_0_0_1px_rgba(22,23,27,0.08),0_2px_8px_rgba(10,10,14,0.05)]">
       <span className="relative block h-[192px] rounded-[18px] bg-[#f8f8f8]">
         <span className="absolute inset-x-4 top-12 bottom-10">
           <ProductArt product={product} fit className="size-full" />
         </span>
+        {still && (
+          <span className="absolute top-2.5 right-[50px] grid size-8 place-items-center rounded-full bg-[rgba(120,120,128,0.14)] text-[#6f7178]">
+            <Phosphor d={icons.heart} className="size-[18px]" />
+          </span>
+        )}
         <span className="absolute top-2.5 right-2.5 grid size-8 place-items-center rounded-full bg-[#e6e7eb] text-[#6f7178] shadow-[0_0_0_1px_#dcdde1]">
           <Phosphor d={icons.expand} className="size-[18px]" />
         </span>
       </span>
       <span className="flex flex-col gap-1 px-2.5">
-        {product.label && <span className="text-[13px] leading-[17.55px] text-[#6f7178]">{product.label}</span>}
+        {line && <span className="text-[13px] leading-[17.55px] text-[#6f7178]">{line}</span>}
         <span className="truncate text-[15px] leading-[20.25px] font-medium">{product.name}</span>
         <span className="text-[14px] leading-[18.9px] font-medium">{formatPrice(product.price)}</span>
+        {plan && <span className="text-[13px] leading-[17.55px] text-[#6f7178]">{plan}</span>}
+        {still && add}
       </span>
-      <span className="flex gap-2 px-2.5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(120,120,128,0.14)] text-[#6f7178]">
-          <Phosphor d={icons.heart} className="size-[18px]" />
+      {!still && (
+        <span className="flex gap-2 px-2.5">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[rgba(120,120,128,0.14)] text-[#6f7178]">
+            <Phosphor d={icons.heart} className="size-[18px]" />
+          </span>
+          {add}
         </span>
-        <span className="flex h-10 flex-1 items-center justify-center rounded-full bg-(--b-ink) text-[14px] leading-[21px] text-white">Add to bag</span>
-      </span>
+      )}
       {children}
     </div>
   );
@@ -131,8 +151,8 @@ function ProductCard({ product, children }: { product: Product; children?: React
 
 /**
  * A card in the chat (or the on-page component). Cards the shopper taps inside (looks to pick from, a row of products,
- * a quiz) take the `view` and `device` for the pointer, and `picked`, the option the shopper chose after it (a quiz
- * reads its ticks from the view's page, and takes `picked` as its answer sent).
+ * the product a quiz ends on) take the `view` and `device` for the pointer, and `picked`, the option the shopper chose
+ * after it.
  */
 export function Card({ card, view, device, picked }: { card: DemoCard; view?: DemoView; device?: Device; picked?: string }) {
   const tapping = (name: string) => view && device && isTapping(view, name, "chat") && <Pointer device={device} pressing />;
@@ -192,56 +212,13 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
     );
   }
 
-  if (card.type === "quiz") {
-    // The kit's card: its heading, a row per option with a tick box (filled in the brand's colour once ticked, its row
-    // ringed), then the button, in the brand's colour once something is ticked. Once the shopper has sent their answer
-    // (a message follows the card), the button grays out, as an answered card's does.
-    const ticked = view?.page.ticked ?? [];
-    const ready = ticked.length > 0 && !picked;
+  if (card.type === "pick") {
+    // One card, as a quiz ends: what's in it over the name, and how it's bought under the price.
+    const { product } = findProduct(card.product);
     return (
-      <div className={kit}>
-        <div className="flex flex-col gap-2 p-[14px]">
-          <span className={label}>{card.title}</span>
-          {card.options.map((o) => {
-            const on = ticked.includes(o);
-            return (
-              <span
-                key={o}
-                className={cn(
-                  "relative flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 transition-[background-color,box-shadow] duration-300",
-                  on ? "bg-[color-mix(in_srgb,var(--b-ink)_6%,white)] shadow-[inset_0_0_0_1.5px_var(--b-ink)]" : "shadow-[inset_0_0_0_1px_#ebebeb]",
-                )}
-              >
-                <span
-                  className={cn(
-                    "grid size-[18px] shrink-0 place-items-center rounded-[5px] transition-colors duration-300",
-                    on ? "bg-(--b-ink) text-white" : "bg-white shadow-[inset_0_0_0_1.5px_#dbdbdb]",
-                  )}
-                >
-                  {on && (
-                    <svg aria-hidden viewBox="0 0 16 16" className="size-3 motion-safe:animate-[jd-pop_450ms_ease-out]" fill="none" stroke="currentColor" strokeWidth={2.4}>
-                      <path d="m3.5 8.5 3 3 6-7" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  )}
-                </span>
-                <span className={cn(body, "font-medium")}>{o}</span>
-                {tapping(o)}
-              </span>
-            );
-          })}
-        </div>
-        <div className={cn(rule, "p-[14px]")}>
-          <span
-            className={cn(
-              "relative flex h-10 items-center justify-center rounded-full text-[13.12px] leading-[19.68px] font-semibold transition-colors duration-300",
-              ready ? "bg-(--b-ink) text-white" : "bg-[#f0f0f0] text-[#949494]",
-            )}
-          >
-            {card.button}
-            {tapping(card.button)}
-          </span>
-        </div>
-      </div>
+      <ProductCard product={product} still line={card.line} plan={card.plan} button={card.button} pressing={tapping(card.button)}>
+        {tapping(product.name)}
+      </ProductCard>
     );
   }
 

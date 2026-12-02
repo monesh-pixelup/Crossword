@@ -217,11 +217,12 @@ export type DemoCard =
   /** Products picked for the shopper, in a row that scrolls sideways, each with its name and price; the title under them. */
   | { type: "picks"; title: string; products: string[] }
   /**
-   * A question the shopper answers with tick boxes, as many as apply: its heading, the options, then the button that
-   * sends what they ticked. The ticks come from the page's state (`page.ticked`), so a step can tick one without a
-   * message; the shopper taps an option, or the button, by its words.
+   * The product a quiz ends on, as Storybook's chat sends it (`.nw-win__card.is-static`): after a moment's skeleton,
+   * its photo with the save and expand buttons over it, a line on what's in it (`line`, "30 ml"), its name and price,
+   * how it's bought (`plan`, "One-time purchase") and the button that adds it (`button`). The shopper taps it by its
+   * name, or the button by its words.
    */
-  | { type: "quiz"; title: string; options: string[]; button: string }
+  | { type: "pick"; product: string; line: string; plan: string; button: string }
   /**
    * A plan for the shopper's day: its heading, then a row per moment at its time, each one of the brand's products (an
    * id) with how to take it, or a habit (`habit`, with its `icon`) with a line on why. Under them, the button that puts
@@ -343,13 +344,6 @@ export type PdpState = {
   held?: string;
   /** On the home page (a demo with `home`), the visitor's edit, once Crossword has their answers: it opens at the page's top. */
   edit?: boolean;
-  /** In the chat, the options the shopper has ticked so far on a quiz card (the whole list at each step). */
-  ticked?: string[];
-  /**
-   * In a demo with `assessment`, the shopper's answers so far, one line per question answered (the whole list at each
-   * step): the card pinned under the chat's head lists them, and its marks and the bar's show how far they've got.
-   */
-  answers?: string[];
   /** In a demo with `notice`, the notice pinned under the chat's head, from the shopper's first question about their health. */
   notice?: boolean;
   /**
@@ -381,6 +375,12 @@ export type DemoStep = {
   agent?: string;
   /** Quick replies under the agent's message; in Messages, its choices, as a numbered list in the message. */
   chips?: string[];
+  /**
+   * A question in Storybook's quiz: a line of its own under the agent's reply, numbered in order ("Q2."), its words
+   * fading in one after another. The step's chips stand under it as its answers, full width and one under another,
+   * each after its letter (A, B, C); a tap on one answers it, and the next question follows.
+   */
+  ask?: string;
   /**
    * In the chat, the chip that buys, or moves on to buying (Storybook's `is-match`, its "Pick My Bag"): drawn filled in
    * the brand's colour, with white words.
@@ -679,14 +679,6 @@ export type PdpDemo = {
    * from the start, or rises at step `at` (by its index in `steps`), once the shopper has done what sets it off.
    */
   nudge?: { text: string; ctas: [string, string]; at?: number };
-  /**
-   * A short assessment Crossword runs in the chat, one question at a time, whenever the chat is open: its name, then a
-   * label for each question in order ("Your day"). From the shopper's first answer to their last, a card pinned under
-   * the chat's head shows their answers so far (`page.answers`), a mark per question and the one they're on. On desktop
-   * the promo line across the top of the page becomes a bar with the same marks and the question's label, then says
-   * the result is ready, until the chat closes.
-   */
-  assessment?: { title: string; steps: string[] };
   /**
    * A notice Crossword pins under the chat's head while the shopper asks about their health (`page.notice`): its title,
    * beside a shield, a line on what the chat can share and who decides what's safe, and the FDA's statement in small

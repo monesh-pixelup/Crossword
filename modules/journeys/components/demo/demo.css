@@ -378,3 +378,55 @@
     transform: none;
   }
 }
+
+/*
+ * A quiz in the chat (chat.tsx, Storybook's Interaction › Quiz). Its answers rise in as the Ask Block's chips do
+ * (jd-ask-in, Storybook's nw-win-followup-in); the product it ends on stands as a skeleton whose bones, in the colour
+ * of the chat's chips, have a sheen sweeping across them every 2 seconds, the bars a third of a second behind the
+ * photo (wm-skel-sweep); the skeleton goes at once (jd-gone) as the card rises into its place, from a little below and
+ * a touch small (wm-card-in).
+ */
+.jd-bone {
+  background-color: color-mix(in srgb, var(--b-ink) 8%, white);
+  background-image: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in srgb, var(--b-ink) 16%, color-mix(in srgb, var(--b-ink) 8%, white)) 50%,
+    transparent 70%
+  );
+  background-size: 250% 250%;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-bone {
+    animation: jd-sweep 2s linear infinite;
+  }
+  .jd-bone + .jd-bone {
+    animation-delay: 0.33s;
+  }
+}
+
+@keyframes jd-sweep {
+  0% {
+    background-position: 250% 250%;
+  }
+  75%,
+  100% {
+    background-position: -150% -150%;
+  }
+}
+
+@keyframes jd-gone {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes jd-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.96);
+  }
+}

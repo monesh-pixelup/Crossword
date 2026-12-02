@@ -126,8 +126,10 @@ export function cardLines(card: DemoCard): { title: string; lines: string[] } | 
     case "pass":
       // The pass comes as a picture above the words; its lines follow them.
       return { title: "", lines: card.lines };
-    case "quiz":
-      return { title: card.title, lines: card.options };
+    case "pick": {
+      const { product } = findProduct(card.product);
+      return { title: product.name, lines: [`${card.line}, ${formatPrice(product.price)}`, card.plan] };
+    }
     case "clip":
       return { title: `${card.title} (video, ${card.length})`, lines: [card.line] };
     case "slots":

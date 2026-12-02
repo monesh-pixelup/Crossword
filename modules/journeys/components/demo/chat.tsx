@@ -1,10 +1,10 @@
-import { Fragment, type ReactNode } from "react";
+import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { Card } from "./cards";
 import { type Device, Pointer, Text, widgetFont } from "./parts";
-import { type DemoView, isTapping, keepSizes, launcher, nudgeStands } from "./script";
+import { boldParts, type ChatEntry, type DemoView, isTapping, keepSizes, launcher, nudgeStands, pickWait, quizTimes } from "./script";
 import { Reveal } from "./widget";
 
 /**
@@ -236,13 +236,12 @@ function Nudge({ nudge, view, device, shelf }: { nudge: NonNullable<PdpDemo["nud
 /**
  * The chat window. Its head floats over the messages (history and new chat on the left, the store's logo and name in
  * the middle, close on the right), the messages fade out under it and over the composer, and the newest stay in view.
- * In a demo with an assessment (`demo.assessment`), its card is pinned under the head while the questions run, and in
- * one with a notice (`demo.notice`), the notice, once the shopper asks about their health; the messages fade out under
- * the card or the notice instead.
+ * In a demo with a notice (`demo.notice`), the notice is pinned under the head once the shopper asks about their
+ * health, and the messages fade out under it instead.
  */
 function Window({ demo, view, brand, device, open }: Props & { open: boolean }) {
   const phone = device === "phone";
-  const { assessment, notice } = demo;
+  const { notice } = demo;
   return (
     <section
       aria-label={`${brand.name} chat`}
@@ -258,11 +257,10 @@ function Window({ demo, view, brand, device, open }: Props & { open: boolean }) 
     >
       {phone && <Grab />}
       <Head brand={brand} phone={phone} />
-      {/* Short, the messages start under the head or the card; long, the newest sit just over the composer. */}
-      {assessment || notice ? (
+      {/* Short, the messages start under the head or the notice; long, the newest sit just over the composer. */}
+      {notice ? (
         <div className={cn("absolute inset-x-0 bottom-0 flex flex-col", phone ? "top-[79px]" : "top-[60px]")}>
-          {assessment && <Answers assessment={assessment} answers={view.page.answers} />}
-          {notice && <Notice notice={notice} shown={view.page.notice} />}
+          <Notice notice={notice} shown={view.page.notice} />
           <div className="flex min-h-0 flex-1 flex-col justify-end overflow-hidden [mask-image:linear-gradient(transparent_0px,black_12px,black_calc(100%-100px),transparent_calc(100%-76px))]">
             <div className={cn("flex min-h-full shrink-0 flex-col gap-4 px-4 pt-2", phone ? "pb-[116px]" : "pb-[100px]")}>
               <Messages demo={demo} view={view} brand={brand} device={device} />
@@ -388,48 +386,6 @@ function Composer({ demo, phone }: { demo: PdpDemo; phone: boolean }) {
 }
 
 /**
- * The assessment's card, pinned under the chat's head from the shopper's first answer, in the style of the chat's
- * cards: its name, a mark per question, filled once answered, and the question they're on, then their answers so far,
- * the newest fading in. It grows into place, and once the last answer is in it folds away to leave the result room.
- */
-function Answers({ assessment, answers }: { assessment: NonNullable<PdpDemo["assessment"]>; answers: string[] }) {
-  const { title, steps } = assessment;
-  const at = answers.length;
-  return (
-    <Reveal shown={at > 0 && at < steps.length} gap="">
-      {/* Room for the card's shadow, which the fold would clip. */}
-      <div className="px-4 pb-2">
-        <div className="rounded-[14px] border border-[#ebebeb] bg-white px-3.5 py-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
-          <p className="flex items-center gap-3">
-            <span className="text-[13.6px] leading-5 font-semibold text-[#262626]">{title}</span>
-            <span className="flex flex-1 gap-1">
-              {steps.map((s, i) => (
-                <span
-                  key={s}
-                  className={cn(
-                    "h-1 flex-1 rounded-full transition-colors duration-500",
-                    i < at ? "bg-(--b-ink)" : i === at ? "bg-[color-mix(in_srgb,var(--b-ink)_30%,white)]" : "bg-[#ebebeb]",
-                  )}
-                />
-              ))}
-            </span>
-            <span className="text-[11.84px] leading-4 text-[#737373] tabular-nums">{`${Math.min(at + 1, steps.length)} of ${steps.length}`}</span>
-          </p>
-          <p className="mt-1 line-clamp-2 text-[12px] leading-4 text-[#262626]">
-            {answers.map((a, i) => (
-              <Fragment key={a}>
-                {i > 0 && " · "}
-                <span className={cn(i === at - 1 && "motion-safe:animate-[jd-fade_500ms_ease]")}>{a}</span>
-              </Fragment>
-            ))}
-          </p>
-        </div>
-      </div>
-    </Reveal>
-  );
-}
-
-/**
  * The notice pinned under the chat's head while the shopper asks about their health, on a wash of the brand's colour so
  * it reads apart from the messages: a shield and its title, a line on what the chat can share and who decides what's
  * safe, then the FDA's statement in small grey type. It unfolds across the chat the first time and stays after.
@@ -472,38 +428,62 @@ function HeadButton({ d }: { d: string }) {
 /**
  * The conversation: the line the on-page component passes along, then the messages (the agent's as plain text, the
  * shopper's in grey bubbles on the right), cards, Storybook's rating buttons under each answer (none under a message
- * the shopper didn't ask for, such as the welcome, or where the step says `rating: false`), the agent's chips (the one
- * that buys, `match`, filled in the brand's colour) and its star while it thinks. Set into a page (`latest`), it starts
- * at the shopper's latest message, the earlier ones scrolled up out of view, and on the phone the chips stand one under
- * another.
+ * the shopper didn't ask for, such as the welcome, under a quiz's question, or where the step says `rating: false`),
+ * the agent's chips (the one that buys, `match`, filled in the brand's colour) and its star while it thinks. Set into
+ * a page (`latest`), it starts at the shopper's latest message, the earlier ones scrolled up out of view, and on the
+ * phone the chips stand one under another.
+ *
+ * A quiz writes as Storybook's does (Interaction › Quiz): its messages' words fade in one after another, its question
+ * follows on a line of its own (Q1., Q2.), and its answers rise in under it, full width and lettered, once the last
+ * word is in. The product it ends on stands as a skeleton first, then rises in with the rating buttons.
  */
 function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { latest?: boolean }) {
   const { entries, chips, match, thinking } = view.chat;
   const stack = latest && device === "phone";
   let from = 0;
   if (latest) entries.forEach((e, i) => e.from === "shopper" && (from = i));
+  // A quiz's message times its parts only as it lands, at its own step: at a later one (the hero's loop starts again
+  // there), it stands written, with its answers in. The chips answer a question when the latest message asks one.
+  const fresh = (e: ChatEntry) => e.step === view.step;
+  const last = entries.at(-1);
+  const asked = last?.from === "agent" && last.ask ? quizTimes({ agent: last.text, ask: last.ask }) : undefined;
+  const rise = asked && last && fresh(last) ? asked.after : 0;
   return (
     <>
       {!latest && demo.context && entries.length > 0 && <p className="self-center text-center text-[12px] leading-4 text-[#6f7178]">{demo.context}</p>}
       {entries.slice(from).map((e, k) => {
         const i = from + k;
+        const pick = e.card?.type === "pick";
+        const times = quizTimes({ agent: e.text, ask: e.ask });
+        const landing = fresh(e);
         return e.from === "shopper" ? (
           <p key={e.key} className="max-w-[78%] self-end rounded-[18px] bg-[#f5f5f5] p-3 text-[14px] leading-[20.3px] motion-safe:animate-[jd-in_350ms_ease-out]">
             {e.text && keepSizes(e.text)}
           </p>
         ) : (
           <Fragment key={e.key}>
-            {e.text && (
+            {(e.text || e.ask) && (
               <p className="self-start text-[14px] leading-[20.3px] motion-safe:animate-[jd-in_350ms_ease-out]">
-                <Text text={e.text} />
+                {(e.ask || pick) && landing ? <Words text={e.text ?? ""} /> : <Text text={e.text ?? ""} />}
+                {e.ask && (
+                  <span className={cn("block text-[16px] leading-[23.2px] font-medium", e.text && "mt-2")}>
+                    {landing ? <Words text={`Q${e.n}. ${e.ask}`} from={times.ask} /> : `Q${e.n}. ${e.ask}`}
+                  </span>
+                )}
               </p>
             )}
-            {e.card && (
+            {/* Once landed, the product stands without its skeleton: the card keeps its place, so it doesn't rise again. */}
+            {e.card && pick && (
+              <Arrival at={landing ? times.after : -pickWait}>
+                <Card card={e.card} view={view} device={device} />
+              </Arrival>
+            )}
+            {e.card && !pick && (
               <div className="flex flex-col motion-safe:animate-[jd-in_350ms_ease-out]">
                 <Card card={e.card} view={view} device={device} picked={entries.slice(i + 1).find((n) => n.from === "shopper")?.text} />
               </div>
             )}
-            {e.rating !== false && entries[i - 1]?.from === "shopper" && <Rating />}
+            {e.rating !== false && !e.ask && entries[i - 1]?.from === "shopper" && <Rating delay={pick && landing ? times.card : 0} />}
           </Fragment>
         );
       })}
@@ -513,7 +493,26 @@ function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { late
           <span className="jd-shimmer text-[13px] leading-[18px] whitespace-nowrap">Thinking…</span>
         </div>
       )}
-      {chips && !thinking && (
+      {chips && !thinking && asked && (
+        <div className="flex w-full flex-col gap-2">
+          {chips.map((c, k) => (
+            <span
+              key={c}
+              style={{ animationDelay: `${rise + k * 50}ms` }}
+              className="flex min-h-[52px] w-full items-center gap-3 rounded-[16px] bg-white py-2 pr-4 pl-3 text-left text-[13px] leading-[19.5px] shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)] motion-safe:animate-[jd-ask-in_400ms_cubic-bezier(0.22,1,0.36,1)_both]"
+            >
+              <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[rgba(22,23,27,0.06)] text-[11px] leading-[16.5px] font-medium">
+                {String.fromCharCode(65 + k)}
+              </span>
+              <span className="relative">
+                {keepSizes(c)}
+                {isTapping(view, c, "chat") && <Pointer device={device} pressing />}
+              </span>
+            </span>
+          ))}
+        </div>
+      )}
+      {chips && !thinking && !asked && (
         <div className={cn("-mt-1 flex", stack ? "flex-col items-start gap-2" : "flex-wrap gap-2.5")}>
           {chips.map((c) => (
             <span
@@ -535,10 +534,62 @@ function Messages({ demo, view, device, latest }: Omit<Props, "raised"> & { late
   );
 }
 
-/** The rating buttons under an answer: helpful and not helpful, as two thumbs on grey squares. */
-function Rating() {
+/**
+ * A line whose words fade in one after another, 42ms apart from the `from`th, with its `**bold**` runs set bold: a
+ * quiz's message, as Storybook writes it (`.nw-win__word`).
+ */
+function Words({ text, from = 0 }: { text: string; from?: number }) {
+  let at = from;
+  const fade = (part: string) =>
+    part.split(/(\s+)/).map((w, k) =>
+      w.trim() ? (
+        <span key={k} style={{ animationDelay: `${at++ * 42}ms` }} className="motion-safe:animate-[jd-fade_400ms_cubic-bezier(0.33,0,0.67,1)_both]">
+          {w}
+        </span>
+      ) : (
+        w
+      ),
+    );
+  return boldParts(text).map((p, k) =>
+    p.bold ? (
+      <strong key={k} className="font-semibold">
+        {fade(p.text)}
+      </strong>
+    ) : (
+      <Fragment key={k}>{fade(p.text)}</Fragment>
+    ),
+  );
+}
+
+/**
+ * The product a quiz ends on, as Storybook brings it in: from `at`, a skeleton of a card (a photo and two bars, a
+ * sheen sweeping across them), then, a moment later, the card rising into its place. Under reduced motion the card
+ * stands from the start.
+ */
+function Arrival({ at, children }: { at: number; children: ReactNode }) {
+  const times = { "--at": `${at}ms`, "--end": `${at + pickWait}ms` } as CSSProperties;
   return (
-    <span aria-hidden className="-mt-1.5 flex gap-1.5 self-start motion-safe:animate-[jd-in_350ms_ease-out]">
+    <div className="relative flex flex-col">
+      <span
+        aria-hidden
+        style={times}
+        className="absolute top-0 left-0 hidden h-64 w-[216px] flex-col overflow-hidden rounded-[20px] bg-white shadow-[0_0_0_1px_rgba(18,23,20,0.09),0_4px_12px_color-mix(in_srgb,var(--b-ink)_6%,transparent)] motion-safe:flex motion-safe:[animation:jd-fade_367ms_ease_var(--at)_both,jd-gone_1ms_linear_var(--end)_forwards]"
+      >
+        <span className="jd-bone block h-[172.8px] rounded-[20px]" />
+        <span className="jd-bone mt-6 ml-3 block h-[10.8px] w-16 rounded-full" />
+        <span className="jd-bone mt-1.5 ml-3 block h-[10.8px] w-[108px] rounded-full" />
+      </span>
+      <div style={{ animationDelay: `${at + pickWait}ms` }} className="flex origin-left flex-col motion-safe:animate-[jd-card-in_450ms_cubic-bezier(0.22,1,0.36,1)_both]">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** The rating buttons under an answer: helpful and not helpful, as two thumbs on grey squares, from `delay` ms. */
+function Rating({ delay = 0 }: { delay?: number }) {
+  return (
+    <span aria-hidden style={{ animationDelay: `${delay}ms` }} className="-mt-1.5 flex gap-1.5 self-start motion-safe:animate-[jd-in_350ms_ease-out_both]">
       {[icons.up, icons.down].map((d) => (
         <span key={d} className="grid size-7 place-items-center rounded-[10px] bg-[#f5f5f5] text-[#6f7178]">
           <Phosphor d={d} className="size-[18px]" />

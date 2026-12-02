@@ -9,7 +9,11 @@ export type Phase = "tap" | "shopper" | "thinking" | "agent" | "done";
 
 const phaseOrder: Record<Phase, number> = { tap: 0, shopper: 1, thinking: 2, agent: 3, done: 4 };
 
-export type ChatEntry = { key: string; from: "shopper" | "agent"; text?: string; card?: DemoCard; rating?: boolean };
+/**
+ * A message in the chat, from the step that sent it (`step`); the agent's can end on a quiz's question (`ask`),
+ * numbered `n` among the demo's questions.
+ */
+export type ChatEntry = { key: string; step: number; from: "shopper" | "agent"; text?: string; card?: DemoCard; rating?: boolean; ask?: string; n?: number };
 
 /**
  * A line in the store's texts (Messages), with the time it was sent: a day line, the shopper's message, or the
@@ -83,8 +87,6 @@ const startPage: Required<PdpState> = {
   queue: 0,
   held: "",
   edit: false,
-  ticked: [],
-  answers: [],
   notice: false,
   proof: "",
 };
@@ -95,6 +97,9 @@ export const inlineSpot = (demo: PdpDemo): InlineSpot => demo.inline.at ?? (demo
 export const surfaceOf = (page: Required<PdpState>): Surface => (page.screen === "messages" ? "messages" : page.panel !== "closed" ? "chat" : "page");
 
 const acts = (s: DemoStep) => Boolean(s.tap || s.shopper);
+
+/** Whether the agent answers at a step: words, a card, or a quiz's question. */
+const answers = (s: DemoStep) => Boolean(s.agent || s.card || s.ask);
 
 /** A line without its `**bold**` marks. */
 export const plain = (text: string) => text.replace(/\*\*/g, "");
@@ -137,7 +142,7 @@ export function forApp(demo: JourneyDemo, app: AppId = demo.app ?? "texts"): Jou
     if (link && s.tap === link.title) s.tap = link.button ?? link.title;
     Object.assign(s, words.steps?.[i]);
     screen = s.page?.screen ?? screen;
-    if (screen === "messages" && (s.agent || s.card)) {
+    if (screen === "messages" && answers(s)) {
       choices = s.chips;
       link = s.link ?? link;
     }
@@ -186,28 +191,31 @@ export function viewAt(demo: JourneyDemo, index: number, phase: Phase = "done"):
       if (step.tap && tapIn === "page" && (view.inline.chips?.includes(step.tap) || demo.askBlock?.includes(step.tap))) view.inline.picked = step.tap;
       const words = said(demo, step);
       if (words && where === "chat") {
-        view.chat.entries.push({ key: `${j}s`, from: "shopper", text: words });
+        view.chat.entries.push({ key: `${j}s`, step: j, from: "shopper", text: words });
         view.chat.chips = undefined;
         view.chat.match = undefined;
       }
       if (words && where === "messages") view.texts.entries.push({ key: `${j}s`, from: "shopper", text: words, time });
     }
 
-    if (step.agent || step.card) {
+    if (answers(step)) {
       if (current && phase === "thinking") {
         if (where === "messages") view.texts.typing = true;
         else if (where === "chat") view.chat.thinking = true;
         else view.inline.thinking = true;
       }
       if (reached("agent")) {
+        // A quiz's question is numbered among the demo's questions; outside the chat it ends the agent's words.
+        const n = step.ask ? demo.steps.slice(0, j + 1).filter((s) => s.ask).length : undefined;
+        const text = step.ask ? [step.agent, `Q${n}. ${step.ask}`].filter(Boolean).join(" ") : step.agent;
         if (where === "messages") {
-          view.texts.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card, chips: step.chips, link: step.link, time });
+          view.texts.entries.push({ key: `${j}a`, from: "agent", text, card: step.card, chips: step.chips, link: step.link, time });
         } else if (where === "chat") {
-          view.chat.entries.push({ key: `${j}a`, from: "agent", text: step.agent, card: step.card, rating: step.rating });
+          view.chat.entries.push({ key: `${j}a`, step: j, from: "agent", text: step.agent, card: step.card, rating: step.rating, ask: step.ask, n });
           view.chat.chips = step.chips;
           view.chat.match = step.match;
         } else {
-          view.inline = { text: step.agent, card: step.card, chips: step.chips, typed: view.inline.typed, thinking: false };
+          view.inline = { text, card: step.card, chips: step.chips, typed: view.inline.typed, thinking: false };
         }
       }
     }
@@ -311,8 +319,8 @@ export function timeline(demo: JourneyDemo, loop?: JourneyDemo["loop"]): Beat[] 
   (loop?.steps ?? demo.steps.map((_, i) => i)).forEach((index) => {
     const step = demo.steps[index];
     if (step.tap) beat(index, "tap", 700);
-    if (acts(step)) beat(index, "shopper", step.agent || step.card ? 550 : 400);
-    if (step.agent || step.card) beat(index, "thinking", 900);
+    if (acts(step)) beat(index, "shopper", answers(step) ? 550 : 400);
+    if (answers(step)) beat(index, "thinking", 900);
     // The answer lands as the step finishes ("done" is past "agent"), then holds to be read.
     beat(index, "done", step.hold ?? holdFor(step));
   });
@@ -322,23 +330,53 @@ export function timeline(demo: JourneyDemo, loop?: JourneyDemo["loop"]): Beat[] 
 /** How long a timeline runs, in ms. */
 export const runtime = (beats: Beat[]) => beats.reduce((sum, b) => sum + b.ms, 0);
 
-/** Long enough to read: about 60ms a word, between 1.5 and 4.5 seconds; 1.8s for a step with nothing to read. */
+/** How many words a line has, as Storybook's quiz counts them to fade them in one after another. */
+export const wordCount = (text?: string) => (text ? plain(text).split(/\s+/).filter(Boolean).length : 0);
+
+/**
+ * How long the product a quiz ends on stands as a skeleton before it shows, in ms. Storybook's waits 4.5 seconds, as
+ * long as a store's product takes to load; the demo keeps a second of it, so the loop has time to show the product.
+ */
+export const pickWait = 1000;
+
+/**
+ * When the parts of a quiz's message show, in ms after it lands, as Storybook times them: its words fade in 42ms
+ * apart; the question follows after a pause as long as 33 more words, its number first, and `ask` is the index its
+ * first word fades in at; 400ms after the last word, the answers rise in, 50ms apart (`after`), or the product it ends
+ * on stands as a skeleton, until `card`.
+ */
+export function quizTimes(step: Pick<DemoStep, "agent" | "ask">) {
+  const words = wordCount(step.agent);
+  const ask = words + 33;
+  const last = step.ask ? ask + 1 + wordCount(step.ask) : words;
+  const after = last * 42 + 400;
+  return { ask, after, card: after + pickWait };
+}
+
+/**
+ * Long enough to read: about 60ms a word, between 1.5 and 4.5 seconds; 1.8s for a step with nothing to read. A quiz's
+ * question holds until its answers have risen in and been read, and the product it ends on until it has shown and been
+ * read.
+ */
 function holdFor(step: DemoStep) {
-  const words = [step.agent, ...(step.chips ?? []), step.link?.title, cardWords(step.card)]
-    .join(" ")
-    .split(/\s+/)
-    .filter(Boolean).length;
-  return words ? Math.min(4500, Math.max(1500, 900 + words * 60)) : 1800;
+  const count = (parts: (string | undefined)[]) => parts.join(" ").split(/\s+/).filter(Boolean).length;
+  const words = count([step.agent, step.ask, ...(step.chips ?? []), step.link?.title, cardWords(step.card)]);
+  const read = words ? Math.min(4500, Math.max(1500, 900 + words * 60)) : 1800;
+  const { after, card } = quizTimes(step);
+  if (step.ask && step.chips) return Math.max(read, after + 450 + (step.chips.length - 1) * 50 + count(step.chips) * 60);
+  if (step.card?.type === "pick") return Math.max(read, card + 450 + count([cardWords(step.card)]) * 60);
+  return read;
 }
 
 /**
  * A card's words, for how long its step holds: a compare card is read row by row, so it counts in full; a look by its
  * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict; looks to
- * pick from by their names and lines; picks by their title and names; a quiz by its heading, options and button; a plan
- * for the day by its heading, its rows and button; a lab's report by its heading, its rows and button; a label by its
- * serving, its ingredients and the other ingredients; a video by its title and line; times to book by its title, line
- * and each time with who it's with; a chart of the day by its title and names; what the studies found by its title,
- * its rows and the line under them (the FDA's line is fine print).
+ * pick from by their names and lines; picks by their title and names; the product a quiz ends on by its name, its lines
+ * and its button; a plan for the day by its heading, its rows and button; a
+ * lab's report by its heading, its rows and button; a label by its serving, its ingredients and the other ingredients;
+ * a video by its title and line; times to book by its title, line and each time with who it's with; a chart of the day
+ * by its title and names; what the studies found by its title, its rows and the line under them (the FDA's line is fine
+ * print).
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -348,7 +386,7 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "match") return [...card.rows.flat(), card.verdict].join(" ");
   if (card?.type === "styles") return card.options.map((o) => `${o.name} ${o.line}`).join(" ");
   if (card?.type === "picks") return [card.title, ...card.products.map((id) => findProduct(id).product.name)].join(" ");
-  if (card?.type === "quiz") return [card.title, ...card.options, card.button].join(" ");
+  if (card?.type === "pick") return [findProduct(card.product).product.name, card.line, card.plan, card.button].join(" ");
   if (card?.type === "routine") return [card.title, ...card.rows.map((r) => [r.time, routineName(r), r.line].join(" ")), card.button].join(" ");
   if (card?.type === "report") return [card.title, card.batch, card.lab, ...card.rows.flat(), card.button].join(" ");
   if (card?.type === "clip") return [card.title, card.line].join(" ");
