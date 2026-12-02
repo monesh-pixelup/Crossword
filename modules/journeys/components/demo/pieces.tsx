@@ -132,3 +132,27 @@ export function AiSummary({ text, thinking }: { text?: string; thinking: boolean
     </div>
   );
 }
+
+/**
+ * The Review Line (Dynamic components › Review Line), under a product's stars: the mark, then one line of what buyers
+ * say in their reviews, cut short with an ellipsis where it runs out of room, and See more, which asks the chat what
+ * buyers are saying. As it first shows, the mark draws in while "Reading the reviews…" waits under a sweep of the
+ * store's colour; then those words fade out, the line fades into their seat, and See more stands beside it at once.
+ * New words read the reviews again: give the line as the piece's key, so it starts over (see demo.css).
+ */
+export function ReviewLine({ line, className }: { line: string; className?: string }) {
+  return (
+    <span style={widgetFont} className={cn("flex min-w-0 items-center gap-2", className)}>
+      <ThinkingMark className="size-3.5 shrink-0 text-(--b-ink)" />
+      <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] text-[13px] leading-[17.55px]">
+        <span aria-hidden className="jd-rl-wait col-start-1 row-start-1 truncate">
+          <span className="jd-rl-shimmer py-[0.3em]">Reading the reviews…</span>
+        </span>
+        <span className="jd-rl-said col-start-1 row-start-1 truncate text-(--b-ink)">{line}</span>
+      </span>
+      <span className="jd-rl-more shrink-0 text-[13px] leading-[19.5px] whitespace-nowrap text-(--b-ink) underline decoration-[color-mix(in_srgb,var(--b-ink)_70%,transparent)] decoration-dashed decoration-1 underline-offset-[0.3em]">
+        See more
+      </span>
+    </span>
+  );
+}

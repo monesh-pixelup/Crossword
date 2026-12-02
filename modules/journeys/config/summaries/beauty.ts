@@ -70,7 +70,7 @@ export const beauty: JourneySummary[] = [
     brand: "melloa",
     title: "Match the creator’s look to your skin",
     problem: "A viewer from a get-ready-with-me video wants to know how the shade will look on their own skin.",
-    does: "A banner names the creator’s look, and the reviews filter to people with a similar skin tone.",
+    does: "A banner names the creator’s look. The chat matches its shades to the viewer’s skin from buyers who share it, and one tap adds the look to the bag.",
     trigger: "A visit from a creator’s link.",
     goal: "The shopper buys with confidence.",
     channels: ["on-page", "website-chat"],

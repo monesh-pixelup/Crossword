@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 import type { Product } from "../../lib/types";
-import { ProductArt } from "./product-art";
+import { ProductArt, isPack } from "./product-art";
 
 /** A play button: a triangle in a disc of the current colour. */
 function PlayGlyph({ className }: { className?: string }) {
@@ -13,16 +13,17 @@ function PlayGlyph({ className }: { className?: string }) {
 }
 
 /**
- * A frame of the store's video, paused: the pair on the studio's dark set under a soft light, seen from its other side,
- * with a play button and the video's bar; `at` puts a time in the corner (the frame's, or the video's length on a
- * tile), `channel` the channel's name. `small` leaves just the pair and the play button, for a thumbnail.
+ * A frame of the video, paused: the product on a dark set under a soft light (a pair seen from its other side; a pack,
+ * which would print backwards, as it stands), with a play button and the video's bar; `at` puts a time in the corner
+ * (the frame's, or the video's length on a tile), `channel` the channel's name. `small` leaves just the product and
+ * the play button, for a thumbnail.
  */
 export function VideoStill({ product, at, channel, small, className }: { product: Product; at?: string; channel?: string; small?: boolean; className?: string }) {
   return (
     <span className={cn("relative block overflow-hidden bg-(--b-ink)", className)}>
       <span aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_38%,rgba(255,255,255,0.2),transparent_68%)]" />
       <span className={cn("absolute", small ? "inset-x-[10%] top-[12%] bottom-[14%]" : "inset-x-[14%] top-[13%] bottom-[24%]")}>
-        <ProductArt product={product} fit className="size-full -scale-x-100" />
+        <ProductArt product={product} fit className={cn("size-full", !isPack(product) && "-scale-x-100")} />
       </span>
       <PlayGlyph className={cn("absolute top-1/2 left-1/2 -translate-1/2 text-(--b-accent)", small ? "size-3.5" : "size-7")} />
       {!small && (

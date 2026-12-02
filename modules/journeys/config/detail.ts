@@ -35,6 +35,8 @@ export const detail = {
     overChat: "over the chat button",
     /** The questions in Crossword's Ask Block on the page. */
     askBlock: "Ask AI on the page",
+    /** Crossword's line of what buyers say in their reviews, under the product's stars on the page. */
+    reviewLine: "What buyers say, under the stars",
     /** Products an on-page component offers to add to the bag, each with its price. */
     addons: "Add-ons offered",
   },

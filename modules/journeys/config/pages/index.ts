@@ -43,6 +43,7 @@ import { beautyGoalFinder } from "./beauty-goal-finder";
 import { beautyShadeMatchedLandingPage } from "./beauty-shade-matched-landing-page";
 import { beautyIngredientSearch } from "./beauty-ingredient-search";
 import { beautyShopTheRoutineInTheArticle } from "./beauty-shop-the-routine-in-the-article";
+import { beautyCreatorLookMatcher } from "./beauty-creator-look-matcher";
 import { wellnessRoutineBuilder } from "./wellness-routine-builder";
 import { wellnessSafetyQuestions } from "./wellness-safety-questions";
 import { wellnessSprayOrGummies } from "./wellness-spray-or-gummies";
@@ -97,6 +98,7 @@ const written: JourneyPage[] = [
   beautyShadeMatchedLandingPage,
   beautyIngredientSearch,
   beautyShopTheRoutineInTheArticle,
+  beautyCreatorLookMatcher,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

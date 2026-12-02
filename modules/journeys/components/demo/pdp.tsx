@@ -1,14 +1,15 @@
 import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
-import type { Brand, PdpDemo, Product } from "../../lib/types";
+import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandLockup } from "../art/brand-mark";
-import { ProductArt } from "../art/product-art";
+import { ProductArt, isPack } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
 import { type DemoView, inlineSpot, isTapping, nudgeStands, planOf, planPrice, rewardOf, shownProduct } from "./script";
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
+import { ReviewLine } from "./pieces";
 import { BagOffer, InlineFit, LookSection, badgeIcons } from "./widget";
 
 /**
@@ -324,9 +325,11 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const qty = demo.qty ?? 1;
   const price = (planPrice(product.price, plan?.save) - reward.off) * qty;
   const total = extras.reduce((sum, p) => sum + p.price, price);
-  // "Select size (US)" gives "US 10".
+  // "Select size (US)" gives "US 10". A shade (a size picked by its swatch) is in the product's own variant already
+  // ("Shade 4 · 30 ml"), so only a quantity over one goes beside it.
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
-  const count = size ? `${system ? `${system} ` : "Size "}${size} · Qty ${qty}` : qty > 1 ? `Qty ${qty}` : "";
+  const sized = size && !demo.sizes?.swatches;
+  const count = sized ? `${system ? `${system} ` : "Size "}${size} · Qty ${qty}` : qty > 1 ? `Qty ${qty}` : "";
   const details = [product.variant ?? "", count, reward.line ?? ""];
   return (
     <>
@@ -436,6 +439,49 @@ function Badges({ demo, view, device }: { demo: PdpDemo; view: DemoView; device:
   );
 }
 
+/** The star a store's reviews app draws, on a 20 box. */
+const starPath = "M10 1.6l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.5l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7Z";
+
+/**
+ * The store's stars under the product's name (`demo.reviews`), as its reviews app prints them: five stars in the
+ * brand's accent, filled to the rating, then the rating and how many reviews. Under them, Crossword's Review Line,
+ * with what buyers say: the step's words (`page.review`) once it has read the reviews again.
+ */
+function Rating({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  const { reviews } = demo;
+  if (!reviews) return null;
+  const line = view.page.review || reviews.line;
+  return (
+    <div className={cn("flex flex-col gap-1.5", device === "phone" ? "mt-2" : "mt-2.5")}>
+      <p className={cn("flex items-center gap-2", device === "phone" ? "text-[12px] leading-4" : "text-[12.5px] leading-4")}>
+        <span role="img" aria-label={`${reviews.rating} out of 5 stars`} className="flex gap-px text-(--b-accent)">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} className="relative size-[13px]">
+              <svg aria-hidden viewBox="0 0 20 20" className="absolute inset-0 size-full opacity-25" fill="currentColor">
+                <path d={starPath} />
+              </svg>
+              {/* The part of this star the rating fills, from its left. */}
+              <svg
+                aria-hidden
+                viewBox="0 0 20 20"
+                className="absolute inset-0 size-full"
+                fill="currentColor"
+                style={{ clipPath: `inset(0 ${Math.round((1 - Math.min(1, Math.max(0, reviews.rating - i))) * 100)}% 0 0)` }}
+              >
+                <path d={starPath} />
+              </svg>
+            </span>
+          ))}
+        </span>
+        <span className="font-semibold">{reviews.rating}</span>
+        <span aria-hidden className="h-3 w-px bg-(--b-ink)/25" />
+        <span className="text-(--b-ink)/75 underline underline-offset-2">{reviews.count.toLocaleString("en-US")} reviews</span>
+      </p>
+      <ReviewLine key={line} line={line} />
+    </div>
+  );
+}
+
 /**
  * The store's own line (`demo.storeLine`), where its `at` puts it: under the name, where the stock comes from, or under
  * the add-to-bag button, a nearby store that has the pair. Plain words beside an icon, as a store prints them: it
@@ -457,24 +503,37 @@ function StoreLine({ demo, at, device }: { demo: PdpDemo; at: "name" | "bag"; de
 }
 
 /**
- * The banner a visitor from the store's video sees across the top of the product page (`demo.video`): a frame of the
- * video, then the channel and the pair it shows, by maker, name and colour. On desktop it takes the promo line's
- * place; on the phone it sits under the store's header, the maker left out.
+ * The banner a visitor from a video sees across the top of the product page (`demo.video`): a frame of the video, then
+ * the channel and the product it shows, by maker, name and colour or shade. A creator's video names the creator and
+ * the look instead of a channel. On desktop it takes the promo line's place; on the phone it sits under the store's
+ * header, the maker left out, and for a creator's look the look alone, since the product is named just under it.
  */
 function VideoBanner({ demo, device }: { demo: PdpDemo; device: Device }) {
   if (!demo.video) return null;
   const { product } = findProduct(demo.product);
+  const { channel, look } = demo.video;
   const phone = device === "phone";
+  // A shade without the size after it: "Shade 1 · 30 ml" gives "Shade 1".
+  const shade = product.variant?.split(" · ")[0];
   return (
     <p className={cn("flex shrink-0 items-center justify-center bg-(--b-ink) text-white", phone ? "h-9 gap-2 px-4 text-[11.5px]" : "h-9 gap-2.5 text-[12.5px]")}>
       <VideoStill product={product} small className={cn("shrink-0 rounded-[4px] shadow-[0_0_0_1px_rgba(255,255,255,0.18)]", phone ? "h-[22px] w-[36px]" : "h-6 w-10")} />
-      <span className="truncate">
-        <span className="text-white/70">As seen on {demo.video.channel}:</span>{" "}
-        <span className="font-semibold">
-          {!phone && product.label && `${product.label} `}
-          {product.name} ‘{product.variant}’
+      {look && phone ? (
+        <span className="truncate">
+          <span className="text-white/70">As seen in</span>{" "}
+          <span className="font-semibold">
+            {channel}’s {look}
+          </span>
         </span>
-      </span>
+      ) : (
+        <span className="truncate">
+          <span className="text-white/70">{look ? `As seen in ${channel}’s ${look}:` : `As seen on ${channel}:`}</span>{" "}
+          <span className="font-semibold">
+            {!phone && product.label && `${product.label} `}
+            {product.name} ‘{shade}’
+          </span>
+        </span>
+      )}
     </p>
   );
 }
@@ -604,9 +663,6 @@ export function PhoneHeader({ demo, view, brand }: { demo: PdpDemo; view: DemoVi
 const photoArt = ["", "-scale-x-100", "origin-[45%_38%] scale-[1.5]", ""];
 const packArt = ["", "origin-[50%_30%] scale-[1.2]", "origin-[45%_38%] scale-[1.5]", ""];
 
-/** Whether a product's drawing carries words or a logo, which a mirrored photo would print backwards. */
-const isPack = (product: Product) => Boolean(product.printed || product.logo);
-
 function PdpDesktop({ demo, view, brand, product }: Props) {
   // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put. A
   // supplement's label is below the fold too, and the page opens scrolled down to it.
@@ -672,6 +728,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
                 {product.name}
               </p>
               {product.variant && <p className="mt-0.5 text-[14px] text-(--b-ink)/60">{product.variant}</p>}
+              <Rating demo={demo} view={view} device="desktop" />
               <StoreLine demo={demo} at="name" device="desktop" />
               <InlineFit demo={demo} view={view} device="desktop" at="name" />
               <div className="mt-3 flex items-center justify-between gap-3">
@@ -798,6 +855,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
               {product.name}
             </p>
             {product.variant && <p className="text-[13px] text-(--b-ink)/60">{product.variant}</p>}
+            <Rating demo={demo} view={view} device="phone" />
             <StoreLine demo={demo} at="name" device="phone" />
             <InlineFit demo={demo} view={view} device="phone" at="name" />
             <p className="mt-2 flex items-baseline gap-2">

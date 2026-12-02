@@ -390,6 +390,11 @@ export type PdpState = {
    */
   proof?: string;
   /**
+   * The Review Line's words from this step on (a demo with `reviews`): Crossword reads the reviews again for them, as
+   * it does when the page opens.
+   */
+  review?: string;
+  /**
    * The game in the chat (a `game` card), as the step leaves it: the hurdles cleared and the hearts left, and what
    * happens in the step (`move`). "load" is the wash in the store's colours over the chat while the game loads; "run",
    * the game, with the first hurdle coming; "hop", the runner hopping `hops` hurdles (1 when left out), the last of
@@ -652,11 +657,18 @@ export type PdpDemo = {
     filter?: { label: string; products: string[]; count: number };
   };
   /**
-   * The store's video the visitor came from, for a demo that starts with a link under it: a banner across the top of
-   * the product page names the channel and the pair (on the phone, under the store's header, where it stays as the
-   * page scrolls), and the gallery's last tile is the video, with its length.
+   * The video the visitor came from, for a demo that starts with a link under it: a banner across the top of the
+   * product page names the channel and the pair (on the phone, under the store's header, where it stays as the page
+   * scrolls), and the gallery's last tile is the video, with its length. A creator's video names the look it shows
+   * (`look`, "5-minute face"), and the banner names the creator (`channel`) with it, then the product in its shade.
    */
-  video?: { channel: string; length: string };
+  video?: { channel: string; length: string; look?: string };
+  /**
+   * The store's stars under the product's name (`rating` out of five, from `count` reviews), and under them
+   * Storybook's Review Line: one line of what buyers say (`line`), which Crossword reads from the reviews as the page
+   * opens. A step's `page.review` reads them again for a new line (reviews from buyers who share the shopper's skin).
+   */
+  reviews?: { rating: number; count: number; line: string };
   /**
    * A limited drop's line, for a demo that starts in it: a banner across the top of the product page (on the phone,
    * under the store's header) shows how many people are ahead of the shopper (`page.queue`), about how long that takes

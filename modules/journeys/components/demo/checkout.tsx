@@ -84,8 +84,9 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const tax = Math.round(subtotal * (brand.tax ?? 0) * 100) / 100;
   // "Select size (US)" gives "US 10".
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
-  // A product with neither sizes nor ways to buy (a supplement bought once) has nothing to show there.
-  const size = plan ? (plan.short ?? plan.name) : demo.sizes ? `${system ? `${system} ` : "Size "}${view.page.size}` : "";
+  // A product with neither sizes nor ways to buy (a supplement bought once) has nothing to show there, and a shade
+  // (picked by its swatch) is in the product's variant already.
+  const size = plan ? (plan.short ?? plan.name) : demo.sizes && !demo.sizes.swatches ? `${system ? `${system} ` : "Size "}${view.page.size}` : "";
   // Its line in the summary: the variant, then the size or the way they buy it and how many; else as an added item's,
   // with how many when it's more than one. A reward the shopper won follows, on a line of its own.
   const count = `Qty ${qty}`;

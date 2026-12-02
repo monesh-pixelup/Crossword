@@ -97,6 +97,7 @@ const startPage: Required<PdpState> = {
   edit: false,
   notice: false,
   proof: "",
+  review: "",
   game: { move: "run", cleared: 0, hearts: 3 },
 };
 

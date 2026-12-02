@@ -89,9 +89,11 @@ function CardText({ card }: { card: DemoCard }) {
       return (
         <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
           <p className="font-semibold text-ink">{card.title}</p>
+          {/* Each product with its colour or shade, as the card shows it, less the size ("Shade 4 · 30 ml"). */}
           {items.map((p) => (
             <p key={p.id}>
-              {p.name}, {formatPrice(p.price)}
+              {p.name}, {p.variant ? `${p.variant.split(" · ")[0]}, ` : ""}
+              {formatPrice(p.price)}
             </p>
           ))}
           <p>The whole look: {formatPrice(total)}</p>
@@ -347,6 +349,9 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   // styling section below the fold or reads down to it in a story.
   const later = inlineSpot(demo) === "below" || inlineSpot(demo) === "story";
   const asks = demo.askBlock ? (later ? demo.steps.findIndex((s) => s.page?.fit === "ask") : 0) : -1;
+  // The steps where the Review Line under the stars has new words: as the page opens, and where it reads them again,
+  // after the chat's answer.
+  const reviewLine = (i: number) => (demo.reviews ? (i === 0 ? demo.steps[0].page?.review || demo.reviews.line : demo.steps[i].page?.review) : undefined);
   // The step where a game in the chat is won and turns into its reward, read with the store's name.
   const game = demo.steps.find((s) => s.card?.type === "game")?.card;
   const won = demo.steps.findIndex((s) => s.page?.game?.move === "won");
@@ -448,6 +453,12 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                     <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
                       <Rich text={demo.inline.done} />
                     </span>
+                  </p>
+                )}
+                {reviewLine(i) && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.reviewLine}</Label>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">{reviewLine(i)}</span>
                   </p>
                 )}
               </div>
