@@ -134,11 +134,42 @@ export function AskButton({ label, small, view, device, className }: { label: st
   );
 }
 
+/** The AI Summary's two grey bars, waiting in the place of words still being written. */
+function Bars() {
+  return (
+    <span aria-hidden className="flex flex-col gap-2 py-1">
+      <span className="h-3 rounded-full bg-[#f0f0f1] motion-safe:animate-pulse" />
+      <span className="h-3 w-3/5 rounded-full bg-[#f0f0f1] motion-safe:animate-pulse" />
+    </span>
+  );
+}
+
 /**
- * The AI Summary (Dynamic components › AI Summary), under a product's price: a white plate headed AI summary beside the
- * mark, then the summary, whole, with Show more at its end. While the agent writes it, two grey bars wait in its place.
+ * The AI Summary (Dynamic components › AI Summary), under a product's price or over the checkout's ways to ship: a
+ * white plate headed AI summary beside the mark, then the summary, whole, with Show more at its end. While the agent
+ * writes it, two grey bars wait in its place. With `unfold`, a step opens it (`open`), as the shopper's tap on Show
+ * more does in Storybook: the fold grows under the words, its two bars wait 1.2 seconds, then its heading and points
+ * fade in, with Show less and Ask about this under them. A step taps either link, or Show more, by its words.
  */
-export function AiSummary({ text, thinking }: { text?: string; thinking: boolean }) {
+export function AiSummary({
+  text,
+  thinking,
+  unfold,
+  open = false,
+  view,
+  device = "desktop",
+}: {
+  text?: string;
+  thinking: boolean;
+  unfold?: { title: string; points: string[] };
+  open?: boolean;
+  view?: DemoView;
+  device?: Device;
+}) {
+  const tapped = (label: string) => view && isTapping(view, label, "page") && <Pointer device={device} pressing />;
+  const unfolded = Boolean(unfold && open);
+  // Under reduced motion the bars never show: the points stand in place at once.
+  const after = "motion-safe:[animation:jd-fade_400ms_ease_1200ms_both]";
   return (
     <div style={widgetFont} className="flex flex-col gap-2 rounded-[3px] bg-white p-4 text-[#16171b] shadow-[inset_0_0_0_1px_rgba(22,23,27,0.08)]">
       <p className="flex items-center gap-2 text-[15px] leading-[20.25px] font-medium">
@@ -147,13 +178,51 @@ export function AiSummary({ text, thinking }: { text?: string; thinking: boolean
       </p>
       {text && !thinking ? (
         <p className="text-[14px] leading-[20.3px] motion-safe:animate-[jd-fade_400ms_ease_both]">
-          {plain(text)} <span className="font-medium text-(--b-ink)">Show more</span>
+          {plain(text)}
+          {!unfolded && (
+            <>
+              {" "}
+              <span className="relative font-medium text-(--b-ink)">
+                Show more
+                {tapped("Show more")}
+              </span>
+            </>
+          )}
         </p>
       ) : (
-        <span aria-hidden className="flex flex-col gap-2 py-1">
-          <span className="h-3 rounded-full bg-[#f0f0f1] motion-safe:animate-pulse" />
-          <span className="h-3 w-3/5 rounded-full bg-[#f0f0f1] motion-safe:animate-pulse" />
-        </span>
+        <Bars />
+      )}
+      {unfold && (
+        <div className={cn("grid transition-[grid-template-rows] duration-300 ease-out", unfolded ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
+          <div className="overflow-hidden">
+            {unfolded && (
+              <div className="grid">
+                <span className="[grid-area:1/1] motion-reduce:hidden motion-safe:[animation:jd-gone_1ms_linear_1200ms_forwards]">
+                  <Bars />
+                </span>
+                <div className={cn("flex flex-col gap-2 [grid-area:1/1]", after)}>
+                  <p className="text-[14px] leading-[18.9px] font-medium">{unfold?.title}</p>
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {unfold?.points.map((point) => (
+                      <li key={point} className="relative pl-3 text-[14px] leading-[20.3px]">
+                        <span aria-hidden className="absolute top-2 left-0.5 size-[5px] rounded-full bg-[#6f7178]" />
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 flex items-center gap-3 text-[14px] leading-[21px] font-medium text-(--b-ink)">
+                    <span>Show less</span>
+                    <span aria-hidden className="h-[21px] w-px bg-[rgba(22,23,27,0.12)]" />
+                    <span className="relative">
+                      Ask about this
+                      {tapped("Ask about this")}
+                    </span>
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       )}
     </div>
   );

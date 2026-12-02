@@ -356,7 +356,10 @@ export type PdpState = {
   photo?: number;
   /** The size selected on the page. */
   size?: string;
-  /** Crossword's on-page component: hidden, a closed badge (for a component that is one), asking, or showing the answer. */
+  /**
+   * Crossword's on-page component: hidden, a closed badge (for a component that is one), asking, or showing the answer.
+   * An AI Summary with `inline.unfold` unfolds at done.
+   */
   fit?: "hidden" | "badge" | "ask" | "done";
   /**
    * Crossword's chat: closed (just its launcher), or open over the page (a sidebar on desktop, a sheet on the phone).
@@ -395,6 +398,8 @@ export type PdpState = {
   shipping?: boolean;
   /** On a checkout with `methods`, the way the order ships, by its label: the first until a step picks another. */
   ship?: string;
+  /** On a checkout with `protection`, whether the shopper has added the store's package protection: its switch is on. */
+  protect?: boolean;
   /** On the checkout, the payment option picked, by its label ("" for none yet). */
   pay?: string;
   /**
@@ -547,7 +552,7 @@ export type WhatsAppWords = {
  * in the store's journal, under one of its paragraphs (`article.after`), or beside a supplement's label (`label`),
  * under it on the phone.
  */
-export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "pay" | "failed" | "stores" | "grid" | "story" | "label";
+export type InlineSpot = "name" | "sizes" | "bag" | "below" | "cart" | "ship" | "pay" | "failed" | "stores" | "grid" | "story" | "label";
 
 /** A payment option's icon: a card, a phone's wallet (Apple Pay), an account (PayPal), a split plan or a store. */
 export type PayIcon = "card" | "wallet" | "account" | "later" | "store";
@@ -658,8 +663,14 @@ export type PdpDemo = {
     /**
      * Storybook's AI Summary in place of the note (Dynamic components › AI Summary): a white plate under the price,
      * headed AI summary beside the Thinking Orb's mark, with the agent's words (no chips) and Show more at their end.
+     * On the checkout's shipping step (`at: "ship"`), it sits over the ways to ship.
      */
     kind?: "summary";
+    /**
+     * What an AI Summary unfolds to once a step sets `page.fit` to done (the shopper taps Show more): under its words, a
+     * second heading and its points, then Show less and Ask about this, which a step taps to open the chat.
+     */
+    unfold?: { title: string; points: string[] };
     done?: string;
     badge?: boolean;
     at?: InlineSpot;
@@ -702,8 +713,8 @@ export type PdpDemo = {
    *
    * With `methods`, the checkout can show its shipping step first (`page.shipping`): the address, then the ways the
    * order can ship, each with when it arrives and its price (0 for free), and `packing`, the store's own line on how it
-   * packs orders, as a pill under them. The way picked (`page.ship`) sets the shipping in the order summary, and the
-   * payment step shows it under the address.
+   * packs orders, as a pill under them, and the store's `protection`, if it sells any. The way picked (`page.ship`) sets
+   * the shipping in the order summary, and the payment step shows it under the address.
    *
    * `offer` is the store's own line on paying over time, as a pill above the payment options, as its pay-later
    * provider has stores show it ("Orders over $100 split into 3 monthly payments, no interest").
@@ -720,6 +731,12 @@ export type PdpDemo = {
     discount?: { label: string; amount: number };
     methods?: { label: string; note: string; price: number }[];
     packing?: string;
+    /**
+     * The store's own package protection on the shipping step, under the ways to ship: its name, a line on what it
+     * covers and its price, with a switch that's off until a step sets `page.protect`. On, its price is a line of its
+     * own in the order summary, and the total takes it in; the sales tax stays on the goods alone.
+     */
+    protection?: { label: string; note: string; price: number };
     offer?: string;
     options: { label: string; note: string; icon: PayIcon; off?: boolean; due?: number }[];
     placed: { order: string; lines: string[] };

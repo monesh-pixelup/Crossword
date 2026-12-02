@@ -108,6 +108,7 @@ const startPage: Required<PdpState> = {
   everyOpen: false,
   shipping: false,
   ship: "",
+  protect: false,
   pay: "",
   payment: "none",
   placed: false,

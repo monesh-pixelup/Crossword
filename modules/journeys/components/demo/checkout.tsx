@@ -48,6 +48,8 @@ const icons = {
   lock: "M7.5 10.5V8a4.5 4.5 0 0 1 9 0v2.5M5.5 10.5h13v10h-13ZM12 14.5V17",
   // A thermometer, for the store's line on how it packs orders in the heat.
   heat: "M10 13.6V5.5a2 2 0 0 1 4 0v8.1a4 4 0 1 1-4 0ZM12 10v6.5",
+  // A shield with a tick, for the store's package protection.
+  shield: "M12 3.5 18.5 6v5.3c0 4.1-2.7 7.2-6.5 8.7-3.8-1.5-6.5-4.6-6.5-8.7V6ZM9.2 11.8l2 2 3.6-3.9",
   back: "M15 5l-7 7 7 7",
   down: "m6 9 6 6 6-6",
   alert: "M12 7.5v5.5M12 16.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
@@ -71,7 +73,8 @@ const holding = (demo: PdpDemo, view: DemoView) => Boolean(demo.queue && view.pa
  * shopper won (`off`, on a line of its own under the product's name), times how many they buy (`qty`); anything added
  * to the bag; the points the shopper used (`points`, off the subtotal); the subtotal; shipping, when the checkout
  * charges for it (the way it ships, at a checkout with `methods`; nothing once the order reaches the store's
- * free-shipping line, `freeShipping`); the sales tax the store adds on the goods (to the cent); and the total.
+ * free-shipping line, `freeShipping`); the store's package protection, once the shopper adds it (`page.protect`); the
+ * sales tax the store adds on the goods (to the cent); and the total.
  */
 function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const { product } = findProduct(shownProduct(demo, view));
@@ -85,6 +88,7 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const subtotal = extras.reduce((sum, p) => sum + p.price, price) - points;
   const fee = shipOf(demo, view)?.price ?? demo.checkout?.shipping ?? 0;
   const shipping = demo.freeShipping !== undefined && subtotal >= demo.freeShipping ? 0 : fee;
+  const protection = view.page.protect ? (demo.checkout?.protection?.price ?? 0) : 0;
   const tax = Math.round(subtotal * (brand.tax ?? 0) * 100) / 100;
   // "Select size (US)" gives "US 10".
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
@@ -96,8 +100,8 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const count = `Qty ${qty}`;
   const lines = size ? [product.variant, `${size} · ${count}`] : qty > 1 ? [product.variant, count] : [product.variant ?? count];
   const details = [...lines.filter((l): l is string => Boolean(l)), ...(reward.line ? [reward.line] : [])];
-  const total = Math.round((subtotal + shipping + tax) * 100) / 100;
-  return { product, qty, price, unit, extras, points, subtotal, shipping, tax, total, size, details, off: reward.off };
+  const total = Math.round((subtotal + shipping + protection + tax) * 100) / 100;
+  return { product, qty, price, unit, extras, points, subtotal, shipping, protection, tax, total, size, details, off: reward.off };
 }
 
 /** What the option picked takes today, when that's less than the total (a split plan's first payment). */
@@ -219,7 +223,8 @@ function Options({ demo, checkout, view, device }: Omit<Props, "brand"> & { devi
 
 /**
  * The shipping step's ways to ship (a checkout with `methods`), each with when it arrives and its price, the one picked
- * marked; then the store's line on how it packs orders (`packing`), as a pill under them.
+ * marked; then the store's package protection (`protection`) and its line on how it packs orders (`packing`), as a
+ * pill under them.
  */
 function Methods({ demo, checkout, view, device }: Omit<Props, "brand"> & { device: Device }) {
   const picked = shipOf(demo, view);
@@ -250,7 +255,40 @@ function Methods({ demo, checkout, view, device }: Omit<Props, "brand"> & { devi
           );
         })}
       </div>
+      {checkout.protection && <Protection protection={checkout.protection} on={view.page.protect} />}
       {checkout.packing && <StorePill text={checkout.packing} icon={icons.heat} device={device} className="mt-3" />}
+    </div>
+  );
+}
+
+/**
+ * The store's package protection under the ways to ship: its shield, its name and the line on what it covers, its price
+ * and its switch, which turns on (in the store's ink) once the shopper adds it.
+ */
+function Protection({ protection, on }: { protection: NonNullable<Checkout["protection"]>; on: boolean }) {
+  return (
+    <div
+      className={cn(
+        "mt-3 flex h-[52px] items-center gap-3 rounded-[12px] px-3.5 shadow-[0_0_0_1px_rgba(0,0,0,0.1)] transition-colors duration-300",
+        on ? "bg-[color-mix(in_srgb,var(--b-soft)_55%,white)]" : "bg-white",
+      )}
+    >
+      <span className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-(--b-soft) text-(--b-ink)">
+        <Icon d={icons.shield} className="size-[17px]" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[13.5px] leading-[17px] font-semibold">{protection.label}</span>
+        <span className="truncate text-[11.5px] leading-[15px] text-(--b-ink)/55">{protection.note}</span>
+      </span>
+      <span className="shrink-0 text-[13.5px]">{formatPrice(protection.price)}</span>
+      <span className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors duration-300", on ? "bg-(--b-ink)" : "bg-black/15")}>
+        <span
+          className={cn(
+            "absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-transform duration-300",
+            on && "translate-x-4",
+          )}
+        />
+      </span>
     </div>
   );
 }
@@ -318,11 +356,11 @@ function ConfirmationLines({ lines }: { lines: string[] }) {
 
 /**
  * The order summary beside the payment step: each line in the bag, the subtotal, shipping (free unless the checkout
- * charges for it) or pickup, the sales tax and the total, then what is due today when the option picked takes less (a
+ * charges for it) or pickup, the package protection once added, the sales tax and the total, then what is due today when the option picked takes less (a
  * split plan), which says paid once the order is placed. Beside the shipping step, its button goes on to payment.
  */
 function Summary({ demo, checkout, view, brand }: Props) {
-  const { product, qty, price, unit, extras, points, subtotal, shipping, tax, total, details } = orderOf(demo, view, brand);
+  const { product, qty, price, unit, extras, points, subtotal, shipping, protection, tax, total, details } = orderOf(demo, view, brand);
   const due = dueToday(checkout, view);
   const label = payLabel(checkout, view, total);
   const row = "flex items-baseline justify-between";
@@ -343,6 +381,12 @@ function Summary({ demo, checkout, view, brand }: Props) {
           <dt className="text-(--b-ink)/65">{checkout.pickup ? "Pickup" : "Shipping"}</dt>
           <dd className={shipping ? undefined : "font-semibold"}>{shipping ? formatPrice(shipping) : "Free"}</dd>
         </div>
+        {protection > 0 && checkout.protection && (
+          <div className={cn(row, "motion-safe:animate-[jd-in_400ms_ease-out]")}>
+            <dt className="text-(--b-ink)/65">{checkout.protection.label}</dt>
+            <dd>{formatPrice(protection)}</dd>
+          </div>
+        )}
         {tax > 0 && (
           <div className={row}>
             <dt className="text-(--b-ink)/65">Sales tax</dt>
@@ -453,7 +497,10 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
           ) : view.page.shipping ? (
             <>
               <Delivery address={checkout.address} device="desktop" />
-              <Methods demo={demo} checkout={checkout} view={view} device="desktop" />
+              <div>
+                <InlineFit demo={demo} view={view} device="desktop" at="ship" />
+                <Methods demo={demo} checkout={checkout} view={view} device="desktop" />
+              </div>
             </>
           ) : (
             <>
@@ -543,7 +590,10 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
             <div className="flex flex-col gap-2.5 px-4 pt-3">
               <Delivery address={checkout.address} pickup={checkout.pickup} device="phone" />
               {shipping ? (
-                <Methods demo={demo} checkout={checkout} view={view} device="phone" />
+                <div>
+                  <InlineFit demo={demo} view={view} device="phone" at="ship" />
+                  <Methods demo={demo} checkout={checkout} view={view} device="phone" />
+                </div>
               ) : (
                 <>
                   {method && <Delivery lead="Ship by " address={`${method.label} · ${method.note}`} device="phone" />}

@@ -376,6 +376,8 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   const labels = detail.sees;
   // The step where the on-page component shows its last words (inline.done), so they're read where the page shows them.
   const finish = demo.inline.done ? demo.steps.findIndex((s) => s.page?.fit === "done") : -1;
+  // The step where an AI Summary unfolds (inline.unfold): its heading and points, read where the page shows them.
+  const unfolds = demo.inline.unfold ? demo.steps.findIndex((s) => s.page?.fit === "done") : -1;
   // The step where it first offers add-ons, each with its price.
   const offer = demo.inline.addons ? demo.steps.findIndex((s) => s.page?.fit === "ask") : -1;
   const addons = (demo.inline.addons ?? []).map((id) => findProduct(id).product);
@@ -602,6 +604,17 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                     <span className="font-sans text-[15.5px] leading-6 text-ink-soft">
                       <Rich text={demo.inline.done} />
                     </span>
+                  </p>
+                )}
+                {i === unfolds && demo.inline.unfold && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.page}</Label>
+                    <span className="font-sans text-[15.5px] leading-6 font-semibold text-ink">{demo.inline.unfold.title}</span>
+                    {demo.inline.unfold.points.map((point) => (
+                      <span key={point} className="font-sans text-[15px] leading-6 text-ink-soft">
+                        {point}
+                      </span>
+                    ))}
                   </p>
                 )}
                 {i === filtered && demo.twins && (

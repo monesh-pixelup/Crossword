@@ -65,4 +65,5 @@ export const pageSlugs: readonly string[] = [
   "beauty-free-shipping-and-rewards",
   "beauty-refill-timing",
   "beauty-shade-guarantee",
+  "beauty-shipping-and-protection",
 ];

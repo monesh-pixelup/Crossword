@@ -270,9 +270,9 @@ export const beauty: JourneySummary[] = [
     title: "Shipping costs and package protection",
     problem: "A shopper is surprised by shipping costs or worries about a lost package.",
     does: "Crossword separates packing time from transit, confirms duties on orders abroad and explains package protection.",
-    trigger: "A look at shipping fees, an order abroad, or the protection toggle.",
+    trigger: "A pick of faster shipping, an address abroad, or the protection switch.",
     goal: "No surprises at the last step.",
-    channels: ["website-chat"],
+    channels: ["website-chat", "on-page"],
     agent: "Shipping concierge",
   },
   {

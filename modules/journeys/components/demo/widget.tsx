@@ -103,12 +103,12 @@ export function Reveal({ shown, gap, fill, children }: { shown: boolean; gap: st
 }
 
 /**
- * Crossword's on-page component. A note with chips, then the closing line once the shopper has their answer; or, for
- * a demo whose component is a badge, a badge that opens into the same note when the shopper taps it. The product page
- * offers three spots (under the name, above the sizes, under the add-to-bag button), the checkout two (`pay` on the
- * payment step, `failed` in its message when a payment fails) and the stores page one (`stores`, under its heading);
- * each demo's component draws in its own and the others draw nothing. As a `cell` (a tile in a grid of products, on a
- * look's page), it fills its cell's height, with no gap above it.
+ * Crossword's on-page component. A note with chips, then the closing line once the shopper has their answer; or, for a
+ * demo whose component is a badge, a badge that opens into the same note when the shopper taps it. The product page
+ * offers three spots (under the name, above the sizes, under the add-to-bag button), the checkout three (`ship` over
+ * the ways to ship, `pay` on the payment step, `failed` in its message when a payment fails) and the stores page one
+ * (`stores`, under its heading); each demo's component draws in its own and the others draw nothing. As a `cell` (a
+ * tile in a grid of products, on a look's page), it fills its cell's height, with no gap above it.
  */
 export function InlineFit({ demo, view, device, at, cell }: { demo: PdpDemo; view: DemoView; device: Device; at: InlineSpot; cell?: boolean }) {
   const { fit } = view.page;
@@ -116,10 +116,11 @@ export function InlineFit({ demo, view, device, at, cell }: { demo: PdpDemo; vie
   // raises that button instead.
   if (inlineSpot(demo) !== at || demo.checkoutDoor) return null;
   if (demo.inline.badge) return <InlineBadge demo={demo} view={view} device={device} />;
+  // Over the checkout's ways to ship, the summary leaves its gap under it, before them.
   if (demo.inline.kind === "summary")
     return (
-      <Reveal shown={fit !== "hidden"} gap={device === "phone" ? "mt-3" : "mt-3.5"}>
-        <AiSummary text={view.inline.text} thinking={view.inline.thinking} />
+      <Reveal shown={fit !== "hidden"} gap={at === "ship" ? "mb-2.5" : device === "phone" ? "mt-3" : "mt-3.5"}>
+        <AiSummary text={view.inline.text} thinking={view.inline.thinking} unfold={demo.inline.unfold} open={fit === "done"} view={view} device={device} />
       </Reveal>
     );
   return (
