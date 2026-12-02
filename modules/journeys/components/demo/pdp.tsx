@@ -241,13 +241,16 @@ function MoreDetails({ device }: { device: Device }) {
 
 /**
  * A line in the bag (and the checkout's order summary): the product's picture, maker, name and details, a tag such as
- * "Limited drop" under them, and its price: `price` where the line sells for less (a subscription), with the full price
- * struck through under it. New lines rise into place. A rule closes it, unless the ways to buy follow it (`open`); then
- * its price keeps one width, so the details wrap the same at either price, and the line holds its height.
+ * "Limited drop" under them, and its price, for as many as the shopper buys (`qty`): `price` where the line sells for
+ * less (a subscription), with the full price struck through under it. New lines rise into place. A rule closes it,
+ * unless the ways to buy follow it (`open`); then its price keeps one width, so the details wrap the same at either
+ * price, and the line holds its height.
  */
-export function BagLine(props: { product: Props["product"]; details: string[]; tag?: string; fresh?: boolean; price?: number; open?: boolean }) {
-  const { product, details, tag, fresh, price, open } = props;
-  const less = price !== undefined && price < product.price;
+export function BagLine(props: { product: Props["product"]; details: string[]; tag?: string; fresh?: boolean; price?: number; open?: boolean; qty?: number }) {
+  const { product, details, tag, fresh, price, open, qty = 1 } = props;
+  // The full price for as many as they buy (`qty`); `price`, when less, shows in its place, with this struck under it.
+  const full = product.price * qty;
+  const less = price !== undefined && price < full;
   return (
     <div className={cn("flex items-center gap-3.5 py-3", !open && "border-b border-black/[0.07]", fresh && "motion-safe:animate-[jd-in_400ms_ease-out]")}>
       <span className="grid h-[58px] w-[72px] shrink-0 place-items-center rounded-[11px] bg-(--b-soft) p-1.5">
@@ -267,8 +270,8 @@ export function BagLine(props: { product: Props["product"]; details: string[]; t
         )}
       </span>
       <span className={cn("flex flex-col items-end self-start pt-3.5", open && "min-w-12")}>
-        <span className="text-[13.5px] font-semibold">{formatPrice(less ? price : product.price)}</span>
-        {less && <span className="text-[11px] leading-[14px] text-(--b-ink)/45 line-through">{formatPrice(product.price)}</span>}
+        <span className="text-[13.5px] font-semibold">{formatPrice(less ? price : full)}</span>
+        {less && <span className="text-[11px] leading-[14px] text-(--b-ink)/45 line-through">{formatPrice(full)}</span>}
       </span>
     </div>
   );
@@ -290,11 +293,13 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const extras = added.map((id) => findProduct(id).product);
   const plan = planOf(demo, view);
   const reward = rewardOf(demo);
-  const price = planPrice(product.price, plan?.save) - reward.off;
+  const qty = demo.qty ?? 1;
+  const price = (planPrice(product.price, plan?.save) - reward.off) * qty;
   const total = extras.reduce((sum, p) => sum + p.price, price);
   // "Select size (US)" gives "US 10".
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
-  const details = [product.variant ?? "", size ? `${system ? `${system} ` : "Size "}${size} · Qty 1` : "", reward.line ?? ""];
+  const count = size ? `${system ? `${system} ` : "Size "}${size} · Qty ${qty}` : qty > 1 ? `Qty ${qty}` : "";
+  const details = [product.variant ?? "", count, reward.line ?? ""];
   return (
     <>
       {!phone && <div className={cn("absolute inset-0 z-[24] bg-black/30 transition-opacity duration-500", open ? "opacity-100" : "pointer-events-none opacity-0")} />}
@@ -314,7 +319,7 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
         </div>
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5">
           {/* A product with no size (a supplement) shows its variant, as the products added after it do. */}
-          <BagLine product={product} price={price} details={details.filter(Boolean)} open={Boolean(demo.plans?.cart)} />
+          <BagLine product={product} price={price} qty={qty} details={details.filter(Boolean)} open={Boolean(demo.plans?.cart)} />
           {demo.plans?.cart && <CartPlans plans={demo.plans} picked={plan?.name} product={product} view={view} device={device} />}
           {extras.map((p) => (
             <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} fresh />

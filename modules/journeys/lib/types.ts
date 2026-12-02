@@ -514,6 +514,11 @@ export type PdpDemo = {
   /** Tags beside the price, e.g. "Limited drop". */
   badges: string[];
   /**
+   * How many of the product the shopper buys, when more than one (three pouches for three months, say): its line in the
+   * bag and at checkout says "Qty 3", at its price times that.
+   */
+  qty?: number;
+  /**
    * A line of the store's own on the product page, beside its icon, not Crossword's: under the product's name (where
    * the stock comes from, `at: "name"`) or under the add-to-bag button (a store near the shopper with the pair on its
    * shelf, `at: "bag"`).
@@ -570,6 +575,9 @@ export type PdpDemo = {
    * packs orders, as a pill under them. The way picked (`page.ship`) sets the shipping in the order summary, and the
    * payment step shows it under the address.
    *
+   * `offer` is the store's own line on paying over time, as a pill above the payment options, as its pay-later
+   * provider has stores show it ("Orders over $100 split into 3 monthly payments, no interest").
+   *
    * A `discount` (a reward the shopper won in a game, say) comes off the demo's product before the sales tax: the bag
    * and the order summary show the product's price struck beside its price after the discount, with the discount's
    * `label` and amount on a line under its name ("Game reward · $3 off").
@@ -582,6 +590,7 @@ export type PdpDemo = {
     discount?: { label: string; amount: number };
     methods?: { label: string; note: string; price: number }[];
     packing?: string;
+    offer?: string;
     options: { label: string; note: string; icon: PayIcon; off?: boolean; due?: number }[];
     placed: { order: string; lines: string[] };
   };

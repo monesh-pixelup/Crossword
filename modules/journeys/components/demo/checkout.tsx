@@ -68,15 +68,17 @@ const holding = (demo: PdpDemo, view: DemoView) => Boolean(demo.queue && view.pa
 /**
  * What the shopper pays for: the page's shoe in the chosen size ("US 10"), or a product sold by subscription the way
  * they buy it, at that way's price ("Every 30 days"), less any reward the shopper won (`off`, on a line of its own
- * under the product's name); anything added to the bag; the subtotal; shipping, when the checkout charges for it (the
- * way it ships, at a checkout with `methods`); the sales tax the store adds on the goods (to the cent); and the total.
+ * under the product's name), times how many they buy (`qty`); anything added to the bag; the subtotal; shipping, when
+ * the checkout charges for it (the way it ships, at a checkout with `methods`); the sales tax the store adds on the
+ * goods (to the cent); and the total.
  */
 function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const { product } = findProduct(shownProduct(demo, view));
   const extras = view.page.added.map((id) => findProduct(id).product);
   const plan = planOf(demo, view);
   const reward = rewardOf(demo);
-  const price = planPrice(product.price, plan?.save) - reward.off;
+  const qty = demo.qty ?? 1;
+  const price = (planPrice(product.price, plan?.save) - reward.off) * qty;
   const subtotal = extras.reduce((sum, p) => sum + p.price, price);
   const shipping = shipOf(demo, view)?.price ?? demo.checkout?.shipping ?? 0;
   const tax = Math.round(subtotal * (brand.tax ?? 0) * 100) / 100;
@@ -84,10 +86,13 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
   // A product with neither sizes nor ways to buy (a supplement bought once) has nothing to show there.
   const size = plan ? (plan.short ?? plan.name) : demo.sizes ? `${system ? `${system} ` : "Size "}${view.page.size}` : "";
-  // Its line in the summary: the variant, then the size or the way they buy it and how many; else as an added item's.
-  // A reward the shopper won follows, on a line of its own.
-  const details = [...(size ? [product.variant ?? "", `${size} · Qty 1`].filter(Boolean) : [product.variant ?? "Qty 1"]), ...(reward.line ? [reward.line] : [])];
-  return { product, price, extras, subtotal, shipping, tax, total: Math.round((subtotal + shipping + tax) * 100) / 100, size, details, off: reward.off };
+  // Its line in the summary: the variant, then the size or the way they buy it and how many; else as an added item's,
+  // with how many when it's more than one. A reward the shopper won follows, on a line of its own.
+  const count = `Qty ${qty}`;
+  const lines = size ? [product.variant, `${size} · ${count}`] : qty > 1 ? [product.variant, count] : [product.variant ?? count];
+  const details = [...lines.filter((l): l is string => Boolean(l)), ...(reward.line ? [reward.line] : [])];
+  const total = Math.round((subtotal + shipping + tax) * 100) / 100;
+  return { product, qty, price, extras, subtotal, shipping, tax, total, size, details, off: reward.off };
 }
 
 /** What the option picked takes today, when that's less than the total (a split plan's first payment). */
@@ -240,13 +245,24 @@ function Methods({ demo, checkout, view, device }: Omit<Props, "brand"> & { devi
           );
         })}
       </div>
-      {checkout.packing && (
-        <p className={cn("mt-3 flex w-fit items-center gap-1.5 rounded-full bg-(--b-soft) py-1.5 pr-3 pl-2 font-medium", phone ? "text-[11.5px] leading-[15px]" : "text-[12px] leading-4")}>
-          <Icon d={icons.heat} className="size-4 shrink-0" />
-          {checkout.packing}
-        </p>
-      )}
+      {checkout.packing && <StorePill text={checkout.packing} icon={icons.heat} device={device} className="mt-3" />}
     </div>
+  );
+}
+
+/** A line of the store's own at its checkout, beside its icon, as a pill: how it packs orders, or paying over time. */
+function StorePill({ text, icon, device, className }: { text: string; icon: string; device: Device; className?: string }) {
+  return (
+    <p
+      className={cn(
+        "flex w-fit items-center gap-1.5 rounded-full bg-(--b-soft) py-1.5 pr-3 pl-2 font-medium",
+        device === "phone" ? "text-[11.5px] leading-[15px]" : "text-[12px] leading-4",
+        className,
+      )}
+    >
+      <Icon d={icon} className="size-4 shrink-0" />
+      {text}
+    </p>
   );
 }
 
@@ -298,17 +314,17 @@ function ConfirmationLines({ lines }: { lines: string[] }) {
 /**
  * The order summary beside the payment step: each line in the bag, the subtotal, shipping (free unless the checkout
  * charges for it) or pickup, the sales tax and the total, then what is due today when the option picked takes less (a
- * split plan). Beside the shipping step, its button goes on to payment.
+ * split plan), which says paid once the order is placed. Beside the shipping step, its button goes on to payment.
  */
 function Summary({ demo, checkout, view, brand }: Props) {
-  const { product, price, extras, subtotal, shipping, tax, total, details } = orderOf(demo, view, brand);
+  const { product, qty, price, extras, subtotal, shipping, tax, total, details } = orderOf(demo, view, brand);
   const due = dueToday(checkout, view);
   const label = payLabel(checkout, view, total);
   const row = "flex items-baseline justify-between";
   return (
     <aside className="flex w-[336px] shrink-0 flex-col self-start rounded-[16px] bg-white px-5 pt-4 pb-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
       <p className="text-[15px] leading-5 font-semibold">Order summary</p>
-      <BagLine product={product} price={price} details={details} tag={demo.badges[0]} />
+      <BagLine product={product} price={price} qty={qty} details={details} tag={demo.badges[0]} />
       {extras.map((p) => (
         <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} />
       ))}
@@ -334,7 +350,7 @@ function Summary({ demo, checkout, view, brand }: Props) {
       </p>
       {due !== undefined && (
         <p className={cn(row, "mt-3 rounded-[10px] bg-[color-mix(in_srgb,var(--b-soft)_55%,white)] px-3 py-2 motion-safe:animate-[jd-in_400ms_ease-out]")}>
-          <span className="text-[13px] font-semibold">Due today</span>
+          <span className="text-[13px] font-semibold">{view.page.placed ? "Paid today" : "Due today"}</span>
           <span className="text-[15px] font-semibold">{formatPrice(due)}</span>
         </p>
       )}
@@ -439,6 +455,7 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
               {method && <Delivery lead="Ship by " address={`${method.label} · ${method.note}`} device="desktop" />}
               <div className="rounded-[16px] bg-white px-5 pt-3.5 pb-4 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
                 <p className="text-[15px] leading-5 font-semibold">Payment</p>
+                {checkout.offer && <StorePill text={checkout.offer} icon={payIcons.later} device="desktop" className="mt-2.5" />}
                 <Options demo={demo} checkout={checkout} view={view} device="desktop" />
               </div>
             </>
@@ -463,7 +480,7 @@ function CheckoutDesktop({ demo, checkout, view, brand }: Props) {
 }
 
 function CheckoutPhone({ demo, checkout, view, brand }: Props) {
-  const { product, price, extras, total, size, details, off } = orderOf(demo, view, brand);
+  const { product, qty, price, extras, total, size, details, off } = orderOf(demo, view, brand);
   const { placed, fit, shipping } = view.page;
   const method = shipOf(demo, view);
   const label = payLabel(checkout, view, total);
@@ -490,7 +507,7 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
             </p>
             <p className="mt-1 text-[13.5px] text-(--b-ink)/60">Order {checkout.placed.order}</p>
             <div className="mt-5 w-full rounded-[14px] bg-white px-4 pb-4 text-left shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
-              <BagLine product={product} price={price} details={details} />
+              <BagLine product={product} price={price} qty={qty} details={details} />
               {extras.map((p) => (
                 <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} />
               ))}
@@ -509,7 +526,9 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="text-[13px] leading-4 font-semibold">Order summary</span>
                 <span className="truncate text-[11.5px] leading-4 text-(--b-ink)/55">
-                  {extras.length ? `${extras.length + 1} items` : [product.name, size, off ? `${formatPrice(off)} off` : ""].filter(Boolean).join(" · ")}
+                  {extras.length
+                    ? `${extras.length + 1} items`
+                    : [product.name, size, qty > 1 ? `Qty ${qty}` : "", off ? `${formatPrice(off)} off` : ""].filter(Boolean).join(" · ")}
                 </span>
               </span>
               <span className="text-[15px] font-semibold">{formatPrice(total)}</span>
@@ -524,6 +543,7 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
                   {method && <Delivery lead="Ship by " address={`${method.label} · ${method.note}`} device="phone" />}
                   <div className="rounded-[14px] bg-white px-3.5 pt-3 pb-3.5 shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
                     <p className="text-[14.5px] leading-5 font-semibold">Payment</p>
+                    {checkout.offer && <StorePill text={checkout.offer} icon={payIcons.later} device="phone" className="mt-2.5" />}
                     <Options demo={demo} checkout={checkout} view={view} device="phone" />
                   </div>
                 </>
