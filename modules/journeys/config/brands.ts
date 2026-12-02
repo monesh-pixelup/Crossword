@@ -810,6 +810,8 @@ export const brands: Record<BrandId, Brand> = {
     logo: { ratio: 6.847, scale: 1.15, ground: "#f5f7f9" },
     nav: ["Serums", "Treatments", "Moisturizers", "Routines"],
     promo: "Free shipping over $45 · Every active at its strength on the label",
+    // Denver's sales tax, as for Stillblock and Melloa; skincare pays it in full.
+    tax: 0.0915,
     policies: [
       "Patch-test new actives. Ask your doctor before using retinoids if pregnant or nursing.",
       "Free shipping over $45.",

@@ -461,7 +461,7 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
             <span className={cn(body, "truncate font-medium")}>{product.name}</span>
             <span className={cn(small, "truncate")}>{card.note ?? product.variant ?? product.label}</span>
           </span>
-          <span className={cn(body, "shrink-0 font-semibold")}>{price(product)}</span>
+          <span className={cn(body, "shrink-0 font-semibold")}>{card.price === undefined ? price(product) : formatPrice(card.price)}</span>
         </div>
       </div>
     );

@@ -9,11 +9,13 @@ import {
   type DemoView,
   bagSet,
   bagTotal,
+  everyOf,
   inlineSpot,
   isTapping,
   nudgeStands,
   planOf,
   planPrice,
+  planWords,
   pointsOff,
   rewardOf,
   shippingLeft,
@@ -60,6 +62,7 @@ const icons = {
   watch: "M12 21a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Zm0-11v3.8l2.4 1.6M9.5 3h5",
   bell: "M6.5 16.5v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14l1.5-2ZM10 20.5a2.1 2.1 0 0 0 4 0",
   tick: "m5 12.5 4.5 4.5L19 7.5",
+  chevron: "m7 10 5 5 5-5",
 };
 
 /** The sizes or shades sold out at this step: the demo's own, and any that have sold out since the page opened. */
@@ -160,10 +163,14 @@ function Stock({ demo, view }: { demo: PdpDemo; view: DemoView }) {
 /**
  * The ways to buy a product sold by subscription (`demo.plans`), a row each: a round button (filled in the brand's
  * colour for the one picked, its row ringed), the way's name and the line under it, then its price, with the full
- * price struck through under it where the way saves.
+ * price struck through under it where the way saves. Where the store's subscription app asks how often it ships
+ * (`plans.every`), the way that saves, once picked, holds the list for it under its line.
  */
-function Plans({ plans, picked, product, device }: { plans: NonNullable<PdpDemo["plans"]>; picked?: string; product: Props["product"]; device: Device }) {
+function Plans({ demo, view, product, device }: { demo: PdpDemo; view: DemoView; product: Props["product"]; device: Device }) {
   const phone = device === "phone";
+  const plans = demo.plans;
+  if (!plans) return null;
+  const picked = planOf(demo, view)?.name;
   return (
     <div className="flex flex-col gap-2">
       {plans.options.map((o) => {
@@ -173,26 +180,84 @@ function Plans({ plans, picked, product, device }: { plans: NonNullable<PdpDemo[
           <span
             key={o.name}
             className={cn(
-              "flex items-center gap-3 rounded-[12px] bg-white",
+              "relative flex flex-col rounded-[12px] bg-white",
               phone ? "px-3 py-2.5" : "px-3.5 py-3",
               on ? "shadow-[0_0_0_1.5px_var(--b-ink)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.12)]",
             )}
           >
-            <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full", on ? "bg-(--b-ink)" : "shadow-[inset_0_0_0_1.5px_rgba(0,0,0,0.25)]")}>
-              {on && <span className="size-[7px] rounded-full bg-white" />}
+            <span className="relative flex items-center gap-3">
+              <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full", on ? "bg-(--b-ink)" : "shadow-[inset_0_0_0_1.5px_rgba(0,0,0,0.25)]")}>
+                {on && <span className="size-[7px] rounded-full bg-white" />}
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className={cn("font-semibold", phone ? "text-[13px] leading-[17px]" : "text-[14px] leading-[18px]")}>{o.name}</span>
+                <span className={cn("text-(--b-ink)/60", phone ? "text-[11.5px] leading-[15px]" : "text-[12px] leading-4")}>{o.line}</span>
+              </span>
+              <span className="flex shrink-0 flex-col items-end">
+                <span className={cn("font-semibold", phone ? "text-[13.5px] leading-[17px]" : "text-[14.5px] leading-[18px]")}>{formatPrice(price)}</span>
+                {Boolean(o.save) && <span className="text-[11px] leading-[14px] text-(--b-ink)/45 line-through">{formatPrice(product.price)}</span>}
+              </span>
+              {isTapping(view, o.name, "page") && <Pointer device={device} pressing />}
             </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className={cn("font-semibold", phone ? "text-[13px] leading-[17px]" : "text-[14px] leading-[18px]")}>{o.name}</span>
-              <span className={cn("text-(--b-ink)/60", phone ? "text-[11.5px] leading-[15px]" : "text-[12px] leading-4")}>{o.line}</span>
-            </span>
-            <span className="flex shrink-0 flex-col items-end">
-              <span className={cn("font-semibold", phone ? "text-[13.5px] leading-[17px]" : "text-[14.5px] leading-[18px]")}>{formatPrice(price)}</span>
-              {Boolean(o.save) && <span className="text-[11px] leading-[14px] text-(--b-ink)/45 line-through">{formatPrice(product.price)}</span>}
-            </span>
+            {plans.every && on && Boolean(o.save) && <EveryList demo={demo} view={view} device={device} />}
           </span>
         );
       })}
     </div>
+  );
+}
+
+/**
+ * The store's subscription app asking how often the way that saves ships (`plans.every`): its label, then a box with
+ * the gap picked and a chevron. Open (`page.everyOpen`), the gaps drop under the box over what follows, the one picked
+ * ticked and the one under the shopper's pointer (`page.hover`) shaded. A step taps the box by the gap it shows.
+ */
+function EveryList({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  const phone = device === "phone";
+  const every = demo.plans?.every;
+  const gap = everyOf(demo, view);
+  if (!every || !gap) return null;
+  const open = view.page.everyOpen;
+  return (
+    <span className={cn("flex items-center gap-2.5 pl-[30px]", phone ? "mt-2" : "mt-2.5")}>
+      <span className={cn("shrink-0 text-(--b-ink)/60", phone ? "text-[11.5px]" : "text-[12px]")}>{every.label}</span>
+      <span className="relative min-w-0 flex-1">
+        <span
+          key={gap}
+          className={cn(
+            "flex items-center justify-between gap-2 rounded-[8px] bg-white px-2.5 font-semibold motion-safe:animate-[jd-fade_600ms_ease-out]",
+            phone ? "h-8 text-[12.5px]" : "h-[34px] text-[13px]",
+            open ? "shadow-[0_0_0_1.5px_var(--b-ink)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.18)]",
+          )}
+        >
+          {gap}
+          <Icon d={icons.chevron} className={cn("size-4 shrink-0 text-(--b-ink)/60 transition-transform duration-300", open && "rotate-180")} />
+        </span>
+        {isTapping(view, gap, "page") && <Pointer device={device} pressing />}
+        {open && (
+          <span className="absolute inset-x-0 top-full z-20 mt-1 flex flex-col overflow-hidden rounded-[8px] bg-white py-1 shadow-[0_0_0_1px_rgba(0,0,0,0.12),0_10px_24px_-8px_rgba(0,0,0,0.3)] motion-safe:animate-[jd-in_300ms_ease-out]">
+            {every.options.map((g) => {
+              const hovered = view.page.hover === g && g !== gap;
+              return (
+                <span
+                  key={g}
+                  className={cn(
+                    "relative flex items-center justify-between px-2.5",
+                    phone ? "h-8 text-[12.5px]" : "h-[34px] text-[13px]",
+                    g === gap && "font-semibold",
+                    hovered && "bg-(--b-soft)",
+                  )}
+                >
+                  {g}
+                  {g === gap && <Icon d={icons.tick} className="size-4 shrink-0 text-(--b-ink)" />}
+                  {hovered && <Pointer device={device} />}
+                </span>
+              );
+            })}
+          </span>
+        )}
+      </span>
+    </span>
   );
 }
 
@@ -217,7 +282,7 @@ function Options({ demo, view, product, device }: { demo: PdpDemo; view: DemoVie
         </span>
         {!plans && <span className="text-(--b-ink)/65 underline underline-offset-2">{demo.sizes?.guide ?? "Size guide"}</span>}
       </p>
-      {plans ? <Plans plans={plans} picked={planOf(demo, view)?.name} product={product} device={device} /> : <Sizes demo={demo} view={view} device={device} />}
+      {plans ? <Plans demo={demo} view={view} product={product} device={device} /> : <Sizes demo={demo} view={view} device={device} />}
     </>
   );
 }
@@ -407,7 +472,8 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
   const sized = size && !demo.sizes?.swatches;
   const count = sized ? `${system ? `${system} ` : "Size "}${size} · Qty ${qty}` : qty > 1 ? `Qty ${qty}` : "";
-  const details = [product.variant ?? "", count, reward.line ?? ""];
+  // Where the subscription app asks how often it ships, the bag names the gap under the variant, as the app does.
+  const details = [product.variant ?? "", count, (demo.plans?.every && planWords(demo, view)) || "", reward.line ?? ""];
   return (
     <>
       {!phone && <div className={cn("absolute inset-0 z-[24] bg-black/30 transition-opacity duration-500", open ? "opacity-100" : "pointer-events-none opacity-0")} />}
@@ -966,7 +1032,9 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // the sizes and the button, so the page scrolls them clear of it, as far as an open note takes it ("open"). Once
 // Crossword sets the photo filter under the delivery line, the page goes down to it, the shades above it ("twins").
 // Crossword's button under a waitlist takes the delivery line lower, so the page goes down far enough to keep it clear
-// of the screen's foot ("door").
+// of the screen's foot ("door"). Where the store's subscription app asks how often it ships, its list makes the plans
+// taller still, so the page starts low enough for the delivery line to clear the orb ("every"), and goes on down as the
+// list opens, so its gaps stand clear of a proactive message rising over the orb ("everyOpen").
 const phoneScroll = {
   none: "translate-y-0",
   launcher: "-translate-y-[64px]",
@@ -985,6 +1053,8 @@ const phoneScroll = {
   decoder: "-translate-y-[755.25px]",
   twins: "-translate-y-[450px]",
   door: "-translate-y-[68px]",
+  every: "-translate-y-[150px]",
+  everyOpen: "-translate-y-[290px]",
 };
 
 function PdpPhone({ demo, view, brand, product }: Props) {
@@ -1010,13 +1080,17 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             ? demo.plans
               ? "plans"
               : "roller"
-            : demo.nudge
-              ? size && nudgeStands(demo, view)
-                ? "open"
-                : demo.storeLine
-                  ? "line"
-                  : "launcher"
-              : "none"
+            : demo.plans?.every
+              ? view.page.everyOpen
+                ? "everyOpen"
+                : "every"
+              : demo.nudge
+                ? size && nudgeStands(demo, view)
+                  ? "open"
+                  : demo.storeLine
+                    ? "line"
+                    : "launcher"
+                : "none"
           : spot === "below"
             ? demo.sizes
               ? demo.sizes.swatches

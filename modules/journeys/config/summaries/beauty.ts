@@ -241,10 +241,10 @@ export const beauty: JourneySummary[] = [
     brand: "doseline",
     title: "Refills timed to the product",
     problem: "A shopper fears unused bottles piling up on a rigid monthly subscription.",
-    does: "Crossword sets the refill gap to how long the product lasts, and offers pause or skip on WhatsApp.",
-    trigger: "A switch between one-time and subscribe on a product that runs out.",
+    does: "Crossword sets the refill gap to how long the product lasts, and before each refill asks how much is left, so a reply can move, skip or pause it.",
+    trigger: "A shopper lingers over how often a subscription ships.",
     goal: "Subscriptions that last.",
-    channels: ["on-page", "whatsapp"],
+    channels: ["website-chat", "whatsapp", "texts"],
     agent: "Refill timing advisor",
   },
   {

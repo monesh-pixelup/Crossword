@@ -6,7 +6,7 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { BagLine, Icon, PointsLine, QueueBanner } from "./pdp";
-import { type DemoView, inlineSpot, isTapping, planOf, planPrice, pointsOff, rewardOf, shipOf, shownProduct, sizePrice } from "./script";
+import { type DemoView, inlineSpot, isTapping, planOf, planPrice, planWords, pointsOff, rewardOf, shipOf, shownProduct, sizePrice } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
 import { InlineFit } from "./widget";
@@ -67,11 +67,11 @@ const holding = (demo: PdpDemo, view: DemoView) => Boolean(demo.queue && view.pa
 
 /**
  * What the shopper pays for: the page's shoe in the chosen size ("US 10"), or a product sold by subscription the way
- * they buy it, at that way's price ("Every 30 days"), less any reward the shopper won (`off`, on a line of its own
- * under the product's name), times how many they buy (`qty`); anything added to the bag; the points the shopper used
- * (`points`, off the subtotal); the subtotal; shipping, when the checkout charges for it (the way it ships, at a
- * checkout with `methods`; nothing once the order reaches the store's free-shipping line, `freeShipping`); the sales
- * tax the store adds on the goods (to the cent); and the total.
+ * they buy it, at that way's price ("Every 30 days", or how often it ships where the app asks), less any reward the
+ * shopper won (`off`, on a line of its own under the product's name), times how many they buy (`qty`); anything added
+ * to the bag; the points the shopper used (`points`, off the subtotal); the subtotal; shipping, when the checkout
+ * charges for it (the way it ships, at a checkout with `methods`; nothing once the order reaches the store's
+ * free-shipping line, `freeShipping`); the sales tax the store adds on the goods (to the cent); and the total.
  */
 function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const { product } = findProduct(shownProduct(demo, view));
@@ -90,7 +90,7 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
   // A product with neither sizes nor ways to buy (a supplement bought once) has nothing to show there, and a shade
   // (picked by its swatch) is in the product's variant already.
-  const size = plan ? (plan.short ?? plan.name) : demo.sizes && !demo.sizes.swatches ? `${system ? `${system} ` : "Size "}${view.page.size}` : "";
+  const size = plan ? planWords(demo, view) : demo.sizes && !demo.sizes.swatches ? `${system ? `${system} ` : "Size "}${view.page.size}` : "";
   // Its line in the summary: the variant, then the size or the way they buy it and how many; else as an added item's,
   // with how many when it's more than one. A reward the shopper won follows, on a line of its own.
   const count = `Qty ${qty}`;

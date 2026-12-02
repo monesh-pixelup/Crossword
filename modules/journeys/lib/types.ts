@@ -192,8 +192,11 @@ export type Brand = {
 export type DemoCard =
   /** Rows of label and value, then the verdict: a side-by-side fit read, or a delivery estimate. */
   | { type: "fit"; title: string; rows: [string, string][]; verdict: string }
-  /** One of the brand's products, with a line on why. */
-  | { type: "product"; product: string; note?: string }
+  /**
+   * One of the brand's products, with a line on why, and what the shopper pays for it (`price`) where that isn't its
+   * price (a subscriber's refill, at the subscription's saving).
+   */
+  | { type: "product"; product: string; note?: string; price?: number }
   /** A short titled list (policy terms, what's included). */
   | { type: "note"; title: string; lines: string[] }
   /** Two products side by side (ids from the brand's products), a row per point of difference with each one's value. */
@@ -341,7 +344,7 @@ export type PdpState = {
   screen?: "site" | "home" | "checkout" | "stores" | "collection" | "article" | "messages" | "ad" | "landing";
   /** The product the page shows (an id from the brand's products), when the shopper moves to another one. */
   product?: string;
-  /** The size under the shopper's pointer. */
+  /** The size under the shopper's pointer, or, in the open list of how often a subscription ships, the gap. */
   hover?: string;
   /**
    * The picture the product page's gallery shows, counted along its thumbnails from 0 (the first, where it opens): 1
@@ -375,6 +378,13 @@ export type PdpState = {
    * (in the bag, or from the chat): the plans' `pick` until then. The product page, the bag and the checkout follow it.
    */
   plan?: string;
+  /**
+   * For a subscription whose app asks how often it ships (`plans.every`), the gap, once a step sets it (from the chat,
+   * say): the list's `pick` until then. The list on the product page, the bag and the checkout follow it.
+   */
+  every?: string;
+  /** That list, open under the shopper's pointer, as they linger over how often it should ship. */
+  everyOpen?: boolean;
   /**
    * On the checkout (one with `methods`), its shipping step, before payment: the address, and the ways the order can
    * ship. Off, it shows the payment step.
@@ -596,8 +606,19 @@ export type PdpDemo = {
    * checkout sells the product the way `pick` names, at its price, under its `short` name ("Every 30 days") or its name.
    * With `cart`, the bag shows the ways too, under the product, as the store's subscription app draws them there, so
    * the shopper can switch in the bag; `cart` is the app's own line under them, its terms beside a shield.
+   *
+   * With `every`, the app also asks how often the way that saves ships, once it's picked: its `label` beside a list
+   * that shows the gap `pick` names ("Every month") until a step sets another (`page.every`), and opens under the
+   * shopper's pointer (`page.everyOpen`) with each of its `options`. The bag and the checkout then name the gap in
+   * place of the way's `short` name.
    */
-  plans?: { label: string; pick: string; options: { name: string; line: string; save?: number; short?: string }[]; cart?: string };
+  plans?: {
+    label: string;
+    pick: string;
+    options: { name: string; line: string; save?: number; short?: string }[];
+    cart?: string;
+    every?: { label: string; pick: string; options: string[] };
+  };
   /** Tags beside the price, e.g. "Limited drop". */
   badges: string[];
   /**

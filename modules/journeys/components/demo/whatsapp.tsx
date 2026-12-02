@@ -192,7 +192,7 @@ function Theirs({ entry, first, tapped, view, brand, device }: { entry: AgentEnt
       node: (
         <span className={cn("text-[#667781]", web ? "text-[13px] leading-[18px]" : "text-[13.5px] leading-[18px]")}>
           {product.label ? `${product.label} ` : ""}
-          {product.name} · {formatPrice(product.price)}
+          {product.name} · {formatPrice(entry.card.price ?? product.price)}
           {note && ` · ${keepSizes(note)}`}
         </span>
       ),
