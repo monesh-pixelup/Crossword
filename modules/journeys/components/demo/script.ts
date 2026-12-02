@@ -329,6 +329,8 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       // Scrolled down to a supplement's label or a cosmetic's ingredient list: the section's heading, the note, the Ask
       // Block or the decoder, and the label beside it, down to the chat's launcher under them, and any message over it.
       if (inlineSpot(demo) === "label") return { x: 16, y: 128, width: 780, height: 496 };
+      // Otherwise the buying column; with Crossword's button under a waitlist, longer, down to the delivery line.
+      if (demo.waitlistDoor && page.bag === "waitlist") return { x: 500, y: 128, width: 490, height: 374 };
       return { x: 500, y: 128, width: 490, height: 348 };
     }
   }

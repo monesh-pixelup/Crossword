@@ -199,10 +199,10 @@ export const beauty: JourneySummary[] = [
     brand: "melloa",
     title: "Sold-out shade, closest match",
     problem: "A shopper’s shade is sold out.",
-    does: "Crossword takes a WhatsApp or SMS restock alert and suggests the closest shade in stock.",
+    does: "Crossword finds the closest shade in stock by its color and says how it differs, and one text or WhatsApp message puts the shopper on the list for theirs.",
     trigger: "A tap on a sold-out shade, mini or color.",
     goal: "The shopper stays instead of going elsewhere.",
-    channels: ["on-page", "whatsapp", "texts"],
+    channels: ["on-page", "website-chat", "whatsapp", "texts"],
     agent: "Substitute specialist",
   },
   {

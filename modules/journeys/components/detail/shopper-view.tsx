@@ -53,10 +53,14 @@ function CardText({ card }: { card: DemoCard }) {
       );
     }
     case "compare": {
-      const names = card.products.map((id) => findProduct(id).product.name);
+      // Two shades of one product go by their shades, after the product's name.
+      const items = card.products.map((id) => findProduct(id).product);
+      const shades = items[0].name === items[1].name;
+      const names = items.map((p) => (shades && p.variant?.split(" · ")[0]) || p.name);
       return (
         <div className="flex flex-col gap-1.5 bg-cream px-4 py-3 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
           <p className="font-sans text-[13px] font-semibold text-ink">
+            {shades && `${items[0].name}: `}
             {names[0]} or {names[1]}
           </p>
           <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 font-sans text-[14px] leading-5">
@@ -346,6 +350,8 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
   const addons = (demo.inline.addons ?? []).map((id) => findProduct(id).product);
   // The step where a proactive message rises over the chat button, read with its two buttons.
   const rises = demo.nudge ? (demo.nudge.at ?? 0) : -1;
+  // The step where the add-to-bag button turns into the waitlist, with Crossword's button under it: read with both.
+  const doors = demo.waitlistDoor ? demo.steps.findIndex((s) => s.page?.bag === "waitlist") : -1;
   // The step where the Ask Block first shows its questions: as the page opens, or once the shopper scrolls down to a
   // styling section below the fold or reads down to it in a story, or opens the decoder beside an ingredient list.
   const later = inlineSpot(demo) === "below" || inlineSpot(demo) === "story" || Boolean(demo.decoder);
@@ -400,6 +406,14 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
                       <span className="font-sans text-[15px] leading-6 text-ink-soft">{demo.nudge.ctas.join(" · ")}</span>
                     </p>
                   </>
+                )}
+                {i === doors && demo.waitlist && demo.waitlistDoor && (
+                  <p className="flex flex-col gap-1">
+                    <Label>{labels.waitlist}</Label>
+                    <span className="font-sans text-[15px] leading-6 text-ink-soft">
+                      {demo.waitlist} · {demo.waitlistDoor}
+                    </span>
+                  </p>
                 )}
                 {i === decodes && demo.decoder && (
                   <p className="flex flex-col gap-1">

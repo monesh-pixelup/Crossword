@@ -9,7 +9,7 @@ import { type DemoView, bagSet, inlineSpot, isTapping, nudgeStands, planOf, plan
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
 import { type Device, Pointer } from "./parts";
-import { LookTwins, ReviewLine } from "./pieces";
+import { AskButton, LookTwins, ReviewLine } from "./pieces";
 import { BagOffer, InlineFit, LookSection, badgeIcons } from "./widget";
 
 /**
@@ -263,6 +263,21 @@ function AddToBag({ demo, view, device }: { demo: PdpDemo; view: DemoView; devic
       {waiting && <Icon d={icons.watch} className="size-[18px]" />}
       {waitlist ?? (waiting ? "Waiting for your turn" : words)}
       {isTapping(view, waitlist ?? buy ?? "Add to bag", "page") && <Pointer device={device} pressing />}
+    </span>
+  );
+}
+
+/**
+ * Crossword's button under the add-to-bag button while it offers the waitlist (`demo.waitlistDoor`), centred: the
+ * store's own button takes a sign-up for when the shade is back, and this one opens the chat on the closest shade in
+ * stock. It fades in with the waitlist.
+ */
+function WaitlistDoor({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
+  if (!demo.waitlistDoor || view.page.bag !== "waitlist") return null;
+  const phone = device === "phone";
+  return (
+    <span className={cn("flex justify-center motion-safe:animate-[jd-fade_500ms_ease_both]", phone ? "mt-2.5" : "mt-3")}>
+      <AskButton label={demo.waitlistDoor} small={phone} view={view} device={device} />
     </span>
   );
 }
@@ -848,6 +863,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
               <div className="mt-3.5">
                 <AddToBag demo={demo} view={view} device="desktop" />
               </div>
+              <WaitlistDoor demo={demo} view={view} device="desktop" />
               <StoreLine demo={demo} at="bag" device="desktop" />
               <InlineFit demo={demo} view={view} device="desktop" at="bag" />
               <p className="mt-2.5 flex items-center gap-2 text-[12.5px] text-(--b-ink)/60">
@@ -889,6 +905,8 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // scrolls a little further for it ("line"). A proactive message that rises once the shopper picks a size would sit on
 // the sizes and the button, so the page scrolls them clear of it, as far as an open note takes it ("open"). Once
 // Crossword sets the photo filter under the delivery line, the page goes down to it, the shades above it ("twins").
+// Crossword's button under a waitlist takes the delivery line lower, so the page goes down far enough to keep it clear
+// of the screen's foot ("door").
 const phoneScroll = {
   none: "translate-y-0",
   launcher: "-translate-y-[64px]",
@@ -906,11 +924,13 @@ const phoneScroll = {
   inci: "-translate-y-[542.25px]",
   decoder: "-translate-y-[755.25px]",
   twins: "-translate-y-[450px]",
+  door: "-translate-y-[68px]",
 };
 
 function PdpPhone({ demo, view, brand, product }: Props) {
   const { fit, photo, size } = view.page;
   const spot = inlineSpot(demo);
+  const door = demo.waitlistDoor && view.page.bag === "waitlist";
   // A note under the name shows with the pictures above it, until a size is set.
   const scroll =
     demo.twins && view.page.twins
@@ -960,7 +980,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
       <EditionBanner demo={demo} view={view} device="phone" />
 
       <div className={cn("absolute inset-x-0 bottom-0 overflow-hidden bg-(--b-paper)", demo.video || demo.queue || demo.edition ? "top-[130px]" : "top-[94px]")}>
-        <div className={cn("transition-transform duration-700 ease-in-out", phoneScroll[scroll])}>
+        <div className={cn("transition-transform duration-700 ease-in-out", phoneScroll[door ? "door" : scroll])}>
           {brand.promo && !demo.video && !demo.queue && !demo.edition && (
             <p className="grid h-7 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>
           )}
@@ -997,6 +1017,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             <div className="mt-3">
               <AddToBag demo={demo} view={view} device="phone" />
             </div>
+            <WaitlistDoor demo={demo} view={view} device="phone" />
             <StoreLine demo={demo} at="bag" device="phone" />
             <InlineFit demo={demo} view={view} device="phone" at="bag" />
             <p className="mt-2.5 flex items-center gap-2 text-[11.5px] text-(--b-ink)/60">

@@ -490,8 +490,10 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
   }
 
   if (card.type === "compare") {
-    // The two pairs as column heads, then a row per point, its name in the first column.
+    // The two pairs as column heads, then a row per point, its name in the first column. Two shades of one product
+    // (Soft Glaze in Amber pink and in Peach) go by their shades.
     const items = card.products.map((id) => findProduct(id).product);
+    const shades = items[0].name === items[1].name;
     const cols = "grid grid-cols-[78px_minmax(0,1fr)_minmax(0,1fr)] gap-x-2.5";
     return (
       <div className={kit}>
@@ -506,7 +508,7 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
                 </span>
               </span>
               {/* A long name ("Settle Gummies" on the phone) takes a second line. */}
-              <span className={cn(body, "mt-1.5 line-clamp-2 font-medium")}>{p.name}</span>
+              <span className={cn(body, "mt-1.5 line-clamp-2 font-medium")}>{(shades && p.variant?.split(" · ")[0]) || p.name}</span>
               {/* Each price sits at the foot of its column, so the two stay level when one name wraps. */}
               <span className={cn(small, "mt-auto")}>{price(p)}</span>
             </div>

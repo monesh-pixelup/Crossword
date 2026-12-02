@@ -904,6 +904,11 @@ export type PdpDemo = {
   note: string;
   /** The add-to-bag button's words while it offers a waitlist for a sold-out size (`bag: "waitlist"`). */
   waitlist?: string;
+  /**
+   * Crossword's button under the waitlist (Dynamic components › Button), as long as the add-to-bag button offers it:
+   * its words ("Find the closest shade"), which a step taps to open the chat.
+   */
+  waitlistDoor?: string;
   /** The app the store's messages arrive in (`page.screen: "messages"`): texts unless it says WhatsApp. */
   app?: AppId;
   /** The words that change when the messages arrive by WhatsApp; see forApp. */
