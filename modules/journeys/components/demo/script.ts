@@ -80,6 +80,8 @@ const startPage: Required<PdpState> = {
   cart: "closed",
   added: [],
   plan: "",
+  shipping: false,
+  ship: "",
   pay: "",
   payment: "none",
   placed: false,
@@ -406,6 +408,11 @@ export const planOf = (demo: PdpDemo, view: DemoView) => demo.plans?.options.fin
 
 /** A price less a way to buy's saving (`save`, a fraction), to the cent. */
 export const planPrice = (price: number, save = 0) => Math.round(price * (1 - save) * 100) / 100;
+/** On a checkout with `methods`, the way the order ships: the one a step picked (`page.ship`), else the first. */
+export const shipOf = (demo: PdpDemo, view: DemoView) => {
+  const methods = demo.checkout?.methods;
+  return methods?.find((m) => m.label === view.page.ship) ?? methods?.[0];
+};
 
 /** The still frame for a demo that can't play: the last step with a card in the chat or Messages, or the last step. */
 export function posterStep(demo: JourneyDemo) {

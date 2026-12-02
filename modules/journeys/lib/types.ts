@@ -323,6 +323,13 @@ export type PdpState = {
    * (in the bag, or from the chat): the plans' `pick` until then. The product page, the bag and the checkout follow it.
    */
   plan?: string;
+  /**
+   * On the checkout (one with `methods`), its shipping step, before payment: the address, and the ways the order can
+   * ship. Off, it shows the payment step.
+   */
+  shipping?: boolean;
+  /** On a checkout with `methods`, the way the order ships, by its label: the first until a step picks another. */
+  ship?: string;
   /** On the checkout, the payment option picked, by its label ("" for none yet). */
   pay?: string;
   /**
@@ -535,12 +542,19 @@ export type PdpDemo = {
    * order, each with a line under it and its icon (`off` when the order can't use it, `due` when it takes less than the
    * total today, as a split plan's first payment does, which the Pay button then shows); and the order number and lines
    * its confirmation shows once the shopper pays.
+   *
+   * With `methods`, the checkout can show its shipping step first (`page.shipping`): the address, then the ways the
+   * order can ship, each with when it arrives and its price (0 for free), and `packing`, the store's own line on how it
+   * packs orders, as a pill under them. The way picked (`page.ship`) sets the shipping in the order summary, and the
+   * payment step shows it under the address.
    */
   checkout?: {
     address: string;
     pickup?: boolean;
     /** What shipping costs this order, in dollars, free when left out. The sales tax here is on the goods alone. */
     shipping?: number;
+    methods?: { label: string; note: string; price: number }[];
+    packing?: string;
     options: { label: string; note: string; icon: PayIcon; off?: boolean; due?: number }[];
     placed: { order: string; lines: string[] };
   };
