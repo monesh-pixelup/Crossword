@@ -49,6 +49,10 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "ritual-kit": [80, 12, 240, 228],
   "habit-band": [74, 44, 252, 168],
   "test-kit": [64, 66, 278, 162],
+  "tint-bottle": [126, 18, 166, 218],
+  "blush-bottle": [112, 26, 182, 212],
+  "lip-oil": [40, 140, 322, 94],
+  compact: [92, 12, 216, 226],
 };
 
 /**
@@ -1335,7 +1339,272 @@ const wellness = {
   },
 };
 
-const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: Product) => ReactNode>> = { ...sneakers, ...garments, ...kits, ...wellness };
+/**
+ * Melloa's copper, for its caps: brushed metal, dark at both edges, with a warm highlight left of center and a softer
+ * one near the right edge. Across a cap that stands up, or (`vertical`) down one lying on its side.
+ */
+function Copper({ id, vertical = false }: { id: string; vertical?: boolean }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2={vertical ? 0 : 1} y2={vertical ? 1 : 0}>
+      <stop offset="0" stopColor="#5e2a14" />
+      <stop offset="0.08" stopColor="#8d4322" />
+      <stop offset="0.24" stopColor="#d98a5a" />
+      <stop offset="0.34" stopColor="#eaa97a" />
+      <stop offset="0.47" stopColor="#b8622f" />
+      <stop offset="0.64" stopColor="#7a3418" />
+      <stop offset="0.84" stopColor="#a5532a" />
+      <stop offset="0.93" stopColor="#c97a4c" />
+      <stop offset="1" stopColor="#6a2e15" />
+    </linearGradient>
+  );
+}
+
+/**
+ * A swipe of tint or blush on the surface, as a shade is shown beside its bottle: a round head at `x`, `y`, thinning to
+ * a streaky end 58 across (times `s`; `sy` makes it thinner), its light (`gloss`, a gradient's id) and a shine along
+ * its top.
+ */
+function Swipe({ x, y, s = 1, sy = 1, r = -3, color, gloss }: { x: number; y: number; s?: number; sy?: number; r?: number; color: string; gloss: string }) {
+  const d =
+    "M0 0C0 -6.1 4.9 -11 11 -11C26 -11 42 -8.6 57 -4.6C60.4 -3.7 60.8 -0.9 57.6 -0.2C52.5 0.9 51.5 2.1 55.4 3.3C58.2 4.2 57.2 6.8 53.6 7.2C40 9.2 26 11 11 11C4.9 11 0 6.1 0 0Z";
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s} ${sy})`}>
+      <path d={d} transform="translate(0.6 1.4)" fill="#000" fillOpacity={0.07} />
+      <path d={d} fill={color} />
+      <path d={d} fill={`url(#${gloss})`} />
+      <path d="M6 -5.6C16 -8.4 30 -7.6 44 -4.6" fill="none" stroke="#fff" strokeOpacity={0.5} strokeWidth={1.6} strokeLinecap="round" />
+      <path d="M30 2.6L48 3.6M24 6.4L40 6.8" stroke="#000" strokeOpacity={0.07} strokeWidth={0.9} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** A swipe's light: bright along its top, shaded underneath, so it reads as cream with some body. */
+function SwipeGloss({ id }: { id: string }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor="#fff" stopOpacity={0.3} />
+      <stop offset="0.45" stopColor="#fff" stopOpacity={0} />
+      <stop offset="1" stopColor="#000" stopOpacity={0.12} />
+    </linearGradient>
+  );
+}
+
+/**
+ * Melloa's print on a bottle: the product's name (`name`) in spaced capitals, a word to a line, centered on `x` with its
+ * first line at `y`; then a short rule and, smaller, what it is (`kind`, a line each).
+ */
+function MelloaPrint({ x, y, name, kind, color, size, width }: { x: number; y: number; name: string; kind: string[]; color: string; size: number; width: number }) {
+  const words = name.split(" ");
+  const last = y + (words.length - 1) * size * 1.3;
+  return (
+    <g fill={color} fontFamily="var(--font-quicksand)" textAnchor="middle">
+      {words.map((w, i) => (
+        <text key={w} x={x} y={y + i * size * 1.3} fontWeight={700} {...fitWord(w, size, size * 0.24, width)}>
+          {w}
+        </text>
+      ))}
+      <path d={`M${x - 5} ${last + size}L${x + 5} ${last + size}`} stroke={color} strokeOpacity={0.8} strokeWidth={0.9} />
+      {kind.map((k, i) => (
+        <text key={k} x={x} y={last + size * 2.4 + i * size * 0.74} fontWeight={600} fontSize={size * 0.58}>
+          {k}
+        </text>
+      ))}
+    </g>
+  );
+}
+
+const beauty = {
+  /**
+   * A complexion tint: a tall frosted bottle (`colors.glass`, the tint inside in `colors.body`) under a squared copper
+   * cap, with the brand's logo and the name printed on the glass, and beside it a column of six swipes, its shades
+   * from very fair to deep (`colors.s1` to `colors.s6`).
+   */
+  "tint-bottle": (c: Colors, id: string, product: Product) => {
+    const body = "M198 94C198 89.6 201.6 86 206 86L266 86C270.4 86 274 89.6 274 94L274 212C274 217.5 269.5 222 264 222L208 222C202.5 222 198 217.5 198 212Z";
+    const tint = "M203 96C203 92.7 205.7 90 209 90L263 90C266.3 90 269 92.7 269 96L269 202C269 205.3 266.3 208 263 208L209 208C205.7 208 203 205.3 203 202Z";
+    const cap = "M205 33C205 29.1 208.1 26 212 26L260 26C263.9 26 267 29.1 267 33L267 86C267 87.1 266.1 88 265 88L207 88C205.9 88 205 87.1 205 86Z";
+    return (
+      <>
+        <defs>
+          <Copper id={`${id}-cu`} />
+          <SwipeGloss id={`${id}-sw`} />
+          <linearGradient id={`${id}-frost`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.34} />
+            <stop offset="0.1" stopColor="#fff" stopOpacity={0.08} />
+            <stop offset="0.3" stopColor="#fff" stopOpacity={0.2} />
+            <stop offset="0.56" stopColor="#fff" stopOpacity={0} />
+            <stop offset="0.9" stopColor="#000" stopOpacity={0.06} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.16} />
+          </linearGradient>
+        </defs>
+        {[c.s1, c.s2, c.s3, c.s4, c.s5, c.s6].map((shade, i) => (
+          <Swipe key={i} x={[134, 131, 133, 131, 134, 132][i]} y={58 + i * 26.5} s={1.04} r={[-4, -2, -3, -1, -3, -2][i]} color={shade} gloss={`${id}-sw`} />
+        ))}
+        <Ground id={id} cx={236} cy={222} rx={46} />
+        {/* The bottle: frosted glass, thick at the foot, with the tint inside it. */}
+        <path d={body} fill={c.glass} />
+        <path d={tint} fill={c.body} />
+        <path d={body} fill="#fff" fillOpacity={0.14} />
+        {product.logo && <image href={brandFile({ id: product.logo }, "logo")} x={208} y={108} width={56} height={15.3} />}
+        {product.printed && <MelloaPrint x={236} y={152} name={product.printed} kind={["sheer", "complexion tint"]} color={c.ink} size={9.6} width={58} />}
+        <path d={body} fill={`url(#${id}-frost)`} />
+        {/* The cap, with the light along its top edge and a shade where it meets the bottle. */}
+        <path d={cap} fill={`url(#${id}-cu)`} />
+        <path d="M209 27.4L263 27.4" stroke="#fff" strokeOpacity={0.35} strokeWidth={1.2} />
+        <rect x={205} y={84} width={62} height={4} fill="#000" fillOpacity={0.2} />
+      </>
+    );
+  },
+
+  /**
+   * A liquid blush: a small frosted bottle in its shade (`colors.glass` round `colors.body`) under a tall copper cap,
+   * the logo and the name printed in `colors.ink`, and a swipe of it on the surface beside (`colors.swipe`).
+   */
+  "blush-bottle": (c: Colors, id: string, product: Product) => {
+    const body = "M128 112C128 107.6 131.6 104 136 104L200 104C204.4 104 208 107.6 208 112L208 213C208 218 204 222 199 222L137 222C132 222 128 218 128 213Z";
+    const blush = "M132.5 113.5C132.5 110.5 135 108 138 108L198 108C201 108 203.5 110.5 203.5 113.5L203.5 202.5C203.5 205.5 201 208 198 208L138 208C135 208 132.5 205.5 132.5 202.5Z";
+    const cap = "M137 40C137 36.7 139.7 34 143 34L193 34C196.3 34 199 36.7 199 40L199 104.5C199 105.3 198.3 106 197.5 106L138.5 106C137.7 106 137 105.3 137 104.5Z";
+    return (
+      <>
+        <defs>
+          <Copper id={`${id}-cu`} />
+          <SwipeGloss id={`${id}-sw`} />
+          <linearGradient id={`${id}-frost`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.3} />
+            <stop offset="0.12" stopColor="#fff" stopOpacity={0.06} />
+            <stop offset="0.32" stopColor="#fff" stopOpacity={0.18} />
+            <stop offset="0.58" stopColor="#fff" stopOpacity={0} />
+            <stop offset="0.9" stopColor="#000" stopOpacity={0.06} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.16} />
+          </linearGradient>
+        </defs>
+        <Ground id={id} cx={168} cy={222} rx={48} />
+        <Swipe x={214} y={212} s={1.2} sy={1.18} r={-8} color={c.swipe} gloss={`${id}-sw`} />
+        <path d={body} fill={c.glass} />
+        <path d={blush} fill={c.body} />
+        <path d={body} fill="#fff" fillOpacity={0.1} />
+        {product.logo && <image href={brandFile({ id: product.logo }, "logo-white")} x={145} y={122} width={46} height={12.6} />}
+        {product.printed && <MelloaPrint x={168} y={158} name={product.printed} kind={["liquid blush"]} color={c.ink} size={9.6} width={62} />}
+        <path d={body} fill={`url(#${id}-frost)`} />
+        <path d={cap} fill={`url(#${id}-cu)`} />
+        <path d="M141 35.4L195 35.4" stroke="#fff" strokeOpacity={0.35} strokeWidth={1.2} />
+        <rect x={137} y={102} width={62} height={4} fill="#000" fillOpacity={0.2} />
+      </>
+    );
+  },
+
+  /**
+   * A tinted lip oil, lying on its side: a clear tube (`colors.glass`) full of the oil (`colors.body`), with a few
+   * bubbles in it, the logo and the name printed along it in `colors.ink`, and a copper cap at the right.
+   */
+  "lip-oil": (c: Colors, id: string, product: Product) => {
+    const tube = "M50 161C50 156 54 152 59 152L284 152L284 214L59 214C54 214 50 210 50 205Z";
+    const oil = "M58 164C58 160.7 60.7 158 64 158L284 158L284 208L64 208C60.7 208 58 205.3 58 202Z";
+    const cap = "M282 152C282 150.9 282.9 150 284 150L343 150C347.4 150 351 153.6 351 158L351 208C351 212.4 347.4 216 343 216L284 216C282.9 216 282 215.1 282 214Z";
+    return (
+      <>
+        <defs>
+          <Copper id={`${id}-cu`} vertical />
+          <linearGradient id={`${id}-tb`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.42} />
+            <stop offset="0.16" stopColor="#fff" stopOpacity={0.06} />
+            <stop offset="0.7" stopColor="#fff" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.12} />
+          </linearGradient>
+        </defs>
+        <Ground id={id} cx={200} cy={220} rx={150} />
+        <path d={tube} fill={c.glass} />
+        <path d={oil} fill={c.body} />
+        {/* A few bubbles caught in the oil. */}
+        {[
+          [70, 172, 1.4],
+          [96, 199, 1.1],
+          [142, 166, 1.2],
+          [226, 201, 1.5],
+          [252, 170, 1],
+          [268, 192, 1.2],
+        ].map(([x, y, r]) => (
+          <circle key={`${x},${y}`} cx={x} cy={y} r={r} fill="none" stroke="#fff" strokeOpacity={0.6} strokeWidth={0.8} />
+        ))}
+        <path d="M64 161.5L280 161.5" stroke="#fff" strokeOpacity={0.5} strokeWidth={2.2} strokeLinecap="round" />
+        {product.logo && <image href={brandFile({ id: product.logo }, "logo-white")} x={76} y={173} width={64} height={17.5} />}
+        <path d="M152 171L152 197" stroke={c.ink} strokeOpacity={0.7} strokeWidth={1} />
+        {product.printed && (
+          <text x={163} y={182} fontFamily="var(--font-quicksand)" fontWeight={700} fontSize={10} letterSpacing={2.2} fill={c.ink}>
+            {product.printed}
+          </text>
+        )}
+        <text x={163} y={194.5} fontFamily="var(--font-quicksand)" fontWeight={600} fontSize={7} letterSpacing={0.3} fill={c.ink}>
+          tinted lip oil
+        </text>
+        <path d={tube} fill={`url(#${id}-tb)`} />
+        <path d={tube} fill="none" stroke="#fff" strokeOpacity={0.45} strokeWidth={1.2} />
+        {/* The cap, brushed along its length, and the seam where it meets the tube. */}
+        <path d={cap} fill={`url(#${id}-cu)`} />
+        <path d={Array.from({ length: 7 }, (_, i) => `M288 ${158 + i * 8}L346 ${158 + i * 8}`).join("")} stroke="#fff" strokeOpacity={0.06} strokeWidth={1} />
+        <path d="M284 151L284 215" stroke="#000" strokeOpacity={0.25} strokeWidth={1.4} />
+      </>
+    );
+  },
+
+  /**
+   * A pressed powder in an open compact, seen from the front and a little above: the lid standing behind with the logo
+   * inside it (`colors.lid`), the hinge, then the base (`colors.case`), its front wall in shade, with the powder's pan
+   * (`colors.powder`) in its well and the name printed under it in `colors.ink`.
+   */
+  compact: (c: Colors, id: string, product: Product) => {
+    const lid = "M126 40C126 27.8 135.8 18 148 18L252 18C264.2 18 274 27.8 274 40L274 100C274 112.2 264.2 122 252 122L148 122C135.8 122 126 112.2 126 100Z";
+    const face = "M134 42C134 33.2 141.2 26 150 26L250 26C258.8 26 266 33.2 266 42L266 98C266 106.8 258.8 114 250 114L150 114C141.2 114 134 106.8 134 98Z";
+    const wall = "M120 152C120 141 129 132 140 132L260 132C271 132 280 141 280 152L280 202C280 213 271 222 260 222L140 222C129 222 120 213 120 202Z";
+    const top = "M120 138C120 127 129 118 140 118L260 118C271 118 280 127 280 138L280 188C280 199 271 208 260 208L140 208C129 208 120 199 120 188Z";
+    const pan = "M140 138C140 132.5 144.5 128 150 128L250 128C255.5 128 260 132.5 260 138L260 172C260 177.5 255.5 182 250 182L150 182C144.5 182 140 177.5 140 172Z";
+    return (
+      <>
+        <defs>
+          <radialGradient id={`${id}-pw`} cx="0.42" cy="0.3" r="0.75">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.38} />
+            <stop offset="1" stopColor="#fff" stopOpacity={0} />
+          </radialGradient>
+          <Sheen id={`${id}-sh`} from={0.3} to={0.08} />
+        </defs>
+        <Ground id={id} cx={200} cy={222} rx={102} />
+        {/* The lid, open behind: its rim, then the inside, with the logo. */}
+        <path d={lid} fill={c.case} />
+        <path d={lid} fill="#000" fillOpacity={0.08} />
+        <path d={face} fill={c.lid} />
+        <path d={face} fill={`url(#${id}-sh)`} />
+        {product.logo && <image href={brandFile({ id: product.logo }, "logo")} x={168} y={58} width={64} height={17.5} />}
+        {[180, 204].map((x) => (
+          <g key={x}>
+            <rect x={x} y={114} width={16} height={9} rx={2} fill={c.case} />
+            <rect x={x} y={114} width={16} height={9} rx={2} fill="#000" fillOpacity={0.14} />
+          </g>
+        ))}
+        {/* The base: its front wall in shade, its top, the pan in its well (the back of the well in shade), the print. */}
+        <path d={wall} fill={c.case} />
+        <path d={wall} fill="#000" fillOpacity={0.16} />
+        <path d={top} fill={c.case} />
+        <path d={top} fill="#fff" fillOpacity={0.12} />
+        <path d={pan} fill={c.powder} />
+        <path d={pan} fill={`url(#${id}-pw)`} />
+        <path d="M148 129.6L252 129.6" stroke="#000" strokeOpacity={0.1} strokeWidth={2.2} strokeLinecap="round" />
+        <path d={pan} fill="none" stroke="#000" strokeOpacity={0.12} strokeWidth={1.2} />
+        <rect x={192} y={181} width={16} height={4} rx={1.5} fill={c.case} />
+        {product.printed && (
+          <text x={200} y={195} textAnchor="middle" fontFamily="var(--font-quicksand)" fontWeight={700} fontSize={7.6} letterSpacing={1.7} fill={c.ink}>
+            {product.printed}
+          </text>
+        )}
+        <text x={200} y={203} textAnchor="middle" fontFamily="var(--font-quicksand)" fontWeight={600} fontSize={5.4} fill={c.ink}>
+          pressed powder
+        </text>
+        <path d={top} fill={`url(#${id}-sh)`} />
+      </>
+    );
+  },
+};
+
+const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: Product) => ReactNode>> = { ...sneakers, ...garments, ...kits, ...wellness, ...beauty };
 
 /** Until a kind has its drawing: a soft tile with the product's name, in its first colour. */
 function Placeholder({ product, id }: { product: Product; id: string }) {

@@ -48,6 +48,7 @@ function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: 
   const { hover, size, bag } = view.page;
   const { sizes } = demo;
   if (!sizes) return null;
+  if (sizes.swatches) return <Swatches swatches={sizes.swatches} options={sizes.options} view={view} device={device} />;
   return (
     <div className={cn("grid gap-2", device === "phone" ? "grid-cols-7 gap-1.5" : "grid-cols-7")}>
       {sizes.options.map((s) => {
@@ -78,6 +79,30 @@ function Sizes({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: 
           </span>
         );
       })}
+    </div>
+  );
+}
+
+/**
+ * Shades in place of sizes, as a makeup store's product page shows them: a round swatch of each, lit from the top left,
+ * the one picked ringed in the brand's ink past a gap in the page's colour.
+ */
+function Swatches({ swatches, options, view, device }: { swatches: Record<string, string>; options: string[]; view: DemoView; device: Device }) {
+  return (
+    <div className="flex gap-3">
+      {options.map((s) => (
+        <span
+          key={s}
+          className={cn(
+            "relative rounded-full transition-shadow duration-300",
+            device === "phone" ? "size-9" : "size-10",
+            view.page.size === s ? "shadow-[0_0_0_2.5px_var(--b-paper),0_0_0_4px_var(--b-ink)]" : "shadow-[inset_0_0_0_1px_rgba(0,0,0,0.1)]",
+          )}
+          style={{ background: `radial-gradient(circle at 34% 30%, rgba(255,255,255,0.4), rgba(255,255,255,0) 58%), ${swatches[s]}` }}
+        >
+          {isTapping(view, s, "page") && <Pointer device={device} pressing />}
+        </span>
+      ))}
     </div>
   );
 }
@@ -131,8 +156,11 @@ function Options({ demo, view, product, device }: { demo: PdpDemo; view: DemoVie
   return (
     <>
       <p className={cn("flex items-center justify-between", phone ? "mt-4 mb-2 text-[12.5px]" : "mt-5 mb-2.5 text-[13px]")}>
-        <span className="font-semibold">{plans?.label ?? demo.sizes?.label}</span>
-        {!plans && <span className="text-(--b-ink)/65 underline underline-offset-2">Size guide</span>}
+        <span className="font-semibold">
+          {plans?.label ?? demo.sizes?.label}
+          {demo.sizes?.swatches && view.page.size && <span className="font-normal">: {view.page.size}</span>}
+        </span>
+        {!plans && <span className="text-(--b-ink)/65 underline underline-offset-2">{demo.sizes?.guide ?? "Size guide"}</span>}
       </p>
       {plans ? <Plans plans={plans} picked={planOf(demo, view)?.name} product={product} device={device} /> : <Sizes demo={demo} view={view} device={device} />}
     </>

@@ -82,9 +82,10 @@ export type ArtKind =
   | "ritual-kit"
   | "habit-band"
   | "test-kit"
-  | "blush-stick"
+  | "tint-bottle"
+  | "blush-bottle"
   | "lip-oil"
-  | "skin-tint"
+  | "compact"
   | "mascara"
   | "dropper"
   | "spf-tube"
@@ -214,8 +215,12 @@ export type DemoCard =
    * and a line on it. The shopper taps one by its name, and it stays ringed.
    */
   | { type: "styles"; options: { name: string; product: string; line: string }[] }
-  /** Products picked for the shopper, in a row that scrolls sideways, each with its name and price; the title under them. */
-  | { type: "picks"; title: string; products: string[] }
+  /**
+   * Products picked for the shopper, in a row that scrolls sideways, each with its name and price, and over the name a
+   * grey line from `lines` (a shade, say), in the products' order; the maker's name without them. The title heads the
+   * list when the picks arrive in a text.
+   */
+  | { type: "picks"; title: string; products: string[]; lines?: string[] }
   /**
    * The product a quiz ends on, as Storybook's chat sends it (`.nw-win__card.is-static`): after a moment's skeleton,
    * its photo with the save and expand buttons over it, a line on what's in it (`line`, "30 ml"), its name and price,
@@ -501,8 +506,12 @@ export type PdpDemo = {
   kind: "pdp";
   /** The product on the page at the start (an id from the brand's products). */
   product: string;
-  /** The sizes the product page offers, under their label ("Select size (US)"), and any sold out. */
-  sizes?: { label: string; options: string[]; soldOut?: string[] };
+  /**
+   * The sizes the product page offers, under their label ("Select size (US)"), and any sold out. With `swatches`, they
+   * are shades (each option's colour): round swatches under the label and the shade picked ("Shade: Rose"), and
+   * `guide` in place of the size guide's link ("Find your shade").
+   */
+  sizes?: { label: string; options: string[]; soldOut?: string[]; swatches?: Record<string, string>; guide?: string };
   /**
    * How a product sold by subscription is bought, in place of the sizes: under the label, a row for each way, with its
    * name, a line on it and its price (less `save`, a fraction: 0.15 takes 15% off), the one `pick` names chosen. The

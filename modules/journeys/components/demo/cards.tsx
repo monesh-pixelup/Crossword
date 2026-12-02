@@ -204,8 +204,8 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
     const items = card.products.map((id) => findProduct(id).product);
     return (
       <div className="-mx-4 flex gap-2.5 self-stretch overflow-hidden px-4 py-0.5">
-        {items.map((p) => (
-          <ProductCard key={p.id} product={p}>
+        {items.map((p, i) => (
+          <ProductCard key={p.id} product={p} line={card.lines?.[i]}>
             {tapping(p.name)}
           </ProductCard>
         ))}

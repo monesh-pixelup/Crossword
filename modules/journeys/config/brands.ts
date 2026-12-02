@@ -11,8 +11,9 @@ import type { Brand, BrandId, VerticalId } from "../lib/types";
  * Every brand sells in US dollars. Apparel is set in Denver, as Anant asked on 1 Dec 2026 (the board's stores are in
  * India): Stillblock's four stores are in Denver neighborhoods, sizes are US, and its checkout adds Denver's sales tax.
  * Every name, product, price and policy here is made up. A web search on 1 Dec 2026 found no brand trading under any
- * of these names, and each store's address was picked among ones with no website that day. Until their pages are built,
- * the beauty and jewelry brands keep stand-in products, not yet the pack's.
+ * of these names, and each store's address was picked among ones with no website that day. Melloa has carried the
+ * pack's products since its first page (2 Dec 2026); the other beauty and jewelry brands keep stand-in products until
+ * theirs are built.
  */
 export const brands: Record<BrandId, Brand> = {
   stillblock: {
@@ -509,7 +510,7 @@ export const brands: Record<BrandId, Brand> = {
     name: "Melloa",
     vertical: "beauty",
     archetype: "Makeup & complexion",
-    about: "Skin-first makeup in warm colours: sheer tint, liquid blush, lip oil and pressed powder.",
+    about: "Skin-first makeup in warm colors: sheer tint, liquid blush, lip oil and pressed powder.",
     domain: "melloa.com",
     voice: "Warm and easy, like a friend at the makeup counter. Talks undertones and finish, not ‘flaws’.",
     palette: { ink: "#4b221e", accent: "#b84d43", accent2: "#e8b5a7", paper: "#fdf5ef", soft: "#f7e3d2" },
@@ -517,36 +518,73 @@ export const brands: Record<BrandId, Brand> = {
     mark: "M4 14c3 0 5-2 6-5 1 3 4 5 8 5-2 3-5 4.5-8 4.5S5 16.5 4 14Z M10 9c0-2.5 2-4 4.5-4",
     logo: { ratio: 3.653, scale: 1.7, ground: "#fdf5ef" },
     nav: ["Face", "Cheeks", "Lips", "Find your shade"],
+    promo: "Free shipping over $40 · Wrong shade? Swap it free",
     policies: [
       "Wrong shade? Swap it free within 30 days, even if you opened it.",
       "Free shipping over $40.",
       "Vegan and cruelty-free.",
     ],
     products: [
+      // The brand pack's four products, in its frosted glass and copper caps. The prices are made up, as the pack sets none.
       {
-        id: "melloa-cream-blush",
-        name: "Cream Blush Stick",
-        variant: "Rosewood",
-        price: 24,
-        art: "blush-stick",
-        colors: { case: "#ff5f99", product: "#c4566c", cap: "#4a1840" },
+        id: "melloa-cloud-tint",
+        name: "Cloud Tint",
+        variant: "6 shades · 30 ml",
+        price: 34,
+        art: "tint-bottle",
+        colors: {
+          glass: "#ecd2bb",
+          body: "#ddb08b",
+          ink: "#7a3426",
+          s1: "#f3d7c0",
+          s2: "#e9bf9b",
+          s3: "#dda77e",
+          s4: "#c98a5a",
+          s5: "#a8693c",
+          s6: "#6e3b22",
+        },
+        printed: "CLOUD TINT",
+        logo: "melloa",
       },
       {
-        id: "melloa-lip-oil",
-        name: "Lip Oil",
-        variant: "Fig",
+        id: "melloa-petal-flush-rose",
+        name: "Petal Flush",
+        variant: "Rose · 8 ml",
+        price: 24,
+        art: "blush-bottle",
+        colors: { glass: "#dc9d94", body: "#c56a65", swipe: "#d9706d", ink: "#fff6f1" },
+        printed: "PETAL FLUSH",
+        logo: "melloa",
+      },
+      {
+        id: "melloa-petal-flush-terracotta",
+        name: "Petal Flush",
+        variant: "Terracotta · 8 ml",
+        price: 24,
+        art: "blush-bottle",
+        colors: { glass: "#cf8a70", body: "#b2523a", swipe: "#c55a3c", ink: "#fff6f1" },
+        printed: "PETAL FLUSH",
+        logo: "melloa",
+      },
+      {
+        id: "melloa-soft-glaze",
+        name: "Soft Glaze",
+        variant: "Amber pink · 4 ml",
         price: 20,
         art: "lip-oil",
-        colors: { liquid: "#b4466a", cap: "#4a1840" },
+        colors: { glass: "#f7cdbd", body: "#df7a62", ink: "#fff6f1" },
+        printed: "SOFT GLAZE",
+        logo: "melloa",
       },
       {
-        id: "melloa-skin-tint",
-        name: "Skin Tint SPF 20",
-        variant: "Shade 24 · light-medium, warm",
-        price: 34,
-        art: "skin-tint",
-        colors: { tube: "#ffd8c0", cap: "#4a1840", ink: "#4a1840" },
-        printed: "skin tint",
+        id: "melloa-skin-veil",
+        name: "Skin Veil",
+        variant: "Translucent · 8 g",
+        price: 28,
+        art: "compact",
+        colors: { case: "#efbba2", lid: "#f6cdb8", powder: "#e6c29a", ink: "#7a3426" },
+        printed: "SKIN VEIL",
+        logo: "melloa",
       },
     ],
   },
