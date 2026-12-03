@@ -970,19 +970,61 @@ export const brands: Record<BrandId, Brand> = {
     mark: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z",
     logo: { ratio: 4.667, scale: 1.5, ground: "#fdf6f4" },
     nav: ["Bangles", "Charms", "Birthstones", "Personalize", "Gifts"],
+    promo: "Free shipping over $85 · A gift box with every order",
+    // Denver's sales tax, as for the other brands.
+    tax: 0.0915,
     policies: [
       "Engraved and custom pieces are final sale.",
       "1-year happiness guarantee on plating and clasps.",
       "Free shipping over $85, and a gift box with every order.",
     ],
     products: [
+      // The brand pack's four pieces, drawn from its board (gold tone on a blush tray), and the clover bangle kept from
+      // the earlier brand. Gold-tone stainless steel, as the board's charm bangles are; the prices are made up, as the
+      // pack sets none, in the board's gift tiers (under $25, $40 and $60).
+      {
+        id: "keepside-story-bangle",
+        name: "Story Bangle",
+        variant: "Gold tone · 3 charms",
+        price: 38,
+        art: "bangle",
+        colors: { metal: "#d9ad3c" },
+        charms: ["star", "heart", "flower"],
+      },
       {
         id: "keepside-clover-bangle",
         name: "Four-Leaf Clover Bangle",
-        variant: "Gold finish · expandable",
+        variant: "Gold tone · 1 charm",
         price: 34,
         art: "bangle",
         colors: { metal: "#d9ad3c", charm: "#11a26b" },
+        charms: ["clover"],
+      },
+      {
+        id: "keepside-birthstone-drop",
+        name: "Birthstone Drop",
+        variant: "Gold tone · May, green crystal",
+        price: 42,
+        art: "necklace",
+        colors: { metal: "#d9ad3c", stone: "#1e9a5a" },
+      },
+      {
+        id: "keepside-letter-charm",
+        name: "Letter Charm",
+        variant: "Gold tone · A to Z",
+        price: 16,
+        art: "letter-charm",
+        colors: { metal: "#d9ad3c" },
+        printed: "A",
+      },
+      {
+        id: "keepside-message-cuff",
+        name: "Message Cuff",
+        variant: "Gold tone · engraved",
+        price: 36,
+        art: "cuff",
+        colors: { metal: "#d9ad3c" },
+        printed: "Always you",
       },
     ],
   },

@@ -98,7 +98,8 @@ export type ArtKind =
   | "curler-set"
   | "detangling-brush"
   | "bangle"
-  | "charm-bracelet"
+  | "letter-charm"
+  | "cuff"
   | "ring"
   | "necklace"
   | "studs"
@@ -116,8 +117,13 @@ export type Product = {
   art: ArtKind;
   /** Colours for the drawing; each kind reads the ones it needs (see components/art/product-art.tsx). */
   colors: Record<string, string>;
-  /** A word or two printed on packaging drawings (jar labels, tubes). */
+  /**
+   * A word or two printed on packaging drawings (jar labels, tubes), or engraved on a piece (a cuff's words, a charm's
+   * letter).
+   */
   printed?: string;
+  /** The charms hanging on a bangle, left to right. */
+  charms?: ("star" | "heart" | "flower" | "clover")[];
   /** A brand whose logo file (see brandFile) is printed on the pack: Daygrove's pouches, sprays and kit. */
   logo?: BrandId;
   /**
@@ -881,6 +887,11 @@ export type PdpDemo = {
     hero: { kicker: string; title: string; line: string; product: string; cta?: string }[];
     row: { title: string; products: string[] };
     edit?: { title: string; line: string; products: string[]; tag: string };
+    /**
+     * The disc behind the hero's product: the brand's second accent, lightened (the default), or its soft colour, for
+     * a product drawn in that accent (Keepside's gold-tone pieces on its gold).
+     */
+    disc?: "soft";
   };
   /**
    * The store's ad and the page Crossword builds to match it, for a demo that starts in the ad (`page.screen: "ad"`,

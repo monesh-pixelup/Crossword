@@ -25,14 +25,21 @@ export function HomePage({ demo, view, brand, device }: { demo: PdpDemo; view: D
   return device === "phone" ? <HomePhone demo={demo} home={home} view={view} brand={brand} /> : <HomeDesktop demo={demo} home={home} view={view} brand={brand} />;
 }
 
-/** The hero's large tile: its kicker, title, line and button over the store's ink, its product drawn on a disc beside them. */
-function Feature({ tile, brand, phone }: { tile: Tile; brand: Brand; phone?: boolean }) {
+/**
+ * The hero's large tile: its kicker, title, line and button over the store's ink, its product drawn on a disc beside
+ * them (in the brand's soft colour with `home.disc`).
+ */
+function Feature({ tile, brand, disc, phone }: { tile: Tile; brand: Brand; disc?: Home["disc"]; phone?: boolean }) {
   const { product } = findProduct(tile.product);
   return (
     <div className={cn("relative overflow-hidden rounded-[18px] bg-(--b-ink) text-white", phone ? "h-[226px] p-4" : "h-full px-7 py-6")}>
       <span
         aria-hidden
-        className={cn("absolute rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_78%,white)]", phone ? "-right-12 -bottom-20 size-[236px]" : "top-1/2 right-8 size-[232px] -translate-y-1/2")}
+        className={cn(
+          "absolute rounded-full",
+          disc === "soft" ? "bg-(--b-soft)" : "bg-[color-mix(in_srgb,var(--b-accent2)_78%,white)]",
+          phone ? "-right-12 -bottom-20 size-[236px]" : "top-1/2 right-8 size-[232px] -translate-y-1/2",
+        )}
       />
       <ProductArt product={product} fit className={cn("absolute", phone ? "right-3 bottom-6 h-[112px] w-[172px]" : "top-1/2 right-5 h-[176px] w-[270px] -translate-y-1/2")} />
       <div className={cn("relative flex h-full flex-col", phone ? "w-[164px]" : "w-[250px]")}>
@@ -149,7 +156,7 @@ function HomeDesktop({ demo, home, view, brand }: Props) {
             home.edit && view.page.edit ? "h-[200px]" : "h-[256px]",
           )}
         >
-          <Feature tile={feature} brand={brand} />
+          <Feature tile={feature} brand={brand} disc={home.disc} />
           <div className="flex flex-col gap-4">
             {side.map((t, i) => (
               <SideTile key={t.title} tile={t} index={i} brand={brand} />
@@ -172,7 +179,7 @@ function HomePhone({ demo, home, view, brand }: Props) {
         {brand.promo && <p className="grid h-7 place-items-center bg-(--b-ink) px-3 text-center text-[10.5px] text-white/90">{brand.promo}</p>}
         <Edit home={home} view={view} brand={brand} device="phone" />
         <div className="px-4 pt-4">
-          <Feature tile={feature} brand={brand} phone />
+          <Feature tile={feature} brand={brand} disc={home.disc} phone />
           <div className="mt-3 grid grid-cols-2 gap-3">
             {side.map((t, i) => (
               <SideTile key={t.title} tile={t} index={i} brand={brand} phone />

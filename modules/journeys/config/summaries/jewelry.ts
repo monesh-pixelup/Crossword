@@ -15,7 +15,7 @@ export const jewelry: JourneySummary[] = [
     brand: "keepside",
     title: "Gift or for me? A first-visit finder",
     problem: "A first-time visitor is browsing with no plan, and isn’t sure yet whether they’re shopping for themselves or for someone else.",
-    does: "Crossword greets them with a small prompt and a three-tap finder: for me or a gift, gold or silver tone, and budget. They can type or speak.",
+    does: "Crossword asks who it’s for, takes the answer typed or spoken, asks one more question if several pieces fit, then shows two or three in stock, each with why.",
     trigger: "A direct or search visit with no campaign tag and no past visits.",
     goal: "The visitor sees a short list that fits who it’s for and what they want to spend.",
     channels: ["on-page", "website-chat"],

@@ -77,6 +77,10 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "squeeze-tube": [140, 16, 120, 216],
   "curler-set": [120, 20, 160, 212],
   "detangling-brush": [158, 34, 84, 212],
+  bangle: [62, 40, 276, 182],
+  necklace: [126, 46, 148, 154],
+  "letter-charm": [122, 70, 156, 154],
+  cuff: [40, 56, 320, 148],
 };
 
 /** A drawing's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it, or the whole frame for one with none. */
@@ -2215,6 +2219,302 @@ const haircare = {
  * bottle, so it stands on the same line and, beside the full size in the bag, reads as the small one. Their boxes are
  * the full size's, so a thumbnail keeps the room the full size would fill.
  */
+/** A metal's colour made lighter (`t` above 0, toward white) or darker (below 0, toward a warm black). */
+function tone(hex: string, t: number) {
+  const n = parseInt(hex.slice(1), 16);
+  const to = t > 0 ? [255, 255, 255] : [34, 24, 12];
+  const k = Math.abs(t);
+  const channels = [n >> 16, (n >> 8) & 255, n & 255].map((v, i) => Math.round(v + (to[i] - v) * k));
+  return `#${channels.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/**
+ * Polished metal: bands of light and shade across a piece (left to right, or top to bottom with `vertical`), made from
+ * its colour, so one drawing serves a gold and a silver tone alike.
+ */
+function Polish({ id, metal, vertical = false }: { id: string; metal: string; vertical?: boolean }) {
+  const bands: [number, number][] = [
+    [0, -0.42],
+    [0.16, -0.08],
+    [0.3, 0.58],
+    [0.4, 0.2],
+    [0.6, -0.22],
+    [0.78, 0.18],
+    [1, -0.4],
+  ];
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2={vertical ? 0 : 1} y2={vertical ? 1 : 0}>
+      {bands.map(([offset, t]) => (
+        <stop key={offset} offset={offset} stopColor={tone(metal, t)} />
+      ))}
+    </linearGradient>
+  );
+}
+
+/**
+ * Light on a rounded piece of metal (a puffed heart, a charm's disc): bright up and to the left, shaded down and right.
+ */
+function Dome({ id, metal }: { id: string; metal: string }) {
+  return (
+    <radialGradient id={id} cx="0.34" cy="0.3" r="0.78">
+      <stop offset="0" stopColor={tone(metal, 0.7)} />
+      <stop offset="0.35" stopColor={tone(metal, 0.12)} />
+      <stop offset="0.75" stopColor={tone(metal, -0.2)} />
+      <stop offset="1" stopColor={tone(metal, -0.42)} />
+    </radialGradient>
+  );
+}
+
+/** A heart with its point at the foot, 30 across, its middle at 0 0. */
+const HEART = "M0 12C-4 8 -15 1.6 -15 -5.6C-15 -11.2 -10.8 -14 -7.2 -14C-3.6 -14 -1.2 -11.8 0 -9.4C1.2 -11.8 3.6 -14 7.2 -14C10.8 -14 15 -11.2 15 -5.6C15 1.6 4 8 0 12Z";
+
+/**
+ * One charm on a bangle, hung at `x`, `y` where its jump ring meets the wire (the ring goes first, under the wire, and
+ * the charm with `body`): a beveled star, a puffed heart, a disc engraved with flowers, or a four-leaf clover in green
+ * enamel (`colors.charm`) set in the metal.
+ */
+function Charm({ kind, x, y, id, c, body = false }: { kind: string; x: number; y: number; id: string; c: Colors; body?: boolean }) {
+  if (!body) return <ellipse cx={x} cy={y + 5.5} rx={3.8} ry={5.4} fill="none" stroke={tone(c.metal, -0.12)} strokeWidth={2.1} />;
+  const cy = y + 27;
+  if (kind === "star") {
+    const tip = (i: number): [number, number] => {
+      const a = ((-90 + i * 36) * Math.PI) / 180;
+      const d = i % 2 ? 6.6 : 15.5;
+      return [x + d * Math.cos(a), cy + d * Math.sin(a)];
+    };
+    // Ten facets, each lit by how far it faces the light at the top left.
+    return (
+      <g>
+        {Array.from({ length: 10 }, (_, i) => {
+          const [a, b] = [tip(i), tip(i + 1)];
+          const facing = Math.cos((((-90 + (i + 0.5) * 36) + 135) * Math.PI) / 180);
+          return <path key={i} d={`M${x} ${cy}L${a[0]} ${a[1]}L${b[0]} ${b[1]}Z`} fill={tone(c.metal, facing * 0.42)} />;
+        })}
+        <path d={`M${Array.from({ length: 10 }, (_, i) => tip(i).join(" ")).join("L")}Z`} fill="none" stroke={tone(c.metal, -0.35)} strokeWidth={0.7} />
+      </g>
+    );
+  }
+  if (kind === "heart") {
+    return (
+      <g transform={`translate(${x} ${cy - 1})`}>
+        <path d={HEART} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.35)} strokeWidth={0.7} />
+        <path d="M-9.5 -10C-11.5 -8.6 -12 -6 -11.2 -3.6" fill="none" stroke="#fff" strokeOpacity={0.75} strokeWidth={1.6} strokeLinecap="round" />
+      </g>
+    );
+  }
+  if (kind === "flower") {
+    const floret = (fx: number, fy: number, r: number) => (
+      <g key={`${fx}-${fy}`}>
+        {Array.from({ length: 5 }, (_, i) => {
+          const a = ((i * 72 - 90) * Math.PI) / 180;
+          return <circle key={i} cx={fx + r * Math.cos(a)} cy={fy + r * Math.sin(a)} r={r * 0.62} fill="none" />;
+        })}
+        <circle cx={fx} cy={fy} r={r * 0.32} fill={tone(c.metal, -0.45)} />
+      </g>
+    );
+    return (
+      <g>
+        <circle cx={x} cy={cy} r={14.5} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.35)} strokeWidth={0.8} />
+        <circle cx={x} cy={cy} r={12.2} fill="none" stroke={tone(c.metal, -0.25)} strokeOpacity={0.6} strokeWidth={0.6} />
+        {/* The engraving: three stems from the foot, each with a flower. */}
+        <g fill="none" stroke={tone(c.metal, -0.45)} strokeWidth={0.75} strokeLinecap="round">
+          <path d={`M${x} ${cy + 9}C${x} ${cy + 3} ${x - 1} ${cy - 1} ${x - 2} ${cy - 4}M${x} ${cy + 6}C${x + 2} ${cy + 3} ${x + 4} ${cy} ${x + 5} ${cy - 2}M${x} ${cy + 7}C${x - 2} ${cy + 5} ${x - 4} ${cy + 3} ${x - 6} ${cy + 2}`} />
+          {floret(x - 2, cy - 6.5, 2.1)}
+          {floret(x + 5.6, cy - 4, 1.8)}
+          {floret(x - 7, cy, 1.7)}
+        </g>
+      </g>
+    );
+  }
+  // The four-leaf clover: each leaf a small heart with its point at the middle, in enamel ringed with metal.
+  return (
+    <g transform={`translate(${x} ${cy - 1})`}>
+      {[0, 90, 180, 270].map((r) => (
+        <path key={r} d={HEART} transform={`rotate(${r + 45}) scale(0.6) translate(0 -12.5)`} fill={c.charm} stroke={c.metal} strokeWidth={2.8} />
+      ))}
+      {[0, 90, 180, 270].map((r) => (
+        <path key={r} d="M-6.5 -10C-6.8 -12.4 -5.4 -14 -3.4 -14.4" transform={`rotate(${r + 45})`} fill="none" stroke="#fff" strokeOpacity={0.6} strokeWidth={1.2} strokeLinecap="round" />
+      ))}
+      <circle r={2.6} fill={tone(c.metal, 0.2)} stroke={tone(c.metal, -0.3)} strokeWidth={0.6} />
+    </g>
+  );
+}
+
+const jewelry = {
+  /**
+   * An expandable wire bangle standing on its edge, seen from a little above: the back of the wire, then the front in
+   * polished metal (`colors.metal`), where the two ends overlap and slide through two coiled loops, and the charms on
+   * it (`product.charms`) hanging at the front, as they sit on the surface.
+   */
+  bangle: (c: Colors, id: string, product: Product) => {
+    const [cx, cy, rx, ry] = [200, 108, 124, 58];
+    const at = (deg: number, inset = 0): [number, number] => [cx + (rx - inset) * Math.cos((deg * Math.PI) / 180), cy + (ry - inset) * Math.sin((deg * Math.PI) / 180)];
+    const arc = (from: number, to: number, inset = 0) => {
+      const [a, b] = [at(from, inset), at(to, inset)];
+      return `M${a[0]} ${a[1]}A${rx - inset} ${ry - inset} 0 ${to - from > 180 ? 1 : 0} 1 ${b[0]} ${b[1]}`;
+    };
+    const charms = product.charms ?? [];
+    const spots = charms.length === 1 ? [90] : charms.length === 2 ? [101, 79] : [114, 90, 66];
+    const coil = (deg: number) => {
+      const [x, y] = at(deg, 2);
+      const r = (deg * Math.PI) / 180;
+      const tilt = (Math.atan2(ry * Math.cos(r), -rx * Math.sin(r)) * 180) / Math.PI;
+      return <ellipse key={deg} cx={x} cy={y} rx={2.6} ry={6.6} transform={`rotate(${tilt} ${x} ${y})`} fill="none" stroke={tone(c.metal, -0.1)} strokeWidth={2.4} />;
+    };
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pol`} metal={c.metal} />
+          <Dome id={`${id}-dome`} metal={c.metal} />
+        </defs>
+        <Ground id={id} cx={200} cy={210} rx={122} />
+        {/* The back of the wire, in shade, with a thin line of light along its top. */}
+        <path d={arc(180, 360)} fill="none" stroke={tone(c.metal, -0.3)} strokeWidth={5.6} />
+        <path d={arc(180, 360)} transform="translate(0 -1.6)" fill="none" stroke={tone(c.metal, 0.3)} strokeOpacity={0.8} strokeWidth={1.1} />
+        {charms.map((kind, i) => {
+          const [x, y] = at(spots[i]);
+          return <Charm key={`r-${kind}-${i}`} kind={kind} x={x} y={y} id={id} c={c} />;
+        })}
+        {/* The front: polished, light along its top edge and shade along its foot. */}
+        <path d={arc(0, 180)} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={7.2} />
+        <path d={arc(8, 172)} transform="translate(0 -2)" fill="none" stroke={tone(c.metal, 0.75)} strokeOpacity={0.85} strokeWidth={1.5} strokeLinecap="round" />
+        <path d={arc(6, 174)} transform="translate(0 2.3)" fill="none" stroke={tone(c.metal, -0.45)} strokeOpacity={0.55} strokeWidth={1.1} strokeLinecap="round" />
+        {/* The ends overlap at the front right, the inner one sliding through the loops. */}
+        <path d={arc(14, 54, 5.5)} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={6} strokeLinecap="round" />
+        <path d={arc(16, 52, 5.5)} transform="translate(0 -1.8)" fill="none" stroke={tone(c.metal, 0.6)} strokeOpacity={0.8} strokeWidth={1.2} strokeLinecap="round" />
+        {coil(22)}
+        {coil(46)}
+        {charms.map((kind, i) => {
+          const [x, y] = at(spots[i]);
+          return <Charm key={`b-${kind}-${i}`} kind={kind} x={x} y={y} id={id} c={c} body />;
+        })}
+      </>
+    );
+  },
+  /**
+   * A pendant necklace laid out from above: a fine chain (`colors.metal`) from the top of the frame to a bail, and a
+   * round faceted stone (`colors.stone`) in a polished bezel, with its shadow on the surface.
+   */
+  necklace: (c: Colors, id: string) => {
+    const chain = ["M128 2C138 72 172 128 195 145", "M272 2C262 72 228 128 205 145"];
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pol`} metal={c.metal} />
+          <Dome id={`${id}-dome`} metal={c.metal} />
+          <radialGradient id={`${id}-gem`} cx="0.36" cy="0.32" r="0.8">
+            <stop offset="0" stopColor={tone(c.stone, 0.55)} />
+            <stop offset="0.4" stopColor={c.stone} />
+            <stop offset="1" stopColor={tone(c.stone, -0.55)} />
+          </radialGradient>
+        </defs>
+        <Drop id={id} dy={4}>
+          {chain.map((d) => (
+            <path key={d} d={d} fill="none" stroke="#000" strokeWidth={2.4} />
+          ))}
+          <circle cx={200} cy={176} r={16} />
+        </Drop>
+        {chain.map((d) => (
+          <g key={d} fill="none" strokeLinecap="round">
+            <path d={d} stroke={tone(c.metal, -0.25)} strokeWidth={2.3} strokeDasharray="3.1 1.3" />
+            <path d={d} stroke={tone(c.metal, 0.55)} strokeWidth={0.9} strokeDasharray="1.2 3.2" />
+          </g>
+        ))}
+        {/* The bail, then the bezel and the stone in it. */}
+        <ellipse cx={200} cy={150} rx={5} ry={6.6} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={2.6} />
+        <rect x={197} y={154} width={6} height={7} rx={2} fill={`url(#${id}-pol)`} />
+        <circle cx={200} cy={176} r={16} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.4)} strokeWidth={0.8} />
+        <circle cx={200} cy={176} r={12} fill={`url(#${id}-gem)`} />
+        <g stroke="#fff" strokeOpacity={0.28} strokeWidth={0.7} fill="none">
+          <path d="M200 164L200 188M188 176L212 176M191.5 167.5L208.5 184.5M208.5 167.5L191.5 184.5" />
+          <circle cx={200} cy={176} r={6} />
+        </g>
+        <ellipse cx={195.5} cy={170.5} rx={3.4} ry={2.2} transform="rotate(-35 195.5 170.5)" fill="#fff" fillOpacity={0.85} />
+      </>
+    );
+  },
+  /**
+   * A letter charm (the letter in `product.printed`) cut from polished metal with some depth, in a high-contrast serif,
+   * standing on its foot with its jump ring at the top.
+   */
+  "letter-charm": (c: Colors, id: string, product: Product) => {
+    const letter = product.printed ?? "A";
+    const type = { textAnchor: "middle" as const, fontFamily: "var(--font-playfair-display)", fontWeight: 600, fontSize: 150 };
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pv`} metal={c.metal} vertical />
+          <Polish id={`${id}-pol`} metal={c.metal} />
+        </defs>
+        <Ground id={id} cx={200} cy={214} rx={66} />
+        <ellipse cx={200} cy={93} rx={9.5} ry={11.5} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={3.4} />
+        <text x={203.5} y={212.5} {...type} fill={tone(c.metal, -0.5)}>
+          {letter}
+        </text>
+        <text x={200} y={209} {...type} fill={`url(#${id}-pv)`} stroke={tone(c.metal, -0.3)} strokeWidth={0.8}>
+          {letter}
+        </text>
+      </>
+    );
+  },
+  /**
+   * An open cuff standing on its edge, seen from a little above: the inside of the band at the back, open at the top
+   * right, then the polished front (`colors.metal`) with the words in `product.printed` engraved across it.
+   */
+  cuff: (c: Colors, id: string, product: Product) => {
+    const [cx, cy, rx, ry, h] = [200, 102, 150, 49, 30];
+    const at = (deg: number, dy = 0): [number, number] => [cx + rx * Math.cos((deg * Math.PI) / 180), cy + dy + ry * Math.sin((deg * Math.PI) / 180)];
+    // A stretch of the band's inside, at the back, from one angle to another.
+    const back = (from: number, to: number) => {
+      const [a, b, d, e] = [at(from), at(to), at(to, h), at(from, h)];
+      return `M${a[0]} ${a[1]}A${rx} ${ry} 0 0 1 ${b[0]} ${b[1]}L${d[0]} ${d[1]}A${rx} ${ry} 0 0 0 ${e[0]} ${e[1]}Z`;
+    };
+    const front = `M${cx - rx} ${cy}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy}L${cx + rx} ${cy + h}A${rx} ${ry} 0 0 1 ${cx - rx} ${cy + h}Z`;
+    const words = `M${cx - rx} ${cy + h / 2 + 6}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy + h / 2 + 6}`;
+    const gap = [276, 298];
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pol`} metal={c.metal} />
+          <filter id={`${id}-blur`} x="-20%" y="-50%" width="140%" height="200%">
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
+          <path id={`${id}-words`} d={words} />
+        </defs>
+        <ellipse cx={cx} cy={cy + h + 4} rx={rx + 6} ry={ry + 3} fill="#000" opacity={0.13} filter={`url(#${id}-blur)`} />
+        {[back(180, gap[0]), back(gap[1], 360)].map((d) => (
+          <g key={d}>
+            <path d={d} fill={`url(#${id}-pol)`} />
+            <path d={d} fill="#000" fillOpacity={0.24} />
+          </g>
+        ))}
+        {/* The band's cut ends, either side of the opening. */}
+        {gap.map((deg) => {
+          const [a, b] = [at(deg), at(deg, h)];
+          return <path key={deg} d={`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`} stroke={tone(c.metal, 0.3)} strokeWidth={2.4} strokeLinecap="round" />;
+        })}
+        <path d={front} fill={`url(#${id}-pol)`} />
+        <path d={`M${cx - rx} ${cy}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy}`} fill="none" stroke={tone(c.metal, 0.7)} strokeWidth={1.6} />
+        <path d={`M${cx - rx} ${cy + h}A${rx} ${ry} 0 0 0 ${cx + rx} ${cy + h}`} fill="none" stroke={tone(c.metal, -0.45)} strokeWidth={1.2} />
+        {product.printed && (
+          <g fontFamily="var(--font-playfair-display)" fontStyle="italic" fontWeight={500} fontSize={19}>
+            <text fill={tone(c.metal, 0.55)} transform="translate(0 0.8)">
+              <textPath href={`#${id}-words`} startOffset="50%" textAnchor="middle">
+                {product.printed}
+              </textPath>
+            </text>
+            <text fill={tone(c.metal, -0.5)}>
+              <textPath href={`#${id}-words`} startOffset="50%" textAnchor="middle">
+                {product.printed}
+              </textPath>
+            </text>
+          </g>
+        )}
+      </>
+    );
+  },
+};
+
 const small = (drawing: ReactNode, x: number, y: number) => <g transform={`translate(${x} ${y}) scale(0.6) translate(${-x} ${-y})`}>{drawing}</g>;
 
 const minis = {
@@ -2231,6 +2531,7 @@ const drawings: Partial<Record<Product["art"], (c: Colors, id: string, product: 
   ...minis,
   ...skincare,
   ...haircare,
+  ...jewelry,
 };
 
 /** Until a kind has its drawing: a soft tile with the product's name, in its first colour. */
