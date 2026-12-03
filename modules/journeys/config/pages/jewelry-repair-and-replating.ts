@@ -23,8 +23,8 @@ import type { JourneyPage } from "../../lib/types";
  * and its hand-offs: each repair goes to the bench through the escalation agent, with the photos and the order
  * (AGENT-ESCALATE-01), and a piece that can't be mended or isn't made anymore goes to the gift matchmaker
  * (AGENT-QUIZ-01), both in the setup. Changed: its 22kt gold becomes Orewild's 14k (the maker's story and metals
- * pages), and its cords go, as Orewild sells none: a claw and a chain stand in. Its six-month warranty is two real
- * brands' terms, so Orewild's own first year applies (the trust and metals pages). Its "affordable" fee becomes
+ * pages), and its cords go, as Orewild sells none: a claw and a chain stand in. Its six-month warranty is a real
+ * brand's term, so Orewild's own first year applies (the trust and metals pages). Its "affordable" fee becomes
  * Orewild's own prices, given in the chat and confirmed at the bench. Its in-app chat becomes WhatsApp and texts, as on
  * the care page. Mine alone: the piano teacher, the dates, the lifted claw and the worn gold (drawn, as the demos use
  * no photos), the prices, the free mailer and the link to pay. Sources, read 3 Dec 2026: Jewelers Mutual on what to do
