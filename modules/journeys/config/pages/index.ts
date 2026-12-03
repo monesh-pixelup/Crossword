@@ -65,6 +65,7 @@ import { beautyReturnsAndDamage } from "./beauty-returns-and-damage";
 import { beautyHowToApply } from "./beauty-how-to-apply";
 import { beautyRefillBeforeItTurns } from "./beauty-refill-before-it-turns";
 import { beautyPhotoReviewsAndReferrals } from "./beauty-photo-reviews-and-referrals";
+import { beautyRecycleTheEmpties } from "./beauty-recycle-the-empties";
 import { wellnessRoutineBuilder } from "./wellness-routine-builder";
 import { wellnessSafetyQuestions } from "./wellness-safety-questions";
 import { wellnessSprayOrGummies } from "./wellness-spray-or-gummies";
@@ -141,6 +142,7 @@ const written: JourneyPage[] = [
   beautyHowToApply,
   beautyRefillBeforeItTurns,
   beautyPhotoReviewsAndReferrals,
+  beautyRecycleTheEmpties,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

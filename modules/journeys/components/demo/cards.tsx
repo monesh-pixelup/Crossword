@@ -26,6 +26,8 @@ const label = "text-[12px] leading-[18px] font-semibold text-[#737373]";
 const body = "text-[13.6px] leading-[20.4px]";
 const small = "text-[11.84px] leading-[17.76px] text-[#737373]";
 const rule = "border-t border-[#ebebeb]";
+/** The tags on a sort card's parts: the city's recycling cart, back to the store, or the trash. */
+const bins = { cart: "bg-[#ece6f5] text-[#5b3d91]", back: "bg-(--b-soft) text-(--b-ink)", trash: "bg-[#f0f0f0] text-[#525252]" };
 
 /** The kit's line-item picture: the product drawn on a 44px grey tile. */
 function Thumb({ product, className }: { product: Product; className?: string }) {
@@ -406,6 +408,35 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={cn(body, "font-medium")}>{product.name}</span>
                   <span className={small}>{sentence(r.line)}</span>
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "sort") {
+    // The kit's line items, a part each: its product on the grey tile, the part's name, then where it goes on a tag
+    // (the city's recycling cart in the purple of Denver's carts, the store in its colours, the trash in grey) and why.
+    return (
+      <div className={kit}>
+        <div className="flex flex-col p-[14px] pb-2">
+          <span className={label}>{card.title}</span>
+          {card.rows.map((r) => {
+            const { product } = findProduct(r.product);
+            return (
+              <div key={`${r.product}-${r.part}`} className="flex items-center gap-3 py-[7px]">
+                <Thumb product={product} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className={cn(body, "font-medium")}>
+                    {product.name} {r.part}
+                  </span>
+                  <span className={small}>
+                    <span className={cn("mr-1.5 inline-block rounded-full px-1.5 text-[11px] leading-4 font-semibold", bins[r.to])}>{r.tag}</span>
+                    {sentence(r.line)}
+                  </span>
                 </span>
               </div>
             );

@@ -275,6 +275,13 @@ export type DemoCard =
    */
   | { type: "review"; title: string; stars: number; text: string; tags: string[]; photo?: { skin: string; shade: string }; note: string }
   /**
+   * Where each part of a customer's empties goes under their city's rules: its title, then a row per part, each one of
+   * the brand's products (an id) with the part (`part`, "jar"), where it goes (`to`: the city's recycling cart, back
+   * to the brand, or the trash) in a few words on a tag (`tag`, "Purple cart"), and a line on why, written to follow
+   * the tag ("Denver takes glass jars 2 inches or larger").
+   */
+  | { type: "sort"; title: string; rows: { product: string; part: string; to: "cart" | "back" | "trash"; tag: string; line: string }[] }
+  /**
    * A lab's report on a batch, as the chat shows a document: what it is, the product and batch, who tested it and
    * when, then a row per test with its result, ticked, and the button that opens the whole report.
    */

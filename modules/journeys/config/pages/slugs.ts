@@ -73,4 +73,5 @@ export const pageSlugs: readonly string[] = [
   "beauty-how-to-apply",
   "beauty-refill-before-it-turns",
   "beauty-photo-reviews-and-referrals",
+  "beauty-recycle-the-empties",
 ];

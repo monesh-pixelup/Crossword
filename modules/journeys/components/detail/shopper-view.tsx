@@ -17,6 +17,7 @@ import {
   routineName,
   routineTotal,
   said,
+  sentence,
   shippingLeft,
   shippingWords,
   stripWords,
@@ -270,6 +271,20 @@ function CardText({ card }: { card: DemoCard }) {
           {card.rows.map((r) => (
             <p key={r.product}>
               <span className="font-semibold text-ink">{findProduct(r.product).product.name}:</span> {r.line}.
+            </p>
+          ))}
+        </div>
+      );
+    case "sort":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {card.rows.map((r) => (
+            <p key={`${r.product}-${r.part}`}>
+              <span className="font-semibold text-ink">
+                {findProduct(r.product).product.name} {r.part}:
+              </span>{" "}
+              {r.tag}. {sentence(r.line)}.
             </p>
           ))}
         </div>

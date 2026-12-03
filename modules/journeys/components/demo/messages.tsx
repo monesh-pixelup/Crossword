@@ -9,7 +9,7 @@ import { GuideArt, RefillArt, ReviewArt } from "./cards";
 import { Snapshot } from "./chat";
 import { hourName, timeName } from "./day-chart";
 import { StatusBar } from "./frames";
-import { type DemoView, isTapping, keepSizes, plain, routineName, type TextEntry } from "./script";
+import { type DemoView, isTapping, keepSizes, plain, routineName, sentence, type TextEntry } from "./script";
 import { type Device, Pointer } from "./parts";
 
 /**
@@ -144,6 +144,8 @@ export function cardLines(card: DemoCard): { title: string; lines: string[]; num
       return { title: card.title, lines: card.rows.map((r) => `${findProduct(r.product).product.name}: ${r.line}`) };
     case "review":
       return { title: card.title, lines: [`${card.stars} of 5 stars: “${card.text}”`, `Tags: ${card.tags.join(", ")}`, card.note] };
+    case "sort":
+      return { title: card.title, lines: card.rows.map((r) => `${findProduct(r.product).product.name} ${r.part}: ${r.tag}. ${sentence(r.line)}`) };
     case "report":
       return { title: `${card.title}: ${card.batch}, ${card.lab}`, lines: card.rows.map(([k, v]) => `${k}: ${v}`) };
     case "label":
