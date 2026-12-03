@@ -546,6 +546,11 @@ export type PdpState = {
   alerts?: boolean;
   /** In a demo with `points`, whether the shopper has used their points on this order. */
   points?: boolean;
+  /**
+   * In a demo with `gift`, the shopper's note for the gift box, once the chat writes it there: the bag's gift switch is
+   * on from this step, with the note under it ("" leaves it off).
+   */
+  gift?: string;
   /** In a demo with `builder`, the engraving from this step on, a line each (until then, `builder.engraving`). */
   engraving?: string[];
   /**
@@ -761,6 +766,11 @@ export type PdpDemo = {
    * `page.points` uses them: a line of their own in the bag and the order summary, off the subtotal.
    */
   points?: { count: number; off: number };
+  /**
+   * The store's own gift option in the bag, not Crossword's: its label beside a switch, and its line on what it does,
+   * while it's off (`off`) and once a step writes the shopper's note (`page.gift`) and turns it on (`on`).
+   */
+  gift?: { label: string; off: string; on: string };
   /**
    * The on-page component: its heading, and its closing line. It sits above the sizes; with `badge`, it is a badge (the
    * heading, with `icon`) that opens into the component when the shopper taps it, under the product's name unless `at`

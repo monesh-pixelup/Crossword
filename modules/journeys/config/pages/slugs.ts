@@ -89,4 +89,5 @@ export const pageSlugs: readonly string[] = [
   "jewelry-trust-for-a-big-purchase",
   "jewelry-sold-out-closest-match",
   "jewelry-talk-to-a-jeweler",
+  "jewelry-free-shipping-and-gift-wrap",
 ];

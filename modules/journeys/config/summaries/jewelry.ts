@@ -229,10 +229,10 @@ export const jewelry: JourneySummary[] = [
     brand: "keepside",
     title: "Free shipping, gift wrap and rewards",
     problem: "A shopper just under the free-shipping line weighs paying for shipping against adding something small.",
-    does: "Crossword shows how far they are from free shipping, offers gift boxes or a gift card, and reminds members of points they can use.",
-    trigger: "Opening the cart below the free-shipping line, or with reward points to spend.",
+    does: "Crossword shows how far the bag is from free shipping, offers a charm under $25 that gets it there, puts the shopper’s note in the gift box and, for members, offers their points.",
+    trigger: "Opening the bag below the free-shipping line, or with reward points to spend.",
     goal: "The shopper checks out happy with the total, often with a bigger order.",
-    channels: ["on-page", "website-chat"],
+    channels: ["website-chat"],
     agent: "Cart and gift concierge",
   },
   {

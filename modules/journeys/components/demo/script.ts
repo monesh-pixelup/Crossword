@@ -128,6 +128,7 @@ const startPage: Required<PdpState> = {
   soldOut: [],
   alerts: false,
   points: false,
+  gift: "",
   engraving: [],
   game: { move: "run", cleared: 0, hearts: 3 },
 };

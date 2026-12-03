@@ -541,9 +541,14 @@ export function Transcript({ demo, brand }: { demo: JourneyDemo; brand: Brand })
     if (line === undefined || view.page.cart !== "open") return undefined;
     const before = i > 0 ? viewAt(demo, i - 1) : undefined;
     const total = bagTotal(demo, view);
-    if (before?.page.cart === "open" && bagTotal(demo, before) === total) return undefined;
+    const moved = !(before?.page.cart === "open" && bagTotal(demo, before) === total);
+    // The bag's own gift option, at the step the chat writes the shopper's note in it.
+    const note = view.page.gift;
+    const gift = demo.gift && note && note !== before?.page.gift ? [`${demo.gift.label}: “${note}”`, demo.gift.on] : [];
+    if (!moved && !gift.length) return undefined;
     const points = view.page.points && !before?.page.points && demo.points ? `Rewards: ${demo.points.count} points, −${formatPrice(demo.points.off)}` : "";
-    return [points, `Subtotal ${formatPrice(total)}`, shippingWords(shippingLeft(line, total))].filter(Boolean).join(" · ");
+    const sums = moved ? [`Subtotal ${formatPrice(total)}`, shippingWords(shippingLeft(line, total))] : [];
+    return [points, ...sums, ...gift].filter(Boolean).join(" · ");
   };
   return (
     <details className="group bg-[#fffdf6] shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">

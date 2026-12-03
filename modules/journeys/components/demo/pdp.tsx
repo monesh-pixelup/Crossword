@@ -65,6 +65,8 @@ const icons = {
   bell: "M6.5 16.5v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14l1.5-2ZM10 20.5a2.1 2.1 0 0 0 4 0",
   tick: "m5 12.5 4.5 4.5L19 7.5",
   chevron: "m7 10 5 5 5-5",
+  // A gift box: its lid and body, the ribbon down the middle and the bow on top.
+  gift: "M4 8h16v3.5H4zM5.5 11.5h13V20h-13zM12 8v12M12 8c-1.2-2.8-4.6-3.2-4.6-1.2 0 1.4 2.8 1.2 4.6 1.2Zm0 0c1.2-2.8 4.6-3.2 4.6-1.2 0 1.4-2.8 1.2-4.6 1.2Z",
 };
 
 /** The sizes or shades sold out at this step: the demo's own, and any that have sold out since the page opened. */
@@ -599,6 +601,7 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
             </p>
           )}
           {points > 0 && demo.points && <PointsLine count={demo.points.count} off={points} />}
+          {demo.gift && <GiftRow gift={demo.gift} note={view.page.gift} />}
           <BagOffer demo={demo} view={view} device={device} />
         </div>
         <div className={cn("shrink-0 border-t border-black/[0.07] px-5 pt-3.5", phone ? "pb-7" : "pb-5")}>
@@ -710,6 +713,40 @@ function ShippingBar({ line, total }: { line: number; total: number }) {
         <span
           className="block h-full rounded-full bg-(--b-accent) transition-[width] duration-700 ease-out motion-reduce:transition-none"
           style={{ width: `${Math.min(100, (total / line) * 100)}%` }}
+        />
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The store's own gift option in the bag (`demo.gift`), not Crossword's, in the look of the checkout's package
+ * protection: a gift box on a tile, the label and the line on what it does, and a switch. Once a step writes the
+ * shopper's note (`page.gift`), the switch turns on and the note shows under the label, in quotes.
+ */
+function GiftRow({ gift, note }: { gift: NonNullable<PdpDemo["gift"]>; note: string }) {
+  const on = note !== "";
+  return (
+    <div
+      className={cn(
+        "mt-3 flex shrink-0 items-start gap-3 rounded-[12px] px-3.5 py-2.5 shadow-[0_0_0_1px_rgba(0,0,0,0.1)] transition-colors duration-300",
+        on ? "bg-[color-mix(in_srgb,var(--b-soft)_55%,white)]" : "bg-white",
+      )}
+    >
+      <span className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-(--b-soft) text-(--b-ink)">
+        <Icon d={icons.gift} className="size-[17px]" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[13.5px] leading-[17px] font-semibold">{gift.label}</span>
+        {on && <span className="mt-0.5 text-[12.5px] leading-4 text-(--b-ink) italic motion-safe:animate-[jd-in_400ms_ease-out]">“{note}”</span>}
+        <span className="mt-0.5 text-[11.5px] leading-[15px] text-(--b-ink)/55">{on ? gift.on : gift.off}</span>
+      </span>
+      <span className={cn("relative mt-1.5 h-5 w-9 shrink-0 rounded-full transition-colors duration-300", on ? "bg-(--b-ink)" : "bg-black/15")}>
+        <span
+          className={cn(
+            "absolute top-0.5 left-0.5 size-4 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-transform duration-300",
+            on && "translate-x-4",
+          )}
         />
       </span>
     </div>

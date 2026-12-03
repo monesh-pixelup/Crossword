@@ -1098,6 +1098,16 @@ export const brands: Record<BrandId, Brand> = {
         printed: "A",
       },
       {
+        // The same charm as it goes in the bag on the free-shipping page: an M, for the shopper's mother.
+        id: "keepside-letter-charm-m",
+        name: "Letter Charm",
+        variant: "Gold tone · M",
+        price: 16,
+        art: "letter-charm",
+        colors: { metal: "#d9ad3c" },
+        printed: "M",
+      },
+      {
         id: "keepside-message-cuff",
         name: "Message Cuff",
         variant: "Gold tone · engraved",
