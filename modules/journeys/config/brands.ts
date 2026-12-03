@@ -1282,6 +1282,24 @@ export const brands: Record<BrandId, Brand> = {
         art: "line",
         colors: { metal: "#d9dce2", stone: "#f4f8ff" },
       },
+      // The pendant on the jeweler's page: a natural diamond in a bezel, on the 18-inch chain it comes on, then the
+      // order a jeweler sends for it on a 20-inch chain, made to order. Prices mine.
+      {
+        id: "arvell-bezel-pendant",
+        name: "Diamond Bezel Pendant",
+        variant: "14k white gold · 0.50 ct · 18-inch chain",
+        price: 1650,
+        art: "necklace",
+        colors: { metal: "#d9dce2", stone: "#f4f8ff" },
+      },
+      {
+        id: "arvell-bezel-pendant-20",
+        name: "Diamond Bezel Pendant",
+        variant: "14k white gold · 0.50 ct · 20-inch chain, made to order",
+        price: 1710,
+        art: "necklace",
+        colors: { metal: "#d9dce2", stone: "#f4f8ff" },
+      },
     ],
   },
 };

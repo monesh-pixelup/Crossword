@@ -215,11 +215,11 @@ export const jewelry: JourneySummary[] = [
     brand: "arvell",
     title: "Talk to a jeweler about a custom piece",
     problem: "A shopper wants a custom chain length, needs to know if a ring can be resized, or wants a person to help with a big gift.",
-    does: "Crossword passes the piece, the measurements and the deadline to the brand’s team so the shopper never repeats themselves, then brings them back to a ready checkout link.",
+    does: "Crossword checks what the piece allows, then hands the chat to one of the brand’s jewelers with a note of the piece, the change and the date, and the order stays one tap away.",
     trigger: "A question about custom lengths or resizing, or a request for a person.",
     goal: "Custom and high-value requests reach a person with the full story attached.",
     channels: ["website-chat", "email"],
-    agent: "Specialist handoff",
+    agent: "Specialist router",
   },
   {
     ref: "BOFU-01",

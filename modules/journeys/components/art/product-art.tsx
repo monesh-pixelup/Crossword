@@ -2283,6 +2283,39 @@ export function Gem({ id, stone }: { id: string; stone: string }) {
   );
 }
 
+/**
+ * A round brilliant seen from above, `r` across its girdle, about 0 0 (a diamond in a line bracelet's setting, or on a
+ * pendant): its crown in eight facets, brightest where they face the light at the top left and every other one a shade
+ * darker, its table, and the girdle's edge. Its shades are the stone's colour (`stone`) cooled toward steel, as the
+ * solitaire's are, since white lines wouldn't show on a clear stone.
+ */
+function Brilliant({ r, stone }: { r: number; stone: string }) {
+  const rad = (deg: number) => (deg * Math.PI) / 180;
+  const steel = (t: number) => {
+    const [a, b] = [parseInt(stone.slice(1), 16), 0x5b616d];
+    const mix = [16, 8, 0].map((s) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * t));
+    return `#${mix.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  };
+  // A point `d` from the stone's middle, `deg` clockwise from the right.
+  const pt = (d: number, deg: number) => `${(d * Math.cos(rad(deg))).toFixed(2)} ${(d * Math.sin(rad(deg))).toFixed(2)}`;
+  const octagon = (d: number) => `M${Array.from({ length: 8 }, (_, i) => pt(d, i * 45 + 22.5)).join("L")}Z`;
+  return (
+    <>
+      <circle r={r} fill={steel(0.5)} />
+      {Array.from({ length: 8 }, (_, i) => {
+        const [a0, a1] = [i * 45 + 22.5, i * 45 + 67.5];
+        const facing = Math.cos(rad(a0 + 22.5 - 225));
+        return <path key={i} d={`M${pt(r * 0.48, a0)}L${pt(r * 0.48, a1)}L${pt(r, a1)}L${pt(r, a0)}Z`} fill={steel(Math.min(0.9, Math.max(0, 0.42 - facing * 0.42 + (i % 2) * 0.4)))} />;
+      })}
+      <path d={octagon(r * 0.48)} fill={steel(0.06)} stroke={steel(0.4)} strokeWidth={0.25} />
+      <circle r={r} fill="none" stroke={steel(0.7)} strokeWidth={0.35} />
+    </>
+  );
+}
+
+/** Whether a stone is clear (a diamond, or a crystal as clear): each of its channels light. */
+const isClear = (stone: string) => [16, 8, 0].every((s) => ((parseInt(stone.slice(1), 16) >> s) & 255) >= 0xe0);
+
 /** A wishbone, 30 tall with its middle at 0 0: the knob at the top, the arms spreading to a foot each, open between. */
 const WISHBONE =
   "M0 -15.4C2.4 -15.4 3.9 -13.8 3.8 -11.8C6.6 -8.6 10.4 -4.4 11.4 1.6C12.2 6.2 12.3 10.2 12 12.6C11.8 14.4 10.6 15.2 9.3 15.2" +
@@ -2599,7 +2632,8 @@ const jewelry = {
   },
   /**
    * A pendant necklace laid out from above: a fine chain (`colors.metal`) from the top of the frame to a bail, and a
-   * round faceted stone (`colors.stone`) in a polished bezel, with its shadow on the surface.
+   * round faceted stone (`colors.stone`) in a polished bezel, with its shadow on the surface. A clear stone is cut as
+   * a round brilliant (see Brilliant), as a diamond is.
    */
   necklace: (c: Colors, id: string) => {
     const chain = ["M128 2C138 72 172 128 195 145", "M272 2C262 72 228 128 205 145"];
@@ -2626,12 +2660,24 @@ const jewelry = {
         <ellipse cx={200} cy={150} rx={5} ry={6.6} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={2.6} />
         <rect x={197} y={154} width={6} height={7} rx={2} fill={`url(#${id}-pol)`} />
         <circle cx={200} cy={176} r={16} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.4)} strokeWidth={0.8} />
-        <circle cx={200} cy={176} r={12} fill={`url(#${id}-gem)`} />
-        <g stroke="#fff" strokeOpacity={0.28} strokeWidth={0.7} fill="none">
-          <path d="M200 164L200 188M188 176L212 176M191.5 167.5L208.5 184.5M208.5 167.5L191.5 184.5" />
-          <circle cx={200} cy={176} r={6} />
-        </g>
-        <ellipse cx={195.5} cy={170.5} rx={3.4} ry={2.2} transform="rotate(-35 195.5 170.5)" fill="#fff" fillOpacity={0.85} />
+        {isClear(c.stone) ? (
+          // A diamond (Arvell's pendant): a round brilliant, with light caught at its top left.
+          <>
+            <g transform="translate(200 176)">
+              <Brilliant r={12} stone={c.stone} />
+            </g>
+            <path d="M0 -7L1.3 -1.3L7 0L1.3 1.3L0 7L-1.3 1.3L-7 0L-1.3 -1.3Z" transform="translate(194.5 170) scale(0.85)" fill="#fff" />
+          </>
+        ) : (
+          <>
+            <circle cx={200} cy={176} r={12} fill={`url(#${id}-gem)`} />
+            <g stroke="#fff" strokeOpacity={0.28} strokeWidth={0.7} fill="none">
+              <path d="M200 164L200 188M188 176L212 176M191.5 167.5L208.5 184.5M208.5 167.5L191.5 184.5" />
+              <circle cx={200} cy={176} r={6} />
+            </g>
+            <ellipse cx={195.5} cy={170.5} rx={3.4} ry={2.2} transform="rotate(-35 195.5 170.5)" fill="#fff" fillOpacity={0.85} />
+          </>
+        )}
       </>
     );
   },
@@ -3081,29 +3127,7 @@ const jewelry = {
     const [cx, cy, R, k, clasp] = [200, 116, 128, 0.6, 2.8 + 5.625 * 9];
     const rad = (deg: number) => (deg * Math.PI) / 180;
     const at = (deg: number): [number, number] => [cx + R * Math.cos(rad(deg)), cy + R * k * Math.sin(rad(deg))];
-    // The stone's colour, cooled toward steel (t from 0 to 1) for its shaded facets, as the solitaire's are.
-    const steel = (t: number) => {
-      const [a, b] = [parseInt(c.stone.slice(1), 16), 0x5b616d];
-      const mix = [16, 8, 0].map((s) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * t));
-      return `#${mix.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
-    };
-    // A point `r` from a stone's middle, `deg` clockwise from the right.
-    const pt = (r: number, deg: number) => `${(r * Math.cos(rad(deg))).toFixed(2)} ${(r * Math.sin(rad(deg))).toFixed(2)}`;
-    const octagon = (r: number) => `M${Array.from({ length: 8 }, (_, i) => pt(r, i * 45 + 22.5)).join("L")}Z`;
-    // A round brilliant from above, `r` across its girdle: its crown in eight facets, brightest where they face the
-    // light at the top left and every other one a shade darker, its table, and the girdle's edge.
-    const stone = (r: number) => (
-      <>
-        <circle r={r} fill={steel(0.5)} />
-        {Array.from({ length: 8 }, (_, i) => {
-          const [a0, a1] = [i * 45 + 22.5, i * 45 + 67.5];
-          const facing = Math.cos(rad(a0 + 22.5 - 225));
-          return <path key={i} d={`M${pt(r * 0.48, a0)}L${pt(r * 0.48, a1)}L${pt(r, a1)}L${pt(r, a0)}Z`} fill={steel(Math.min(0.9, Math.max(0, 0.42 - facing * 0.42 + (i % 2) * 0.4)))} />;
-        })}
-        <path d={octagon(r * 0.48)} fill={steel(0.06)} stroke={steel(0.4)} strokeWidth={0.25} />
-        <circle r={r} fill="none" stroke={steel(0.7)} strokeWidth={0.35} />
-      </>
-    );
+    const stone = (r: number) => <Brilliant r={r} stone={c.stone} />;
     // The settings, all round but where the clasp is, nearest last; those at the back drawn smaller and in shade. Each
     // is linked to the next by a short bar either side.
     const gap = (deg: number) => Math.abs(((((deg - clasp) % 360) + 540) % 360) - 180);
