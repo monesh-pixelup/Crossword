@@ -5,6 +5,7 @@ import { PrivacyHero } from "@/modules/legal/components/privacy-hero";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "How Crossword collects, uses, shares and protects your personal information, and the choices you have.",
+  alternates: { canonical: "/legal/privacy-policy" },
 };
 
 /**

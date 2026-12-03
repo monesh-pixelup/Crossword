@@ -9,7 +9,7 @@ const description =
 export const metadata: Metadata = {
   title,
   description,
-  alternates: { canonical: "/terms" },
+  alternates: { canonical: "/legal/terms-of-service" },
   // The layout leaves og:title and og:description out (each page's own <title> and description stand in), but the Site
   // checks (scripts/checks) ask a new page for them, and for a canonical link.
   openGraph: { type: "website", siteName: "Crossword", title: `${title} · Crossword`, description },

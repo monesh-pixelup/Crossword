@@ -29,8 +29,8 @@ const PAGES = [
   { dir: "app/(product)/managed-launch", eyebrow: "Managed Launch", initial: "A", rest: "I shouldn’t become another thing on your to-do list" },
   { dir: "app/(marketing)/pricing", eyebrow: "Pricing", initial: "S", rest: "tart free. Scale when you’re ready" },
   { dir: "app/(marketing)/blog", eyebrow: "The journal", initial: "N", rest: "otes on conversational commerce and AI shopping" },
-  { dir: "app/(marketing)/privacy", eyebrow: "Legal", initial: "P", rest: "rivacy policy" },
-  { dir: "app/(marketing)/terms", eyebrow: "Legal", initial: "T", rest: "erms of service" },
+  { dir: "app/(marketing)/legal/privacy-policy", eyebrow: "Legal", initial: "P", rest: "rivacy policy" },
+  { dir: "app/(marketing)/legal/terms-of-service", eyebrow: "Legal", initial: "T", rest: "erms of service" },
 ];
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

@@ -62,8 +62,8 @@ used in canonical links, the sitemap and structured data.
 | `/managed-launch` | Managed Launch | `modules/managed-launch` |
 | `/pricing` | Pricing and the ROI calculator | `modules/pricing` |
 | `/blog`, `/blog/[slug]` | The journal and its posts | `modules/blog` |
-| `/privacy` | Privacy policy | `modules/legal` |
-| `/terms` | Terms of service (same layout as the privacy policy) | `modules/legal` |
+| `/legal/privacy-policy` | Privacy policy (`/privacy` redirects here) | `modules/legal` |
+| `/legal/terms-of-service` | Terms of service, in the privacy policy's layout (`/terms` redirects here) | `modules/legal` |
 | `/waitlist` | Waitlist signup (Pricing's "Join the waitlist"); `POST /api/waitlist` saves each signup to D1 and emails it | `modules/waitlist`, `app/api/waitlist/route.ts` |
 | `/media/...` | Blog and testimonial images from the R2 bucket `crossword-website-media` | `app/media/[...path]/route.ts` |
 | `/sitemap.xml` | Sitemap (pages and posts not hidden from search) | `app/sitemap.ts` |
@@ -72,7 +72,7 @@ used in canonical links, the sitemap and structured data.
 
 ```
 app/                  Routes only: each page composes sections from its module
-  (marketing)/        Home, pricing, blog, privacy, terms (share the site shell)
+  (marketing)/        Home, pricing, blog, the legal pages (share the site shell)
   (product)/          The product pages (same shell)
   media/              Serves /media/... from R2
   globals.css         Tailwind theme, responsive tokens, site-wide utilities and rules

@@ -20,8 +20,15 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   poweredByHeader: false,
   // The Conversational Interface page moved from /sell: old links and bookmarks land on it (308, permanent).
+  // The legal pages moved under /legal (the Terms, 5.5, give the privacy policy's address as /legal/privacy-policy). The
+  // product's Shopify setup checkbox and ChatGPT app still link to /privacy and /terms, so those addresses must keep working.
   async redirects() {
-    return [{ source: "/sell", destination: "/conversational-interface", permanent: true }, ...blogRedirects];
+    return [
+      { source: "/sell", destination: "/conversational-interface", permanent: true },
+      { source: "/privacy", destination: "/legal/privacy-policy", permanent: true },
+      { source: "/terms", destination: "/legal/terms-of-service", permanent: true },
+      ...blogRedirects,
+    ];
   },
   images: {
     formats: ["image/avif", "image/webp"],
