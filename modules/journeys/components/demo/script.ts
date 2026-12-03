@@ -653,6 +653,20 @@ export function routineName(row: Pick<Routine["rows"][number], "product" | "habi
   return row.bag ? `${name}, in your bag` : name;
 }
 
+/** Inches as a store writes them, with a half as ½: 7.5 gives "7½". */
+export const inches = (n: number) => `${Math.floor(n)}${n % 1 ? "½" : ""}`;
+
+/**
+ * A scale card's panel in words, for a text or the transcript: its tag, then the pieces in it and, for a necklace,
+ * how long its chain is worn and how far it lets out.
+ */
+export function scaleLine(panel: Extract<DemoCard, { type: "scale" }>["panels"][number]) {
+  const names = panel.products.map((id) => findProduct(id).product.name);
+  const pieces = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+  const chain = panel.neck ? `, its chain at ${inches(panel.neck[0])} inches, letting out to ${inches(panel.neck[1])}` : "";
+  return `${panel.tag}: ${pieces}${chain}`;
+}
+
 /** A size ("US 10") never breaks across lines: a no-break space joins the size system to the number. */
 export const keepSizes = (text: string) => text.replace(/\b(UK|US|EU) (?=\d)/g, "$1\u00a0");
 

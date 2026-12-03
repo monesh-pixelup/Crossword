@@ -107,7 +107,7 @@ function fitWord(word: string, size: number, tracking: number, width: number) {
  */
 const STAIR = "M15 2.3H24V12H17V21.7H0V16H8V9.6H15Z";
 
-function hash(text: string) {
+export function hash(text: string) {
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
   return h.toString(36);
@@ -2223,7 +2223,7 @@ const haircare = {
  * the full size's, so a thumbnail keeps the room the full size would fill.
  */
 /** A metal's colour made lighter (`t` above 0, toward white) or darker (below 0, toward a warm black). */
-function tone(hex: string, t: number) {
+export function tone(hex: string, t: number) {
   const n = parseInt(hex.slice(1), 16);
   const to = t > 0 ? [255, 255, 255] : [34, 24, 12];
   const k = Math.abs(t);
@@ -2257,7 +2257,7 @@ function Polish({ id, metal, vertical = false }: { id: string; metal: string; ve
 /**
  * Light on a rounded piece of metal (a puffed heart, a charm's disc): bright up and to the left, shaded down and right.
  */
-function Dome({ id, metal }: { id: string; metal: string }) {
+export function Dome({ id, metal }: { id: string; metal: string }) {
   return (
     <radialGradient id={id} cx="0.34" cy="0.3" r="0.78">
       <stop offset="0" stopColor={tone(metal, 0.7)} />
@@ -2269,7 +2269,7 @@ function Dome({ id, metal }: { id: string; metal: string }) {
 }
 
 /** Light in a faceted crystal (`stone`): bright up and to the left, deep down and right. */
-function Gem({ id, stone }: { id: string; stone: string }) {
+export function Gem({ id, stone }: { id: string; stone: string }) {
   return (
     <radialGradient id={id} cx="0.36" cy="0.32" r="0.8">
       <stop offset="0" stopColor={tone(stone, 0.55)} />
@@ -2287,7 +2287,7 @@ const HEART = "M0 12C-4 8 -15 1.6 -15 -5.6C-15 -11.2 -10.8 -14 -7.2 -14C-3.6 -14
  * the charm with `body`): a beveled star, a puffed heart, a disc engraved with flowers, a round crystal
  * (`colors.stone`) in a polished bezel, or a four-leaf clover in green enamel (`colors.charm`) set in the metal.
  */
-function Charm({ kind, x, y, id, c, body = false }: { kind: string; x: number; y: number; id: string; c: Colors; body?: boolean }) {
+export function Charm({ kind, x, y, id, c, body = false }: { kind: string; x: number; y: number; id: string; c: Colors; body?: boolean }) {
   if (!body) return <ellipse cx={x} cy={y + 5.5} rx={3.8} ry={5.4} fill="none" stroke={tone(c.metal, -0.12)} strokeWidth={2.1} />;
   const cy = y + 27;
   if (kind === "star") {

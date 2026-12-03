@@ -343,6 +343,13 @@ export type DemoCard =
       reward: { title: string; line: string; product: string; price: number; note: string; button: string };
     }
   /**
+   * Pieces on a body, to scale, for a viewer who can't tell from a video how big they are: the card's title, then a
+   * picture per panel, side by side, each with its tag at its top left ("6-inch wrist") and a line under it
+   * (`caption`) if it has one: bangles (ids from the brand's products) on a wrist `wrist` inches round, or a necklace
+   * on the neck, its chain at `neck[0]` inches and let out to `neck[1]`.
+   */
+  | { type: "scale"; title: string; panels: { tag: string; products: string[]; wrist?: number; neck?: [number, number]; caption?: string }[] }
+  /**
    * The note Crossword writes for the store's team before it hands the chat to a person (`demo.person`): its title, a
    * row per point the person would otherwise ask about (the shopper's skin, the shades they looked at, what worries
    * them), and a line on where it goes.
@@ -847,9 +854,11 @@ export type PdpDemo = {
    * The video the visitor came from, for a demo that starts with a link under it: a banner across the top of the
    * product page names the channel and the pair (on the phone, under the store's header, where it stays as the page
    * scrolls), and the gallery's last tile is the video, with its length. A creator's video names the look it shows
-   * (`look`, "5-minute face"), and the banner names the creator (`channel`) with it, then the product in its shade.
+   * (`look`, "5-minute face"), and the banner names the creator (`channel`) with it, then the product in its shade. A
+   * creator's stack of jewelry (`stack`) has more pieces than the page's, so its banner says the pieces are as the
+   * creator stacked them, and on desktop names the video (`look`, its title) instead of the product.
    */
-  video?: { channel: string; length: string; look?: string };
+  video?: { channel: string; length: string; look?: string; stack?: boolean };
   /**
    * The store's stars under the product's name (`rating` out of five, from `count` reviews), and under them
    * Storybook's Review Line: one line of what buyers say (`line`), which Crossword reads from the reviews as the page

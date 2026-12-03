@@ -17,6 +17,7 @@ import {
   routineName,
   routineTotal,
   said,
+  scaleLine,
   sentence,
   shippingLeft,
   shippingWords,
@@ -388,6 +389,15 @@ function CardText({ card }: { card: DemoCard }) {
             ))}
           </dl>
           <p className="font-sans text-[14px] text-ink-soft">{card.line}</p>
+        </div>
+      );
+    case "scale":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {card.panels.map((panel) => (
+            <p key={panel.tag}>{scaleLine(panel)}</p>
+          ))}
         </div>
       );
     default: {

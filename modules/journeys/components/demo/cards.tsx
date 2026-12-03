@@ -3,6 +3,7 @@ import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
 import type { DemoCard, Product } from "../../lib/types";
 import { HabitFigure } from "../art/habit-figure";
+import { NeckPicture, WristPicture } from "../art/on-body";
 import { PassCode } from "../art/pass-code";
 import { ProductArt, WearPhoto } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
@@ -846,6 +847,36 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
           <Check />
           {card.verdict}
         </p>
+      </div>
+    );
+  }
+
+  if (card.type === "scale") {
+    // The pictures side by side on the brand's soft colour, each tagged in a white pill at its top left, with a line
+    // under it if it has one.
+    return (
+      <div className={kit}>
+        <div className="flex flex-col gap-2.5 p-[14px]">
+          <span className={label}>{card.title}</span>
+          <div className="grid grid-cols-2 gap-2">
+            {card.panels.map((panel) => {
+              const products = panel.products.map((id) => findProduct(id).product);
+              return (
+                <figure key={panel.tag} className="flex min-w-0 flex-col gap-1.5">
+                  <span className="relative block aspect-[200/220] overflow-hidden rounded-[10px] bg-(--b-soft)">
+                    {panel.neck ? (
+                      <NeckPicture length={panel.neck[0]} max={panel.neck[1]} product={products[0]} top="var(--b-ink)" className="absolute inset-0 size-full" />
+                    ) : (
+                      <WristPicture size={panel.wrist ?? 6} products={products} className="absolute inset-0 size-full" />
+                    )}
+                    <span className="absolute top-1.5 left-1.5 rounded-full bg-white/90 px-1.5 text-[10px] leading-4 font-semibold text-[#525252]">{panel.tag}</span>
+                  </span>
+                  {panel.caption && <figcaption className={small}>{panel.caption}</figcaption>}
+                </figure>
+              );
+            })}
+          </div>
+        </div>
       </div>
     );
   }

@@ -774,20 +774,26 @@ function StoreLine({ demo, at, device }: { demo: PdpDemo; at: "name" | "bag"; de
 /**
  * The banner a visitor from a video sees across the top of the product page (`demo.video`): a frame of the video, then
  * the channel and the product it shows, by maker, name and colour or shade. A creator's video names the creator and
- * the look instead of a channel. On desktop it takes the promo line's place; on the phone it sits under the store's
- * header, the maker left out, and for a creator's look the look alone, since the product is named just under it.
+ * the look instead of a channel, and a creator's stack the creator and, on desktop, the video's title. On desktop it
+ * takes the promo line's place; on the phone it sits under the store's header, the maker left out, and for a creator's
+ * look the look alone, since the product is named just under it.
  */
 function VideoBanner({ demo, device }: { demo: PdpDemo; device: Device }) {
   if (!demo.video) return null;
   const { product } = findProduct(demo.product);
-  const { channel, look } = demo.video;
+  const { channel, look, stack } = demo.video;
   const phone = device === "phone";
   // A shade without the size after it: "Shade 1 · 30 ml" gives "Shade 1".
   const shade = product.variant?.split(" · ")[0];
   return (
     <p className={cn("flex shrink-0 items-center justify-center bg-(--b-ink) text-white", phone ? "h-9 gap-2 px-4 text-[11.5px]" : "h-9 gap-2.5 text-[12.5px]")}>
       <VideoStill product={product} small className={cn("shrink-0 rounded-[4px] shadow-[0_0_0_1px_rgba(255,255,255,0.18)]", phone ? "h-[22px] w-[36px]" : "h-6 w-10")} />
-      {look && phone ? (
+      {stack ? (
+        <span className="truncate">
+          <span className="text-white/70">As stacked by</span> <span className="font-semibold">{channel}</span>
+          {!phone && look && <span className="text-white/70"> in “{look}”</span>}
+        </span>
+      ) : look && phone ? (
         <span className="truncate">
           <span className="text-white/70">As seen in</span>{" "}
           <span className="font-semibold">
