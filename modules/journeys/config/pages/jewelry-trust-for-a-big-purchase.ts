@@ -38,7 +38,7 @@ export const jewelryTrustForABigPurchase: JourneyPage = {
   },
   h1: "Show shoppers exactly what your jewelry warranty covers",
   answer:
-    "When a shopper comes back to a costly piece and lingers, Crossword’s message offers to say what covers it. In the chat, a card from your terms sets out what the warranty covers, what your care keeps up free and what needs insurance, and the specialist answers hard questions, like a lost stone, straight.",
+    "When a shopper comes back to a costly piece and lingers, Crossword’s message offers to say what covers it. In the chat, a card from your terms sets out what the warranty covers, what your care keeps up free and what needs insurance, and the specialist says plainly when a lost stone is covered and when it isn’t.",
   moment: {
     trigger: "At 9:13 PM on a Tuesday, on their third visit this week, an air traffic controller in Denver’s Hampden has spent 30 seconds on Arvell’s Diamond Line Bracelet.",
     state: "They want it, but $2,400 is a lot to spend online, and they keep wondering what happens if a stone falls out.",
