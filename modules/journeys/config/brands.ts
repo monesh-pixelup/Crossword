@@ -1164,12 +1164,13 @@ export const brands: Record<BrandId, Brand> = {
     nav: ["Engagement", "Earrings", "Bracelets", "Bands", "Appointments"],
     policies: ["Every diamond comes with its grading report.", "Insured delivery; signature required.", "Free resizing within 60 days."],
     products: [
+      // The brand pack's oval solitaire, on the sizing page: a natural diamond, its price mine.
       {
         id: "arvell-solitaire",
-        name: "Solitaire Ring",
-        variant: "14k yellow gold · 0.75 ct",
-        price: 1480,
-        art: "ring",
+        name: "Oval Solitaire",
+        variant: "14k yellow gold · 0.75 ct oval",
+        price: 3200,
+        art: "solitaire",
         colors: { metal: "#d8b25a", stone: "#f4f8ff" },
       },
     ],

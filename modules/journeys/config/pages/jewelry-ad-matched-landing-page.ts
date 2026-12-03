@@ -188,7 +188,7 @@ export const jewelryAdMatchedLandingPage: JourneyPage = {
       },
       {
         brand: "arvell",
-        text: "Yes, that’s the Solitaire Ring from our ad: a 0.75-carat diamond in 14k yellow gold, with its grading report. Resizing is free within 60 days.",
+        text: "Yes, that’s the Oval Solitaire from our ad: a 0.75-carat diamond in 14k yellow gold, with its grading report. Resizing is free within 60 days.",
       },
     ],
   },

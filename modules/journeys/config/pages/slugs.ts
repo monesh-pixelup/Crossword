@@ -81,4 +81,5 @@ export const pageSlugs: readonly string[] = [
   "jewelry-styling-video-to-stack",
   "jewelry-limited-and-charity-drops",
   "jewelry-gift-finder-quiz",
+  "jewelry-ring-and-bracelet-sizing",
 ];

@@ -84,6 +84,7 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   stack: [110, 112, 180, 112],
   hoops: [96, 84, 214, 140],
   signet: [140, 76, 120, 148],
+  solitaire: [132, 44, 136, 184],
 };
 
 /** A drawing's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it, or the whole frame for one with none. */
@@ -2775,6 +2776,114 @@ const jewelry = {
         </g>
         <ellipse cx={cx - 13} cy={fy - 9} rx={12} ry={4.6} transform={`rotate(-12 ${cx - 13} ${fy - 9})`} fill="#fff" fillOpacity={0.5} />
         <ellipse cx={cx - 17} cy={fy - 11} rx={4} ry={1.9} transform={`rotate(-12 ${cx - 17} ${fy - 11})`} fill="#fff" fillOpacity={0.9} />
+      </>
+    );
+  },
+  /**
+   * A solitaire standing on its band, seen from the front and a little above: a slim polished band (`colors.metal`),
+   * and on its top, held by four claws, an oval diamond (`colors.stone`) with its long side along the finger: its crown
+   * cut in facets lit from the top left, its table, and under it the front of its pavilion, light and dark by turns, as
+   * a diamond's are.
+   */
+  solitaire: (c: Colors, id: string) => {
+    const [cx, cy, R, r] = [200, 166, 50, 44.5];
+    // The stone's girdle (flattened by the view from above), its table above it, and its culet below.
+    const [gy, gR, gRy, ty, tR, tRy, culet] = [98.4, 20.5, 6.3, 92.2, 10.9, 3.4, 114.5];
+    const ring = (deg: number, x: number, y: number, rx: number, ry: number): [number, number] => {
+      const a = (deg * Math.PI) / 180;
+      return [x + rx * Math.cos(a), y + ry * Math.sin(a)];
+    };
+    // A point on the girdle or the table, `deg` clockwise from the right (90 is the front, 270 the back).
+    const girdle = (deg: number) => ring(deg, cx, gy, gR, gRy);
+    const table = (deg: number) => ring(deg, cx, ty, tR, tRy);
+    const pt = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    // The stone's colour, cooled toward steel (k from 0 to 1) for its shaded facets.
+    const steel = (k: number) => {
+      const [a, b] = [parseInt(c.stone.slice(1), 16), 0x56647c];
+      const mix = [16, 8, 0].map((s) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * k));
+      return `#${mix.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+    };
+    const facets = 16;
+    const step = 360 / facets;
+    // The crown's facets, all round: brightest where they face the light at the top left, every other one a shade
+    // darker, so the crown reads as cut.
+    const crown = Array.from({ length: facets }, (_, i) => {
+      const [a0, a1] = [i * step, (i + 1) * step];
+      const facing = Math.cos(((a0 + step / 2 - 225) * Math.PI) / 180);
+      const k = Math.min(0.6, Math.max(0, 0.18 - facing * 0.18 + (i % 2) * 0.2 + (i % 5 === 1 ? 0.22 : 0)));
+      return { d: `M${pt(table(a0))}L${pt(table(a1))}L${pt(girdle(a1))}L${pt(girdle(a0))}Z`, fill: steel(k) };
+    });
+    // The pavilion's front, under the girdle: facets from the girdle down to the culet.
+    const pavilion = Array.from({ length: facets / 2 }, (_, i) => {
+      const [a0, a1] = [i * step, (i + 1) * step];
+      return { d: `M${pt(girdle(a0))}L${pt(girdle(a1))}L${cx} ${culet}Z`, fill: steel([0.08, 0.62, 0.2, 0.78, 0.05, 0.5, 0.15, 0.7][i]) };
+    });
+    // A claw at `deg` round the girdle: a post from the head up to the girdle, its bead bent over onto the crown.
+    const claw = (deg: number) => {
+      const top = girdle(deg);
+      const foot: [number, number] = [cx + (top[0] - cx) * 0.42, culet];
+      const bead = ring(deg, cx, gy - 1.6, gR - 1.8, gRy - 0.8);
+      return { d: `M${pt(foot)}L${pt(top)}`, bead };
+    };
+    const [backLeft, backRight, frontLeft, frontRight] = [230, 310, 128, 52].map(claw);
+    // The shade inside the band at its foot, the glint on its outside at the top left, and the head it rises into.
+    const [hole, rim] = [(deg: number) => ring(deg, cx, cy - 2, r, r), (deg: number) => ring(deg, cx, cy, R - 1.5, R - 1.5)];
+    const shade = `M${pt(hole(20))}A${r} ${r} 0 0 1 ${pt(hole(160))}`;
+    const glint = `M${pt(rim(196))}A${R - 1.5} ${R - 1.5} 0 0 1 ${pt(rim(246))}`;
+    const head =
+      `M${cx - 8} ${cy - R + 1.5}C${cx - 5} ${cy - R - 1} ${cx - 4} ${culet - 1} ${cx - 3} ${culet - 3}L${cx + 3} ${culet - 3}` +
+      `C${cx + 4} ${culet - 1} ${cx + 5} ${cy - R - 1} ${cx + 8} ${cy - R + 1.5}Z`;
+    const sparkle = "M0 -7L1.3 -1.3L7 0L1.3 1.3L0 7L-1.3 1.3L-7 0L-1.3 -1.3Z";
+    const bead = (w: ReturnType<typeof claw>) => (
+      <circle key={pt(w.bead)} cx={w.bead[0]} cy={w.bead[1]} r={1.7} fill={tone(c.metal, 0.15)} stroke={tone(c.metal, -0.35)} strokeWidth={0.5} />
+    );
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pol`} metal={c.metal} />
+          <linearGradient id={`${id}-tab`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#fff" />
+            <stop offset="0.65" stopColor={c.stone} />
+            <stop offset="1" stopColor={steel(0.25)} />
+          </linearGradient>
+        </defs>
+        {/* Drawn a fifth larger than the frame's other pieces, about the middle of its foot: a ring is small. */}
+        <g transform="translate(200 219) scale(1.2) translate(-200 -219)">
+          <Ground id={id} cx={200} cy={219} rx={58} />
+          {/* The band, its hole shifted up so its inside shows at the foot, a shade inside and a glint outside. */}
+          <path
+            d={`M${cx - R} ${cy}a${R} ${R} 0 1 0 ${R * 2} 0a${R} ${R} 0 1 0 ${-R * 2} 0ZM${cx - r} ${cy - 2}a${r} ${r} 0 1 1 ${r * 2} 0a${r} ${r} 0 1 1 ${-r * 2} 0Z`}
+            fill={`url(#${id}-pol)`}
+            fillRule="evenodd"
+          />
+          <path d={shade} fill="none" stroke={tone(c.metal, -0.4)} strokeWidth={1.6} />
+          <path d={glint} fill="none" stroke={tone(c.metal, 0.65)} strokeWidth={1.3} strokeLinecap="round" />
+          {/* The head on the band, and the back claws behind the stone. */}
+          <path d={head} fill={`url(#${id}-pol)`} />
+          {[backLeft, backRight].map((w) => (
+            <path key={w.d} d={w.d} fill="none" stroke={tone(c.metal, -0.3)} strokeWidth={2.2} strokeLinecap="round" />
+          ))}
+          {/* The pavilion's front, the crown and its table, and the girdle's edge in front. */}
+          {pavilion.map((f) => (
+            <path key={f.d} d={f.d} fill={f.fill} stroke={steel(0.4)} strokeWidth={0.25} strokeLinejoin="round" />
+          ))}
+          {crown.map((f) => (
+            <path key={f.d} d={f.d} fill={f.fill} stroke={steel(0.35)} strokeWidth={0.25} strokeLinejoin="round" />
+          ))}
+          <ellipse cx={cx} cy={ty} rx={tR} ry={tRy} fill={`url(#${id}-tab)`} stroke={steel(0.3)} strokeWidth={0.3} />
+          <path d={`M${pt(girdle(0))}A${gR} ${gRy} 0 0 1 ${pt(girdle(180))}`} fill="none" stroke={steel(0.5)} strokeWidth={0.6} />
+          {/* The claws' beads over the crown at the back, then the front claws, each with a glint. */}
+          {[backLeft, backRight].map(bead)}
+          {[frontLeft, frontRight].map((w) => (
+            <g key={w.d} strokeLinecap="round" fill="none">
+              <path d={w.d} stroke={tone(c.metal, -0.15)} strokeWidth={2.4} />
+              <path d={w.d} stroke={tone(c.metal, 0.55)} strokeWidth={0.8} />
+            </g>
+          ))}
+          {[frontLeft, frontRight].map(bead)}
+          <path d={sparkle} transform={`translate(${cx - 4.5} ${ty - 0.6}) scale(0.62)`} fill="#fff" />
+          <path d={sparkle} transform={`translate(${cx + 7} ${gy + 6}) scale(0.4)`} fill="#fff" fillOpacity={0.9} />
+        </g>
       </>
     );
   },

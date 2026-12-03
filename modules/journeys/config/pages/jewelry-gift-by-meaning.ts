@@ -204,7 +204,7 @@ export const jewelryGiftByMeaning: JourneyPage = {
       },
       {
         brand: "arvell",
-        text: "Start with the date. A diamond is April’s stone, a symbol of strength, and our Solitaire Ring holds a 0.75-carat diamond in 14k yellow gold, with its grading report.",
+        text: "Start with the date. A diamond is April’s stone, a symbol of strength, and our Oval Solitaire holds a 0.75-carat diamond in 14k yellow gold, with its grading report.",
       },
     ],
   },

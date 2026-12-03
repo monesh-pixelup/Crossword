@@ -104,6 +104,7 @@ export type ArtKind =
   | "hoops"
   | "signet"
   | "ring"
+  | "solitaire"
   | "necklace"
   | "studs"
   | "gift-box";
