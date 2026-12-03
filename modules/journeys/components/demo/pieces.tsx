@@ -338,8 +338,10 @@ export function Decoder({ decoder, device }: { decoder: NonNullable<PdpDemo["dec
  * Crossword's impact card (`demo.impact`), in the look of the dynamic components above, since Storybook has none for
  * it: a white plate headed by its title beside the mark, a line on where its figures come from, then a tile per badge
  * (its name in small capitals, the figure behind it, a line on that figure), side by side on desktop and one under
- * another on the phone, each figure at its left there, and, under a rule, what the brand hasn't done yet. It fades in
- * as it opens.
+ * another on the phone, each figure at its left there, and, under a rule, what the brand hasn't done yet. A trail
+ * (`impact.trail`) draws no tiles: each figure is a stop on the piece's way, a dot in the store's ink with its name,
+ * figure and line under it, the dots joined by a line across the card; on the phone the stops run down it, the line
+ * from dot to dot at their left, each figure after its name. It fades in as it opens.
  */
 export function ImpactCard({ impact, device, className }: { impact: NonNullable<PdpDemo["impact"]>; device: Device; className?: string }) {
   const phone = device === "phone";
@@ -361,7 +363,39 @@ export function ImpactCard({ impact, device, className }: { impact: NonNullable<
         </p>
         <p className={cn("text-[#16171b]/70", phone ? "text-[12px] leading-[17px]" : "text-[13px] leading-[18px]")}>{impact.line}</p>
       </div>
-      {phone ? (
+      {impact.trail ? (
+        phone ? (
+          <ol className="flex flex-col gap-2.5">
+            {impact.figures.map((f, i) => (
+              <li key={f.name} className="relative grid grid-cols-[10px_minmax(0,1fr)] gap-x-2.5">
+                <span aria-hidden className="mt-1 size-2.5 rounded-full bg-(--b-ink)" />
+                {i < impact.figures.length - 1 && <span aria-hidden className="absolute top-[17px] -bottom-[11px] left-[4.5px] w-px bg-(--b-ink)/40" />}
+                <span className="flex min-w-0 flex-col">
+                  <span className="flex items-baseline gap-2">
+                    <span className={name}>{f.name}</span>
+                    <span className="text-[14px] leading-[18px] font-semibold text-(--b-ink)">{f.value}</span>
+                  </span>
+                  <span className="text-[11.5px] leading-[15px] text-[#16171b]/70">{f.line}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <ol className="grid gap-3" style={{ gridTemplateColumns: `repeat(${impact.figures.length}, minmax(0, 1fr))` }}>
+            {impact.figures.map((f, i) => (
+              <li key={f.name} className="flex min-w-0 flex-col">
+                <span aria-hidden className="relative mb-2 flex h-2.5 items-center">
+                  <span className="size-2.5 rounded-full bg-(--b-ink)" />
+                  {i < impact.figures.length - 1 && <span className="absolute left-3.5 -right-2 h-px bg-(--b-ink)/40" />}
+                </span>
+                <span className={name}>{f.name}</span>
+                <span className="mt-0.5 text-[16px] leading-[21px] font-semibold text-(--b-ink)">{f.value}</span>
+                <span className="mt-0.5 text-[12px] leading-4 text-[#16171b]/70">{f.line}</span>
+              </li>
+            ))}
+          </ol>
+        )
+      ) : phone ? (
         <div className="flex flex-col gap-1.5">
           {impact.figures.map((f) => (
             <p key={f.name} className={cn(tile, "grid grid-cols-[68px_minmax(0,1fr)] items-center gap-2 px-2.5 py-2")}>

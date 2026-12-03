@@ -85,4 +85,5 @@ export const pageSlugs: readonly string[] = [
   "jewelry-metals-and-stones-explained",
   "jewelry-charm-and-engraving-builder",
   "jewelry-stacks-and-bridal-sets",
+  "jewelry-ethical-making-proof",
 ];

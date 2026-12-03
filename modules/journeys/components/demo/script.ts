@@ -299,17 +299,18 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * The part of a demo's desktop frame that shows the moment the journey starts, at its step: on a product page, the
  * buying column (the name and price, the sizes and the button), with the banner over it for a visitor from the store's
  * video or a shopper in a drop's line (down to the button that waits for their turn), the styling section when the page
- * has scrolled down to it, the bag drawer when it's open (its foot, with Crossword's button under Checkout, or with
- * Crossword's shelf in the bag, the one product and the whole shelf under it), the chat under its head when the chat is
- * open, the conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message over them
- * once the shopper has tapped Pay, on the stores page the heading and the note, with the first column of shops, on the
- * home page the proactive message over the chat's launcher with the hero beside it (on a product page, a collection's
- * or a story, a message that rises once the journey starts, over the launcher, and with the photo filter or the store's
- * own sets, the shades or the sets beside it), on a collection's page the note among the products (on a look's page,
- * under the band with the look's name; on one with a door, the door by the heading over the products), in the store's
- * ad the story itself, on the page built from an ad its hero over the chat set into the page, in a story in the store's
- * journal the Ask Block under its paragraph, beside a supplement's label the note with the label, or a store's builder
- * whole. The store (`brand`) says whether a promo line stands over its header.
+ * has scrolled down to it (in a section about the store's badges, Crossword's impact card whole), the bag drawer when
+ * it's open (its foot, with Crossword's button under Checkout, or with Crossword's shelf in the bag, the one product
+ * and the whole shelf under it), the chat under its head when the chat is open, the conversation in Messages (or
+ * WhatsApp), or on the checkout the payment options, or the message over them once the shopper has tapped Pay, on the
+ * stores page the heading and the note, with the first column of shops, on the home page the proactive message over the
+ * chat's launcher with the hero beside it (on a product page, a collection's or a story, a message that rises once the
+ * journey starts, over the launcher, and with the photo filter or the store's own sets, the shades or the sets beside
+ * it), on a collection's page the note among the products (on a look's page, under the band with the look's name; on
+ * one with a door, the door by the heading over the products), in the store's ad the story itself, on the page built
+ * from an ad its hero over the chat set into the page, in a story in the store's journal the Ask Block under its
+ * paragraph, beside a supplement's label the note with the label, or a store's builder whole. The store (`brand`) says
+ * whether a promo line stands over its header.
  */
 export function momentCrop(demo: JourneyDemo, step: number, brand: Brand): Crop {
   switch (demo.kind) {
@@ -377,6 +378,10 @@ export function momentCrop(demo: JourneyDemo, step: number, brand: Brand): Crop 
       if (page.cart === "open") return { x: 600, y: 98, width: 400, height: 336 };
       // A visitor from the store's video: the banner across the top, over the name, the note and the sizes.
       if (demo.video) return { x: 290, y: 40, width: 700, height: 470 };
+      // Scrolled down to a section about the store's badges: Crossword's impact card whole, at the page's right, with
+      // the section's link over it. A store with no promo line over its header has them 26px higher.
+      if (inlineSpot(demo) === "below" && demo.impact && page.fit !== "hidden")
+        return brand.promo ? { x: 396, y: 166, width: 588, height: 290 } : { x: 396, y: 140, width: 588, height: 290 };
       // Scrolled down to the styling section: its heading, the note (or the Ask Block) and the first look.
       if (inlineSpot(demo) === "below" && page.fit !== "hidden") return { x: 20, y: 130, width: demo.askBlock ? 536 : 518, height: 380 };
       // Scrolled down to a supplement's label, a cosmetic's ingredient list or what a piece of jewelry is made of: the

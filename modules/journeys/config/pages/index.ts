@@ -77,6 +77,7 @@ import { jewelryRingAndBraceletSizing } from "./jewelry-ring-and-bracelet-sizing
 import { jewelryMetalsAndStonesExplained } from "./jewelry-metals-and-stones-explained";
 import { jewelryCharmAndEngravingBuilder } from "./jewelry-charm-and-engraving-builder";
 import { jewelryStacksAndBridalSets } from "./jewelry-stacks-and-bridal-sets";
+import { jewelryEthicalMakingProof } from "./jewelry-ethical-making-proof";
 import { wellnessRoutineBuilder } from "./wellness-routine-builder";
 import { wellnessSafetyQuestions } from "./wellness-safety-questions";
 import { wellnessSprayOrGummies } from "./wellness-spray-or-gummies";
@@ -165,6 +166,7 @@ const written: JourneyPage[] = [
   jewelryMetalsAndStonesExplained,
   jewelryCharmAndEngravingBuilder,
   jewelryStacksAndBridalSets,
+  jewelryEthicalMakingProof,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */
