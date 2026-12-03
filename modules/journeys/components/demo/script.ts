@@ -128,6 +128,7 @@ const startPage: Required<PdpState> = {
   soldOut: [],
   alerts: false,
   points: false,
+  engraving: [],
   game: { move: "run", cleared: 0, hearts: 3 },
 };
 
@@ -307,8 +308,8 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * beside it), on a collection's page the note among the products (on a look's page, under the band with the look's
  * name; on one with a door, the door by the heading over the products), in the store's ad the story itself, on the page
  * built from an ad its hero over the chat set into the page, in a story in the store's journal the Ask Block under its
- * paragraph, or beside a supplement's label the note with the label. The store (`brand`) says whether a promo line
- * stands over its header.
+ * paragraph, beside a supplement's label the note with the label, or a store's builder whole. The store (`brand`)
+ * says whether a promo line stands over its header.
  */
 export function momentCrop(demo: JourneyDemo, step: number, brand: Brand): Crop {
   switch (demo.kind) {
@@ -381,8 +382,10 @@ export function momentCrop(demo: JourneyDemo, step: number, brand: Brand): Crop 
       // section's heading, the note, the Ask Block or the decoder, and the label beside it, down to the chat's launcher
       // under them, and any message over it. A store with no promo line over its header has the heading 26px higher.
       if (inlineSpot(demo) === "label") return brand.promo ? { x: 16, y: 128, width: 780, height: 496 } : { x: 16, y: 102, width: 780, height: 522 };
-      // Otherwise the buying column; with Crossword's button under a waitlist, longer, down to the delivery line.
+      // Otherwise the buying column; with Crossword's button under a waitlist, longer, down to the delivery line, and
+      // with the store's builder, longer still, down to the frame's foot.
       if (demo.waitlistDoor && page.bag === "waitlist") return { x: 500, y: 128, width: 490, height: 374 };
+      if (demo.builder) return { x: 500, y: 128, width: 490, height: 512 };
       return { x: 500, y: 128, width: 490, height: 348 };
     }
   }
@@ -555,6 +558,9 @@ function cardWords(card?: DemoCard) {
 
 /** The product a frame's page shows: the one the shopper moved to, or the demo's own. */
 export const shownProduct = (demo: JourneyDemo, view: DemoView) => view.page.product || demo.product;
+
+/** A built piece's engraving, a line each: as the shopper typed it in the store's builder, until a step changes it. */
+export const engravingOf = (demo: PdpDemo, view: DemoView) => (view.page.engraving.length ? view.page.engraving : (demo.builder?.engraving ?? []));
 
 /** How the shopper buys a product sold by subscription (`demo.plans`): the way a step switched to, else the plans' pick. */
 export const planOf = (demo: PdpDemo, view: DemoView) => demo.plans?.options.find((o) => o.name === (view.page.plan || demo.plans?.pick));

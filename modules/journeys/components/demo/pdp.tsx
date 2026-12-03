@@ -2,13 +2,14 @@ import { cn } from "@/lib/cn";
 import { findProduct, formatPrice } from "../../config/brands";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { BrandLockup } from "../art/brand-mark";
-import { ProductArt, isPack } from "../art/product-art";
+import { CharmArt, ProductArt, isPack } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
 import {
   type DemoView,
   bagSet,
   bagTotal,
+  engravingOf,
   everyOf,
   inlineSpot,
   isTapping,
@@ -287,6 +288,92 @@ function Options({ demo, view, product, device }: { demo: PdpDemo; view: DemoVie
   );
 }
 
+/** A charm's name on a builder's tile: a letter charm's letter ("letter-M" gives "M"), else the store's name for it. */
+const charmNames: Record<string, string> = { shaker: "Shaker Heart", star: "Star", heart: "Heart", flower: "Flower", clover: "Clover", crystal: "Crystal", wishbone: "Wishbone" };
+const charmName = (kind: string) => (kind.startsWith("letter-") ? kind.slice("letter-".length) : (charmNames[kind] ?? kind));
+
+/**
+ * The store's builder for a piece made to order (`demo.builder`), in place of the sizes, in three numbered steps: the
+ * bases as pills with their prices, the one the piece is built on ringed, and its finish beside the step's name; the
+ * charms on it as tiles, each drawn with its name and price under it, then an empty tile while there's room for more;
+ * and the engraving, where the base carries it, as two fields with the characters each line uses, the store's line
+ * under them. A line a step changes (a name spelled right) rises into its field.
+ */
+function Builder({ demo, view, product, device }: { demo: PdpDemo; view: DemoView; product: Props["product"]; device: Device }) {
+  const { builder } = demo;
+  if (!builder) return null;
+  const phone = device === "phone";
+  const base = builder.bases.find((b) => b.art === product.art) ?? builder.bases[0];
+  const charms = product.charms ?? [];
+  const head = (n: number, title: string, aside?: string) => (
+    <p className={cn("mt-3 mb-1.5 flex items-center gap-2 font-semibold", phone ? "text-[12.5px]" : "text-[13px]")}>
+      <span className="grid size-[18px] place-items-center rounded-full bg-(--b-ink) text-[10.5px] text-white">{n}</span>
+      {title}
+      <span className="ml-auto font-normal text-(--b-ink)/60">{aside}</span>
+    </p>
+  );
+  return (
+    <>
+      {head(1, "Base", product.variant?.split(" · ")[0])}
+      <div className="flex gap-2">
+        {builder.bases.map((b) => (
+          <span
+            key={b.name}
+            className={cn(
+              "flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] transition-shadow duration-300",
+              b === base ? "bg-white font-semibold shadow-[0_0_0_1.5px_var(--b-ink)]" : "text-(--b-ink)/75 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.15)]",
+            )}
+          >
+            {b.name}
+            <span className="font-normal text-(--b-ink)/60">{formatPrice(b.price)}</span>
+          </span>
+        ))}
+      </div>
+      {head(2, "Charms", `${charms.length} of ${builder.max}`)}
+      <div className="flex gap-3">
+        {charms.map((kind, i) => (
+          <span key={`${kind}-${i}`} className="flex w-[72px] flex-col items-center">
+            <span className="h-[50px] w-full rounded-[12px] bg-(--b-soft) p-1">
+              <CharmArt kind={kind} product={product} className="size-full" />
+            </span>
+            <span className="mt-1 text-[11.5px] leading-[14px] whitespace-nowrap">
+              <span className="font-semibold">{charmName(kind)}</span>{" "}
+              <span className="text-(--b-ink)/60">{formatPrice(builder.prices[kind.startsWith("letter-") ? "letter" : kind])}</span>
+            </span>
+          </span>
+        ))}
+        {charms.length < builder.max && (
+          <span className="flex w-[72px] flex-col items-center">
+            <span className="grid h-[50px] w-full place-items-center rounded-[12px] border border-dashed border-(--b-ink)/30 text-[22px] font-light text-(--b-ink)/50">
+              +
+            </span>
+            <span className="mt-1 text-[11.5px] leading-[14px] text-(--b-ink)/60">Add one</span>
+          </span>
+        )}
+      </div>
+      {head(3, "Engraving", base.where)}
+      <div className="flex flex-col gap-1">
+        {engravingOf(demo, view).map((line, i) => (
+          <span
+            key={`${i}-${line}`}
+            className={cn(
+              "flex h-[29px] items-center justify-between rounded-[9px] bg-white px-3 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.14)]",
+              phone ? "text-[13px]" : "text-[13.5px]",
+              line !== builder.engraving[i] && "motion-safe:animate-[jd-in_400ms_ease-out]",
+            )}
+          >
+            <span className="font-medium">{line}</span>
+            <span className="text-[11px] text-(--b-ink)/50 tabular-nums">
+              {[...line].length}/{builder.limit}
+            </span>
+          </span>
+        ))}
+      </div>
+      <p className={cn("mt-1 text-(--b-ink)/60", phone ? "text-[11px] leading-[15px]" : "text-[11.5px] leading-4")}>{builder.fine}</p>
+    </>
+  );
+}
+
 /** The Messages app's mark: a white speech bubble on green, for the button that opens a text to the store. */
 export function MessagesGlyph({ className }: { className?: string }) {
   return (
@@ -445,11 +532,12 @@ export function BagLine(props: { product: Props["product"]; details: string[]; t
  * The bag, opened as a drawer: the store's free-shipping bar under its head (a demo with `freeShipping`), the page's
  * shoe in the chosen size (or a product sold by subscription, at the price of the way it's bought, with the ways under
  * it where the store's app shows them in the bag; or a product with a reward the shopper won, at its price after the
- * reward, with the reward's line), then anything added, a set's saving on a line of its own once a set from the page's
- * routine section is all in the bag, the shopper's points once they use them, Crossword's note under them (a demo
- * whose component sits `at: "cart"`), and the subtotal and checkout button at its foot. On desktop it slides in from
- * the right over the dimmed page; on the phone it takes the whole screen under the status bar. Drawn only in a demo
- * that opens it, over the product page, a story in the journal or a page built from an ad.
+ * reward, with the reward's line; or a piece built in the store's builder, with its engraving and the store's tag),
+ * then anything added, a set's saving on a line of its own once a set from the page's routine section is all in the
+ * bag, the shopper's points once they use them, Crossword's note under them (a demo whose component sits `at: "cart"`),
+ * and the subtotal and checkout button at its foot. On desktop it slides in from the right over the dimmed page; on the
+ * phone it takes the whole screen under the status bar. Drawn only in a demo that opens it, over the product page, a
+ * story in the journal or a page built from an ad.
  */
 export function BagDrawer({ demo, view, brand, product, device }: Props & { device: Device }) {
   const { cart, added, items, size } = view.page;
@@ -473,7 +561,9 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const sized = size && !demo.sizes?.swatches;
   const count = sized ? `${system ? `${system} ` : "Size "}${size} · Qty ${qty}` : qty > 1 ? `Qty ${qty}` : "";
   // Where the subscription app asks how often it ships, the bag names the gap under the variant, as the app does.
-  const details = [product.variant ?? "", count, (demo.plans?.every && planWords(demo, view)) || "", reward.line ?? ""];
+  // A piece built in the store's builder names its engraving under the variant, its lines split by a slash.
+  const engraved = demo.builder ? `Engraved “${engravingOf(demo, view).join(" / ")}”` : "";
+  const details = [product.variant ?? "", count, (demo.plans?.every && planWords(demo, view)) || "", reward.line ?? "", engraved];
   return (
     <>
       {!phone && <div className={cn("absolute inset-0 z-[24] bg-black/30 transition-opacity duration-500", open ? "opacity-100" : "pointer-events-none opacity-0")} />}
@@ -494,7 +584,7 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
         {demo.freeShipping !== undefined && <ShippingBar line={demo.freeShipping} total={total} />}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5">
           {/* A product with no size (a supplement) shows its variant, as the products added after it do. */}
-          <BagLine product={product} price={price} unit={unit} qty={qty} details={details.filter(Boolean)} open={Boolean(demo.plans?.cart)} />
+          <BagLine product={product} price={price} unit={unit} qty={qty} details={details.filter(Boolean)} tag={demo.builder?.tag} open={Boolean(demo.plans?.cart)} />
           {demo.plans?.cart && <CartPlans plans={demo.plans} picked={plan?.name} product={product} view={view} device={device} />}
           {extras.map((p) => (
             <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} fresh />
@@ -1061,7 +1151,8 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
               <p className="mt-1 text-[30px] leading-[34px] font-semibold tracking-[-0.01em]" style={{ fontFamily: brand.wordmark.font }}>
                 {product.name}
               </p>
-              {product.variant && <p className="mt-0.5 text-[14px] text-(--b-ink)/60">{product.variant}</p>}
+              {/* A builder names the piece's parts itself. */}
+              {product.variant && !demo.builder && <p className="mt-0.5 text-[14px] text-(--b-ink)/60">{product.variant}</p>}
               <Rating demo={demo} view={view} device="desktop" />
               <StoreLine demo={demo} at="name" device="desktop" />
               <InlineFit demo={demo} view={view} device="desktop" at="name" />
@@ -1073,6 +1164,7 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
               </div>
               <InlineFit demo={demo} view={view} device="desktop" at="sizes" />
               <Options demo={demo} view={view} product={product} device="desktop" />
+              <Builder demo={demo} view={view} product={product} device="desktop" />
               <div className="mt-3.5">
                 <AddToBag demo={demo} view={view} device="desktop" />
               </div>
@@ -1124,7 +1216,8 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // taller still, so the page starts low enough for the delivery line to clear the orb ("every"), and goes on down as the
 // list opens, so its gaps stand clear of a proactive message rising over the orb ("everyOpen"). An AI Summary that
 // unfolds under the button takes the page down far enough for its foot to clear the orb, the button just under the
-// banner and the swatches gone up behind it ("unfold").
+// banner and the swatches gone up behind it ("unfold"). A store's builder, taller than any size grid, opens with the
+// name just under the header, so the builder, the button and the delivery line all clear the roller ("builder").
 const phoneScroll = {
   none: "translate-y-0",
   launcher: "-translate-y-[64px]",
@@ -1147,6 +1240,7 @@ const phoneScroll = {
   every: "-translate-y-[150px]",
   everyOpen: "-translate-y-[290px]",
   unfold: "-translate-y-[484px]",
+  builder: "-translate-y-[296px]",
 };
 
 function PdpPhone({ demo, view, brand, product }: Props) {
@@ -1154,8 +1248,9 @@ function PdpPhone({ demo, view, brand, product }: Props) {
   const spot = inlineSpot(demo);
   const door = demo.waitlistDoor && view.page.bag === "waitlist";
   // A note under the name shows with the pictures above it, until a size is set.
-  const scroll =
-    demo.twins && view.page.twins
+  const scroll = demo.builder
+    ? "builder"
+    : demo.twins && view.page.twins
       ? "twins"
       : spot === "label"
         ? demo.decoder
@@ -1232,7 +1327,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             <p className="mt-0.5 text-[24px] leading-[28px] font-semibold" style={{ fontFamily: brand.wordmark.font }}>
               {product.name}
             </p>
-            {product.variant && <p className="text-[13px] text-(--b-ink)/60">{product.variant}</p>}
+            {product.variant && !demo.builder && <p className="text-[13px] text-(--b-ink)/60">{product.variant}</p>}
             <Rating demo={demo} view={view} device="phone" />
             <StoreLine demo={demo} at="name" device="phone" />
             <InlineFit demo={demo} view={view} device="phone" at="name" />
@@ -1244,6 +1339,7 @@ function PdpPhone({ demo, view, brand, product }: Props) {
             </div>
             <InlineFit demo={demo} view={view} device="phone" at="sizes" />
             <Options demo={demo} view={view} product={product} device="phone" />
+            <Builder demo={demo} view={view} product={product} device="phone" />
             <div className="mt-3">
               <AddToBag demo={demo} view={view} device="phone" />
             </div>

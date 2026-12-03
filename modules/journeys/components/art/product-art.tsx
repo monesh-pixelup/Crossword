@@ -79,6 +79,7 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "detangling-brush": [158, 34, 84, 212],
   bangle: [62, 40, 276, 182],
   necklace: [126, 46, 148, 154],
+  "charm-necklace": [122, 60, 156, 164],
   "letter-charm": [122, 70, 156, 154],
   cuff: [40, 56, 320, 148],
   stack: [110, 112, 180, 112],
@@ -2292,14 +2293,92 @@ const WISHBONE =
 const HEART ="M0 12C-4 8 -15 1.6 -15 -5.6C-15 -11.2 -10.8 -14 -7.2 -14C-3.6 -14 -1.2 -11.8 0 -9.4C1.2 -11.8 3.6 -14 7.2 -14C10.8 -14 15 -11.2 15 -5.6C15 1.6 4 8 0 12Z";
 
 /**
- * One charm on a bangle, hung at `x`, `y` where its jump ring meets the wire (the ring goes first, under the wire, and
- * the charm with `body`): a beveled star, a puffed heart, a disc engraved with flowers, a round crystal
- * (`colors.stone`) in a polished bezel, a wishbone in rounded metal, or a four-leaf clover in green enamel
- * (`colors.charm`) set in the metal.
+ * One charm on a bangle or a chain, hung at `x`, `y` where its jump ring meets the metal (the ring goes first, under
+ * the wire, and the charm with `body`): a beveled star, a puffed heart, a disc engraved with flowers, a round crystal
+ * (`colors.stone`) in a polished bezel, a wishbone in rounded metal, a four-leaf clover in green enamel
+ * (`colors.charm`) set in the metal, a letter cut from polished metal (`letter-M`), a Shaker Heart (a glass heart in a
+ * polished rim, with the crystals `inside` it loose at its foot), or a small round tag for an engraving. A letter needs
+ * the vertical polish (`-pv`) in the drawing's defs, as the dome (`-dome`) the others.
  */
-export function Charm({ kind, x, y, id, c, body = false }: { kind: string; x: number; y: number; id: string; c: Colors; body?: boolean }) {
+export function Charm(props: { kind: string; x: number; y: number; id: string; c: Colors; body?: boolean; inside?: string[] }) {
+  const { kind, x, y, id, c, body = false, inside = [] } = props;
   if (!body) return <ellipse cx={x} cy={y + 5.5} rx={3.8} ry={5.4} fill="none" stroke={tone(c.metal, -0.12)} strokeWidth={2.1} />;
   const cy = y + 27;
+  if (kind.startsWith("letter-")) {
+    // The letter's top meets the ring, a shadow down and to the right giving it depth.
+    const type = { textAnchor: "middle" as const, fontFamily: "var(--font-playfair-display)", fontWeight: 600, fontSize: 33 };
+    const letter = kind.slice("letter-".length);
+    return (
+      <g {...type}>
+        <text x={x + 1.3} y={y + 37.4} fill={tone(c.metal, -0.5)}>
+          {letter}
+        </text>
+        <text x={x} y={y + 36} fill={`url(#${id}-pv)`} stroke={tone(c.metal, -0.32)} strokeWidth={0.6}>
+          {letter}
+        </text>
+      </g>
+    );
+  }
+  if (kind === "shaker") {
+    // The heart, half as big again as the puffed one, hangs from a bail at its notch. Through its glass, the
+    // crystals lie at its foot, a little apart, each lit like the bangle's crystal; the glass catches the light on
+    // its left lobe.
+    const k = 1.55;
+    const hy = y + 33;
+    const spots: [number, number][] = [
+      [-4.4, 3.2],
+      [4.2, 3.8],
+      [-0.2, -3.4],
+    ];
+    return (
+      <g>
+        <defs>
+          {inside.map((stone, i) => (
+            <Gem key={stone + i} id={`${id}-in${i}`} stone={stone} />
+          ))}
+          {/* Clear glass: the surface shows through, misted a little towards the foot. */}
+          <linearGradient id={`${id}-glass`} x1="0.2" y1="0" x2="0.8" y2="1">
+            <stop offset="0" stopColor="#fff" stopOpacity={0.5} />
+            <stop offset="0.45" stopColor="#fff" stopOpacity={0.14} />
+            <stop offset="1" stopColor="#fff" stopOpacity={0.36} />
+          </linearGradient>
+        </defs>
+        <rect x={x - 2.6} y={y + 8} width={5.2} height={11} rx={2.2} fill={`url(#${id}-pol)`} stroke={tone(c.metal, -0.35)} strokeWidth={0.5} />
+        <g transform={`translate(${x} ${hy}) scale(${k})`}>
+          <path d={HEART} fill={`url(#${id}-glass)`} />
+          {inside.map((stone, i) => {
+            const [sx, sy] = spots[i % spots.length];
+            return (
+              <g key={stone + i}>
+                <circle cx={sx} cy={sy + 0.8} r={3.9} fill="#000" fillOpacity={0.12} />
+                <circle cx={sx} cy={sy} r={3.9} fill={`url(#${id}-in${i})`} stroke={tone(stone, -0.45)} strokeWidth={0.3} />
+                <path d={`M${sx - 2.6} ${sy}H${sx + 2.6}M${sx} ${sy - 2.6}V${sy + 2.6}`} stroke="#fff" strokeOpacity={0.3} strokeWidth={0.35} />
+                <circle cx={sx - 1.3} cy={sy - 1.4} r={1.05} fill="#fff" fillOpacity={0.9} />
+              </g>
+            );
+          })}
+          {/* The light along the glass inside the rim, then the rim, polished, with a dark line at its edge. */}
+          <path d={HEART} fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={1} transform="scale(0.86)" />
+          <path d={HEART} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={2.4} />
+          <path d={HEART} fill="none" stroke={tone(c.metal, -0.4)} strokeWidth={0.35} transform="scale(1.08)" />
+          <path d="M-10.2 -9.6C-12.2 -7.6 -12.4 -4.6 -11.2 -2.2" fill="none" stroke="#fff" strokeOpacity={0.9} strokeWidth={1.3} strokeLinecap="round" />
+          <path d="M-8.4 -1.4L-1.4 -8.4" fill="none" stroke="#fff" strokeOpacity={0.35} strokeWidth={2.2} strokeLinecap="round" />
+          <path d="M4.2 -10.6C6 -11.6 8.4 -11.4 9.8 -10.2" fill="none" stroke="#fff" strokeOpacity={0.6} strokeWidth={0.8} strokeLinecap="round" />
+        </g>
+      </g>
+    );
+  }
+  if (kind === "tag") {
+    // A small round tag, polished, its engraving too small to read at this size: two short lines.
+    const at = y + 17.5;
+    return (
+      <g>
+        <circle cx={x} cy={at} r={8.6} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.4)} strokeWidth={0.7} />
+        <path d={`M${x - 4.4} ${at - 1.7}H${x + 4.4}M${x - 3.2} ${at + 2.1}H${x + 3.2}`} stroke={tone(c.metal, -0.45)} strokeWidth={0.9} strokeLinecap="round" />
+        <path d={`M${x - 5.8} ${at - 3.4}A6.8 6.8 0 0 1 ${x - 1.8} ${at - 6.5}`} fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth={1.1} strokeLinecap="round" />
+      </g>
+    );
+  }
   if (kind === "star") {
     const tip = (i: number): [number, number] => {
       const a = ((-90 + i * 36) * Math.PI) / 180;
@@ -2389,6 +2468,28 @@ export function Charm({ kind, x, y, id, c, body = false }: { kind: string; x: nu
   );
 }
 
+/**
+ * One charm on its own, for a tile in a store's builder: its jump ring and the charm (see Charm), in the piece's metal,
+ * a Shaker Heart with the piece's crystals `inside` it. Every charm sits in the same box, so a letter shows smaller
+ * than the heart, as it is.
+ */
+export function CharmArt({ kind, product, className }: { kind: string; product: Product; className?: string }) {
+  const id = `ca-${hash(product.id + kind + JSON.stringify(product.inside ?? []))}`;
+  const c = product.colors;
+  return (
+    <svg viewBox="-27 -3 54 58" className={className} aria-hidden>
+      <defs>
+        <Polish id={`${id}-pol`} metal={c.metal} />
+        <Polish id={`${id}-pv`} metal={c.metal} vertical />
+        <Dome id={`${id}-dome`} metal={c.metal} />
+        {c.stone && <Gem id={`${id}-gem`} stone={c.stone} />}
+      </defs>
+      <Charm kind={kind} x={0} y={0} id={id} c={c} />
+      <Charm kind={kind} x={0} y={0} id={id} c={c} body inside={product.inside} />
+    </svg>
+  );
+}
+
 /** Numbers from 0 to 1 that look random but come out the same on every render, so a hammer's marks stay put. */
 function scatter(seed: number, count: number) {
   let s = seed;
@@ -2460,6 +2561,7 @@ const jewelry = {
       <>
         <defs>
           <Polish id={`${id}-pol`} metal={c.metal} />
+          <Polish id={`${id}-pv`} metal={c.metal} vertical />
           <Dome id={`${id}-dome`} metal={c.metal} />
           {c.stone && <Gem id={`${id}-gem`} stone={c.stone} />}
         </defs>
@@ -2480,9 +2582,16 @@ const jewelry = {
         <path d={arc(16, 52, 5.5)} transform="translate(0 -1.8)" fill="none" stroke={tone(c.metal, 0.6)} strokeOpacity={0.8} strokeWidth={1.2} strokeLinecap="round" />
         {coil(22)}
         {coil(46)}
+        {/* A built bangle's tag for the engraving hangs from the second loop. */}
+        {product.tag && (
+          <>
+            <Charm kind="tag" x={at(46, 2)[0]} y={at(46, 2)[1] + 2} id={id} c={c} />
+            <Charm kind="tag" x={at(46, 2)[0]} y={at(46, 2)[1] + 2} id={id} c={c} body />
+          </>
+        )}
         {charms.map((kind, i) => {
           const [x, y] = at(spots[i]);
-          return <Charm key={`b-${kind}-${i}`} kind={kind} x={x} y={y} id={id} c={c} body />;
+          return <Charm key={`b-${kind}-${i}`} kind={kind} x={x} y={y} id={id} c={c} body inside={product.inside} />;
         })}
       </>
     );
@@ -2522,6 +2631,77 @@ const jewelry = {
           <circle cx={200} cy={176} r={6} />
         </g>
         <ellipse cx={195.5} cy={170.5} rx={3.4} ry={2.2} transform="rotate(-35 195.5 170.5)" fill="#fff" fillOpacity={0.85} />
+      </>
+    );
+  },
+  /**
+   * A charm necklace laid out from above: a fine chain (`colors.metal`) from the top of the frame down to a curve, and
+   * the charms on it (`product.charms`), each on its jump ring, hanging straight down: the middle one at the curve's
+   * foot, the others either side along the chain, with their shadows on the surface.
+   */
+  "charm-necklace": (c: Colors, id: string, product: Product) => {
+    const charms = product.charms ?? [];
+    // The chain's left half, from the top of the frame to the curve's foot (the right half mirrors it), and a point
+    // on it `t` of the way along.
+    const half: [number, number][] = [
+      [118, 0],
+      [126, 84],
+      [158, 146],
+      [200, 150],
+    ];
+    const along = (t: number): [number, number] => {
+      const u = 1 - t;
+      const w = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      return [0, 1].map((k) => half.reduce((sum, point, i) => sum + point[k] * w[i], 0)) as [number, number];
+    };
+    const chain = ["M118 0C126 84 158 146 200 150", "M282 0C274 84 242 146 200 150"];
+    // Three charms: the middle at the foot, the others 0.56 of the way down each half; two sit either side of the foot.
+    // Each is drawn a third bigger than on a bangle, so the letters and the crystals read in the gallery.
+    const spots: [number, number][] =
+      charms.length === 3
+        ? [along(0.56), [200, 150], [400 - along(0.56)[0], along(0.56)[1]]]
+        : charms.length === 2
+          ? [along(0.8), [400 - along(0.8)[0], along(0.8)[1]]]
+          : [[200, 150]];
+    const k = 1.32;
+    const big = (x: number, y: number) => `translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`;
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pol`} metal={c.metal} />
+          <Polish id={`${id}-pv`} metal={c.metal} vertical />
+          <Dome id={`${id}-dome`} metal={c.metal} />
+          {c.stone && <Gem id={`${id}-gem`} stone={c.stone} />}
+        </defs>
+        <Drop id={id} dy={4}>
+          {chain.map((d) => (
+            <path key={d} d={d} fill="none" stroke="#000" strokeWidth={2.4} />
+          ))}
+          {/* A Shaker Heart's glass lets the light through, so only its rim casts a shadow. */}
+          {spots.map(([x, y], i) =>
+            charms[i] === "shaker" ? (
+              <path key={i} transform={`${big(x, y)} translate(${x} ${y + 31}) scale(1.55)`} d={HEART} fill="none" stroke="#000" strokeWidth={2.6} />
+            ) : (
+              <ellipse key={i} transform={big(x, y)} cx={x} cy={y + 26} rx={10} ry={12} />
+            ),
+          )}
+        </Drop>
+        {chain.map((d) => (
+          <g key={d} fill="none" strokeLinecap="round">
+            <path d={d} stroke={tone(c.metal, -0.25)} strokeWidth={2.3} strokeDasharray="3.1 1.3" />
+            <path d={d} stroke={tone(c.metal, 0.55)} strokeWidth={0.9} strokeDasharray="1.2 3.2" />
+          </g>
+        ))}
+        {charms.map((kind, i) => (
+          <g key={`r-${kind}-${i}`} transform={big(spots[i][0], spots[i][1])}>
+            <Charm kind={kind} x={spots[i][0]} y={spots[i][1] - 2} id={id} c={c} />
+          </g>
+        ))}
+        {charms.map((kind, i) => (
+          <g key={`b-${kind}-${i}`} transform={big(spots[i][0], spots[i][1])}>
+            <Charm kind={kind} x={spots[i][0]} y={spots[i][1] - 2} id={id} c={c} body inside={product.inside} />
+          </g>
+        ))}
       </>
     );
   },

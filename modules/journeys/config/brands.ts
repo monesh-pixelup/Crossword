@@ -1097,6 +1097,39 @@ export const brands: Record<BrandId, Brand> = {
         colors: { metal: "#c3c7cc" },
         charms: ["wishbone"],
       },
+      {
+        // The piece a shopper builds on the personalize page (the charm and engraving builder page), as it stands at
+        // each step: first the bangle with two letter charms ($22, and $16 a letter), then the necklace ($26) with
+        // the letters and a Shaker Heart ($24), empty and then with two month crystals inside, in March's pale blue
+        // (as the March pieces') and in October's pink, a pink tourmaline's. Prices made up, in the board's tiers.
+        id: "keepside-charm-bangle-mj",
+        name: "Charm Bangle",
+        variant: "Gold tone · M, J",
+        price: 54,
+        art: "bangle",
+        colors: { metal: "#d9ad3c" },
+        charms: ["letter-M", "letter-J"],
+        tag: true,
+      },
+      {
+        id: "keepside-charm-necklace-mj",
+        name: "Charm Necklace",
+        variant: "Gold tone · M, J, Shaker Heart",
+        price: 82,
+        art: "charm-necklace",
+        colors: { metal: "#d9ad3c" },
+        charms: ["letter-M", "shaker", "letter-J"],
+      },
+      {
+        id: "keepside-charm-necklace-mj-march-october",
+        name: "Charm Necklace",
+        variant: "Gold tone · M, J, Shaker Heart: March, October",
+        price: 82,
+        art: "charm-necklace",
+        colors: { metal: "#d9ad3c" },
+        charms: ["letter-M", "shaker", "letter-J"],
+        inside: ["#86c5d8", "#e0789b"],
+      },
     ],
   },
   orewild: {

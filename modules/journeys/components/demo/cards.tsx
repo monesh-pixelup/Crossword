@@ -5,7 +5,7 @@ import type { DemoCard, Product } from "../../lib/types";
 import { HabitFigure } from "../art/habit-figure";
 import { NeckPicture, WristPicture } from "../art/on-body";
 import { PassCode } from "../art/pass-code";
-import { ProductArt, WearPhoto } from "../art/product-art";
+import { ProductArt, WearPhoto, tone } from "../art/product-art";
 import { VideoStill } from "../art/video-still";
 import { DayChart } from "./day-chart";
 import { Facts } from "./facts";
@@ -680,6 +680,67 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
         <p className={cn(rule, "flex items-center gap-2.5 p-[14px] text-[14px] leading-[21px] font-bold")}>
           <Check />
           {keepSizes(card.verdict)}
+        </p>
+      </div>
+    );
+  }
+
+  if (card.type === "piece") {
+    // The piece's name and price, then a row per part as the fit card's; the engraving on a tag in the piece's metal,
+    // in the store's serif, as it will be cut, the word to check ringed; and the verdict with a lock.
+    const { product } = findProduct(card.product);
+    const metal = product.colors.metal;
+    const flagged = (line: string) =>
+      card.flag && line.includes(card.flag)
+        ? line.split(card.flag).flatMap((part, i) =>
+            i === 0
+              ? [part]
+              : [
+                  <span key={i} className="rounded-[5px] bg-white/45 px-1 shadow-[0_0_0_1.5px_var(--b-ink)]">
+                    {card.flag}
+                  </span>,
+                  part,
+                ],
+          )
+        : line;
+    return (
+      <div className={kit}>
+        <div className="flex flex-col gap-2 p-[14px]">
+          <span className={label}>
+            {product.name} · {price(product)}
+          </span>
+          <dl className="flex flex-col gap-1.5">
+            {card.rows.map(([name, value]) => (
+              <div key={name} className="flex items-baseline justify-between gap-3">
+                <dt className={cn(body, "text-[#737373]")}>{name}</dt>
+                <dd className={cn(body, "text-right font-medium")}>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className={cn(rule, "flex flex-col gap-1.5 p-[14px]")}>
+          <span className={label}>Engraving</span>
+          <span
+            className="flex flex-col items-center rounded-[12px] py-2 text-[17px] leading-[22px] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.55),inset_0_-1px_0_rgba(0,0,0,0.18)]"
+            style={{
+              fontFamily: "var(--font-crimson-pro)",
+              color: tone(metal, -0.62),
+              background: `linear-gradient(135deg, ${tone(metal, 0.55)}, ${metal} 48%, ${tone(metal, -0.18)})`,
+            }}
+          >
+            {card.engraving.map((line) => (
+              <span key={line}>{flagged(line)}</span>
+            ))}
+          </span>
+        </div>
+        <p className={cn(rule, "flex items-center gap-2.5 p-[14px] text-[14px] leading-[21px] font-bold")}>
+          <span className="grid size-[18px] shrink-0 place-items-center rounded-full bg-(--b-ink) text-white">
+            <svg aria-hidden viewBox="0 0 16 16" className="size-[11px]" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinejoin="round">
+              <rect x="3.2" y="7.2" width="9.6" height="6.6" rx="1.4" />
+              <path d="M5.4 7.2V5.3a2.6 2.6 0 0 1 5.2 0v1.9" />
+            </svg>
+          </span>
+          {card.verdict}
         </p>
       </div>
     );

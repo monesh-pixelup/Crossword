@@ -61,6 +61,30 @@ function CardText({ card }: { card: DemoCard }) {
           <p className="font-sans text-[14px] font-semibold text-ink">{card.verdict}</p>
         </div>
       );
+    case "piece": {
+      const { product } = findProduct(card.product);
+      return (
+        <div className="flex flex-col gap-1.5 bg-cream px-4 py-3 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
+          <p className="font-sans text-[13px] font-semibold text-ink">
+            {product.name}, {formatPrice(product.price)}
+          </p>
+          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 font-sans text-[14px] leading-5">
+            {card.rows.map(([k, v]) => (
+              <Fragment key={k}>
+                <dt className="text-ink-muted">{k}</dt>
+                <dd className="text-ink-soft">{v}</dd>
+              </Fragment>
+            ))}
+            <dt className="text-ink-muted">Engraving</dt>
+            <dd className="text-ink-soft">
+              {card.engraving.join(" / ")}
+              {card.flag && ` (${card.flag} ringed)`}
+            </dd>
+          </dl>
+          <p className="font-sans text-[14px] font-semibold text-ink">{card.verdict}</p>
+        </div>
+      );
+    }
     case "product": {
       const { product } = findProduct(card.product);
       return (

@@ -194,7 +194,7 @@ export const jewelryGiftFinderQuiz: JourneyPage = {
     },
     {
       title: "It fills the bag",
-      body: "One tap puts a pick in the bag. Engraving and initials go to the personalization specialist, and pieces that come in sizes to the sizing specialist.",
+      body: "One tap puts a pick in the bag. Engraving and initials go to the charm and engraving builder, and pieces that come in sizes to the sizing specialist.",
     },
   ],
   agents: {
@@ -203,7 +203,7 @@ export const jewelryGiftFinderQuiz: JourneyPage = {
     role: "Asks four quick questions on who a gift is for, the occasion, the metal they wear and the budget, and answers with three pieces that need no size, each with the story behind it.",
     partners: [
       {
-        name: "Personalization specialist",
+        name: "Charm and engraving builder",
         role: "Takes over when the shopper wants a piece engraved or an initial added.",
       },
       {
@@ -264,7 +264,7 @@ export const jewelryGiftFinderQuiz: JourneyPage = {
     ],
     goal: "The shopper leaves the finder with three gifts they feel good about, and puts one in the bag.",
     handoff:
-      "Engraving and initials go to the personalization specialist, and pieces that come in sizes, such as the Message Cuff, to the sizing specialist. If you choose, the answers are saved to the shopper’s profile, so a cart reminder or their next visit starts from them.",
+      "Engraving and initials go to the charm and engraving builder, and pieces that come in sizes, such as the Message Cuff, to the sizing specialist. If you choose, the answers are saved to the shopper’s profile, so a cart reminder or their next visit starts from them.",
     platforms: [
       "Your collection pages, with Find the perfect gift beside the heading, on desktop and phone",
       "A message over your chat button, and your chat",

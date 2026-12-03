@@ -107,6 +107,7 @@ export type ArtKind =
   | "solitaire"
   | "pendant"
   | "necklace"
+  | "charm-necklace"
   | "studs"
   | "gift-box";
 
@@ -127,8 +128,16 @@ export type Product = {
    * letter).
    */
   printed?: string;
-  /** The charms hanging on a bangle, left to right; a `crystal` is a round one in a bezel, in `colors.stone`. */
-  charms?: ("star" | "heart" | "flower" | "clover" | "crystal" | "wishbone")[];
+  /**
+   * The charms hanging on a bangle or a charm necklace, left to right; a `crystal` is a round one in a bezel, in
+   * `colors.stone`, a `letter-` one the letter after the dash ("letter-M"), cut from the metal, and a `shaker` a glass
+   * heart with month crystals loose inside (`inside`).
+   */
+  charms?: ("star" | "heart" | "flower" | "clover" | "crystal" | "wishbone" | "shaker" | `letter-${string}`)[];
+  /** The colours of the crystals inside a Shaker Heart (`charms`), a month each, in the order they went in. */
+  inside?: string[];
+  /** On a bangle built in a store's builder, the round tag that carries the engraving, hung where its ends slide. */
+  tag?: boolean;
   /** A brand whose logo file (see brandFile) is printed on the pack: Daygrove's pouches, sprays and kit. */
   logo?: BrandId;
   /**
@@ -217,6 +226,12 @@ export type DemoCard =
   | { type: "product"; product: string; note?: string; price?: number }
   /** A short titled list (policy terms, what's included). */
   | { type: "note"; title: string; lines: string[] }
+  /**
+   * A piece made to order (an id from the brand's products), read back before it's made: its name and price, a row per
+   * part with what it is, then the engraving as it will be cut, a line each, on a tag in the piece's metal, a word that
+   * may be wrong (`flag`) ringed in the brand's colour, and the verdict under a rule ("Final sale once it's made").
+   */
+  | { type: "piece"; product: string; rows: [string, string][]; engraving: string[]; flag?: string; verdict: string }
   /** Two products side by side (ids from the brand's products), a row per point of difference with each one's value. */
   | { type: "compare"; products: [string, string]; rows: { label: string; values: [string, string] }[] }
   /** A pass to show at a store: its title, its number (drawn with a scan code beside it), then a line per detail. */
@@ -514,6 +529,8 @@ export type PdpState = {
   alerts?: boolean;
   /** In a demo with `points`, whether the shopper has used their points on this order. */
   points?: boolean;
+  /** In a demo with `builder`, the engraving from this step on, a line each (until then, `builder.engraving`). */
+  engraving?: string[];
   /**
    * The game in the chat (a `game` card), as the step leaves it: the hurdles cleared and the hearts left, and what
    * happens in the step (`move`). "load" is the wash in the store's colours over the chat while the game loads; "run",
@@ -897,6 +914,24 @@ export type PdpDemo = {
    * run that won't be made again leaves `alerts` out, and the banner has no switch.
    */
   edition?: { name: string; made: number; left: number; ships: string; alerts?: string };
+  /**
+   * The store's own builder for a piece made to order, in place of the sizes (Keepside's personalize page), in three
+   * numbered steps: the bases, each with its price, the one the page's piece is drawn as picked (by its `art`); the
+   * charms on the piece (the product's `charms`), a tile each with its drawing, name and price (`prices`, a letter's
+   * under "letter"), then an empty tile while there are fewer than `max`; and the engraving, where the picked base
+   * carries it (`where`), a line each as the shopper typed it (`engraving`) until a step sets `page.engraving`, with
+   * how many of its `limit` characters each line uses, and the store's line under them (`fine`). The bag names the
+   * engraving under the piece, with `tag` ("Final sale") under it.
+   */
+  builder?: {
+    bases: { name: string; price: number; art: ArtKind; where: string }[];
+    prices: Record<string, number>;
+    max: number;
+    engraving: string[];
+    limit: number;
+    fine: string;
+    tag: string;
+  };
   /**
    * A limited drop's line, for a demo that starts in it: a banner across the top of the product page (on the phone,
    * under the store's header) shows how many people are ahead of the shopper (`page.queue`), about how long that takes

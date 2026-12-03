@@ -3,7 +3,7 @@
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
 import { useInViewAndFocused, usePrefersReducedMotion } from "@/modules/shared/motion/motion";
-import { brands } from "../../config/brands";
+import { brands, findProduct } from "../../config/brands";
 import { detail, stepOf } from "../../config/detail";
 import type { AppId, BrandId, JourneyDemo as Demo } from "../../lib/types";
 import "./demo.css";
@@ -68,7 +68,11 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
     </div>
   );
   const collection = demo.collection && (demo.collection.path ?? `collections/${demo.collection.title.toLowerCase()}`);
-  const path = on === "site" ? `products/${shownProduct(demo, view)}` : on === "collection" ? collection : on === "landing" ? demo.landing?.path : on === "article" ? demo.article?.path : on;
+  // A piece built in the store's builder is on its personalize page, named for its base ("personalize/charm-necklace").
+  const site = demo.builder
+    ? `personalize/${findProduct(shownProduct(demo, view)).product.name.toLowerCase().replaceAll(" ", "-")}`
+    : `products/${shownProduct(demo, view)}`;
+  const path = on === "site" ? site : on === "collection" ? collection : on === "landing" ? demo.landing?.path : on === "article" ? demo.article?.path : on;
   const whatsapp = on === "messages" && demo.app === "whatsapp";
   // The ad is on Instagram, at the store's stories or in Reels, or in another short-video feed, at the store's page on
   // its site; WhatsApp on a desktop is WhatsApp Web.

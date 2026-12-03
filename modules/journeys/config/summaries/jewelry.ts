@@ -143,7 +143,7 @@ export const jewelry: JourneySummary[] = [
     brand: "keepside",
     title: "Build a charm, engraving included",
     problem: "A shopper loves the idea of a personal piece but worries about typos, whether the charm fits the base, and that it can’t be returned.",
-    does: "Crossword pairs the base with charms and birthstones, checks the engraving text with the shopper, and confirms the final-sale terms before it goes in the bag.",
+    does: "Crossword checks that each charm fits the base, fills a Shaker Heart with month crystals, reads the engraving back to the shopper, and confirms the final-sale terms before it goes in the bag.",
     trigger: "Opening the personalization shop or the engraving step.",
     goal: "The custom piece is right the first time.",
     channels: ["on-page", "website-chat"],
