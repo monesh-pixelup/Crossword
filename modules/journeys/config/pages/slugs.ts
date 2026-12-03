@@ -100,4 +100,5 @@ export const pageSlugs: readonly string[] = [
   "jewelry-care-and-storage",
   "jewelry-next-charm-for-the-next-milestone",
   "jewelry-ring-fit-and-gift-check-in",
+  "jewelry-repair-and-replating",
 ];

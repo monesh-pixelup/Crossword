@@ -487,6 +487,7 @@ const others = [
   { name: "Sunday soccer", group: true, last: "Diego: Same time this week?", ago: 3 },
   { name: "Marcus", last: "Haha, fair", ago: 4 },
 ];
+const oldest = Math.max(...others.map((o) => o.ago));
 
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -496,16 +497,19 @@ const weekdayOf = (day: string) => weekdays.findIndex((w) => day === w || day.st
 /**
  * When another conversation last moved, `ago` days before the store's first day line, as the list shows it on the
  * latest one: "Yesterday", else the weekday. So the other chats keep their days while the demo moves on a day or two
- * (every day named is within the week). Day lines weeks apart are dates ("Tue, Mar 9"), whose first word gives the
+ * (every day named is within the week). A demo that moves on further, so the list's oldest chat (`oldest` days back)
+ * would be a week old or more, which the apps show as a date, has the other chats count back from the latest day line
+ * instead, as they'd have moved on too. Day lines weeks apart are dates ("Tue, Mar 9"), whose first word gives the
  * weekday; the other chats still count back from the first line. A demo whose day lines name no weekday counts from a
  * Wednesday.
  */
-export function lastWrote(ago: number, texts: TextEntry[]) {
+export function lastWrote(ago: number, texts: TextEntry[], oldest: number) {
   const days = texts.flatMap((e) => (e.from === "day" ? [weekdayOf(e.day)] : []));
   const first = (days[0] ?? -1) < 0 ? 3 : days[0];
   const today = (days.at(-1) ?? -1) < 0 ? first : days.at(-1)!;
-  const gap = ((today - first + 7) % 7) + ago;
-  return gap === 1 ? "Yesterday" : weekdays[(first - ago + 7) % 7];
+  const from = (today - first + 7) % 7 + oldest >= 7 ? today : first;
+  const gap = ((today - from + 7) % 7) + ago;
+  return gap === 1 ? "Yesterday" : weekdays[(from - ago + 7) % 7];
 }
 
 function Row({ picture, name, last, when, selected }: { picture: ReactNode; name: string; last: string; when: string; selected?: boolean }) {
@@ -546,7 +550,7 @@ function MessagesMac({ view, brand }: { view: DemoView; brand: Brand }) {
         <div className="flex min-h-0 flex-1 flex-col gap-px overflow-hidden px-2">
           <Row selected picture={<Avatar brand={brand} size={40} />} name={brand.name} last={view.texts.typing ? "Typing…" : latest.words} when={latest.time} />
           {others.map((o) => (
-            <Row key={o.name} picture={<Initial name={o.name} group={o.group} size={40} />} name={o.name} last={o.last} when={lastWrote(o.ago, view.texts.entries)} />
+            <Row key={o.name} picture={<Initial name={o.name} group={o.group} size={40} />} name={o.name} last={o.last} when={lastWrote(o.ago, view.texts.entries, oldest)} />
           ))}
         </div>
       </aside>

@@ -394,6 +394,7 @@ const others = [
   { name: "Sunday soccer", group: true, last: "Diego: Same time this week?", ago: 3 },
   { name: "Marcus", last: "Haha, fair", ago: 4 },
 ];
+const oldest = Math.max(...others.map((o) => o.ago));
 
 function Row({ picture, name, last, when, unread, selected, typing }: { picture: ReactNode; name: ReactNode; last: ReactNode; when: string; unread?: number; selected?: boolean; typing?: boolean }) {
   return (
@@ -489,7 +490,7 @@ function WaWeb({ view, brand }: { view: DemoView; brand: Brand }) {
         <div className="min-h-0 flex-1 overflow-hidden">
           <StoreRow view={view} brand={brand} />
           {others.map((o) => (
-            <Row key={o.name} picture={<Blank group={o.group} size={49} />} name={o.name} last={o.last} when={lastWrote(o.ago, view.texts.entries)} unread={o.unread} />
+            <Row key={o.name} picture={<Blank group={o.group} size={49} />} name={o.name} last={o.last} when={lastWrote(o.ago, view.texts.entries, oldest)} unread={o.unread} />
           ))}
         </div>
       </section>

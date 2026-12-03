@@ -153,6 +153,12 @@ export type Product = {
    * upright (0 runs it top to bottom), since no two stones flash alike.
    */
   flash?: number;
+  /**
+   * A vermeil pendant worn for a year or more: its gold rubbed through to the sterling silver under it on the bail,
+   * along the rim and on the claws' tips, and one claw (`claw`, in degrees clockwise from the top) bent up and out by a
+   * snag, off the stone, so the stone sits loose.
+   */
+  worn?: { claw: number };
 };
 
 export type Brand = {
@@ -658,12 +664,17 @@ export type DemoStep = {
 /**
  * A photo the shopper takes and sends in the store's chat or messages, with what it shows in words (`alt`), for screen
  * readers and the transcript: one of the brand's products (an id), close up on a stone counter, with what's wrong with
- * it drawn on it (`damage`: "cracked", a pressed powder broken across its pan, a piece out and crumbs around it; or
+ * it drawn on it (`damage`: "cracked", a pressed powder broken across its pan, a piece out and crumbs around it;
  * "ring-open", a bangle whose charm fell off, the jump ring that held it twisted open on the wire and the charm lying
- * in front, whole); or the shade they wear swiped on their skin (`wear`: both colours), as the buyers' photos on a
- * product page are drawn.
+ * in front, whole; or "lifted-claw", a vermeil pendant a year or more on, its gold worn through to the silver and the
+ * claw at its lower right lifted off the stone, the whole pendant on its chain or, `close`, that claw close up); or
+ * the shade they wear swiped on their skin (`wear`: both colours), as the buyers' photos on a product page are drawn.
  */
-export type ShopperPhoto = { alt: string } & ({ product: string; damage: "cracked" | "ring-open" } | { wear: { skin: string; shade: string } });
+export type ShopperPhoto = { alt: string } & (
+  | { product: string; damage: "cracked" | "ring-open" }
+  | { product: string; damage: "lifted-claw"; close?: boolean }
+  | { wear: { skin: string; shade: string } }
+);
 
 /**
  * A link in a text, as Messages previews it: the page's title (which a step taps it by), its site (the store's own

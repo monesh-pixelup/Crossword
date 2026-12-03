@@ -28,7 +28,8 @@ export function ProductArt({
   fit?: boolean;
   crop?: [number, number, number, number];
 }) {
-  const id = `pa-${hash(product.id + JSON.stringify(product.colors))}`;
+  // A worn piece (`product.worn`) gets ids of its own, as it can sit beside the new one on a page.
+  const id = `pa-${hash(product.id + JSON.stringify(product.colors) + (product.worn ? JSON.stringify(product.worn) : ""))}`;
   const draw = drawings[product.art as keyof typeof drawings];
   const box = crop ?? ((fit && boxes[product.art]) || [0, 0, 400, 260]);
   return (
@@ -3315,11 +3316,16 @@ const jewelry = {
    * A pendant on its chain, laid flat and seen from above: the chain's two runs down to the bail, a small ring under
    * it, and an oval labradorite in a polished rim (`colors.metal`) held by six claws. The stone's grey body
    * (`colors.stone`) shows a flash of colour (`colors.flash`, brightest in `colors.glow`) lying across it the way
-   * `product.flash` says, with the fine dark lines labradorite shows through its flash, and a glint on its dome.
+   * `product.flash` says, with the fine dark lines labradorite shows through its flash, and a glint on its dome. Worn
+   * (`product.worn`), vermeil's gold has rubbed through to the sterling silver under it in patches: on the sides of
+   * the bail, along the rim's outer edge, most at its foot, and on the claws' tips. One claw, bent up and out by a
+   * snag, stands off the stone, shorter as it tips toward us and catching the light, and a dark gap shows between the
+   * stone and the rim beside it.
    */
   pendant: (c: Colors, id: string, product: Product) => {
     const [cx, cy, rx, ry] = [200, 150, 36, 50];
     const angle = product.flash ?? 0;
+    const worn = product.worn;
     const chain = ["M142 2C150 32 176 54 197 63", "M258 2C250 32 224 54 203 63"];
     // A point `out` beyond the stone's edge (inside it, if negative), `deg` clockwise from the top.
     const edge = (deg: number, out: number): [number, number] => {
@@ -3327,7 +3333,34 @@ const jewelry = {
       return [cx + (rx + out) * Math.sin(a), cy - (ry + out) * Math.cos(a)];
     };
     const pt = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
-    const claws = [30, 90, 150, 210, 270, 330].map((deg) => `M${pt(edge(deg, 4.2))}L${pt(edge(deg, -4.4))}`);
+    const held = [30, 90, 150, 210, 270, 330].filter((deg) => deg !== worn?.claw);
+    const claws = held.map((deg) => `M${pt(edge(deg, 4.2))}L${pt(edge(deg, -4.4))}`);
+    // Worn, the silver showing through: sterling's own colour, a little dulled.
+    const silver = "#c4c7cf";
+    // A band of metal between two ellipses round (x, y), outer then inner radii, which the silver is kept inside.
+    const band = (x: number, y: number, [a, b]: [number, number], [c, d]: [number, number]) =>
+      `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0ZM${x - c} ${y}a${c} ${d} 0 1 0 ${2 * c} 0a${c} ${d} 0 1 0 ${-2 * c} 0Z`;
+    // The claw a snag lifted, bent back off the stone and out past the rim, and a little aside: from its foot on the
+    // rim, short, as it tips up toward us.
+    const bent = (deg: number): [[number, number], [number, number]] => {
+      const foot = edge(deg, 3.6);
+      const a = ((deg - 25) * Math.PI) / 180;
+      return [foot, [foot[0] + 6 * Math.sin(a), foot[1] - 6 * Math.cos(a)]];
+    };
+    // Worn, each claw from its foot to its tip, where the gold goes first: the ones still holding, then the lifted one.
+    const ends: [number, [number, number], [number, number]][] = worn
+      ? [...held.map((deg): [number, [number, number], [number, number]] => [deg, edge(deg, 4.2), edge(deg, -4.4)]), [worn.claw, ...bent(worn.claw)]]
+      : [];
+    const lifted = worn && `M${pt(bent(worn.claw)[0])}L${pt(bent(worn.claw)[1])}`;
+    // The gap where the lifted claw held the stone: an arc just inside the stone's edge, either side of it.
+    const gap = worn && `M${pt(edge(worn.claw - 14, -0.3))}A${rx - 0.3} ${ry - 0.3} 0 0 1 ${pt(edge(worn.claw + 14, -0.3))}`;
+    // Silver from halfway along a claw to its tip, fading into the gold toward its foot.
+    const fade = (key: string, [x1, y1]: [number, number], [x2, y2]: [number, number], color: string) => (
+      <linearGradient key={key} id={`${id}-${key}`} gradientUnits="userSpaceOnUse" x1={x1} y1={y1} x2={x2} y2={y2}>
+        <stop offset="0.4" stopColor={color} stopOpacity={0} />
+        <stop offset="0.8" stopColor={color} />
+      </linearGradient>
+    );
     // The dark lines run with the flash, each bowed a little and of its own length: across, from, to and bow, drawn
     // upright, then turned with it.
     const lines = [
@@ -3341,6 +3374,26 @@ const jewelry = {
       <>
         <defs>
           <Polish id={`${id}-pol`} metal={c.metal} />
+          {/* Vermeil is gold over sterling silver, so where the gold has worn through, the silver shows, its edges
+              feathered into the gold and kept inside the rim and the bail. */}
+          {worn && (
+            <>
+              <Polish id={`${id}-silver`} metal={silver} />
+              <filter id={`${id}-feather`} x="-10%" y="-10%" width="120%" height="120%">
+                <feGaussianBlur stdDeviation="0.8" />
+              </filter>
+              <filter id={`${id}-lift`} filterUnits="userSpaceOnUse" x={cx - rx - 20} y={cy - ry - 20} width={2 * rx + 40} height={2 * ry + 40}>
+                <feGaussianBlur stdDeviation="1.1" />
+              </filter>
+              <clipPath id={`${id}-rim`}>
+                <path clipRule="evenodd" d={band(cx, cy, [rx + 4.2, ry + 4.2], [rx + 1, ry + 1])} />
+              </clipPath>
+              <clipPath id={`${id}-bail`}>
+                <path clipRule="evenodd" d={band(cx, 74, [9.1, 14.6], [4.9, 10.4])} />
+              </clipPath>
+              {ends.flatMap(([deg, foot, tip]) => [fade(`tip${deg}`, foot, tip, tone(silver, -0.15)), fade(`glint${deg}`, foot, tip, tone(silver, 0.55))])}
+            </>
+          )}
           <radialGradient id={`${id}-body`} cx="0.42" cy="0.38" r="0.7">
             <stop offset="0" stopColor={tone(c.stone, 0.2)} />
             <stop offset="0.6" stopColor={c.stone} />
@@ -3385,6 +3438,23 @@ const jewelry = {
         <ellipse cx={cx} cy={74} rx={7} ry={12.5} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={4.2} />
         <ellipse cx={cx} cy={74} rx={4.9} ry={10.4} fill="none" stroke={tone(c.metal, -0.4)} strokeWidth={0.7} />
         <path d={`M${cx - 6.2} 70C${cx - 6.6} 74 ${cx - 6.2} 79 ${cx - 5} 82`} fill="none" stroke={tone(c.metal, 0.7)} strokeWidth={1} strokeLinecap="round" />
+        {/* Worn: the silver through the gold on the bail's sides (its length runs clockwise from the right). */}
+        {worn && (
+          <g clipPath={`url(#${id}-bail)`}>
+            <ellipse
+              cx={cx}
+              cy={74}
+              rx={7}
+              ry={12.5}
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${id}-silver)`}
+              strokeWidth={3.2}
+              strokeDasharray="12 27 20 31 10"
+              filter={`url(#${id}-feather)`}
+            />
+          </g>
+        )}
         {chain.map((d) => (
           <g key={d} fill="none" strokeLinecap="round">
             <path d={d} stroke={tone(c.metal, -0.25)} strokeWidth={2.3} strokeDasharray="3.1 1.3" />
@@ -3395,6 +3465,23 @@ const jewelry = {
         {/* The rim round the stone, then the stone: its body, its flash and the lines in it, its dome and glint. */}
         <ellipse cx={cx} cy={cy} rx={rx + 2} ry={ry + 2} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={4} />
         <ellipse cx={cx} cy={cy} rx={rx + 4} ry={ry + 4} fill="none" stroke={tone(c.metal, -0.4)} strokeWidth={0.6} />
+        {/* Worn: the silver along the rim's outer edge, in patches, the longest at its foot. */}
+        {worn && (
+          <g clipPath={`url(#${id}-rim)`}>
+            <ellipse
+              cx={cx}
+              cy={cy}
+              rx={rx + 3.2}
+              ry={ry + 3.2}
+              pathLength={100}
+              fill="none"
+              stroke={`url(#${id}-silver)`}
+              strokeWidth={2.8}
+              strokeDasharray="0 6 5 8 18 8 4 14 3 26 3 5"
+              filter={`url(#${id}-feather)`}
+            />
+          </g>
+        )}
         <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${id}-body)`} />
         <g clipPath={`url(#${id}-stone)`}>
           <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${id}-flash)`} />
@@ -3417,6 +3504,25 @@ const jewelry = {
             <path d={d} stroke={tone(c.metal, 0.5)} strokeWidth={1.4} />
           </g>
         ))}
+        {worn && (
+          <g fill="none" strokeLinecap="round">
+            {gap && <path d={gap} stroke="#000" strokeOpacity={0.5} strokeWidth={1.4} />}
+            {/* The lifted claw, its shadow down and to the right on the counter, as it stands off it. */}
+            {lifted && (
+              <>
+                <path d={lifted} transform="translate(1.4 2)" stroke="#000" strokeOpacity={0.35} strokeWidth={4.6} filter={`url(#${id}-lift)`} />
+                <path d={lifted} stroke={tone(c.metal, -0.2)} strokeWidth={4.6} />
+                <path d={lifted} stroke={tone(c.metal, 0.5)} strokeWidth={1.4} />
+              </>
+            )}
+            {ends.map(([deg, foot, tip]) => (
+              <g key={deg}>
+                <path d={`M${pt(foot)}L${pt(tip)}`} stroke={`url(#${id}-tip${deg})`} strokeWidth={4} />
+                <path d={`M${pt(foot)}L${pt(tip)}`} stroke={`url(#${id}-glint${deg})`} strokeWidth={1.2} />
+              </g>
+            ))}
+          </g>
+        )}
       </>
     );
   },

@@ -449,6 +449,12 @@ const photoCrop: [number, number, number, number] = [60, 16, 280, 210];
 /** A bangle's photo, closer: the front of the wire and the counter before it, the back of the wire out of the frame. */
 const ringCrop: [number, number, number, number] = [84, 66, 232, 174];
 
+/** A pendant's photo: the whole of it, close, the chain running out at the top. */
+const pendantCrop: [number, number, number, number] = [93, 52, 213, 160];
+
+/** A pendant's claw at the lower right of the stone, close up, with the claw at the lower left beside it. */
+const clawCrop: [number, number, number, number] = [168, 158, 76, 57];
+
 /** The pale stone counter a photo is taken on (`crop` of the frame), lit from a window at its top left, veined. */
 function Counter({ crop }: { crop: [number, number, number, number] }) {
   const [x, y, width, height] = crop;
@@ -536,12 +542,31 @@ function OpenRing({ alt, product, className }: { alt: string; product: Product; 
 }
 
 /**
+ * A vermeil pendant a year or more on ("lifted-claw"), the gold worn through to the silver and the claw at its lower
+ * right lifted off the stone (the pendant drawing's `worn`): the whole pendant on the counter, or, `close`, that claw
+ * close up, the next claw round still holding beside it.
+ */
+function LiftedClaw({ alt, product, close, className }: { alt: string; product: Product; close?: boolean; className: string }) {
+  const crop = close ? clawCrop : pendantCrop;
+  return (
+    <span role="img" aria-label={alt} className={cn("relative block overflow-hidden bg-[#e4e1dc]", className)}>
+      <Counter crop={crop} />
+      <ProductArt product={{ ...product, worn: { claw: 150 } }} crop={crop} className="absolute inset-0 size-full" />
+      <svg aria-hidden viewBox={crop.join(" ")} className="absolute inset-0 size-full">
+        <Corners crop={crop} />
+      </svg>
+    </span>
+  );
+}
+
+/**
  * A photo the shopper sends (`step.photo`), as their phone took it, 4:3 in a tile with the bubbles' corners over their
  * words: WhatsApp and Messages give it their own size and corners (`className`). A product shows close up on a pale
  * stone counter, in window light, darker at the corners, with the damage drawn on it. For "cracked", a pressed
  * powder's pan breaks across in a jagged line with two branches, a piece is out at its right, showing the metal under
- * it, and that piece and its crumbs lie on the compact and the counter; for "ring-open", see OpenRing. A shade on their
- * skin shows its swipe close up, as the product page draws the buyers' photos, its top and foot cropped.
+ * it, and that piece and its crumbs lie on the compact and the counter; for "ring-open", see OpenRing, and for
+ * "lifted-claw", LiftedClaw. A shade on their skin shows its swipe close up, as the product page draws the buyers'
+ * photos, its top and foot cropped.
  */
 export function Snapshot({ photo, className = "h-[162px] w-[216px] rounded-[18px]" }: { photo: ShopperPhoto; className?: string }) {
   if ("wear" in photo)
@@ -552,6 +577,7 @@ export function Snapshot({ photo, className = "h-[162px] w-[216px] rounded-[18px
     );
   const { product } = findProduct(photo.product);
   if (photo.damage === "ring-open") return <OpenRing alt={photo.alt} product={product} className={className} />;
+  if (photo.damage === "lifted-claw") return <LiftedClaw alt={photo.alt} product={product} close={photo.close} className={className} />;
   const powder = product.colors.powder ?? "#cfa074";
   const view = photoCrop.join(" ");
   const pan = "M140 138C140 132.5 144.5 128 150 128L250 128C255.5 128 260 132.5 260 138L260 172C260 177.5 255.5 182 250 182L150 182C144.5 182 140 177.5 140 172Z";
