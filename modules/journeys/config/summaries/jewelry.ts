@@ -58,7 +58,7 @@ export const jewelry: JourneySummary[] = [
     brand: "orewild",
     title: "Shop the maker’s story",
     problem: "A reader is deep in a story about the silversmiths who make the pieces and doesn’t want a hard sell.",
-    does: "A quiet card in the story shows the pieces made that way, and lets the reader save them to WhatsApp for later.",
+    does: "The story’s questions sit between its paragraphs, and a tap opens the pieces made that way, to buy or save to WhatsApp.",
     trigger: "A reader spends 30 seconds or more on a brand story or blog post.",
     goal: "Readers who care about the craft find the pieces, on their own terms.",
     channels: ["on-page", "whatsapp"],

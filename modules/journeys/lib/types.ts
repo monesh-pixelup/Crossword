@@ -100,6 +100,9 @@ export type ArtKind =
   | "bangle"
   | "letter-charm"
   | "cuff"
+  | "stack"
+  | "hoops"
+  | "signet"
   | "ring"
   | "necklace"
   | "studs"
@@ -946,8 +949,9 @@ export type PdpDemo = {
    * has one (`askBlock`); once it shows (`page.fit` past hidden), the story has scrolled down to it. A story with no
    * card has scrolled on once a proactive message rises (`nudge.at`), since the reader has read to what sets it off.
    * After the byline, a picture. A story that follows products (`products`, ids from the brand's products) shows them
-   * on a football ground's terraces, or on a bathroom shelf (`picture: "shelf"`), and the card shows them too. A story
-   * about a symptom (`science`) shows a clock with the slump's hours shaded.
+   * on a football ground's terraces, on a bathroom shelf (`picture: "shelf"`) or on the bench where they're made
+   * (`picture: "bench"`), and the card shows them too. A story about a symptom (`science`) shows a clock with the
+   * slump's hours shaded.
    */
   article?: {
     path: string;
@@ -959,8 +963,11 @@ export type PdpDemo = {
     paragraphs: string[];
     after?: number;
     products?: string[];
-    /** Where the products stand in the story's picture: on a bathroom shelf, for a skincare guide (terraces if left out). */
-    picture?: "shelf";
+    /**
+     * Where the products stand in the story's picture: on a bathroom shelf, for a skincare guide, or on a maker's
+     * bench, for a story on how they're made (terraces if left out).
+     */
+    picture?: "shelf" | "bench";
     /**
      * A story about a symptom. Its picture: a clock at 3:00 with the slump's hours (`slump`, from and to on a 24-hour
      * clock) shaded, and those hours beside it over `figure`.

@@ -69,6 +69,7 @@ import { beautyRecycleTheEmpties } from "./beauty-recycle-the-empties";
 import { jewelryGiftOrSelfFinder } from "./jewelry-gift-or-self-finder";
 import { jewelryAdMatchedLandingPage } from "./jewelry-ad-matched-landing-page";
 import { jewelryGiftByMeaning } from "./jewelry-gift-by-meaning";
+import { jewelryShopTheMakersStory } from "./jewelry-shop-the-makers-story";
 import { wellnessRoutineBuilder } from "./wellness-routine-builder";
 import { wellnessSafetyQuestions } from "./wellness-safety-questions";
 import { wellnessSprayOrGummies } from "./wellness-spray-or-gummies";
@@ -149,6 +150,7 @@ const written: JourneyPage[] = [
   jewelryGiftOrSelfFinder,
   jewelryAdMatchedLandingPage,
   jewelryGiftByMeaning,
+  jewelryShopTheMakersStory,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */

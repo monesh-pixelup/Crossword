@@ -1083,6 +1083,31 @@ export const brands: Record<BrandId, Brand> = {
         art: "ring",
         colors: { metal: "#c9ccd6", stone: "#dfe7f7" },
       },
+      // The brand pack's hammered pieces, made at Orewild's bench (see the maker's story page).
+      {
+        id: "orewild-pebble-stack",
+        name: "Pebble Stack",
+        variant: "Sterling silver · set of 3",
+        price: 84,
+        art: "stack",
+        colors: { metal: "#c9ccd6" },
+      },
+      {
+        id: "orewild-tide-hoops",
+        name: "Tide Hoops",
+        variant: "Gold vermeil · pair",
+        price: 112,
+        art: "hoops",
+        colors: { metal: "#d3a446" },
+      },
+      {
+        id: "orewild-moss-signet",
+        name: "Moss Signet",
+        variant: "Sterling silver · moss agate",
+        price: 138,
+        art: "signet",
+        colors: { metal: "#c9ccd6", stone: "#c9d2bd", moss: "#3e5a2e" },
+      },
     ],
   },
   arvell: {

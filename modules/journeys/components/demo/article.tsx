@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 import { findProduct } from "../../config/brands";
-import type { Brand, PdpDemo } from "../../lib/types";
+import type { Brand, PdpDemo, Product } from "../../lib/types";
 import { ProductArt, artBox } from "../art/product-art";
 import { ChatPanel } from "./chat";
 import { hourName } from "./day-chart";
@@ -90,6 +90,8 @@ function Story({ demo, article, view, brand, device }: Props) {
         <Slump science={article.science} phone={phone} />
       ) : article.picture === "shelf" ? (
         <Shelf article={article} phone={phone} />
+      ) : article.picture === "bench" ? (
+        <Bench article={article} phone={phone} />
       ) : (
         <Terraces article={article} phone={phone} />
       )}
@@ -170,9 +172,7 @@ function Shelf({ article, phone }: { article: Article; phone: boolean }) {
   // In pixels: the picture's width and height, the line the products stand on (halfway back on the shelf's top), the
   // gap between them and a tile's height; and how big a unit of the drawings' 400 × 260 frame is drawn.
   const [width, height, stand, gap, tile, unit] = phone ? [328, 170, 128, 10, 16, 0.46] : [600, 230, 176, 28, 22, 0.6];
-  const boxes = items.map((p) => artBox(p));
-  const across = boxes.reduce((sum, [, , w]) => sum + w * unit, 0) + gap * (items.length - 1);
-  const lefts = boxes.map((_, i) => (width - across) / 2 + boxes.slice(0, i).reduce((sum, [, , w]) => sum + w * unit + gap, 0));
+  const { boxes, lefts } = inRow(items, width, gap, unit);
   // The grout: a line under each row of tiles, and the joints between them, each row set half a tile over.
   const grout = Array.from({ length: Math.ceil(height / tile) }, (_, row) => {
     const joints = Array.from({ length: Math.ceil(width / (tile * 2)) + 1 }, (_, k) => `M${k * tile * 2 - (row % 2) * tile} ${row * tile}v${tile}`);
@@ -197,6 +197,82 @@ function Shelf({ article, phone }: { article: Article; phone: boolean }) {
       </div>
       <figcaption className={cn("text-(--b-ink)/55", phone ? "mt-2 text-[11.5px] leading-4" : "mt-2.5 text-[12px] leading-4")}>
         {items.map((p) => p.name).join(", ").replace(/, ([^,]*)$/, " and $1")}, on a bathroom shelf.
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * Where drawings standing side by side go across a picture `width` wide: each one's box in its 400 × 260 frame, and
+ * its left edge, so the row sits in the middle with `gap` between them, a unit of the frame drawn `unit` pixels wide.
+ */
+function inRow(items: Product[], width: number, gap: number, unit: number) {
+  const boxes = items.map((p) => artBox(p));
+  const across = boxes.reduce((sum, [, , w]) => sum + w * unit, 0) + gap * (items.length - 1);
+  const lefts = boxes.map((_, i) => (width - across) / 2 + boxes.slice(0, i).reduce((sum, [, , w]) => sum + w * unit + gap, 0));
+  return { boxes, lefts };
+}
+
+/**
+ * The picture for a story about how pieces are made: the pieces it talks about standing on a maker's wooden bench,
+ * before a plain wall, with a steel ring mandrel and a hammer lying in front of them. A caption names them.
+ */
+function Bench({ article, phone }: { article: Article; phone: boolean }) {
+  const items = (article.products ?? []).map((id) => findProduct(id).product);
+  // In pixels: the picture's size, where the bench's top meets the wall, its front edge, the line the pieces stand on,
+  // the gap between them, and how big a unit of the drawings' 400 × 260 frame is drawn.
+  const [width, height, back, front, stand, gap, unit] = phone ? [328, 170, 84, 150, 128, 10, 0.5] : [600, 230, 112, 204, 172, 30, 0.7];
+  const { boxes, lefts } = inRow(items, width, gap, unit);
+  const s = phone ? 0.66 : 1;
+  const grain = Array.from({ length: 7 }, (_, i) => {
+    const y = back + ((front - back) * (i + 0.6)) / 7;
+    return `M0 ${y.toFixed(1)}C${width * 0.3} ${(y - 3 * s).toFixed(1)} ${width * 0.6} ${(y + 4 * s).toFixed(1)} ${width} ${(y + 1 * s).toFixed(1)}`;
+  }).join("");
+  // In front of the pieces: the mandrel, a tapered steel rod marked with ring sizes, lying from its thick end on the
+  // left; and the hammer, its round steel head on the right and its wooden handle running back toward the middle.
+  const [m0, m1, my, r0, r1] = [width * 0.03, width * 0.33, stand + (front - stand) * 0.52, 7 * s, 3 * s];
+  const [hx, hy] = [width * 0.9, stand + (front - stand) * 0.42];
+  const ticks = Array.from({ length: 8 }, (_, i) => {
+    const x = m0 + ((m1 - m0) * (i + 1)) / 9;
+    const r = r0 + ((r1 - r0) * (i + 1)) / 9;
+    return `M${x.toFixed(1)} ${(my - r * 0.25).toFixed(1)}v${(r * 0.75).toFixed(1)}`;
+  }).join("");
+  return (
+    <figure className={phone ? "mt-5" : "mt-6"}>
+      <div className="relative overflow-hidden rounded-[16px] bg-(--b-soft)" style={{ height }}>
+        <span className="absolute -top-24 -left-16 size-[300px] rounded-full bg-white opacity-50 blur-3xl" />
+        <svg aria-hidden viewBox={`0 0 ${width} ${height}`} className="absolute inset-0 size-full">
+          <rect x="0" y={back} width={width} height={front - back} fill="#d3b18b" />
+          <path d={grain} fill="none" stroke="#b08a60" strokeOpacity={0.45} strokeWidth={1} />
+          <rect x="0" y={back} width={width} height={4 * s} fill="#000" opacity={0.08} />
+          <rect x="0" y={front} width={width} height={height - front} fill="#a97f55" />
+          <rect x="0" y={front} width={width} height={1.5} fill="#fff" opacity={0.35} />
+        </svg>
+        {items.map((p, i) => {
+          // Each drawing stands on y 222 of its frame.
+          const [, y, w, h] = boxes[i];
+          return <ProductArt key={p.id} product={p} fit className="absolute" style={{ left: lefts[i], top: stand - (222 - y) * unit, width: w * unit, height: h * unit }} />;
+        })}
+        <svg aria-hidden viewBox={`0 0 ${width} ${height}`} className="absolute inset-0 size-full">
+          <defs>
+            <linearGradient id="bench-steel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#f4f5f7" />
+              <stop offset="0.45" stopColor="#b9bdc6" />
+              <stop offset="1" stopColor="#6f747e" />
+            </linearGradient>
+          </defs>
+          <ellipse cx={(m0 + m1) / 2} cy={my + r0 + 1.5 * s} rx={(m1 - m0) / 2} ry={2.5 * s} fill="#000" opacity={0.14} />
+          <path d={`M${m0} ${my - r0}L${m1} ${my - r1}Q${m1 + r1} ${my} ${m1} ${my + r1}L${m0} ${my + r0}Z`} fill="url(#bench-steel)" />
+          <path d={ticks} stroke="#5d626b" strokeOpacity={0.6} strokeWidth={0.8} />
+          <ellipse cx={hx - 48 * s} cy={hy + 13 * s} rx={64 * s} ry={3.5 * s} fill="#000" opacity={0.14} />
+          <path d={`M${hx - 4 * s} ${hy - 3 * s}L${hx - 112 * s} ${hy + 6 * s}L${hx - 112 * s} ${hy + 12 * s}L${hx - 4 * s} ${hy + 4 * s}Z`} fill="#8a5a33" />
+          <path d={`M${hx - 4 * s} ${hy - 3 * s}L${hx - 112 * s} ${hy + 6 * s}`} stroke="#c58b5a" strokeWidth={1.2} />
+          <rect x={hx - 8 * s} y={hy - 12 * s} width={16 * s} height={24 * s} rx={6 * s} fill="url(#bench-steel)" />
+          <ellipse cx={hx} cy={hy - 12 * s} rx={8 * s} ry={2.6 * s} fill="#e9ebef" />
+        </svg>
+      </div>
+      <figcaption className={cn("text-(--b-ink)/55", phone ? "mt-2 text-[11.5px] leading-4" : "mt-2.5 text-[12px] leading-4")}>
+        {items.map((p) => p.name).join(", ").replace(/, ([^,]*)$/, " and $1")}, on the bench where they’re made.
       </figcaption>
     </figure>
   );

@@ -81,6 +81,9 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   necklace: [126, 46, 148, 154],
   "letter-charm": [122, 70, 156, 154],
   cuff: [40, 56, 320, 148],
+  stack: [110, 112, 180, 112],
+  hoops: [96, 84, 214, 140],
+  signet: [140, 76, 120, 148],
 };
 
 /** A drawing's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it, or the whole frame for one with none. */
@@ -2366,6 +2369,52 @@ function Charm({ kind, x, y, id, c, body = false }: { kind: string; x: number; y
   );
 }
 
+/** Numbers from 0 to 1 that look random but come out the same on every render, so a hammer's marks stay put. */
+function scatter(seed: number, count: number) {
+  let s = seed;
+  return Array.from({ length: count }, () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  });
+}
+
+/**
+ * Hammered metal: a band split into small flat facets, each lit by which way the band faces there (`light(t, k)`, from
+ * -1 to 1) and by the blow that made it. `edge(t, k)` is the point `t` of the way along the band and `k` of the way
+ * across it (each from 0 to 1); the lines between the facets wander a little, as hammer marks do.
+ */
+function Hammered(props: {
+  edge: (t: number, k: number) => [number, number];
+  light: (t: number, k: number) => number;
+  cols: number;
+  rows: number;
+  seed: number;
+  metal: string;
+}) {
+  const { edge, light, cols, rows, seed, metal } = props;
+  const corners = (cols + 1) * (rows + 1);
+  const r = scatter(seed, corners * 2 + cols * rows);
+  const at = (i: number, j: number) => {
+    const n = i * (rows + 1) + j;
+    const t = i / cols + (i > 0 && i < cols ? (r[n * 2] - 0.5) * (0.7 / cols) : 0);
+    const k = j / rows + (j > 0 && j < rows ? (r[n * 2 + 1] - 0.5) * (0.5 / rows) : 0);
+    return edge(t, k);
+  };
+  const facets = Array.from({ length: cols * rows }, (_, n) => {
+    const [i, j] = [Math.floor(n / rows), n % rows];
+    const points = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+    const lit = Math.max(-0.5, Math.min(0.62, light((i + 0.5) / cols, (j + 0.5) / rows) + (r[corners * 2 + n] - 0.5) * 0.55));
+    return { d: `M${points.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}Z`, lit };
+  });
+  return (
+    <g strokeLinejoin="round">
+      {facets.map((f) => (
+        <path key={f.d} d={f.d} fill={tone(metal, f.lit)} stroke={tone(metal, -0.12)} strokeWidth={0.3} />
+      ))}
+    </g>
+  );
+}
+
 const jewelry = {
   /**
    * An expandable wire bangle standing on its edge, seen from a little above: the back of the wire, then the front in
@@ -2533,6 +2582,181 @@ const jewelry = {
             </text>
           </g>
         )}
+      </>
+    );
+  },
+  /**
+   * Three slim stacking rings lying one on another, seen from a little above: through the top ring, the inside of the
+   * stack at the back and the surface it stands on; then each ring's front (`colors.metal`), hammered all round into
+   * small flat facets, lit along its upper half and shaded along its lower, as a rounded band is; and the top ring's
+   * rim, hammered too, in the light.
+   */
+  stack: (c: Colors, id: string) => {
+    const [cx, rx, ry, h, wall] = [200, 82, 32, 14, 10];
+    const tops = [146, 160, 174];
+    const [irx, iry] = [rx - wall, ry - (wall * ry) / rx];
+    const floor = tops[2] + h;
+    const hole = `M${cx - irx} ${tops[0]}A${irx} ${iry} 0 1 1 ${cx + irx} ${tops[0]}A${irx} ${iry} 0 1 1 ${cx - irx} ${tops[0]}Z`;
+    return (
+      <>
+        <defs>
+          <linearGradient id={`${id}-in`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={tone(c.metal, -0.5)} />
+            <stop offset="1" stopColor={tone(c.metal, -0.12)} />
+          </linearGradient>
+          <clipPath id={`${id}-hole`}>
+            <path d={hole} />
+          </clipPath>
+          <mask id={`${id}-floor`} maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="260">
+            <rect width="400" height="260" fill="#fff" />
+            <ellipse cx={cx} cy={floor} rx={irx} ry={iry} fill="#000" />
+          </mask>
+        </defs>
+        <Ground id={id} cx={200} cy={216} rx={90} />
+        {/* Through the top ring: the surface under the stack, in its shade, and the inside of the stack at the back,
+            with the joins between the rings. */}
+        <g clipPath={`url(#${id}-hole)`}>
+          <ellipse cx={cx} cy={floor} rx={irx} ry={iry} fill="#000" opacity={0.1} />
+          <g mask={`url(#${id}-floor)`}>
+            <rect x={cx - irx} y={tops[0] - iry} width={irx * 2} height={floor - tops[0] + iry} fill={`url(#${id}-in)`} />
+            {[1, 2].map((i) => (
+              <path key={i} d={`M${cx - irx} ${tops[i]}A${irx} ${iry} 0 0 1 ${cx + irx} ${tops[i]}`} fill="none" stroke={tone(c.metal, -0.6)} strokeWidth={1} />
+            ))}
+          </g>
+        </g>
+        {[2, 1, 0].map((ring) => (
+          <g key={ring}>
+            <Hammered
+              seed={21 + ring * 13}
+              cols={16}
+              rows={2}
+              metal={c.metal}
+              edge={(t, k) => {
+                const a = Math.PI * (0.005 + 0.99 * t);
+                return [cx + rx * Math.cos(a), tops[ring] + ry * Math.sin(a) + h * k];
+              }}
+              // Light from the top left: bright on the left and along each band's upper half, dark on the right.
+              light={(t, k) => 0.42 * Math.sin(Math.PI * t) - 0.45 * Math.cos(Math.PI * t) + (k < 0.5 ? 0.06 : -0.2)}
+            />
+            <path d={`M${cx - rx} ${tops[ring] + h}A${rx} ${ry} 0 0 0 ${cx + rx} ${tops[ring] + h}`} fill="none" stroke={tone(c.metal, -0.55)} strokeWidth={1.1} />
+          </g>
+        ))}
+        {/* The top ring's rim, facing up into the light, brightest at the back on the left, with its inner edge. */}
+        <Hammered
+          seed={5}
+          cols={28}
+          rows={1}
+          metal={c.metal}
+          edge={(t, k) => {
+            const a = 2 * Math.PI * t;
+            return [cx + (irx + wall * k) * Math.cos(a), tops[0] + (iry + (ry - iry) * k) * Math.sin(a)];
+          }}
+          light={(t) => 0.4 - 0.12 * Math.cos(2 * Math.PI * t) - 0.1 * Math.sin(2 * Math.PI * t)}
+        />
+        <path d={hole} fill="none" stroke={tone(c.metal, -0.3)} strokeWidth={0.8} />
+      </>
+    );
+  },
+  /**
+   * A pair of chunky hoops standing side by side, the right one a little behind: each a band that swells toward its
+   * foot (`colors.metal`), hammered all over into small flat facets, with the thin wire that closes it at the top.
+   */
+  hoops: (c: Colors, id: string) => {
+    const hoop = (hx: number, hy: number, s: number, seed: number) => {
+      const [R, Ry, r, ry, lift, gap] = [52 * s, 58 * s, 31 * s, 35 * s, 8 * s, 16];
+      // A point on the hoop, `deg` clockwise from the top: on the hole's edge (k = 0) or the outside (k = 1).
+      const at = (deg: number, k: number): [number, number] => {
+        const a = ((deg - 90) * Math.PI) / 180;
+        const [ox, oy] = [hx + R * Math.cos(a), hy + Ry * Math.sin(a)];
+        const [ix, iy] = [hx + r * Math.cos(a), hy - lift + ry * Math.sin(a)];
+        return [ix + (ox - ix) * k, iy + (oy - iy) * k];
+      };
+      const [a, b] = [at(gap, 0.5), at(360 - gap, 0.5)];
+      return (
+        <g>
+          <Hammered
+            seed={seed}
+            cols={19}
+            rows={2}
+            metal={c.metal}
+            edge={(t, k) => at(gap + (360 - gap * 2) * t, k)}
+            // Light from the top left: bright where the band faces it, dark where it faces away.
+            light={(t) => 0.55 * Math.cos(((gap + (360 - gap * 2) * t - 315) * Math.PI) / 180)}
+          />
+          <path d={`M${a[0]} ${a[1]}Q${hx} ${hy - Ry * 1.02} ${b[0]} ${b[1]}`} fill="none" stroke={tone(c.metal, -0.2)} strokeWidth={2.6 * s} strokeLinecap="round" />
+          <path d={`M${a[0]} ${a[1] - 0.6}Q${hx} ${hy - Ry * 1.02 - 0.6} ${b[0]} ${b[1] - 0.6}`} fill="none" stroke={tone(c.metal, 0.55)} strokeWidth={0.9 * s} strokeLinecap="round" />
+        </g>
+      );
+    };
+    return (
+      <>
+        <Ground id={id} cx={204} cy={217} rx={104} />
+        {hoop(252, 154, 0.95, 7)}
+        {hoop(156, 158, 1, 3)}
+      </>
+    );
+  },
+  /**
+   * A signet ring standing on its band, seen from the front and a little above: the band, hammered (`colors.metal`),
+   * and on top its face, an oval plate holding a domed moss agate (`colors.stone`, with its moss in `colors.moss`).
+   */
+  signet: (c: Colors, id: string) => {
+    const [cx, by, bR, bRy, hR, hRy] = [200, 168, 54, 54, 40, 40];
+    const [fy, fR, fRy, edge] = [112, 50, 29, 9];
+    // A point on the band, `deg` clockwise from the top: on the hole's edge (k = 0) or the outside (k = 1).
+    const at = (deg: number, k: number): [number, number] => {
+      const a = ((deg - 90) * Math.PI) / 180;
+      const [ox, oy] = [cx + bR * Math.cos(a), by + bRy * Math.sin(a)];
+      const [ix, iy] = [cx + hR * Math.cos(a), by - 3 + hRy * Math.sin(a)];
+      return [ix + (ox - ix) * k, iy + (oy - iy) * k];
+    };
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pol`} metal={c.metal} />
+          <radialGradient id={`${id}-agate`} cx="0.4" cy="0.32" r="0.75">
+            <stop offset="0" stopColor={tone(c.stone, 0.6)} />
+            <stop offset="0.55" stopColor={c.stone} />
+            <stop offset="1" stopColor={tone(c.stone, -0.35)} />
+          </radialGradient>
+          <clipPath id={`${id}-stone`}>
+            <ellipse cx={cx} cy={fy} rx={fR - 11} ry={fRy - 7} />
+          </clipPath>
+        </defs>
+        <Ground id={id} cx={200} cy={219} rx={60} />
+        <Hammered
+          seed={11}
+          cols={16}
+          rows={2}
+          metal={c.metal}
+          edge={(t, k) => at(36 + 288 * t, k)}
+          light={(t) => 0.55 * Math.cos(((36 + 288 * t - 315) * Math.PI) / 180)}
+        />
+        {/* The face: the plate's side, its top, the bezel and the domed stone, with its moss and a glint. */}
+        <path d={`M${cx - fR} ${fy}A${fR} ${fRy} 0 0 0 ${cx + fR} ${fy}L${cx + fR} ${fy + edge}A${fR} ${fRy} 0 0 1 ${cx - fR} ${fy + edge}Z`} fill={`url(#${id}-pol)`} />
+        <path d={`M${cx - fR} ${fy + edge}A${fR} ${fRy} 0 0 0 ${cx + fR} ${fy + edge}`} fill="none" stroke={tone(c.metal, -0.45)} strokeWidth={1} />
+        <ellipse cx={cx} cy={fy} rx={fR} ry={fRy} fill={tone(c.metal, 0.4)} />
+        <ellipse cx={cx} cy={fy} rx={fR - 8} ry={fRy - 5} fill={tone(c.metal, -0.25)} />
+        <ellipse cx={cx} cy={fy} rx={fR - 11} ry={fRy - 7} fill={`url(#${id}-agate)`} />
+        <g clipPath={`url(#${id}-stone)`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <path
+            d={`M${cx - 34} ${fy + 12}C${cx - 24} ${fy + 2} ${cx - 20} ${fy + 10} ${cx - 10} ${fy - 2}C${cx - 4} ${fy - 9} ${cx + 2} ${fy - 4} ${cx + 8} ${fy - 14}M${cx - 18} ${fy + 4}C${cx - 22} ${fy - 4} ${cx - 16} ${fy - 8} ${cx - 20} ${fy - 16}M${cx + 2} ${fy + 2}C${cx + 10} ${fy + 8} ${cx + 18} ${fy} ${cx + 30} ${fy + 8}M${cx + 14} ${fy + 4}C${cx + 16} ${fy - 6} ${cx + 24} ${fy - 6} ${cx + 26} ${fy - 14}`}
+            stroke={c.moss}
+            strokeWidth={2.4}
+            opacity={0.8}
+          />
+          <path
+            d={`M${cx - 28} ${fy + 16}C${cx - 18} ${fy + 12} ${cx - 8} ${fy + 18} ${cx + 4} ${fy + 12}M${cx - 6} ${fy - 4}C${cx - 2} ${fy - 12} ${cx - 8} ${fy - 16} ${cx - 4} ${fy - 22}M${cx + 20} ${fy + 2}C${cx + 26} ${fy + 2} ${cx + 30} ${fy - 4} ${cx + 36} ${fy - 2}`}
+            stroke={tone(c.moss, 0.25)}
+            strokeWidth={1.3}
+            opacity={0.75}
+          />
+          {scatter(5, 14).map((r, k) => (
+            <circle key={k} cx={cx - 32 + k * 4.8} cy={fy - 8 + (r - 0.5) * 26} r={0.8 + r} fill={c.moss} opacity={0.5} />
+          ))}
+        </g>
+        <ellipse cx={cx - 13} cy={fy - 9} rx={12} ry={4.6} transform={`rotate(-12 ${cx - 13} ${fy - 9})`} fill="#fff" fillOpacity={0.5} />
+        <ellipse cx={cx - 17} cy={fy - 11} rx={4} ry={1.9} transform={`rotate(-12 ${cx - 17} ${fy - 11})`} fill="#fff" fillOpacity={0.9} />
       </>
     );
   },

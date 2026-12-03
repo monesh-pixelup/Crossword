@@ -77,4 +77,5 @@ export const pageSlugs: readonly string[] = [
   "jewelry-gift-or-self-finder",
   "jewelry-ad-matched-landing-page",
   "jewelry-gift-by-meaning",
+  "jewelry-shop-the-makers-story",
 ];
