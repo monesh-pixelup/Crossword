@@ -1,9 +1,9 @@
 import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { findProduct } from "../../config/brands";
-import type { Brand, PdpDemo, Person, ShopperPhoto } from "../../lib/types";
+import type { Brand, PdpDemo, Person, Product, ShopperPhoto } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
-import { ProductArt, WearPhoto } from "../art/product-art";
+import { Charm, Dome, Gem, hash, ProductArt, tone, WearPhoto } from "../art/product-art";
 import { Card } from "./cards";
 import { Wash } from "./game";
 import { type Device, Pointer, Text, widgetFont } from "./parts";
@@ -446,13 +446,102 @@ function HeadButton({ d }: { d: string }) {
 /** What a photo shows of a product's 400 × 260 frame: a compact, close, with a little of the counter round it. */
 const photoCrop: [number, number, number, number] = [60, 16, 280, 210];
 
+/** A bangle's photo, closer: the front of the wire and the counter before it, the back of the wire out of the frame. */
+const ringCrop: [number, number, number, number] = [84, 66, 232, 174];
+
+/** The pale stone counter a photo is taken on (`crop` of the frame), lit from a window at its top left, veined. */
+function Counter({ crop }: { crop: [number, number, number, number] }) {
+  const [x, y, width, height] = crop;
+  return (
+    <svg aria-hidden viewBox={crop.join(" ")} className="absolute inset-0 size-full">
+      <defs>
+        <linearGradient id="jd-photo-stone" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#d6d2cb" />
+          <stop offset="1" stopColor="#ece9e4" />
+        </linearGradient>
+        <radialGradient id="jd-photo-window" cx="0.15" cy="0.05" r="0.9">
+          <stop offset="0" stopColor="#fff" stopOpacity={0.45} />
+          <stop offset="1" stopColor="#fff" stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <rect x={x} y={y} width={width} height={height} fill="url(#jd-photo-stone)" />
+      <path d="M60 92C112 80 150 104 198 96S286 64 340 78" fill="none" stroke="#a9a29a" strokeOpacity={0.35} strokeWidth={0.8} />
+      <path d="M60 194C96 186 128 206 158 226" fill="none" stroke="#a9a29a" strokeOpacity={0.25} strokeWidth={0.7} />
+      <rect x={x} y={y} width={width} height={height} fill="url(#jd-photo-window)" />
+    </svg>
+  );
+}
+
+/** The phone camera's falloff: the photo darker toward its corners. */
+function Corners({ crop }: { crop: [number, number, number, number] }) {
+  const [x, y, width, height] = crop;
+  return (
+    <>
+      <defs>
+        <radialGradient id="jd-photo-corners" cx="0.5" cy="0.45" r="0.75">
+          <stop offset="0.6" stopColor="#000" stopOpacity={0} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.16} />
+        </radialGradient>
+      </defs>
+      <rect x={x} y={y} width={width} height={height} fill="url(#jd-photo-corners)" />
+    </>
+  );
+}
+
+/**
+ * A bangle whose charm fell off ("ring-open"), close up: the bangle bare, the jump ring that held the charm still on
+ * the front of the wire but twisted open at its foot, empty, and the charm on the counter in front, whole, lying flat
+ * (squashed as the bangle is, seen from a little above), with the loop it hung by pointing back at the bangle and its
+ * soft shadow down and to the right.
+ */
+function OpenRing({ alt, product, className }: { alt: string; product: Product; className: string }) {
+  const c = product.colors;
+  const id = `jd-ring-${hash(product.id)}`;
+  // Where the charm hung, the front of the wire at its middle (the bangle drawing's spot for one charm), and the
+  // ring's middle under it.
+  const [x, y] = [200, 166];
+  const ry = y + 5.5;
+  // The ring from just right of its foot, round its top (under the wire) to just left of its foot: the gap it opened.
+  const ring = `M${x + 1.6} ${ry + 4.9}A3.8 5.4 0 1 0 ${x - 1.6} ${ry + 4.9}`;
+  // The charm, its bezel's middle at `at`, a little larger than on the wire as it's nearer, and flattened as it lies.
+  const at = [244, 203];
+  const [near, flat] = [1.15, 0.62];
+  return (
+    <span role="img" aria-label={alt} className={cn("relative block overflow-hidden bg-[#e4e1dc]", className)}>
+      <Counter crop={ringCrop} />
+      <ProductArt product={{ ...product, charms: [] }} crop={ringCrop} className="absolute inset-0 size-full" />
+      <svg aria-hidden viewBox={ringCrop.join(" ")} className="absolute inset-0 size-full">
+        <defs>
+          <Dome id={`${id}-dome`} metal={c.metal} />
+          {c.stone && <Gem id={`${id}-gem`} stone={c.stone} />}
+          {/* The ring shows only under the wire, which hides its top. */}
+          <clipPath id={`${id}-under`}>
+            <rect x={x - 10} y={y + 3.4} width={20} height={14} />
+          </clipPath>
+          <radialGradient id={`${id}-shade`}>
+            <stop offset="0" stopColor="#000" stopOpacity={0.24} />
+            <stop offset="1" stopColor="#000" stopOpacity={0} />
+          </radialGradient>
+        </defs>
+        <path d={ring} clipPath={`url(#${id}-under)`} fill="none" stroke={tone(c.metal, -0.12)} strokeWidth={2.1} strokeLinecap="round" />
+        <ellipse cx={at[0] + 2} cy={at[1] + 3} rx={17 * near} ry={17 * near * flat} fill={`url(#${id}-shade)`} />
+        <g transform={`translate(${at[0]} ${at[1]}) scale(${near} ${near * flat})`}>
+          <circle cx={-11.2} cy={-9.4} r={2.3} fill="none" stroke={tone(c.metal, -0.12)} strokeWidth={1.4} />
+          <Charm kind={product.charms?.[0] ?? "crystal"} x={0} y={-25} id={id} c={c} body />
+        </g>
+        <Corners crop={ringCrop} />
+      </svg>
+    </span>
+  );
+}
+
 /**
  * A photo the shopper sends (`step.photo`), as their phone took it, 4:3 in a tile with the bubbles' corners over their
  * words: WhatsApp and Messages give it their own size and corners (`className`). A product shows close up on a pale
  * stone counter, in window light, darker at the corners, with the damage drawn on it. For "cracked", a pressed
  * powder's pan breaks across in a jagged line with two branches, a piece is out at its right, showing the metal under
- * it, and that piece and its crumbs lie on the compact and the counter. A shade on their skin shows its swipe close up,
- * as the product page draws the buyers' photos, its top and foot cropped.
+ * it, and that piece and its crumbs lie on the compact and the counter; for "ring-open", see OpenRing. A shade on their
+ * skin shows its swipe close up, as the product page draws the buyers' photos, its top and foot cropped.
  */
 export function Snapshot({ photo, className = "h-[162px] w-[216px] rounded-[18px]" }: { photo: ShopperPhoto; className?: string }) {
   if ("wear" in photo)
@@ -462,6 +551,7 @@ export function Snapshot({ photo, className = "h-[162px] w-[216px] rounded-[18px
       </span>
     );
   const { product } = findProduct(photo.product);
+  if (photo.damage === "ring-open") return <OpenRing alt={photo.alt} product={product} className={className} />;
   const powder = product.colors.powder ?? "#cfa074";
   const view = photoCrop.join(" ");
   const pan = "M140 138C140 132.5 144.5 128 150 128L250 128C255.5 128 260 132.5 260 138L260 172C260 177.5 255.5 182 250 182L150 182C144.5 182 140 177.5 140 172Z";
@@ -488,22 +578,7 @@ export function Snapshot({ photo, className = "h-[162px] w-[216px] rounded-[18px
   ];
   return (
     <span role="img" aria-label={photo.alt} className={cn("relative block overflow-hidden bg-[#e4e1dc]", className)}>
-      <svg aria-hidden viewBox={view} className="absolute inset-0 size-full">
-        <defs>
-          <linearGradient id="jd-photo-stone" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#d6d2cb" />
-            <stop offset="1" stopColor="#ece9e4" />
-          </linearGradient>
-          <radialGradient id="jd-photo-window" cx="0.15" cy="0.05" r="0.9">
-            <stop offset="0" stopColor="#fff" stopOpacity={0.45} />
-            <stop offset="1" stopColor="#fff" stopOpacity={0} />
-          </radialGradient>
-        </defs>
-        <rect x={60} y={16} width={280} height={210} fill="url(#jd-photo-stone)" />
-        <path d="M60 92C112 80 150 104 198 96S286 64 340 78" fill="none" stroke="#a9a29a" strokeOpacity={0.35} strokeWidth={0.8} />
-        <path d="M60 194C96 186 128 206 158 226" fill="none" stroke="#a9a29a" strokeOpacity={0.25} strokeWidth={0.7} />
-        <rect x={60} y={16} width={280} height={210} fill="url(#jd-photo-window)" />
-      </svg>
+      <Counter crop={photoCrop} />
       <ProductArt product={product} crop={photoCrop} className="absolute inset-0 size-full" />
       <svg aria-hidden viewBox={view} className="absolute inset-0 size-full">
         <defs>

@@ -632,10 +632,12 @@ export type DemoStep = {
 /**
  * A photo the shopper takes and sends in the store's chat or messages, with what it shows in words (`alt`), for screen
  * readers and the transcript: one of the brand's products (an id), close up on a stone counter, with what's wrong with
- * it drawn on it (`damage`: "cracked", a pressed powder broken across its pan, a piece out and crumbs around it); or
- * the shade they wear swiped on their skin (`wear`: both colours), as the buyers' photos on a product page are drawn.
+ * it drawn on it (`damage`: "cracked", a pressed powder broken across its pan, a piece out and crumbs around it; or
+ * "ring-open", a bangle whose charm fell off, the jump ring that held it twisted open on the wire and the charm lying
+ * in front, whole); or the shade they wear swiped on their skin (`wear`: both colours), as the buyers' photos on a
+ * product page are drawn.
  */
-export type ShopperPhoto = { alt: string } & ({ product: string; damage: "cracked" } | { wear: { skin: string; shade: string } });
+export type ShopperPhoto = { alt: string } & ({ product: string; damage: "cracked" | "ring-open" } | { wear: { skin: string; shade: string } });
 
 /**
  * A link in a text, as Messages previews it: the page's title (which a step taps it by), its site (the store's own

@@ -214,7 +214,7 @@ export const jewelryTrackingCustomsAndAddressFixes: JourneyPage = {
     },
   ],
   agents: {
-    cluster: "after",
+    cluster: "care",
     specialist: "Order tracking concierge",
     role: "Changes an address while your window allows, follows the courier and tells the buyer what customs will ask, in your site’s chat, on WhatsApp or by text.",
     partners: [

@@ -88,6 +88,7 @@ import { jewelryPayInInstallments } from "./jewelry-pay-in-installments";
 import { jewelryCareKitAndGiftReadyAddOn } from "./jewelry-care-kit-and-gift-ready-add-on";
 import { jewelryCartReminderWhatsapp } from "./jewelry-cart-reminder-whatsapp";
 import { jewelryTrackingCustomsAndAddressFixes } from "./jewelry-tracking-customs-and-address-fixes";
+import { jewelryWarrantyOrNormalWear } from "./jewelry-warranty-or-normal-wear";
 import { wellnessRoutineBuilder } from "./wellness-routine-builder";
 import { wellnessSafetyQuestions } from "./wellness-safety-questions";
 import { wellnessSprayOrGummies } from "./wellness-spray-or-gummies";
@@ -187,6 +188,7 @@ const written: JourneyPage[] = [
   jewelryCareKitAndGiftReadyAddOn,
   jewelryCartReminderWhatsapp,
   jewelryTrackingCustomsAndAddressFixes,
+  jewelryWarrantyOrNormalWear,
 ];
 
 /** The journeys that have a page of their own, by slug. A journey without one is listed on /journeys but not linked. */
