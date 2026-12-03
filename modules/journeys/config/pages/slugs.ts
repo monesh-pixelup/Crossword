@@ -95,4 +95,5 @@ export const pageSlugs: readonly string[] = [
   "jewelry-pay-in-installments",
   "jewelry-care-kit-and-gift-ready-add-on",
   "jewelry-cart-reminder-whatsapp",
+  "jewelry-tracking-customs-and-address-fixes",
 ];
