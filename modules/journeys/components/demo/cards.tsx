@@ -41,6 +41,9 @@ function Thumb({ product, className }: { product: Product; className?: string })
   );
 }
 
+/** A piece's finish, the first part of its variant ("Gold tone · 3 charms" gives "Gold tone"). */
+const finishOf = (p: Product) => (p.variant ?? "").split(" · ")[0];
+
 /** A tick on the kit's green, for a point that holds. */
 function Check({ className }: { className?: string }) {
   return (
@@ -681,6 +684,49 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
           <Check />
           {keepSizes(card.verdict)}
         </p>
+      </div>
+    );
+  }
+
+  if (card.type === "set") {
+    // A row per piece as the look card's, each with its finish, how many and who it's for, those in the bag saying so;
+    // then the store's offer and what it takes off, and the button that adds the rest, with the set's price and the
+    // pieces' price one by one, struck.
+    const rows = card.rows.map((r) => ({ ...r, item: findProduct(r.product).product, qty: r.qty ?? 1 }));
+    const total = rows.reduce((sum, r) => sum + r.item.price * r.qty, 0);
+    const saving = Math.round(total * card.off * 100) / 100;
+    return (
+      <div className={kit}>
+        <div className="flex flex-col gap-3 p-[14px]">
+          <span className={label}>{card.title}</span>
+          {rows.map((r) => (
+            <div key={r.product} className="flex items-center gap-3">
+              <Thumb product={r.item} />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex items-center gap-1.5">
+                  <span className={cn(body, "truncate font-medium")}>{r.item.name}</span>
+                  {r.bag && <span className="shrink-0 rounded-full bg-[#f0f0f0] px-2 text-[11px] leading-[18px] font-semibold text-[#525252]">In your bag</span>}
+                </span>
+                <span className={cn(small, "truncate")}>
+                  {finishOf(r.item)}
+                  {r.qty > 1 && ` × ${r.qty}`} · {r.who}
+                </span>
+              </span>
+              <span className={cn(body, "shrink-0 font-semibold")}>{formatPrice(r.item.price * r.qty)}</span>
+            </div>
+          ))}
+        </div>
+        <p className={cn(rule, "flex items-center justify-between gap-3 px-[14px] py-2.5", body)}>
+          <span className="font-medium">{card.offer}</span>
+          <span className="shrink-0 font-semibold">−{formatPrice(saving)}</span>
+        </p>
+        <div className={cn(rule, "p-[14px]")}>
+          <span className="relative flex h-10 items-center justify-center rounded-full bg-(--b-ink) text-[13.12px] leading-[19.68px] font-semibold text-white">
+            {card.button} · {formatPrice(total - saving)}
+            <s className="ml-1.5 font-normal text-white/60">{formatPrice(total)}</s>
+            {tapping(card.button)}
+          </span>
+        </div>
       </div>
     );
   }

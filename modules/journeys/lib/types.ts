@@ -378,7 +378,15 @@ export type DemoCard =
    * row per point the person would otherwise ask about (the shopper's skin, the shades they looked at, what worries
    * them), and a line on where it goes.
    */
-  | { type: "handoff"; title: string; rows: [string, string][]; line: string };
+  | { type: "handoff"; title: string; rows: [string, string][]; line: string }
+  /**
+   * A set the chat puts together for a group, a bridal party say: a row per piece (an id from the brand's products),
+   * with how many (`qty`), who it's for and whether it's in the bag already (`bag`); then the store's offer on the set
+   * and what it takes off (`off`, a fraction: 0.2 takes 20% off the pieces one by one), and the button that adds the
+   * pieces not yet in the bag, with the set's price beside the pieces' price one by one, struck. The shopper taps the
+   * button by its words.
+   */
+  | { type: "set"; title: string; rows: { product: string; qty?: number; who: string; bag?: boolean }[]; offer: string; off: number; button: string };
 
 /**
  * A supplement's label, as the FDA's Supplement Facts panel sets it out: the serving and how many a container holds, a
@@ -775,9 +783,16 @@ export type PdpDemo = {
     /**
      * In place of looks, the sets a routine section shows, for a product that isn't a shoe: each a name, its products
      * (ids from the brand's products, the page's own among them), standing side by side, and what they cost as a set,
-     * beside what they'd cost one by one, struck. A set named by `page.set` is ringed, and comes off in the bag.
+     * beside what they'd cost one by one, struck. A set named by `page.set` is ringed, and comes off in the bag. A
+     * product can stand in a set twice (two of the same bangle, for two bridesmaids), as the page's own does when the
+     * shopper buys two (`qty`). With no Ask Block beside them, the sets are the store's own section, with no note.
      */
     sets?: { name: string; products: string[]; price: number }[];
+    /**
+     * The store's offer its sets come under, where the sets are its examples of it (Keepside's bridal party price, 20%
+     * off three pieces or more): the bag names it on the set's line in place of the set's name, with `note` under it.
+     */
+    offer?: { name: string; note?: string };
     /** The line under a section's heading below the fold, and its link at the right, in place of a styling section's. */
     line?: string;
     more?: string;

@@ -304,12 +304,12 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * open, the conversation in Messages (or WhatsApp), or on the checkout the payment options, or the message over them
  * once the shopper has tapped Pay, on the stores page the heading and the note, with the first column of shops, on the
  * home page the proactive message over the chat's launcher with the hero beside it (on a product page, a collection's
- * or a story, a message that rises once the journey starts, over the launcher, and with the photo filter, the shades
- * beside it), on a collection's page the note among the products (on a look's page, under the band with the look's
- * name; on one with a door, the door by the heading over the products), in the store's ad the story itself, on the page
- * built from an ad its hero over the chat set into the page, in a story in the store's journal the Ask Block under its
- * paragraph, beside a supplement's label the note with the label, or a store's builder whole. The store (`brand`)
- * says whether a promo line stands over its header.
+ * or a story, a message that rises once the journey starts, over the launcher, and with the photo filter or the store's
+ * own sets, the shades or the sets beside it), on a collection's page the note among the products (on a look's page,
+ * under the band with the look's name; on one with a door, the door by the heading over the products), in the store's
+ * ad the story itself, on the page built from an ad its hero over the chat set into the page, in a story in the store's
+ * journal the Ask Block under its paragraph, beside a supplement's label the note with the label, or a store's builder
+ * whole. The store (`brand`) says whether a promo line stands over its header.
  */
 export function momentCrop(demo: JourneyDemo, step: number, brand: Brand): Crop {
   switch (demo.kind) {
@@ -350,10 +350,11 @@ export function momentCrop(demo: JourneyDemo, step: number, brand: Brand): Crop 
       // journal, with the part the reader has reached above it, across the story's column; on a product page or a
       // collection's, with the pictures above it, up to the gap before the buying column (or the third product). On a
       // product page with the photo filter, where it rises as the shopper switches shades, with sizes at their own
-      // prices, where it rises as they switch sizes, or with a list of how often a subscription ships, where it rises
-      // as they linger over it, the page under the store's header, so the shades and the button (the sizes and the
-      // price, or the list) show beside it.
-      if ((demo.twins || demo.sizes?.prices || demo.plans?.every) && demo.nudge?.at !== undefined && nudgeStands(demo, view))
+      // prices, where it rises as they switch sizes, with a list of how often a subscription ships, where it rises as
+      // they linger over it, or scrolled down to the store's own sets, the page under the store's header, so the
+      // shades and the button (the sizes and the price, the list or the sets) show beside it.
+      const sets = Boolean(demo.inline.sets) && !demo.askBlock && inlineSpot(demo) === "below" && page.fit !== "hidden";
+      if ((demo.twins || demo.sizes?.prices || demo.plans?.every || sets) && demo.nudge?.at !== undefined && nudgeStands(demo, view))
         return { x: 0, y: 122, width: 1000, height: 518 };
       if (demo.nudge?.at !== undefined && nudgeStands(demo, view) && inlineSpot(demo) !== "label")
         return page.screen === "article" ? { x: 0, y: 236, width: 820, height: 404 } : { x: 0, y: 200, width: 500, height: 440 };
@@ -622,14 +623,18 @@ export const routineTotal = (card: Routine) => card.rows.reduce((sum, r) => sum 
 export const oneByOne = (ids: string[]) => ids.reduce((sum, id) => sum + findProduct(id).product.price, 0);
 
 /**
- * The set from the page's routine section that the bag holds: the one a step named (`page.set`), once the page's
- * product and the products added hold all of its own. Its name, and what it saves on them bought one by one.
+ * The set from the page's section of sets that the bag holds: the one a step named (`page.set`), once the page's
+ * product (as many as the shopper buys) and the products added hold all of its own, a product the set holds twice
+ * twice over. Its name, or the store's offer it comes under with that offer's note, and what it saves on its products
+ * bought one by one.
  */
 export function bagSet(demo: PdpDemo, view: DemoView, product: { id: string }) {
   const set = demo.inline.sets?.find((s) => s.name === view.page.set);
-  const held = [product.id, ...view.page.added];
-  if (!set || !set.products.every((id) => held.includes(id))) return undefined;
-  return { name: set.name, off: oneByOne(set.products) - set.price };
+  const held = [...Array<string>(demo.qty ?? 1).fill(product.id), ...view.page.added];
+  const count = (ids: string[], id: string) => ids.filter((x) => x === id).length;
+  if (!set || !set.products.every((id) => count(set.products, id) <= count(held, id))) return undefined;
+  const { offer } = demo.inline;
+  return { name: offer?.name ?? set.name, note: offer?.note, off: Math.round((oneByOne(set.products) - set.price) * 100) / 100 };
 }
 
 /** What the shopper's points take off the order once a step uses them (`page.points`), in dollars. */

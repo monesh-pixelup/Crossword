@@ -993,6 +993,16 @@ export const brands: Record<BrandId, Brand> = {
         charms: ["star", "heart", "flower"],
       },
       {
+        // The same bangle in silver tone, the steel's own colour, for the bridal party set that mixes the two finishes.
+        id: "keepside-story-bangle-silver",
+        name: "Story Bangle",
+        variant: "Silver tone · 3 charms",
+        price: 38,
+        art: "bangle",
+        colors: { metal: "#c3c7cc" },
+        charms: ["star", "heart", "flower"],
+      },
+      {
         id: "keepside-clover-bangle",
         name: "Four-Leaf Clover Bangle",
         variant: "Gold tone · 1 charm",

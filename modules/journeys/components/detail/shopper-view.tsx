@@ -61,6 +61,29 @@ function CardText({ card }: { card: DemoCard }) {
           <p className="font-sans text-[14px] font-semibold text-ink">{card.verdict}</p>
         </div>
       );
+    case "set": {
+      const rows = card.rows.map((r) => ({ ...r, item: findProduct(r.product).product, qty: r.qty ?? 1 }));
+      const total = rows.reduce((sum, r) => sum + r.item.price * r.qty, 0);
+      const saving = Math.round(total * card.off * 100) / 100;
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {rows.map((r) => (
+            <p key={r.product}>
+              <span className="font-semibold text-ink">{r.who}</span>: {r.item.name}, {(r.item.variant ?? "").split(" · ")[0].toLowerCase()}
+              {r.qty > 1 && ` × ${r.qty}`}, {formatPrice(r.item.price * r.qty)}
+              {r.bag && ", in the bag"}.
+            </p>
+          ))}
+          <p>
+            {card.offer}: −{formatPrice(saving)}
+          </p>
+          <p>
+            {card.button}, {formatPrice(total - saving)}, not {formatPrice(total)} one by one
+          </p>
+        </div>
+      );
+    }
     case "piece": {
       const { product } = findProduct(card.product);
       return (

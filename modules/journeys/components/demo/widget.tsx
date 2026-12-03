@@ -187,9 +187,10 @@ function InlineBadge({ demo, view, device }: { demo: PdpDemo; view: DemoView; de
  * The look the shopper picks, by its chip or by a question that names it, is ringed. On the phone the looks run off the
  * screen's edge, as a carousel's do. A routine section (`inline.sets`) shows the store's sets in the looks' place: each
  * set's products grouped on its tile, its name, and its price as a set beside what they'd cost one by one, struck; the
- * set the chat picks (`page.set`) is ringed. A section about the store's badges (`demo.impact`) shows Crossword's
- * impact card in the looks' place once the shopper taps a badge: at the right on desktop, the Ask Block at the left,
- * and under the heading on the phone, the Ask Block under it.
+ * set the chat picks (`page.set`) is ringed. Sets with no Ask Block are the store's section alone: no note beside them,
+ * and on desktop the heading in a column at their left; a jewelry store counts them in pieces. A section about the
+ * store's badges (`demo.impact`) shows Crossword's impact card in the looks' place once the shopper taps a badge: at
+ * the right on desktop, the Ask Block at the left, and under the heading on the phone, the Ask Block under it.
  */
 export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { product: shoe } = findProduct(shownProduct(demo, view));
@@ -199,27 +200,30 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
   const ringed = (name: string) =>
     view.page.set === name || (picked !== undefined && (picked === name.toLowerCase() || picked.includes(name.toLowerCase().replace(/^the /, ""))));
   const ring = (name: string) => (ringed(name) ? "shadow-[0_0_0_2px_var(--b-accent)]" : "shadow-[0_0_0_1px_rgba(0,0,0,0.07)]");
-  const tile = cn("flex shrink-0 flex-col", phone ? "w-[148px]" : "w-[200px]");
+  // The store's own sets, with nothing of Crossword's beside them, stand at the right on desktop, the heading in a
+  // column at their left: the first tile starts at x 364, clear of a proactive message over the chat's button.
+  const side = !phone && Boolean(demo.inline.sets) && !askBlock;
+  const tile = cn("flex shrink-0 flex-col", phone ? "w-[148px]" : side ? "w-[188px]" : "w-[200px]");
   const name = cn("mt-2 font-semibold", phone ? "text-[12.5px] leading-4" : "text-[13.5px] leading-[18px]");
   const sub = cn("text-(--b-ink)/60", phone ? "text-[11.5px] leading-4" : "text-[12.5px] leading-[17px]");
   return (
-    <section className={phone ? "px-4 pt-3" : "px-8 pt-9"}>
-      <div className="flex items-end justify-between gap-4">
+    <section className={cn(phone ? "px-4 pt-3" : "px-8 pt-9", side && "flex gap-8")}>
+      <div className={cn("flex gap-4", side ? "w-[300px] shrink-0 flex-col" : "items-end justify-between")}>
         <span className="flex flex-col">
           <span className={cn("font-semibold tracking-[-0.01em]", phone ? "text-[19px] leading-6" : "text-[23px] leading-7")} style={{ fontFamily: brand.wordmark.font }}>
             {demo.inline.title}
           </span>
-          <span className={cn("text-(--b-ink)/60", phone ? "text-[12px] leading-4" : "text-[13px] leading-[18px]")}>
+          <span className={cn("text-(--b-ink)/60", phone ? "text-[12px] leading-4" : "text-[13px] leading-[18px]", side && "mt-1.5")}>
             {demo.inline.line ?? <>How our stylists wear the {shoe.name}</>}
           </span>
         </span>
-        {!phone && <span className="text-[13px] text-(--b-ink)/65 underline underline-offset-2">{demo.inline.more ?? "See all looks"}</span>}
+        {!phone && <span className={cn("text-[13px] text-(--b-ink)/65 underline underline-offset-2", side && "self-start")}>{demo.inline.more ?? "See all looks"}</span>}
       </div>
-      <div className={cn("flex gap-3", phone ? "mt-3 flex-col" : "mt-4")}>
+      <div className={cn("flex gap-3", phone ? "mt-3 flex-col" : !side && "mt-4")}>
         {askBlock && !phone && (
           <AskBlock questions={askBlock} view={view} device={device} className={cn("shrink-0", demo.impact ? "w-[320px]" : "mr-3 w-[288px]")} />
         )}
-        {!askBlock && (
+        {!askBlock && !demo.inline.sets && (
           <div className={cn("shrink-0 rounded-[16px] bg-(--b-soft)", phone ? "p-3.5" : "w-[288px] p-4")}>
             <p className="flex items-center gap-1.5 text-[11px] leading-4 font-semibold tracking-[0.12em] text-(--b-ink)/75 uppercase">
               <Sparkle className="size-3.5 text-(--b-accent)" />
@@ -261,7 +265,10 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
                 </span>
                 <span className={name}>{set.name}</span>
                 <span className={sub}>
-                  {set.products.length} products · <span className="font-semibold text-(--b-ink)">{formatPrice(set.price)}</span>{" "}
+                  {/* One text node after the count, as before: more nodes move the line a fraction of a pixel. */}
+                  {set.products.length}
+                  {` ${brand.vertical === "jewelry" ? "pieces" : "products"} · `}
+                  <span className="font-semibold text-(--b-ink)">{formatPrice(set.price)}</span>{" "}
                   <s>{formatPrice(oneByOne(set.products))}</s>
                 </span>
               </div>

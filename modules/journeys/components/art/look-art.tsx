@@ -59,6 +59,7 @@ export function FlatLay({ pieces, className }: { pieces: Product[]; className?: 
  * Each drawing stands on y 222 of the drawings' 400 × 260 frame.
  */
 export function Lineup({ products, className }: { products: Product[]; className?: string }) {
+  if (products.length > 1 && products.every((p) => p.art === "bangle")) return <BangleStack products={products} className={className} />;
   const boxes = products.map((p) => artBox(p));
   // Tallest first: the taller half stands at the back, the rest in a front row 44 units lower, each row centred.
   const order = products.map((_, i) => i).sort((a, b) => boxes[a][1] - boxes[b][1]);
@@ -96,8 +97,34 @@ export function Lineup({ products, className }: { products: Product[]; className
           width: `${w * scale}%`,
           height: `${((h * scale) / 125) * 100}%`,
         };
-        return <ProductArt key={products[i].id} product={products[i]} fit className="absolute" style={style} />;
+        // Keyed by place as well, as a set can hold the same product twice.
+        return <ProductArt key={`${i}-${products[i].id}`} product={products[i]} fit className="absolute" style={style} />;
       })}
+    </div>
+  );
+}
+
+/**
+ * Bangles in a set, the way a store shoots a stack of them: one behind another, each a little lower and in front,
+ * nudged left and right in turn, as wide as the tile allows, the steps between them shrinking to fit four.
+ */
+function BangleStack({ products, className }: { products: Product[]; className?: string }) {
+  const [, , w, h] = artBox(products[0]);
+  const width = 84;
+  const height = (width * h) / w;
+  const step = Math.min(30, (114 - height) / (products.length - 1));
+  const top = (125 - height - step * (products.length - 1)) / 2;
+  return (
+    <div className={cn("relative aspect-[4/5]", className)}>
+      {products.map((p, i) => (
+        <ProductArt
+          key={`${i}-${p.id}`}
+          product={p}
+          fit
+          className="absolute"
+          style={{ left: `${(100 - width) / 2 + (i % 2 ? 3 : -3)}%`, top: `${((top + i * step) / 125) * 100}%`, width: `${width}%`, height: `${(height / 125) * 100}%` }}
+        />
+      ))}
     </div>
   );
 }

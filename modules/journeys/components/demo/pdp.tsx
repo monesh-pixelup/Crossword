@@ -550,8 +550,8 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const qty = demo.qty ?? 1;
   const unit = sizePrice(demo, product, size);
   const price = (planPrice(unit, plan?.save) - reward.off) * qty;
-  // A set from the page's routine section, once all its products are in the bag: what it saves comes off the subtotal,
-  // as do the shopper's points once they use them.
+  // A set from the page's section of sets, once all its products are in the bag: what it saves comes off the subtotal,
+  // on a line named for the set or the store's offer, as do the shopper's points once they use them.
   const set = bagSet(demo, view, product);
   const points = pointsOff(demo, view);
   const total = bagTotal(demo, view, product);
@@ -591,9 +591,12 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
           ))}
           {set && (
             <p className="flex items-center justify-between gap-3 border-b border-black/[0.07] py-3 motion-safe:animate-[jd-in_400ms_ease-out]">
-              <span className="flex min-w-0 items-center gap-2 text-[13px] leading-[18px] font-semibold">
-                <span className="rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_30%,white)] px-2 py-px text-[10.5px] leading-4">Set</span>
-                <span className="truncate">{set.name}</span>
+              <span className="flex min-w-0 flex-col">
+                <span className="flex min-w-0 items-center gap-2 text-[13px] leading-[18px] font-semibold">
+                  <span className="rounded-full bg-[color-mix(in_srgb,var(--b-accent2)_30%,white)] px-2 py-px text-[10.5px] leading-4">Set</span>
+                  <span className="truncate">{set.name}</span>
+                </span>
+                {set.note && <span className="mt-1 text-[12px] leading-4 text-(--b-ink)/60">{set.note}</span>}
               </span>
               <span className="text-[13.5px] font-semibold">−{formatPrice(set.off)}</span>
             </p>
