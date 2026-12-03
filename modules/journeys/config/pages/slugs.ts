@@ -87,4 +87,5 @@ export const pageSlugs: readonly string[] = [
   "jewelry-stacks-and-bridal-sets",
   "jewelry-ethical-making-proof",
   "jewelry-trust-for-a-big-purchase",
+  "jewelry-sold-out-closest-match",
 ];

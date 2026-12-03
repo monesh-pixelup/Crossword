@@ -201,10 +201,10 @@ export const jewelry: JourneySummary[] = [
     brand: "keepside",
     title: "Sold-out size, closest match",
     problem: "The size or finish a shopper wants is sold out, and they need the gift by a date.",
-    does: "Crossword takes a WhatsApp restock alert and suggests the closest piece in stock, often an adjustable one that removes the size question.",
+    does: "Crossword offers the closest piece in stock, often one with no size to guess, checks it arrives by the gift date, and one message puts the shopper on the list for theirs.",
     trigger: "A tap on a sold-out size, finish or limited charm.",
     goal: "The shopper still gets a gift in time, or hears first when it’s back.",
-    channels: ["on-page", "whatsapp"],
+    channels: ["on-page", "website-chat", "whatsapp", "texts"],
     agent: "Back-in-stock specialist",
   },
   {

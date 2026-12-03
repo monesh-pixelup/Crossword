@@ -976,7 +976,7 @@ export const brands: Record<BrandId, Brand> = {
     tax: 0.0915,
     policies: [
       "Engraved, custom and charity pieces are final sale.",
-      "1-year happiness guarantee on plating and clasps.",
+      "A year’s cover on plating and clasps.",
       "Free shipping over $85, and a gift box with every order.",
     ],
     products: [
@@ -1067,6 +1067,25 @@ export const brands: Record<BrandId, Brand> = {
         price: 36,
         art: "bangle",
         colors: { metal: "#d9ad3c", stone: "#8f1d2c" },
+        charms: ["crystal"],
+      },
+      {
+        // December's, for the sold-out size page: a crystal in turquoise's sky blue on the slim ring sold in US sizes,
+        // and the same crystal as a charm on the expandable bangle, which needs no size.
+        id: "keepside-birth-month-ring-december",
+        name: "Birth Month Ring",
+        variant: "Gold tone · December, sky blue crystal",
+        price: 32,
+        art: "solitaire",
+        colors: { metal: "#d9ad3c", stone: "#5ab8d0" },
+      },
+      {
+        id: "keepside-birth-month-bangle-december",
+        name: "Birth Month Bangle",
+        variant: "Gold tone · December, sky blue crystal",
+        price: 36,
+        art: "bangle",
+        colors: { metal: "#d9ad3c", stone: "#5ab8d0" },
         charms: ["crystal"],
       },
       {
