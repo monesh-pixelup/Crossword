@@ -50,6 +50,10 @@ const icons = {
   heat: "M10 13.6V5.5a2 2 0 0 1 4 0v8.1a4 4 0 1 1-4 0ZM12 10v6.5",
   // A shield with a tick, for the store's package protection.
   shield: "M12 3.5 18.5 6v5.3c0 4.1-2.7 7.2-6.5 8.7-3.8-1.5-6.5-4.6-6.5-8.7V6ZM9.2 11.8l2 2 3.6-3.9",
+  // A globe, for the duties and taxes on an order abroad.
+  globe: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM3.5 12h17M12 3.5c2.3 2.4 3.4 5.2 3.4 8.5s-1.1 6.1-3.4 8.5c-2.3-2.4-3.4-5.2-3.4-8.5s1.1-6.1 3.4-8.5Z",
+  // A closed box with its flaps' seam, for a store that packs its orders by hand.
+  box: "M4 7.8 12 4l8 3.8v8.4L12 20l-8-3.8ZM4 7.8l8 3.8 8-3.8M12 11.6V20M8 5.9l8 3.8",
   back: "M15 5l-7 7 7 7",
   down: "m6 9 6 6 6-6",
   alert: "M12 7.5v5.5M12 16.5v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z",
@@ -254,14 +258,15 @@ function Methods({ demo, checkout, view, device }: Omit<Props, "brand"> & { devi
         })}
       </div>
       {checkout.protection && <Protection protection={checkout.protection} on={view.page.protect} />}
-      {checkout.packing && <StorePill text={checkout.packing} icon={icons.heat} device={device} className="mt-3" />}
+      {checkout.packing && <StorePill text={checkout.packing} icon={icons[checkout.packingIcon ?? "heat"]} device={device} className="mt-3" />}
     </div>
   );
 }
 
 /**
  * The store's package protection under the ways to ship: its shield, its name and the line on what it covers, its price
- * and its switch, which turns on (in the store's ink) once the shopper adds it.
+ * and its switch, which turns on (in the store's ink) once the shopper adds it. On an order abroad, the same switch can
+ * pay the duties and taxes at checkout instead, beside a globe.
  */
 function Protection({ protection, on }: { protection: NonNullable<Checkout["protection"]>; on: boolean }) {
   return (
@@ -272,7 +277,7 @@ function Protection({ protection, on }: { protection: NonNullable<Checkout["prot
       )}
     >
       <span className="grid size-[30px] shrink-0 place-items-center rounded-[9px] bg-(--b-soft) text-(--b-ink)">
-        <Icon d={icons.shield} className="size-[17px]" />
+        <Icon d={icons[protection.icon ?? "shield"]} className="size-[17px]" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[13.5px] leading-[17px] font-semibold">{protection.label}</span>

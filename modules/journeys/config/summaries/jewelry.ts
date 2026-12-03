@@ -257,7 +257,7 @@ export const jewelry: JourneySummary[] = [
     brand: "orewild",
     title: "International delivery and duties",
     problem: "A shopper sending a gift abroad worries about the arrival date and surprise import taxes.",
-    does: "Crossword confirms when the order ships, which countries it can’t reach and that the buyer pays customs, and warns that a refused package isn’t refunded.",
+    does: "Crossword gives the day an order abroad arrives, says who pays duties and taxes at the door, warns that a refused package isn’t refunded, and lets the shopper pay the duties at checkout.",
     trigger: "Entering an address outside the home country, or checking a delivery date.",
     goal: "The gift arrives on time with no surprise at the door.",
     channels: ["on-page", "website-chat"],

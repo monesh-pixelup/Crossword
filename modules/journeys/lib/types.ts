@@ -860,12 +860,16 @@ export type PdpDemo = {
     discount?: { label: string; amount: number };
     methods?: { label: string; note: string; price: number }[];
     packing?: string;
+    /** The packing pill's icon: a thermometer (`heat`, the default, for packing in the heat) or a box (`box`). */
+    packingIcon?: "heat" | "box";
     /**
      * The store's own package protection on the shipping step, under the ways to ship: its name, a line on what it
      * covers and its price, with a switch that's off until a step sets `page.protect`. On, its price is a line of its
-     * own in the order summary, and the total takes it in; the sales tax stays on the goods alone.
+     * own in the order summary, and the total takes it in; the sales tax stays on the goods alone. With a globe for
+     * its `icon`, it is the store's other switch there, on an order abroad: the duties and taxes paid at checkout, so
+     * the person it goes to has nothing to pay at the door.
      */
-    protection?: { label: string; note: string; price: number };
+    protection?: { label: string; note: string; price: number; icon?: "shield" | "globe" };
     offer?: string;
     options: { label: string; note: string; icon: PayIcon; off?: boolean; due?: number }[];
     placed: { order: string; lines: string[] };
