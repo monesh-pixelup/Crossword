@@ -129,7 +129,7 @@ export const jewelry: JourneySummary[] = [
     brand: "orewild",
     title: "Will it tarnish? Metals and stones explained",
     problem: "A shopper wonders if they can shower in it, if it will turn their skin green, and whether the stone will look like the photo.",
-    does: "Crossword explains each metal in plain words, from brass and steel to sterling silver, vermeil and solid gold, says which are waterproof, and why natural stones vary.",
+    does: "Crossword explains what a piece is made of in plain words: what water and sweat do to sterling silver, vermeil or solid gold, what might bother sensitive skin, and why no two natural stones match.",
     trigger: "25 seconds or more on the materials section, or a question like ‘Can I shower in this?’",
     goal: "The shopper knows what they’re buying and how long it will last.",
     channels: ["on-page", "website-chat"],

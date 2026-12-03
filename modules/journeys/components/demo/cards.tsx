@@ -256,8 +256,8 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
   const price = (p: Product) => formatPrice(p.price);
 
   if (card.type === "styles") {
-    // Two by two: each look's pair on a grey tile, then its name and a line; the one picked is ringed in the brand's
-    // colour, with a tick.
+    // Two by two: each look's pair (or a close-up, with `crop`) on a grey tile, then its name and a line; the one
+    // picked is ringed in the brand's colour, with a tick.
     return (
       <div className="grid w-full max-w-[350px] grid-cols-2 gap-2 self-start">
         {card.options.map((o) => {
@@ -272,8 +272,8 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
               )}
             >
               <span className="relative m-1 block h-[64px] rounded-[10px] bg-[#f8f8f8]">
-                <span className="absolute inset-x-5 inset-y-2">
-                  <ProductArt product={product} fit className="size-full" />
+                <span className={cn("absolute", card.crop ? "inset-1" : "inset-x-5 inset-y-2")}>
+                  <ProductArt product={product} fit={!card.crop} crop={card.crop} className="size-full" />
                 </span>
                 {on && (
                   <span className="absolute top-1.5 right-1.5 grid size-5 place-items-center rounded-full bg-(--b-ink) text-white motion-safe:animate-[jd-pop_450ms_ease-out]">

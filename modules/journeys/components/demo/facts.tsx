@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import type { IngredientList, SupplementFacts } from "../../lib/types";
+import type { IngredientList, MaterialList, SupplementFacts } from "../../lib/types";
 
 /**
  * The FDA's Supplement Facts panel, as printed on the pack: black on white in a hairline box, its title in heavy type,
@@ -100,6 +100,36 @@ export function Inci({ list, proof, phone }: { list: IngredientList; proof?: str
           {list.opened}
         </span>
       </p>
+    </div>
+  );
+}
+
+/**
+ * What a piece of jewelry is made of, as its product page lists it (see MaterialList): on white, a row per part, its
+ * name to the left and, to its right, what it is over a line on it, with a hairline between rows. The part Crossword's
+ * answer points to (`proof`) is ringed in the brand's colour. Beside the notes it is 310px wide; on the phone it fills
+ * the width it has.
+ */
+export function Materials({ list, proof, phone }: { list: MaterialList; proof?: string; phone?: boolean }) {
+  return (
+    <div className={cn("flex flex-col rounded-[14px] bg-white px-1.5 py-1", phone ? "w-full" : "w-[310px] shrink-0")}>
+      {list.materials.map((m, i) => (
+        <p
+          key={m.name}
+          className={cn(
+            "grid grid-cols-[62px_1fr] items-baseline gap-2 rounded-[9px] px-2 transition-[background-color,box-shadow] duration-300",
+            phone ? "py-[7px]" : "py-2",
+            i < list.materials.length - 1 && "border-b border-(--b-ink)/10",
+            proof === m.name && "bg-[color-mix(in_srgb,var(--b-ink)_8%,white)] shadow-[inset_0_0_0_1.5px_var(--b-ink)]",
+          )}
+        >
+          <span className={cn("font-semibold tracking-[0.08em] text-(--b-ink)/55 uppercase", phone ? "text-[10px]" : "text-[10.5px]")}>{m.name}</span>
+          <span className="flex min-w-0 flex-col">
+            <span className={cn("font-semibold", phone ? "text-[13px] leading-[17px]" : "text-[13.5px] leading-[18px]")}>{m.value}</span>
+            <span className={cn("text-(--b-ink)/60", phone ? "text-[11.5px] leading-[15px]" : "text-[12px] leading-4")}>{m.line}</span>
+          </span>
+        </p>
+      ))}
     </div>
   );
 }

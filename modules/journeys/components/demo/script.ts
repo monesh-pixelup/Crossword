@@ -1,5 +1,5 @@
 import { findProduct, formatPrice } from "../../config/brands";
-import type { AppId, DemoCard, DemoStep, InlineSpot, JourneyDemo, PdpDemo, PdpState, ShopperPhoto, TextLink } from "../../lib/types";
+import type { AppId, Brand, DemoCard, DemoStep, InlineSpot, JourneyDemo, PdpDemo, PdpState, ShopperPhoto, TextLink } from "../../lib/types";
 
 /**
  * A demo plays step by step, and each step in phases: the shopper taps a chip, their message lands, the agent
@@ -307,9 +307,10 @@ export type Crop = { x: number; y: number; width: number; height: number };
  * beside it), on a collection's page the note among the products (on a look's page, under the band with the look's
  * name; on one with a door, the door by the heading over the products), in the store's ad the story itself, on the page
  * built from an ad its hero over the chat set into the page, in a story in the store's journal the Ask Block under its
- * paragraph, or beside a supplement's label the note with the label.
+ * paragraph, or beside a supplement's label the note with the label. The store (`brand`) says whether a promo line
+ * stands over its header.
  */
-export function momentCrop(demo: JourneyDemo, step: number): Crop {
+export function momentCrop(demo: JourneyDemo, step: number, brand: Brand): Crop {
   switch (demo.kind) {
     case "pdp": {
       const view = viewAt(demo, step);
@@ -376,9 +377,10 @@ export function momentCrop(demo: JourneyDemo, step: number): Crop {
       if (demo.video) return { x: 290, y: 40, width: 700, height: 470 };
       // Scrolled down to the styling section: its heading, the note (or the Ask Block) and the first look.
       if (inlineSpot(demo) === "below" && page.fit !== "hidden") return { x: 20, y: 130, width: demo.askBlock ? 536 : 518, height: 380 };
-      // Scrolled down to a supplement's label or a cosmetic's ingredient list: the section's heading, the note, the Ask
-      // Block or the decoder, and the label beside it, down to the chat's launcher under them, and any message over it.
-      if (inlineSpot(demo) === "label") return { x: 16, y: 128, width: 780, height: 496 };
+      // Scrolled down to a supplement's label, a cosmetic's ingredient list or what a piece of jewelry is made of: the
+      // section's heading, the note, the Ask Block or the decoder, and the label beside it, down to the chat's launcher
+      // under them, and any message over it. A store with no promo line over its header has the heading 26px higher.
+      if (inlineSpot(demo) === "label") return brand.promo ? { x: 16, y: 128, width: 780, height: 496 } : { x: 16, y: 102, width: 780, height: 522 };
       // Otherwise the buying column; with Crossword's button under a waitlist, longer, down to the delivery line.
       if (demo.waitlistDoor && page.bag === "waitlist") return { x: 500, y: 128, width: 490, height: 374 };
       return { x: 500, y: 128, width: 490, height: 348 };

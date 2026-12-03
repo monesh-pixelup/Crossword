@@ -2,7 +2,7 @@ import { cn } from "@/lib/cn";
 import { findProduct } from "../../config/brands";
 import type { Brand, PdpDemo } from "../../lib/types";
 import { ProductArt } from "../art/product-art";
-import { Facts, Inci } from "./facts";
+import { Facts, Inci, Materials } from "./facts";
 import type { Device } from "./parts";
 import { AskBlock, Decoder } from "./pieces";
 import { type DemoView, shownProduct } from "./script";
@@ -12,20 +12,29 @@ type Label = NonNullable<PdpDemo["label"]>;
 
 /**
  * The part of a supplement's product page that holds its label (`demo.label`), which the page opens scrolled down to:
- * its heading and the line under it, then the FDA's Supplement Facts panel, with the other ingredients under it, or a
- * cosmetic's ingredient list as its pack prints it. On desktop, Crossword's component (`inline.at: "label"`) and the
- * label's notes sit to the panel's left, with the Ask Block under the notes (`demo.askBlock`), where the chat covers
- * them once it opens and leaves the label in view, and the pack to its right; on the phone the component and the Ask
- * Block sit under the panel. A cosmetic's list has its notes beside it on desktop and under it on the phone, and
- * Crossword's decoder (`demo.decoder`) takes their place once it opens; the Ask Block shows from then on, under the
- * list on desktop, where the chat leaves both in view, and under the decoder on the phone.
+ * its heading and the line under it, then the FDA's Supplement Facts panel, with the other ingredients under it, a
+ * cosmetic's ingredient list as its pack prints it, or what a piece of jewelry is made of, part by part, as its page
+ * lists it. On desktop, Crossword's component (`inline.at: "label"`) and the label's notes sit to the panel's left,
+ * with the Ask Block under the notes (`demo.askBlock`), where the chat covers them once it opens and leaves the label
+ * in view, and the pack or the piece to its right; on the phone the component and the Ask Block sit under the panel. A
+ * cosmetic's list has its notes beside it on desktop and under it on the phone, and Crossword's decoder
+ * (`demo.decoder`) takes their place once it opens; the Ask Block shows from then on, under the list on desktop, where
+ * the chat leaves both in view, and under the decoder on the phone.
  */
 export function LabelSection({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { label, decoder } = demo;
   if (!label) return null;
   const phone = device === "phone";
   const decoded = decoder && view.page.fit !== "hidden" ? decoder : undefined;
-  const list = "inci" in label ? <Inci list={label} proof={view.page.proof} phone={phone} /> : <Facts facts={label} proof={view.page.proof} phone={phone} />;
+  const { proof } = view.page;
+  const list =
+    "inci" in label ? (
+      <Inci list={label} proof={proof} phone={phone} />
+    ) : "materials" in label ? (
+      <Materials list={label} proof={proof} phone={phone} />
+    ) : (
+      <Facts facts={label} proof={proof} phone={phone} />
+    );
   const asks = demo.askBlock && (!decoder || decoded) && (
     <AskBlock questions={demo.askBlock} view={view} device={device} className={cn(phone ? "mt-4" : "mt-5", decoder && "motion-safe:animate-[jd-fade_500ms_ease_both]")} />
   );

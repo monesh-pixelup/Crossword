@@ -85,6 +85,7 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   hoops: [96, 84, 214, 140],
   signet: [140, 76, 120, 148],
   solitaire: [132, 44, 136, 184],
+  pendant: [140, 24, 120, 190],
 };
 
 /** A drawing's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it, or the whole frame for one with none. */
@@ -2884,6 +2885,115 @@ const jewelry = {
           <path d={sparkle} transform={`translate(${cx - 4.5} ${ty - 0.6}) scale(0.62)`} fill="#fff" />
           <path d={sparkle} transform={`translate(${cx + 7} ${gy + 6}) scale(0.4)`} fill="#fff" fillOpacity={0.9} />
         </g>
+      </>
+    );
+  },
+  /**
+   * A pendant on its chain, laid flat and seen from above: the chain's two runs down to the bail, a small ring under
+   * it, and an oval labradorite in a polished rim (`colors.metal`) held by six claws. The stone's grey body
+   * (`colors.stone`) shows a flash of colour (`colors.flash`, brightest in `colors.glow`) lying across it the way
+   * `product.flash` says, with the fine dark lines labradorite shows through its flash, and a glint on its dome.
+   */
+  pendant: (c: Colors, id: string, product: Product) => {
+    const [cx, cy, rx, ry] = [200, 150, 36, 50];
+    const angle = product.flash ?? 0;
+    const chain = ["M142 2C150 32 176 54 197 63", "M258 2C250 32 224 54 203 63"];
+    // A point `out` beyond the stone's edge (inside it, if negative), `deg` clockwise from the top.
+    const edge = (deg: number, out: number): [number, number] => {
+      const a = (deg * Math.PI) / 180;
+      return [cx + (rx + out) * Math.sin(a), cy - (ry + out) * Math.cos(a)];
+    };
+    const pt = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    const claws = [30, 90, 150, 210, 270, 330].map((deg) => `M${pt(edge(deg, 4.2))}L${pt(edge(deg, -4.4))}`);
+    // The dark lines run with the flash, each bowed a little and of its own length: across, from, to and bow, drawn
+    // upright, then turned with it.
+    const lines = [
+      [-15, -46, 40, 2.5],
+      [-6, -30, 54, -2],
+      [4, -54, 22, 3],
+      [13, -20, 48, -2.5],
+    ].map(([d, from, to, bow]) => `M${cx + d} ${cy + from}Q${cx + d + bow} ${cy + (from + to) / 2} ${cx + d} ${cy + to}`);
+    const stone = <ellipse cx={cx} cy={cy} rx={rx} ry={ry} />;
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pol`} metal={c.metal} />
+          <radialGradient id={`${id}-body`} cx="0.42" cy="0.38" r="0.7">
+            <stop offset="0" stopColor={tone(c.stone, 0.2)} />
+            <stop offset="0.6" stopColor={c.stone} />
+            <stop offset="1" stopColor={tone(c.stone, -0.4)} />
+          </radialGradient>
+          {/* Across the band, upright before it's turned: clear at its sides, the flash, then the glow at its heart. */}
+          <linearGradient
+            id={`${id}-flash`}
+            gradientUnits="userSpaceOnUse"
+            x1={cx - rx}
+            y1={cy}
+            x2={cx + rx}
+            y2={cy}
+            gradientTransform={`rotate(${angle} ${cx} ${cy})`}
+          >
+            <stop offset="0" stopColor={c.flash} stopOpacity={0} />
+            <stop offset="0.18" stopColor={c.flash} stopOpacity={0.3} />
+            <stop offset="0.38" stopColor={c.flash} stopOpacity={0.85} />
+            <stop offset="0.68" stopColor={c.flash} stopOpacity={0.75} />
+            <stop offset="0.86" stopColor={c.flash} stopOpacity={0.25} />
+            <stop offset="1" stopColor={c.flash} stopOpacity={0} />
+          </linearGradient>
+          <radialGradient id={`${id}-glow`}>
+            <stop offset="0" stopColor={c.glow} stopOpacity={0.9} />
+            <stop offset="0.5" stopColor={c.glow} stopOpacity={0.45} />
+            <stop offset="1" stopColor={c.glow} stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id={`${id}-dome`} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0.62" stopColor="#000" stopOpacity={0} />
+            <stop offset="1" stopColor="#000" stopOpacity={0.38} />
+          </radialGradient>
+          <clipPath id={`${id}-stone`}>{stone}</clipPath>
+        </defs>
+        <Drop id={id} dy={4}>
+          {chain.map((d) => (
+            <path key={d} d={d} fill="none" stroke="#000" strokeWidth={2.4} />
+          ))}
+          <ellipse cx={cx} cy={cy} rx={rx + 4} ry={ry + 4} />
+          <ellipse cx={cx} cy={74} rx={8} ry={14} />
+        </Drop>
+        {/* The bail, the chain over its top, and the ring that joins it to the rim. */}
+        <ellipse cx={cx} cy={74} rx={7} ry={12.5} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={4.2} />
+        <ellipse cx={cx} cy={74} rx={4.9} ry={10.4} fill="none" stroke={tone(c.metal, -0.4)} strokeWidth={0.7} />
+        <path d={`M${cx - 6.2} 70C${cx - 6.6} 74 ${cx - 6.2} 79 ${cx - 5} 82`} fill="none" stroke={tone(c.metal, 0.7)} strokeWidth={1} strokeLinecap="round" />
+        {chain.map((d) => (
+          <g key={d} fill="none" strokeLinecap="round">
+            <path d={d} stroke={tone(c.metal, -0.25)} strokeWidth={2.3} strokeDasharray="3.1 1.3" />
+            <path d={d} stroke={tone(c.metal, 0.55)} strokeWidth={0.9} strokeDasharray="1.2 3.2" />
+          </g>
+        ))}
+        <ellipse cx={cx} cy={cy - ry - 9.2} rx={3.4} ry={4.6} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={2} />
+        {/* The rim round the stone, then the stone: its body, its flash and the lines in it, its dome and glint. */}
+        <ellipse cx={cx} cy={cy} rx={rx + 2} ry={ry + 2} fill="none" stroke={`url(#${id}-pol)`} strokeWidth={4} />
+        <ellipse cx={cx} cy={cy} rx={rx + 4} ry={ry + 4} fill="none" stroke={tone(c.metal, -0.4)} strokeWidth={0.6} />
+        <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${id}-body)`} />
+        <g clipPath={`url(#${id}-stone)`}>
+          <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${id}-flash)`} />
+          <g transform={`rotate(${angle} ${cx} ${cy})`}>
+            <ellipse cx={cx + 2} cy={cy - 10} rx={17} ry={30} fill={`url(#${id}-glow)`} />
+            <g fill="none" stroke={tone(c.stone, -0.6)} strokeWidth={0.6} strokeOpacity={0.45} strokeLinecap="round">
+              {lines.map((d) => (
+                <path key={d} d={d} />
+              ))}
+            </g>
+          </g>
+        </g>
+        <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.45)} strokeWidth={0.8} />
+        <ellipse cx={cx - 13} cy={cy - 24} rx={8} ry={15} transform={`rotate(24 ${cx - 13} ${cy - 24})`} fill="#fff" fillOpacity={0.22} />
+        <ellipse cx={cx - 15} cy={cy - 30} rx={2.6} ry={5.6} transform={`rotate(24 ${cx - 15} ${cy - 30})`} fill="#fff" fillOpacity={0.8} />
+        {/* The claws, bent over the stone's edge, each with a glint. */}
+        {claws.map((d) => (
+          <g key={d} fill="none" strokeLinecap="round">
+            <path d={d} stroke={tone(c.metal, -0.2)} strokeWidth={4.6} />
+            <path d={d} stroke={tone(c.metal, 0.5)} strokeWidth={1.4} />
+          </g>
+        ))}
       </>
     );
   },

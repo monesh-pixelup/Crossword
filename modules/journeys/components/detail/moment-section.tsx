@@ -1,4 +1,5 @@
 import { Rails } from "@/modules/marketing/components/rails";
+import { brands } from "../../config/brands";
 import { detail } from "../../config/detail";
 import type { JourneyPage, JourneySummary } from "../../lib/types";
 import { DemoCrop } from "../demo/journey-demo";
@@ -39,7 +40,7 @@ export function MomentSection({ summary, page, accent }: { summary: JourneySumma
 
         <figure className="flex flex-col gap-3">
           <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_0.5px_var(--color-engraved),0_30px_60px_-30px_rgba(20,20,20,0.35)]">
-            <DemoCrop demo={demo} brandId={summary.brand} device="desktop" index={moment.step} crop={momentCrop(demo, moment.step)} />
+            <DemoCrop demo={demo} brandId={summary.brand} device="desktop" index={moment.step} crop={momentCrop(demo, moment.step, brands[summary.brand])} />
           </div>
           <figcaption className="font-sans text-[13.5px] leading-5 text-ink-muted">{forApp(demo).steps[moment.step].caption}</figcaption>
         </figure>

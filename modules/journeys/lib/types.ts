@@ -105,6 +105,7 @@ export type ArtKind =
   | "signet"
   | "ring"
   | "solitaire"
+  | "pendant"
   | "necklace"
   | "studs"
   | "gift-box";
@@ -135,6 +136,11 @@ export type Product = {
    * (`suede-trim`) has the nap on its toe, eyestay and heel only.
    */
   finish?: "suede" | "suede-trim";
+  /**
+   * A natural stone's flash of colour, on a pendant: the way it lies across the stone, in degrees clockwise from
+   * upright (0 runs it top to bottom), since no two stones flash alike.
+   */
+  flash?: number;
 };
 
 export type Brand = {
@@ -230,9 +236,11 @@ export type DemoCard =
   | { type: "match"; product: string; channel: string; at: string; rows: [string, string][]; verdict: string }
   /**
    * Looks to pick from, two by two: each a tile with one of its pairs drawn (an id from the brand's products), its name
-   * and a line on it. The shopper taps one by its name, and it stays ringed.
+   * and a line on it. The shopper taps one by its name, and it stays ringed. With `crop`, each tile shows only that
+   * region of the drawing's frame (x, y, width, height), close up, for a piece too small to read whole on a tile: a
+   * pendant's stone, say.
    */
-  | { type: "styles"; options: { name: string; product: string; line: string }[] }
+  | { type: "styles"; options: { name: string; product: string; line: string }[]; crop?: [number, number, number, number] }
   /**
    * Products picked for the shopper, in a row that scrolls sideways, each with its name and price, and over the name a
    * grey line from `lines` (a shade, say), in the products' order; the maker's name without them. The title heads the
@@ -378,6 +386,12 @@ export type SupplementFacts = {
  */
 export type IngredientList = { inci: string[]; size: string; opened: string };
 
+/**
+ * What a piece of jewelry is made of, as its product page lists it: a row per part, by its name (the metal, its finish,
+ * the stone, the chain), with what it is (`value`) and a line on it.
+ */
+export type MaterialList = { materials: { name: string; value: string; line: string }[] };
+
 /** What a demo shows at a step: the product page and its parts. Each step's `page` is merged over the steps before it. */
 export type PdpState = {
   /**
@@ -481,8 +495,8 @@ export type PdpState = {
   /** In a demo with `notice`, the notice pinned under the chat's head, from the shopper's first question about their health. */
   notice?: boolean;
   /**
-   * The part of the page Crossword's answer points to, which is ringed: beside a supplement's label (a demo with
-   * `label`), an ingredient's row, by its name; on a page built from a search ad, a row of its comparison, by its name.
+   * The part of the page Crossword's answer points to, which is ringed: in a demo with `label`, an ingredient's row or
+   * a part of a piece of jewelry, by its name; on a page built from a search ad, a row of its comparison, by its name.
    */
   proof?: string;
   /**
@@ -995,11 +1009,11 @@ export type PdpDemo = {
    * A supplement's label, for a demo that starts with the shopper reading it (`inline.at: "label"`): the product page
    * opens scrolled down to the section that holds it, under its heading and the line under that. The label is drawn as
    * the FDA's Supplement Facts panel (see SupplementFacts), or, for makeup or skincare, as the ingredient list the pack
-   * prints (see IngredientList). Beside it, `side`, short notes under their titles (on desktop only). Crossword's
-   * component sits beside the label (under it on the phone); a row or an ingredient its answer points to (`page.proof`,
-   * by its name) is ringed.
+   * prints (see IngredientList), or, for jewelry, as the list of what the piece is made of (see MaterialList). Beside
+   * it, `side`, short notes under their titles (on desktop only). Crossword's component sits beside the label (under it
+   * on the phone); a row or an ingredient its answer points to (`page.proof`, by its name) is ringed.
    */
-  label?: (SupplementFacts | IngredientList) & { title: string; line: string; side: { title: string; text: string }[] };
+  label?: (SupplementFacts | IngredientList | MaterialList) & { title: string; line: string; side: { title: string; text: string }[] };
   /**
    * Crossword's decoder for a cosmetic's ingredient list (a `label` with `inci`), in the look of Storybook's Dynamic
    * components: its title beside the mark, a line, the ingredients in groups by where they come from (`groups`, each
