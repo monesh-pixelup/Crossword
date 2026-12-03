@@ -184,7 +184,7 @@ export const jewelryRingAndBraceletSizing: JourneyPage = {
       },
       {
         brand: "keepside",
-        text: "We don’t make rings, but our bangles slide to fit wrists 6 to 8 inches around, so there’s no size to find out, and the surprise stays a surprise.",
+        text: "Our Birth Month Ring comes in US 5 to 8. If you can’t borrow one of her rings to check, the bangle with the same crystal slides to fit wrists 6 to 8 inches around, so the surprise stays a surprise.",
       },
       {
         brand: "orewild",
