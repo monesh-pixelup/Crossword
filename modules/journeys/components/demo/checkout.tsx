@@ -6,7 +6,7 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { BagLine, Icon, PointsLine, QueueBanner } from "./pdp";
-import { type DemoView, inlineSpot, isTapping, planOf, planPrice, planWords, pointsOff, rewardOf, shipOf, shownProduct, sizePrice } from "./script";
+import { type DemoView, inlineSpot, isTapping, planOf, planPrice, planWords, pointsOff, rewardOf, shipOf, shownProduct, sizePrice, sizeWords } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
 import { InlineFit } from "./widget";
@@ -90,11 +90,9 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const shipping = demo.freeShipping !== undefined && subtotal >= demo.freeShipping ? 0 : fee;
   const protection = view.page.protect ? (demo.checkout?.protection?.price ?? 0) : 0;
   const tax = Math.round(subtotal * (brand.tax ?? 0) * 100) / 100;
-  // "Select size (US)" gives "US 10".
-  const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
   // A product with neither sizes nor ways to buy (a supplement bought once) has nothing to show there, and a shade
-  // (picked by its swatch) is in the product's variant already.
-  const size = plan ? planWords(demo, view) : demo.sizes && !demo.sizes.swatches ? `${system ? `${system} ` : "Size "}${view.page.size}` : "";
+  // (picked by its swatch) is in the product's variant already. "Select size (US)" gives "US 10".
+  const size = plan ? planWords(demo, view) : demo.sizes && !demo.sizes.swatches ? sizeWords(demo, view.page.size, "Size") : "";
   // Its line in the summary: the variant, then the size or the way they buy it and how many; else as an added item's,
   // with how many when it's more than one. A reward the shopper won follows, on a line of its own.
   const count = `Qty ${qty}`;

@@ -1254,6 +1254,15 @@ export const brands: Record<BrandId, Brand> = {
         art: "solitaire",
         colors: { metal: "#d8b25a", stone: "#f4f8ff" },
       },
+      // The line bracelet on the warranty page: natural diamonds in 14k white gold, its price mine.
+      {
+        id: "arvell-line-bracelet",
+        name: "Diamond Line Bracelet",
+        variant: "14k white gold · 1.00 ct total",
+        price: 2400,
+        art: "line",
+        colors: { metal: "#d9dce2", stone: "#f4f8ff" },
+      },
     ],
   },
 };

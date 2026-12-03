@@ -23,6 +23,7 @@ import {
   shippingWords,
   shownProduct,
   sizePrice,
+  sizeWords,
 } from "./script";
 import { ChatPanel } from "./chat";
 import { LabelSection } from "./label";
@@ -397,9 +398,6 @@ export function WhatsAppGlyph({ className }: { className?: string }) {
   );
 }
 
-/** A size with its system, as the page's size label names it: "US 10". */
-const sizeName = (demo: PdpDemo, size: string) => [demo.sizes?.label.match(/\((\w+)\)/)?.[1], size].filter(Boolean).join(" ");
-
 /**
  * The add-to-bag button: dark, the brand's accent once the size is set, or with the Messages mark while it offers a
  * waitlist by text (WhatsApp green, with its mark, when the messages come by WhatsApp). In a drop's line it waits,
@@ -412,7 +410,7 @@ function AddToBag({ demo, view, device }: { demo: PdpDemo; view: DemoView; devic
   const buy = demo.queue && !waiting ? demo.queue.buy : undefined;
   const ready = bag === "ready" && !waiting;
   const whatsapp = Boolean(waitlist) && demo.app === "whatsapp";
-  const words = buy ? (size ? `${buy} · ${sizeName(demo, size)}` : buy) : ready && size ? `Add to bag · ${size}` : "Add to bag";
+  const words = buy ? (size ? `${buy} · ${sizeWords(demo, size)}` : buy) : ready && size ? `Add to bag · ${size}` : "Add to bag";
   return (
     <span
       className={cn(
@@ -557,9 +555,8 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
   const total = bagTotal(demo, view, product);
   // "Select size (US)" gives "US 10". A shade (a size picked by its swatch) is in the product's own variant already
   // ("Shade 4 · 30 ml"), so only a quantity over one goes beside it.
-  const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
   const sized = size && !demo.sizes?.swatches;
-  const count = sized ? `${system ? `${system} ` : "Size "}${size} · Qty ${qty}` : qty > 1 ? `Qty ${qty}` : "";
+  const count = sized ? `${sizeWords(demo, size, "Size")} · Qty ${qty}` : qty > 1 ? `Qty ${qty}` : "";
   // Where the subscription app asks how often it ships, the bag names the gap under the variant, as the app does.
   // A piece built in the store's builder names its engraving under the variant, its lines split by a slash.
   const engraved = demo.builder ? `Engraved “${engravingOf(demo, view).join(" / ")}”` : "";
@@ -846,8 +843,9 @@ function Rating({ demo, view, device }: { demo: PdpDemo; view: DemoView; device:
 
 /**
  * The store's own line (`demo.storeLine`), where its `at` puts it: under the name, where the stock comes from, or under
- * the add-to-bag button, a nearby store that has the pair. Plain words beside an icon, as a store prints them: it
- * neither opens nor speaks, since Crossword speaks in its message over the chat button.
+ * the add-to-bag button, a nearby store that has the pair, or the store's warranty with its link to the terms at the
+ * end. Plain words beside an icon, as a store prints them: it neither opens nor speaks, since Crossword speaks in its
+ * message over the chat button.
  */
 function StoreLine({ demo, at, device }: { demo: PdpDemo; at: "name" | "bag"; device: Device }) {
   const line = demo.storeLine;
@@ -859,7 +857,15 @@ function StoreLine({ demo, at, device }: { demo: PdpDemo; at: "name" | "bag"; de
           <path key={d} d={d} />
         ))}
       </svg>
-      {line.text}
+      {line.link ? (
+        <span>
+          {line.text}
+          {" · "}
+          <span className="underline underline-offset-2">{line.link}</span>
+        </span>
+      ) : (
+        line.text
+      )}
     </p>
   );
 }
@@ -934,7 +940,7 @@ export function QueueBanner({ demo, view, device }: { demo: PdpDemo; view: DemoV
   const [min = 0, sec = 0] = held.split(":").map(Number);
   const fill = turn ? (min * 60 + sec) / (queue.hold * 60) : 0.05 + 0.95 * (1 - ahead / start);
   const minutes = Math.ceil(ahead / queue.perMinute);
-  const pair = size ? sizeName(demo, size) : "your pair";
+  const pair = size ? sizeWords(demo, size) : "your pair";
   return (
     <p
       className={cn(

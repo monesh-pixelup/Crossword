@@ -176,6 +176,9 @@ const icons = {
     "M216,48V88a8,8,0,0,1-16,0V56H168a8,8,0,0,1,0-16h40A8,8,0,0,1,216,48ZM88,200H56V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H88a8,8,0,0,0,0-16Zm120-40a8,8,0,0,0-8,8v32H168a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,208,160ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,16,0V56H88a8,8,0,0,0,0-16Z",
   heart:
     "M178,40c-20.65,0-38.73,8.88-50,23.89C116.73,48.88,98.65,40,78,40a62.07,62.07,0,0,0-62,62c0,70,103.79,126.66,108.21,129a8,8,0,0,0,7.58,0C136.21,228.66,240,172,240,102A62.07,62.07,0,0,0,178,40ZM128,214.8C109.74,204.16,32,155.69,32,102A46.06,46.06,0,0,1,78,56c19.45,0,35.78,10.36,42.6,27a8,8,0,0,0,14.8,0c6.82-16.67,23.15-27,42.6-27a46.06,46.06,0,0,1,46,46C224,155.61,146.24,204.15,128,214.8Z",
+  wrench:
+    "M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z",
+  x: "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z",
 };
 
 function Phosphor({ d, className }: { d: string; className?: string }) {
@@ -185,6 +188,22 @@ function Phosphor({ d, className }: { d: string; className?: string }) {
     </svg>
   );
 }
+
+/**
+ * A cover card's mark for a row: a tick on the kit's green where the warranty covers it, a spanner in the brand's
+ * colour where the store's care keeps it up free, and a cross in grey where nothing does.
+ */
+function CoverMark({ is }: { is: "covered" | "care" | "not" }) {
+  if (is === "covered") return <Check className="mt-px" />;
+  return (
+    <span className={cn("mt-px grid size-[18px] shrink-0 place-items-center rounded-full", is === "care" ? "bg-(--b-soft) text-(--b-ink)" : "bg-[#f0f0f0] text-[#737373]")}>
+      <Phosphor d={is === "care" ? icons.wrench : icons.x} className="size-[11px]" />
+    </span>
+  );
+}
+
+/** A cover card's tags: green where the warranty covers it, the brand's colour for its care, grey for neither. */
+const coverTags = { covered: "bg-[#e6f6ee] text-[#1d7a4b]", care: "bg-(--b-soft) text-(--b-ink)", not: "bg-[#f0f0f0] text-[#525252]" };
 
 /** A review's stars out of five, each `className` big: filled in the brand's colour, the rest in the kit's grey. */
 function Stars({ stars, className = "size-3" }: { stars: number; className?: string }) {
@@ -478,6 +497,37 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
         </dl>
         <div className={cn(rule, "p-[14px]")}>
           <span className="relative flex h-10 items-center justify-center rounded-full bg-(--b-ink) text-[13.12px] leading-[19.68px] font-semibold text-white">
+            {card.button}
+            {tapping(card.button)}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (card.type === "cover") {
+    // What covers a piece: its title and the warranty's name under it, then a row per kind of trouble, its mark before
+    // it, its name and its tag at the right, and a line on what it takes in; then the button that opens the terms.
+    return (
+      <div className={kit}>
+        <div className="flex flex-col px-[14px] pt-3 pb-2.5">
+          <span className={cn(body, "font-semibold")}>{card.title}</span>
+          <span className={small}>{card.line}</span>
+        </div>
+        {card.rows.map((r) => (
+          <div key={r.name} className={cn(rule, "flex gap-2.5 px-[14px] py-2.5")}>
+            <CoverMark is={r.is} />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex items-center justify-between gap-2">
+                <span className={cn(body, "font-medium")}>{r.name}</span>
+                <span className={cn("shrink-0 rounded-full px-2 text-[11px] leading-[18px] font-semibold", coverTags[r.is])}>{r.tag}</span>
+              </span>
+              <span className={small}>{r.text}</span>
+            </span>
+          </div>
+        ))}
+        <div className={cn(rule, "p-3")}>
+          <span className="relative flex h-9 items-center justify-center rounded-full bg-(--b-ink) text-[13.12px] leading-[19.68px] font-semibold text-white">
             {card.button}
             {tapping(card.button)}
           </span>

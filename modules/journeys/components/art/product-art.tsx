@@ -86,6 +86,7 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   hoops: [96, 84, 214, 140],
   signet: [140, 76, 120, 148],
   solitaire: [132, 44, 136, 184],
+  line: [62, 32, 276, 180],
   pendant: [140, 24, 120, 190],
 };
 
@@ -3065,6 +3066,96 @@ const jewelry = {
           <path d={sparkle} transform={`translate(${cx - 4.5} ${ty - 0.6}) scale(0.62)`} fill="#fff" />
           <path d={sparkle} transform={`translate(${cx + 7} ${gy + 6}) scale(0.4)`} fill="#fff" fillOpacity={0.9} />
         </g>
+      </>
+    );
+  },
+  /**
+   * A diamond line bracelet laid flat in a loose oval, seen from above and in front: a row of round settings in
+   * polished metal (`colors.metal`), linked side by side, each holding a round diamond (`colors.stone`) by four prongs,
+   * the far ones smaller and in shade; and at the front right its box clasp, in the place of three settings, with the
+   * figure-eight safety catch on its outer side.
+   */
+  line: (c: Colors, id: string) => {
+    // The oval it lies in, squashed by the view (`k`), and where the clasp sits on it: degrees clockwise from the
+    // right, on the middle one of the three settings it stands in for.
+    const [cx, cy, R, k, clasp] = [200, 116, 128, 0.6, 2.8 + 5.625 * 9];
+    const rad = (deg: number) => (deg * Math.PI) / 180;
+    const at = (deg: number): [number, number] => [cx + R * Math.cos(rad(deg)), cy + R * k * Math.sin(rad(deg))];
+    // The stone's colour, cooled toward steel (t from 0 to 1) for its shaded facets, as the solitaire's are.
+    const steel = (t: number) => {
+      const [a, b] = [parseInt(c.stone.slice(1), 16), 0x5b616d];
+      const mix = [16, 8, 0].map((s) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * t));
+      return `#${mix.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+    };
+    // A point `r` from a stone's middle, `deg` clockwise from the right.
+    const pt = (r: number, deg: number) => `${(r * Math.cos(rad(deg))).toFixed(2)} ${(r * Math.sin(rad(deg))).toFixed(2)}`;
+    const octagon = (r: number) => `M${Array.from({ length: 8 }, (_, i) => pt(r, i * 45 + 22.5)).join("L")}Z`;
+    // A round brilliant from above, `r` across its girdle: its crown in eight facets, brightest where they face the
+    // light at the top left and every other one a shade darker, its table, and the girdle's edge.
+    const stone = (r: number) => (
+      <>
+        <circle r={r} fill={steel(0.5)} />
+        {Array.from({ length: 8 }, (_, i) => {
+          const [a0, a1] = [i * 45 + 22.5, i * 45 + 67.5];
+          const facing = Math.cos(rad(a0 + 22.5 - 225));
+          return <path key={i} d={`M${pt(r * 0.48, a0)}L${pt(r * 0.48, a1)}L${pt(r, a1)}L${pt(r, a0)}Z`} fill={steel(Math.min(0.9, Math.max(0, 0.42 - facing * 0.42 + (i % 2) * 0.4)))} />;
+        })}
+        <path d={octagon(r * 0.48)} fill={steel(0.06)} stroke={steel(0.4)} strokeWidth={0.25} />
+        <circle r={r} fill="none" stroke={steel(0.7)} strokeWidth={0.35} />
+      </>
+    );
+    // The settings, all round but where the clasp is, nearest last; those at the back drawn smaller and in shade. Each
+    // is linked to the next by a short bar either side.
+    const gap = (deg: number) => Math.abs(((((deg - clasp) % 360) + 540) % 360) - 180);
+    const settings = Array.from({ length: 64 }, (_, i) => i * 5.625 + 2.8)
+      .filter((deg) => gap(deg) > 8.5)
+      .map((deg) => ({ deg, near: (Math.sin(rad(deg)) + 1) / 2 }))
+      .sort((a, b) => a.near - b.near);
+    const sparkle = "M0 -7L1.3 -1.3L7 0L1.3 1.3L0 7L-1.3 1.3L-7 0L-1.3 -1.3Z";
+    const glints = [8, 31, 40, 47, 56];
+    // Each setting turns to follow the oval; its stone turns back, so the light on it still comes from the top left.
+    const place = (deg: number, s: number) => `translate(${at(deg).map((v) => v.toFixed(2)).join(" ")}) scale(1 ${k}) rotate(${deg + 90}) scale(${s.toFixed(3)})`;
+    const clS = 0.88 + 0.16 * ((Math.sin(rad(clasp)) + 1) / 2);
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pol`} metal={c.metal} />
+          <filter id={`${id}-soft`} x="-10%" y="-25%" width="120%" height="150%">
+            <feGaussianBlur stdDeviation="3.4" />
+          </filter>
+        </defs>
+        {/* Its shadow on the surface it lies on, a little in front of it. */}
+        <ellipse cx={cx} cy={cy + 6} rx={R} ry={R * k} fill="none" stroke="#000" strokeOpacity={0.2} strokeWidth={9} filter={`url(#${id}-soft)`} />
+        {settings.map(({ deg, near }) => {
+          const s = 0.88 + 0.16 * near;
+          return (
+            <g key={deg} transform={place(deg, s)}>
+              <path d="M-7.2 -1.7H7.2V1.7H-7.2Z" fill={tone(c.metal, -0.22)} />
+              <circle r={5.7} fill={`url(#${id}-pol)`} stroke={tone(c.metal, -0.35)} strokeWidth={0.45} />
+              <g transform={`rotate(${-(deg + 90)})`}>{stone(4.9)}</g>
+              {[45, 135, 225, 315].map((a) => (
+                <circle key={a} cx={4.9 * Math.cos(rad(a))} cy={4.9 * Math.sin(rad(a))} r={1.1} fill={tone(c.metal, 0.45)} stroke={tone(c.metal, -0.3)} strokeWidth={0.3} />
+              ))}
+              {near < 0.5 && <circle r={5.9} fill="#000" opacity={(0.5 - near) * 0.26} />}
+            </g>
+          );
+        })}
+        {/* The box clasp, its tongue's seam across it and its lever at the end; the safety catch, a figure eight of
+            wire, lies along its outer side over the seam. */}
+        <g transform={`${place(clasp, clS)} translate(0 0.7)`}>
+          <rect x={-18.6} y={-5.6} width={37.2} height={11.2} rx={2.4} fill={`url(#${id}-pol)`} stroke={tone(c.metal, -0.35)} strokeWidth={0.6} />
+          <path d="M7 -5.6V5.6" stroke={tone(c.metal, -0.45)} strokeWidth={0.7} />
+          <rect x={12.6} y={-2.3} width={4.4} height={4.6} rx={1.1} fill={tone(c.metal, 0.35)} stroke={tone(c.metal, -0.3)} strokeWidth={0.4} />
+          <ellipse cx={3.4} cy={-6.9} rx={3.6} ry={1.5} fill="none" stroke={tone(c.metal, -0.3)} strokeWidth={0.9} />
+          <ellipse cx={10.2} cy={-6.9} rx={3.6} ry={1.5} fill="none" stroke={tone(c.metal, -0.3)} strokeWidth={0.9} />
+        </g>
+        {/* Light caught in a few of the near stones. */}
+        {settings
+          .filter((_, i) => glints.includes(i))
+          .map(({ deg, near }) => {
+            const [x, y] = at(deg);
+            return <path key={deg} d={sparkle} transform={`translate(${(x - 1.2).toFixed(2)} ${(y - 1).toFixed(2)}) scale(${(0.5 + 0.3 * near).toFixed(3)})`} fill="#fff" />;
+          })}
       </>
     );
   },

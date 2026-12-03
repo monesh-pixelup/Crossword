@@ -105,6 +105,7 @@ export type ArtKind =
   | "signet"
   | "ring"
   | "solitaire"
+  | "line"
   | "pendant"
   | "necklace"
   | "charm-necklace"
@@ -386,7 +387,15 @@ export type DemoCard =
    * pieces not yet in the bag, with the set's price beside the pieces' price one by one, struck. The shopper taps the
    * button by its words.
    */
-  | { type: "set"; title: string; rows: { product: string; qty?: number; who: string; bag?: boolean }[]; offer: string; off: number; button: string };
+  | { type: "set"; title: string; rows: { product: string; qty?: number; who: string; bag?: boolean }[]; offer: string; off: number; button: string }
+  /**
+   * What covers a piece, as the store's warranty and care set it out: the card's title and a line under it (the
+   * warranty's name and how long it lasts), then a row per kind of trouble, each marked by what the store does about it
+   * (`is`: covered by the warranty, kept up free by its care, or not covered), with its name, a tag that says so and a
+   * line on what it takes in; then the button that opens the store's terms in full, which buyers can read before they
+   * buy.
+   */
+  | { type: "cover"; title: string; line: string; rows: { name: string; is: "covered" | "care" | "not"; tag: string; text: string }[]; button: string };
 
 /**
  * A supplement's label, as the FDA's Supplement Facts panel sets it out: the serving and how many a container holds, a
@@ -739,9 +748,9 @@ export type PdpDemo = {
   /**
    * A line of the store's own on the product page, beside its icon, not Crossword's: under the product's name (where
    * the stock comes from, `at: "name"`) or under the add-to-bag button (a store near the shopper with the pair on its
-   * shelf, `at: "bag"`).
+   * shelf, `at: "bag"`). With `link`, the line ends in the store's link on it, underlined: its warranty's terms, say.
    */
-  storeLine?: { text: string; icon: "shield" | "pin"; at: "name" | "bag" };
+  storeLine?: { text: string; icon: "shield" | "pin"; at: "name" | "bag"; link?: string };
   /**
    * The store's free-shipping line, in dollars. The bag shows how far its subtotal is from the line on the store's own
    * bar under its head, and the checkout charges `checkout.shipping` only on an order under it, points used included.

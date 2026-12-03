@@ -535,8 +535,8 @@ function holdFor(step: DemoStep, demo: JourneyDemo) {
  * its heading, its rows and button; a label by its serving, its ingredients and the other ingredients; a video by its
  * title and line; times to book by its title, line and each time with who it's with; a chart of the day by its title
  * and names; what the studies found by its title, its rows and the line under them (the FDA's line is fine print); a
- * note for the store's team by its title, its rows and its line. A game counts nothing: its run takes its own time,
- * which its steps' holds cover.
+ * note for the store's team by its title, its rows and its line; what covers a piece by its title, line, rows and
+ * button. A game counts nothing: its run takes its own time, which its steps' holds cover.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -559,11 +559,22 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "chart") return [card.title, card.label, card.here].join(" ");
   if (card?.type === "studies") return [card.title, ...card.rows.map((r) => `${r.name} ${r.studied} ${r.found}`), card.note].join(" ");
   if (card?.type === "handoff") return [card.title, ...card.rows.flat(), card.line].join(" ");
+  if (card?.type === "cover") return [card.title, card.line, ...card.rows.map((r) => `${r.name} ${r.tag} ${r.text}`), card.button].join(" ");
   return "";
 }
 
 /** The product a frame's page shows: the one the shopper moved to, or the demo's own. */
 export const shownProduct = (demo: JourneyDemo, view: DemoView) => view.page.product || demo.product;
+
+/**
+ * A size in words, by the system the page's size label names: "Select size (US)" gives "US 10", and a length in a unit
+ * ("Select length (in)") puts the unit after it, "7 in". With no system, `bare` goes before it ("Size 10"), if given.
+ */
+export function sizeWords(demo: PdpDemo, size: string, bare = "") {
+  const system = demo.sizes?.label.match(/\(([^)]+)\)/)?.[1];
+  if (system && /^(in|cm|mm)$/.test(system)) return `${size} ${system}`;
+  return [system ?? bare, size].filter(Boolean).join(" ");
+}
 
 /** A built piece's engraving, a line each: as the shopper typed it in the store's builder, until a step changes it. */
 export const engravingOf = (demo: PdpDemo, view: DemoView) => (view.page.engraving.length ? view.page.engraving : (demo.builder?.engraving ?? []));

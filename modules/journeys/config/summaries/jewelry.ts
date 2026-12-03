@@ -187,10 +187,10 @@ export const jewelry: JourneySummary[] = [
     brand: "arvell",
     title: "Warranty and trust for a big purchase",
     problem: "A shopper keeps coming back to a fine piece over several visits and needs to feel safe before spending that much.",
-    does: "Crossword sets the guarantee and the warranty side by side, along with repairs, resizing and how the piece ships.",
+    does: "Crossword sets out what the warranty covers, what the store keeps up free and what needs insurance, from its written terms.",
     trigger: "Repeat visits, or 30 seconds or more on a high-priced piece.",
     goal: "The shopper buys with the trust they’d have in a store.",
-    channels: ["on-page", "website-chat"],
+    channels: ["website-chat"],
     agent: "Trust and warranty specialist",
   },
   {

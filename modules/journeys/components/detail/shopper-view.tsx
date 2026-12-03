@@ -423,6 +423,19 @@ function CardText({ card }: { card: DemoCard }) {
           </p>
         </div>
       );
+    case "cover":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">
+            {card.title}: {card.line}
+          </p>
+          {card.rows.map((r) => (
+            <p key={r.name}>
+              <span className="font-semibold text-ink">{r.name}</span>: {r.tag.toLowerCase()}. {r.text}.
+            </p>
+          ))}
+        </div>
+      );
     case "handoff":
       return (
         <div className="flex flex-col gap-1.5 bg-cream px-4 py-3 shadow-[inset_0_0_0_0.5px_var(--color-engraved)]">
