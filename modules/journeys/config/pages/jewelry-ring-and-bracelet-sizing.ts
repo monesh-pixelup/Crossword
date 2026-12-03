@@ -78,7 +78,9 @@ export const jewelryRingAndBraceletSizing: JourneyPage = {
       {
         caption: "They tap US 6.",
         tap: "6",
-        page: { size: "6" },
+        // The summary read, the chat's orb, which stood aside for it on a phone, comes back there, so the message has
+        // its button to rise over.
+        page: { size: "6", fit: "done" },
         hold: 1200,
       },
       {
