@@ -15,21 +15,23 @@ import type { JourneyPage } from "../../lib/types";
  * Kept from the board: the check-in on WhatsApp 48 to 72 hours after delivery (or by text), its welcome's three habits
  * (made Orewild's), its three chips (cut to WhatsApp's 20 characters: "Cleaning them", "Storing them" and "Stone
  * rituals"), its care card sent in the message (here a picture of the pieces, each with what it's made of, and a line
- * on each under it), the wipe after wearing, the warning against washing vermeil every day, the deeper clean in warm
- * water with mild dish soap, storage sealed against air and damp, the optional ritual branch, and its hand-offs: worn
- * plating goes to the repair and replating concierge (AGENT-REPAIR-01), and Crossword logs each check-in on the
- * customer's profile. Changed: its 22kt vermeil becomes Orewild's 14k (the maker's story page), and its cotton pouch, a
- * real brand's, becomes Orewild's linen pouch (the metals and stones page). Its soak now and then becomes warm soapy
- * water every week or two, as Jewelers Mutual advises for jewelry worn every day, and its "never sharp knives or paper
- * clips" goes. Its four rituals (white sage, a crystal cluster, sun or moonlight, burying in a cloth bag) become the
- * shopper's own two: a night in salt water, which the coach warns against for silver (Jewelers Mutual says to take
- * silver off for the ocean), and the full moon, which harms nothing. The coach makes no claim about a stone's energy,
- * and the board's example brand goes. Its gemstones become the one stone in the order, a moonstone: warm soapy water is
- * the only cleaner GIA recommends for it, and a hard blow can split it along its cleavage. Its card "embedded in
- * account order view" isn't shown. Mine alone: the radio producer, the order, the days, the shower, the salt water and
- * the moon. Sources, read 3 Dec 2026: Jewelers Mutual on gold-plated jewelry (Dec 2024), cleaning silver (Jun 2023),
- * sterling silver and tarnish (Sep 2024), homemade cleaners (2021) and moonstone (Jul 2025), and GIA's moonstone care
- * and cleaning guide.
+ * on each under it), the wipe after wearing (its cloth changed, below), the warning against washing vermeil every day,
+ * the deeper clean in warm water with mild dish soap, storage sealed against air and damp, the optional ritual branch,
+ * and its hand-offs: worn plating goes to the repair and replating concierge (AGENT-REPAIR-01), and Crossword logs each
+ * check-in on the customer's profile. Changed: its 22kt vermeil becomes Orewild's 14k (the maker's story page), and its
+ * cotton pouch, a real brand's, becomes Orewild's linen pouch (the metals and stones page). Its wipe with a polishing
+ * cloth or a damp cotton ball becomes a soft cloth, with a warning to keep polishing cloths off vermeil, as their
+ * polish can rub the gold thin (the care kit page says the same). Its soak now and then becomes warm soapy water every
+ * week or two, as Jewelers Mutual advises for jewelry worn every day, and its "never sharp knives or paper clips" goes.
+ * Its four rituals (white sage, a crystal cluster, sun or moonlight, burying in a cloth bag) become the shopper's own
+ * two: a night in salt water, which the coach warns against for silver (Jewelers Mutual says to take silver off for the
+ * ocean), and the full moon, which harms nothing. The coach makes no claim about a stone's energy, and the board's
+ * example brand goes. Its gemstones become the one stone in the order, a moonstone: warm soapy water is the only
+ * cleaner GIA recommends for it, and a hard blow can split it along its cleavage. Its card "embedded in account order
+ * view" isn't shown. Mine alone: the radio producer, the order, the days, the shower, the salt water and the moon.
+ * Sources, read 3 Dec 2026: Jewelers Mutual on gold-plated jewelry (Dec 2024), cleaning silver (Jun 2023), sterling
+ * silver and tarnish (Sep 2024), homemade cleaners (2021) and moonstone (Jul 2025), and GIA's moonstone care and
+ * cleaning guide.
  */
 export const jewelryCareAndStorage: JourneyPage = {
   slug: "jewelry-care-and-storage",

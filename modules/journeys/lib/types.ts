@@ -311,6 +311,15 @@ export type DemoCard =
    */
   | { type: "care"; title: string; rows: { product: string; tag: string; line: string }[] }
   /**
+   * A piece the customer gave or bought before, as it is and with what the chat suggests adding for the date ahead (a
+   * charm clipped on, say): its title, then a row per picture, an id from the brand's products each, with a few words
+   * for it (`tag`: "Hers now") and a line written to follow the tag and a colon ("December's crystal, from last year").
+   * In WhatsApp or Messages it comes as a picture of the two side by side, each over its tag, then its words, as a
+   * refill reminder does. With `crop`, each picture shows only that region of the drawing's frame (x, y, width,
+   * height), close up, so a small charm reads: a bangle's front, say.
+   */
+  | { type: "milestone"; title: string; rows: { product: string; tag: string; line: string }[]; crop?: [number, number, number, number] }
+  /**
    * The customer's review before it's posted, as shoppers will see it: their photo (`photo`, the shade they wear swiped
    * on their skin, both colours), their stars out of five, their words, the tags it's filed under (their shade and
    * skin), and a line under it (`note`: that they bought it, and what they got for reviewing). In WhatsApp or Messages

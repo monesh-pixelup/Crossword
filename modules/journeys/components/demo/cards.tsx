@@ -98,19 +98,25 @@ export function GuideArt({ card, className }: { card: Extract<DemoCard, { type: 
   );
 }
 
+/** The card a message shows as a picture of products side by side over their tags (see RefillArt), if it is one. */
+export const rowsArt = (card?: DemoCard) =>
+  card?.type === "refill" || card?.type === "care" || card?.type === "milestone" ? card : undefined;
+
 /**
  * A refill reminder's products as the store sends them in a message, a picture: the products side by side on the
  * brand's soft colour, each over a white tag with a few words on why it's due (how much is left, or the date it's good
- * until once open), or, for care, what each is made of. WhatsApp sets it at the top of the message, and Messages over
- * the words; the words say the same, so screen readers skip it.
+ * until once open), or, for care, what each is made of, or, for a milestone, which is the piece as it is and which has
+ * the new charm on. WhatsApp sets it at the top of the message, and Messages over the words; the words say the same,
+ * so screen readers skip it.
  */
-export function RefillArt({ card, className }: { card: Extract<DemoCard, { type: "refill" | "care" }>; className?: string }) {
+export function RefillArt({ card, className }: { card: Extract<DemoCard, { type: "refill" | "care" | "milestone" }>; className?: string }) {
+  const crop = card.type === "milestone" ? card.crop : undefined;
   return (
     <span aria-hidden className={cn("flex items-stretch gap-2 bg-(--b-soft) px-2 pt-2.5 pb-2", className)}>
       {card.rows.map((r) => (
         <span key={r.product} className="flex min-w-0 flex-1 flex-col items-center gap-1.5">
           <span className="relative min-h-0 w-full flex-1">
-            <ProductArt product={findProduct(r.product).product} fit className="absolute inset-0 size-full" />
+            <ProductArt product={findProduct(r.product).product} fit={!crop} crop={crop} className="absolute inset-0 size-full" />
           </span>
           <span className="rounded-full bg-white px-2 py-[3px] text-[10.5px] leading-[13px] font-semibold whitespace-nowrap text-(--b-ink)">
             {r.tag}
@@ -416,9 +422,9 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
     );
   }
 
-  if (card.type === "refill" || card.type === "care") {
-    // The kit's line items, a product each: its picture on the grey tile, its name, and why it's due or how to care
-    // for it, as a line of its own.
+  if (card.type === "refill" || card.type === "care" || card.type === "milestone") {
+    // The kit's line items, a product each: its picture on the grey tile, its name (a milestone's tag), and why it's
+    // due, how to care for it or what it has on, as a line of its own.
     return (
       <div className={kit}>
         <div className="flex flex-col p-[14px] pb-2">
@@ -429,7 +435,7 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
               <div key={r.product} className="flex items-center gap-3 py-[7px]">
                 <Thumb product={product} />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className={cn(body, "font-medium")}>{product.name}</span>
+                  <span className={cn(body, "font-medium")}>{card.type === "milestone" ? r.tag : product.name}</span>
                   <span className={small}>{sentence(r.line)}</span>
                 </span>
               </div>

@@ -1090,6 +1090,18 @@ export const brands: Record<BrandId, Brand> = {
         charms: ["crystal"],
       },
       {
+        // The same bangle a year on, for the next-charm page: a customer's mom has had it since her last birthday, and
+        // the picture shows it with a Letter Charm L clipped on beside the crystal, for her first grandchild. Its price
+        // is the bangle's and the charm's.
+        id: "keepside-birth-month-bangle-december-l",
+        name: "Birth Month Bangle",
+        variant: "Gold tone · December, sky blue crystal, L",
+        price: 52,
+        art: "bangle",
+        colors: { metal: "#d9ad3c", stone: "#5ab8d0" },
+        charms: ["crystal", "letter-L"],
+      },
+      {
         // The same crystal on a pair of studs, for the final-sale page: earrings, which Keepside can't take back once
         // they ship, for hygiene. Price made up, in the board's tiers.
         id: "keepside-birth-month-studs-december",
@@ -1117,6 +1129,16 @@ export const brands: Record<BrandId, Brand> = {
         art: "letter-charm",
         colors: { metal: "#d9ad3c" },
         printed: "M",
+      },
+      {
+        // An L, the charm the next-charm page sends to clip onto that bangle.
+        id: "keepside-letter-charm-l",
+        name: "Letter Charm",
+        variant: "Gold tone · L",
+        price: 16,
+        art: "letter-charm",
+        colors: { metal: "#d9ad3c" },
+        printed: "L",
       },
       {
         id: "keepside-message-cuff",

@@ -324,6 +324,17 @@ function CardText({ card }: { card: DemoCard }) {
           ))}
         </div>
       );
+    case "milestone":
+      return (
+        <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
+          <p className="font-semibold text-ink">{card.title}</p>
+          {card.rows.map((r) => (
+            <p key={r.product}>
+              <span className="font-semibold text-ink">{r.tag}:</span> {r.line}.
+            </p>
+          ))}
+        </div>
+      );
     case "sort":
       return (
         <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">

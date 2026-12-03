@@ -5,7 +5,7 @@ import type { Brand, DemoCard, TextLink } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { PassCode } from "../art/pass-code";
 import { ProductArt } from "../art/product-art";
-import { GuideArt, RefillArt, ReviewArt } from "./cards";
+import { GuideArt, RefillArt, ReviewArt, rowsArt } from "./cards";
 import { Snapshot } from "./chat";
 import { hourName, timeName } from "./day-chart";
 import { StatusBar } from "./frames";
@@ -143,6 +143,8 @@ export function cardLines(card: DemoCard): { title: string; lines: string[]; num
     case "refill":
     case "care":
       return { title: card.title, lines: card.rows.map((r) => `${findProduct(r.product).product.name}: ${r.line}`) };
+    case "milestone":
+      return { title: card.title, lines: card.rows.map((r) => `${r.tag}: ${r.line}`) };
     case "review":
       return { title: card.title, lines: [`${card.stars} of 5 stars: “${card.text}”`, `Tags: ${card.tags.join(", ")}`, card.note] };
     case "sort":
@@ -385,12 +387,12 @@ function Thread({ view, brand, device, className }: { view: DemoView; brand: Bra
       if (i === lastMine) nodes.push(<span key={`${e.key}d`} className={cn("-mt-px mr-1.5 self-end font-medium text-[#8E8E93]", web ? "text-[11px]" : "text-[12px]")}>Delivered</span>);
       return;
     }
-    // The store's message comes in parts: its pass, guide, refill reminder, care card or review (a picture), its words,
-    // the link's preview, then its choices. With a link, the choices follow the preview in a bubble of their own;
-    // without one, they end the words.
+    // The store's message comes in parts: its pass, guide, refill reminder, care card, milestone or review (a picture),
+    // its words, the link's preview, then its choices. With a link, the choices follow the preview in a bubble of their
+    // own; without one, they end the words.
     const pass = e.card?.type === "pass" ? e.card : undefined;
     const guide = e.card?.type === "guide" ? e.card : undefined;
-    const refill = e.card?.type === "refill" || e.card?.type === "care" ? e.card : undefined;
+    const refill = rowsArt(e.card);
     const review = e.card?.type === "review" ? e.card : undefined;
     const link = linkOf(e);
     const after = link && e.chips?.length ? e.chips : undefined;

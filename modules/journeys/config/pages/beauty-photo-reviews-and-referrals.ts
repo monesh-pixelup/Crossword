@@ -107,7 +107,7 @@ export const beautyPhotoReviewsAndReferrals: JourneyPage = {
       },
     },
     // The hero's loop: the photo and the review as shoppers will see it, posting it, then the product page.
-    loop: { steps: [2, 3, 4], pace: 0.8 },
+    loop: { steps: [2, 3, 4], pace: 0.77 },
     // The still frame: the review before it posts.
     poster: 2,
     steps: [

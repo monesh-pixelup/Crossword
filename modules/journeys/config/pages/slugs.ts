@@ -98,4 +98,5 @@ export const pageSlugs: readonly string[] = [
   "jewelry-tracking-customs-and-address-fixes",
   "jewelry-warranty-or-normal-wear",
   "jewelry-care-and-storage",
+  "jewelry-next-charm-for-the-next-milestone",
 ];
