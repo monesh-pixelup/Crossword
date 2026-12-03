@@ -110,7 +110,9 @@ export type ArtKind =
   | "necklace"
   | "charm-necklace"
   | "studs"
-  | "gift-box";
+  | "gift-box"
+  | "cloth"
+  | "travel-case";
 
 export type Product = {
   id: string;

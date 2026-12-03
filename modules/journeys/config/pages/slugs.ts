@@ -93,4 +93,5 @@ export const pageSlugs: readonly string[] = [
   "jewelry-final-sale-rules",
   "jewelry-international-delivery-and-duties",
   "jewelry-pay-in-installments",
+  "jewelry-care-kit-and-gift-ready-add-on",
 ];

@@ -89,6 +89,8 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   solitaire: [132, 44, 136, 184],
   line: [62, 32, 276, 180],
   pendant: [140, 24, 120, 190],
+  cloth: [96, 48, 212, 182],
+  "travel-case": [96, 56, 210, 172],
 };
 
 /** A drawing's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it, or the whole frame for one with none. */
@@ -3351,6 +3353,81 @@ const jewelry = {
             <path d={d} stroke={tone(c.metal, 0.5)} strokeWidth={1.4} />
           </g>
         ))}
+      </>
+    );
+  },
+  /**
+   * A care cloth, folded in a square and laid flat, seen from above and turned a little: plain microfiber
+   * (`colors.cloth`, with a fine nap), the edges of the folds under it showing along two sides, a fine stitched hem in
+   * a thread (`colors.stitch`), and a small woven tag sewn into its left edge (`colors.tag`).
+   */
+  cloth: (c: Colors, id: string) => {
+    const square = "M132 62H268C275 62 280 67 280 74V196C280 203 275 208 268 208H132C125 208 120 203 120 196V74C120 67 125 62 132 62Z";
+    return (
+      <g transform="rotate(-6 200 135)">
+        <defs>
+          <Sheen id={`${id}-sh`} from={0.55} to={0.08} />
+          {/* The fold along the left edge: rounded, so a shade runs down it. */}
+          <linearGradient id={`${id}-fold`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#000" stopOpacity={0.12} />
+            <stop offset="0.08" stopColor="#000" stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <Drop id={id} dy={5}>
+          <path d={square} transform="translate(5 9)" />
+        </Drop>
+        {/* The folds under the top layer, each a little lower and to the right, and a little darker. */}
+        <path d={square} transform="translate(5 9)" fill={tone(c.cloth, -0.14)} />
+        <path d={square} transform="translate(2.5 4.5)" fill={tone(c.cloth, -0.07)} />
+        <path d={square} fill={c.cloth} />
+        <Nap id={id}>
+          <path d={square} />
+        </Nap>
+        <path d={square} fill={`url(#${id}-fold)`} />
+        <path
+          d="M134 69H266C270 69 273 72 273 76V194C273 198 270 201 266 201H134C130 201 127 198 127 194V76C127 72 130 69 134 69Z"
+          fill="none"
+          stroke={c.stitch}
+          strokeOpacity={0.8}
+          strokeWidth={1.2}
+          strokeDasharray="2.6 2.2"
+        />
+        {/* The woven tag, folded over the edge, its stitched ends and the brand's two woven lines. */}
+        <rect x={110} y={150} width={24} height={20} rx={2} fill={c.tag} />
+        <path d="M115 156H129M115 163H125" stroke="#fff" strokeOpacity={0.8} strokeWidth={1.5} strokeLinecap="round" />
+        <path d={square} fill={`url(#${id}-sh)`} />
+      </g>
+    );
+  },
+  /**
+   * A small travel case for jewelry, zipped shut and laid flat, seen from above and a little in front: its lid and the
+   * band of its side under it (`colors.case`), the zip round the lid with its teeth in metal (`colors.zip`), the pull
+   * at the top right corner, and a small metal plate in the middle of the lid.
+   */
+  "travel-case": (c: Colors, id: string) => {
+    const lid = "M140 64H260C280 64 296 80 296 100V170C296 190 280 206 260 206H140C120 206 104 190 104 170V100C104 80 120 64 140 64Z";
+    const zip = "M142 75H258C273.5 75 285 86.5 285 102V168C285 183.5 273.5 195 258 195H142C126.5 195 115 183.5 115 168V102C115 86.5 126.5 75 142 75Z";
+    return (
+      <>
+        <defs>
+          <Sheen id={`${id}-sh`} from={0.32} to={0.14} />
+          <Polish id={`${id}-pol`} metal={c.zip} />
+        </defs>
+        <Drop id={id} dy={6}>
+          <path d={lid} transform="translate(0 12)" />
+        </Drop>
+        {/* The side, showing under the lid at the front. */}
+        <path d={lid} transform="translate(0 12)" fill={tone(c.case, -0.28)} />
+        <path d={lid} fill={c.case} />
+        {/* The zip: its tape, then its teeth in metal. */}
+        <path d={zip} fill="none" stroke={tone(c.case, -0.22)} strokeWidth={7} />
+        <path d={zip} fill="none" stroke={c.zip} strokeWidth={2.6} strokeDasharray="1.6 1.6" />
+        {/* The pull: the slider on the zip at the top right, and the tab hanging off it. */}
+        <rect x={262} y={70} width={14} height={10} rx={3} fill={`url(#${id}-pol)`} stroke={tone(c.zip, -0.4)} strokeWidth={0.6} />
+        <path d="M272 78L290 92C292 93.6 292 96 290.4 97.6L288.6 99.4C287 101 284.6 101 283 99.4L268 84" fill={`url(#${id}-pol)`} stroke={tone(c.zip, -0.4)} strokeWidth={0.6} />
+        {/* The metal plate in the middle of the lid. */}
+        <rect x={180} y={126} width={40} height={16} rx={8} fill={`url(#${id}-pol)`} stroke={tone(c.zip, -0.4)} strokeWidth={0.6} />
+        <path d={lid} fill={`url(#${id}-sh)`} />
       </>
     );
   },

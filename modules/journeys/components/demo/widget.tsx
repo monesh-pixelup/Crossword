@@ -285,7 +285,8 @@ export function LookSection({ demo, view, brand, device }: { demo: PdpDemo; view
  * Crossword's shelf in the bag drawer (a demo whose component sits `at: "cart"`), in the look of the dynamic
  * components, since Storybook has none for it: a white plate headed by its title beside the mark, the agent's words
  * (two grey bars while it writes), then what it offers to add, a row each with its picture, size and price and a ringed
- * Add button. A step taps one by its product's name; once it's in the bag, its button fills and says Added. A ZIP code
+ * Add button, and the agent's chips at its foot, ringed the same way. A step taps one by its product's name; once it's
+ * in the bag, its button fills and says Added. A chip tapped opens the chat with its words and stays filled. A ZIP code
  * field, or an answer's card, can stand under the words instead. With `inline.done`, the shelf folds into that one
  * line, beside the mark, once a step sets `page.fit` to done (as the shopper's pick goes in, so the bag keeps room for
  * what follows).
@@ -349,6 +350,22 @@ export function BagOffer({ demo, view, device }: { demo: PdpDemo; view: DemoView
                 );
               })}
             </ul>
+          )}
+          {said && view.inline.chips && (
+            <div className="flex flex-wrap gap-1.5 border-t border-[rgba(22,23,27,0.08)] pt-3 motion-safe:animate-[jd-fade_400ms_ease_both]">
+              {view.inline.chips.map((c) => (
+                <span
+                  key={c}
+                  className={cn(
+                    "relative rounded-full px-3 py-[5px] text-[12.5px] leading-4 font-medium whitespace-nowrap transition-colors duration-300",
+                    view.inline.picked === c ? "bg-(--b-ink) text-white" : "shadow-[inset_0_0_0_1px_rgba(22,23,27,0.16)]",
+                  )}
+                >
+                  {c}
+                  {isTapping(view, c, "page") && <Pointer device={device} pressing />}
+                </span>
+              ))}
+            </div>
           )}
         </div>
       )}

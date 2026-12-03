@@ -1179,6 +1179,25 @@ export const brands: Record<BrandId, Brand> = {
         charms: ["letter-M", "shaker", "letter-J"],
         inside: ["#86c5d8", "#e0789b"],
       },
+      {
+        // Keepside's own care for its gold tone, for the care and add-on page: a plain microfiber cloth with no polish
+        // in it, as a polishing cloth's polish can rub a plating thin, and a zipped, lined case with a bar inside that
+        // a chain hooks onto. Both made up, as are their prices.
+        id: "keepside-care-cloth",
+        name: "Care Cloth",
+        variant: "Plain microfiber",
+        price: 6,
+        art: "cloth",
+        colors: { cloth: "#f6efe8", stitch: "#d9ad3c", tag: "#c5443b" },
+      },
+      {
+        id: "keepside-travel-case",
+        name: "Travel Case",
+        variant: "Burgundy · zip, lined",
+        price: 16,
+        art: "travel-case",
+        colors: { case: "#7d2b33", zip: "#d9ad3c" },
+      },
     ],
   },
   orewild: {
