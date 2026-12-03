@@ -107,8 +107,9 @@ export function DemoFrame({ demo, brandId, device, index, phase = "done", classN
 /**
  * The demo playing on a loop: it starts once it's on screen with the tab in focus, plays its beats, holds the end, and
  * starts again. `short` plays the demo's hero loop (demo.loop: some of the steps, a little faster) where it has one.
- * Under the frame, the step's caption and a mark per step, the current one filled. With reduced motion it shows one
- * still frame, the poster step.
+ * Under the frame, the step's caption and a mark per step, the current one filled. The caption keeps the height of the
+ * loop's longest, so the page under it holds still as the loop plays. With reduced motion it shows one still frame, the
+ * poster step.
  */
 export function DemoAutoplay({ demo: written, brandId, device, short = false, className }: Omit<FrameProps, "index" | "phase"> & { short?: boolean }) {
   const demo = useMemo(() => forApp(written), [written]);
@@ -136,6 +137,8 @@ export function DemoAutoplay({ demo: written, brandId, device, short = false, cl
 
   const beat = reduced ? { index: demo.poster ?? posterStep(demo), phase: "done" as Phase } : beats[at];
   const order = loop?.steps ?? demo.steps.map((_, i) => i);
+  // Every caption it plays, stacked in one cell, the current one alone showing: the cell is as tall as the longest.
+  const captions = reduced ? [beat.index] : order;
 
   return (
     <figure ref={ref} className={cn("flex flex-col gap-4", className)}>
@@ -150,7 +153,13 @@ export function DemoAutoplay({ demo: written, brandId, device, short = false, cl
             ))}
           </span>
         )}
-        <span className="min-h-10 max-w-[340px] font-sans text-[13.5px] leading-5 text-current/80">{demo.steps[beat.index].caption}</span>
+        <span className="grid max-w-[340px] font-sans text-[13.5px] leading-5 text-current/80">
+          {captions.map((i) => (
+            <span key={i} className={cn("col-start-1 row-start-1 min-h-10", i !== beat.index && "invisible")}>
+              {demo.steps[i].caption}
+            </span>
+          ))}
+        </span>
       </figcaption>
     </figure>
   );
