@@ -60,6 +60,15 @@ export function Item({ letter, children }: { letter: string; children: ReactNode
   );
 }
 
+/** A bulleted list of plain `<li>` items, its text set as the copy. */
+export function Bullets({ children }: { children: ReactNode }) {
+  return (
+    <ul className="[word-break:break-word] font-sans font-light leading-[24px] list-disc pl-6 relative shrink-0 space-y-2 text-[16px] text-black tracking-[-0.32px] w-full">
+      {children}
+    </ul>
+  );
+}
+
 /**
  * A numbered section: the rule, then its numeral and title (the first letter a swash) 24px over its blocks, 24px
  * apart. Its id (section-01, section-02, ...) is what the sidebar's contents link to. The title keeps to one line only

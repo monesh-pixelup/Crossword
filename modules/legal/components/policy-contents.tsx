@@ -7,12 +7,12 @@ import { cn } from "@/lib/cn";
 const READ_LINE = 140;
 
 /**
- * The policy's sidebar (Figma 1684:11428): the date and a line of Geist Light over the contents box (#fbf1db, a #ccc
+ * The policy's sidebar (Figma 1684:11428): the date (if the text has one) and a line of Geist Light over the contents box (#fbf1db, a #ccc
  * line), one row per section: its number (Crimson Light 10) and title (Crimson Light 16) at half strength, between
  * black/5 hairlines. The section being read is full strength with a maroon rule under it, the row's full width (in
  * place of its hairline). From 992px it stays in view as the policy scrolls past.
  */
-export function PolicyContents({ updated, summary, sections }: { updated: string; summary: string; sections: string[] }) {
+export function PolicyContents({ updated, summary, sections }: { updated?: string; summary: string; sections: string[] }) {
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export function PolicyContents({ updated, summary, sections }: { updated: string
   return (
     <div className="flex w-full flex-col gap-9">
       <div className="flex flex-col gap-3 font-sans text-base leading-6 font-light tracking-[-0.32px] [word-break:break-word]">
-        <p className="text-black">{updated}</p>
+        {updated && <p className="text-black">{updated}</p>}
         <p className="text-black/60">{summary}</p>
       </div>
 
