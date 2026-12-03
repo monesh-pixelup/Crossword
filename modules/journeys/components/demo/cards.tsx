@@ -101,10 +101,10 @@ export function GuideArt({ card, className }: { card: Extract<DemoCard, { type: 
 /**
  * A refill reminder's products as the store sends them in a message, a picture: the products side by side on the
  * brand's soft colour, each over a white tag with a few words on why it's due (how much is left, or the date it's good
- * until once open). WhatsApp sets it at the top of the message, and Messages over the words; the words say the same,
- * so screen readers skip it.
+ * until once open), or, for care, what each is made of. WhatsApp sets it at the top of the message, and Messages over
+ * the words; the words say the same, so screen readers skip it.
  */
-export function RefillArt({ card, className }: { card: Extract<DemoCard, { type: "refill" }>; className?: string }) {
+export function RefillArt({ card, className }: { card: Extract<DemoCard, { type: "refill" | "care" }>; className?: string }) {
   return (
     <span aria-hidden className={cn("flex items-stretch gap-2 bg-(--b-soft) px-2 pt-2.5 pb-2", className)}>
       {card.rows.map((r) => (
@@ -416,9 +416,9 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
     );
   }
 
-  if (card.type === "refill") {
-    // The kit's line items, a product each: its picture on the grey tile, its name, and why it's due, as a line of its
-    // own.
+  if (card.type === "refill" || card.type === "care") {
+    // The kit's line items, a product each: its picture on the grey tile, its name, and why it's due or how to care
+    // for it, as a line of its own.
     return (
       <div className={kit}>
         <div className="flex flex-col p-[14px] pb-2">

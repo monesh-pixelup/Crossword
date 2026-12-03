@@ -304,6 +304,13 @@ export type DemoCard =
    */
   | { type: "refill"; title: string; rows: { product: string; tag: string; line: string }[] }
   /**
+   * Care for what the customer bought, a few days after it arrives: its title, then a row per piece (an id from the
+   * brand's products) with a few words for the picture (`tag`, what it's made of: "Gold vermeil") and a line on how to
+   * care for it, written to follow the piece's name and a colon ("a soft cloth after wearing"). In WhatsApp or Messages
+   * it comes as a picture of the pieces side by side, each over its tag, then its words, as a refill reminder does.
+   */
+  | { type: "care"; title: string; rows: { product: string; tag: string; line: string }[] }
+  /**
    * The customer's review before it's posted, as shoppers will see it: their photo (`photo`, the shade they wear swiped
    * on their skin, both colours), their stars out of five, their words, the tags it's filed under (their shade and
    * skin), and a line under it (`note`: that they bought it, and what they got for reviewing). In WhatsApp or Messages

@@ -1222,7 +1222,7 @@ export const brands: Record<BrandId, Brand> = {
         variant: "925 sterling silver",
         price: 98,
         art: "ring",
-        colors: { metal: "#c9ccd6", stone: "#dfe7f7" },
+        colors: { metal: "#c9ccd6", stone: "#dfe7f7", sheen: "#6f9cf0" },
       },
       // The brand pack's hammered pieces, made at Orewild's bench (see the maker's story page).
       {

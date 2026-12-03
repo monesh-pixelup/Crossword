@@ -156,20 +156,20 @@ type AgentEntry = Extract<TextEntry, { from: "agent" }>;
 
 /**
  * The store's message: a picture on top (the product its card shows or its link opens, a map for directions, its pass,
- * its guide's steps, the products a refill reminder holds, or a review's photo, stars and tags), the words, a footer
- * naming the card's product, then its buttons: a reply button for each choice and the link's. `tapped` when the button
- * being tapped is one of them.
+ * its guide's steps, the products a refill reminder or care card holds, or a review's photo, stars and tags), the
+ * words, a footer naming the card's product, then its buttons: a reply button for each choice and the link's. `tapped`
+ * when the button being tapped is one of them.
  */
 function Theirs({ entry, first, tapped, view, brand, device }: { entry: AgentEntry; first: boolean; tapped: boolean; view: DemoView; brand: Brand; device: Device }) {
   const web = device === "desktop";
   const { link } = entry;
   const shown = entry.card?.type === "product" ? entry.card.product : link?.product;
   const product = shown ? findProduct(shown).product : undefined;
-  // A message has one picture at most: the product, else the pass, the guide, the refill reminder or the review, else
-  // the map that its link opens.
+  // A message has one picture at most: the product, else the pass, the guide, the refill reminder or care card, or the
+  // review, else the map that its link opens.
   const pass = !product && entry.card?.type === "pass" ? entry.card : undefined;
   const guide = !product && entry.card?.type === "guide" ? entry.card : undefined;
-  const refill = !product && entry.card?.type === "refill" ? entry.card : undefined;
+  const refill = !product && (entry.card?.type === "refill" || entry.card?.type === "care") ? entry.card : undefined;
   const review = !product && entry.card?.type === "review" ? entry.card : undefined;
   const map = !product && !pass && !guide && !refill && !review && link?.map;
   const list = entry.card ? cardLines(entry.card) : undefined;

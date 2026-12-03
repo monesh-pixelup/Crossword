@@ -313,6 +313,7 @@ function CardText({ card }: { card: DemoCard }) {
         </div>
       );
     case "refill":
+    case "care":
       return (
         <div className="flex flex-col gap-1 font-sans text-[14px] leading-5 text-ink-soft">
           <p className="font-semibold text-ink">{card.title}</p>

@@ -531,13 +531,13 @@ function holdFor(step: DemoStep, demo: JourneyDemo) {
  * pieces; an order's progress by its steps and lines; a match with the store's video by its rows and verdict; looks to
  * pick from by their names and lines; picks by their title and names; the product a quiz ends on by its name, its lines
  * and its button; a plan for the day by its heading, its rows and button; a guide by its heading and its steps; a
- * refill reminder by its heading, its products and their lines; a review by its heading, its words, its tags and the
- * line under it; where each part of the empties goes by its heading and each part, its tag and line; a lab's report by
- * its heading, its rows and button; a label by its serving, its ingredients and the other ingredients; a video by its
- * title and line; times to book by its title, line and each time with who it's with; a chart of the day by its title
- * and names; what the studies found by its title, its rows and the line under them (the FDA's line is fine print); a
- * note for the store's team by its title, its rows and its line; what covers a piece by its title, line, rows and
- * button. A game counts nothing: its run takes its own time, which its steps' holds cover.
+ * refill reminder or care card by its heading, its products and their lines; a review by its heading, its words, its
+ * tags and the line under it; where each part of the empties goes by its heading and each part, its tag and line; a
+ * lab's report by its heading, its rows and button; a label by its serving, its ingredients and the other ingredients;
+ * a video by its title and line; times to book by its title, line and each time with who it's with; a chart of the day
+ * by its title and names; what the studies found by its title, its rows and the line under them (the FDA's line is fine
+ * print); a note for the store's team by its title, its rows and its line; what covers a piece by its title, line, rows
+ * and button. A game counts nothing: its run takes its own time, which its steps' holds cover.
  */
 function cardWords(card?: DemoCard) {
   if (card?.type === "fit") return card.rows.flat().join(" ");
@@ -550,7 +550,7 @@ function cardWords(card?: DemoCard) {
   if (card?.type === "pick") return [findProduct(card.product).product.name, card.line, card.plan, card.button].join(" ");
   if (card?.type === "routine") return [card.title, ...card.rows.map((r) => [r.time, routineName(r), r.line].join(" ")), card.button].join(" ");
   if (card?.type === "guide") return [card.title, ...card.steps.map((g) => [routineName(g), g.line].join(" "))].join(" ");
-  if (card?.type === "refill") return [card.title, ...card.rows.map((r) => [findProduct(r.product).product.name, r.line].join(" "))].join(" ");
+  if (card?.type === "refill" || card?.type === "care") return [card.title, ...card.rows.map((r) => [findProduct(r.product).product.name, r.line].join(" "))].join(" ");
   if (card?.type === "review") return [card.title, card.text, ...card.tags, card.note].join(" ");
   if (card?.type === "sort") return [card.title, ...card.rows.map((r) => [findProduct(r.product).product.name, r.part, r.tag, r.line].join(" "))].join(" ");
   if (card?.type === "report") return [card.title, card.batch, card.lab, ...card.rows.flat(), card.button].join(" ");

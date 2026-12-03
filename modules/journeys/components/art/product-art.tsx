@@ -87,6 +87,7 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   studs: [74, 76, 250, 114],
   signet: [140, 76, 120, 148],
   solitaire: [132, 44, 136, 184],
+  ring: [132, 44, 136, 184],
   line: [62, 32, 276, 180],
   pendant: [140, 24, 120, 190],
   cloth: [96, 48, 212, 182],
@@ -3175,6 +3176,69 @@ const jewelry = {
           {[frontLeft, frontRight].map(bead)}
           <path d={sparkle} transform={`translate(${cx - 4.5} ${ty - 0.6}) scale(0.62)`} fill="#fff" />
           <path d={sparkle} transform={`translate(${cx + 7} ${gy + 6}) scale(0.4)`} fill="#fff" fillOpacity={0.9} />
+        </g>
+      </>
+    );
+  },
+  /**
+   * A moonstone ring standing on its band, seen from the front and a little above, as the solitaire is: a slim polished
+   * band (`colors.metal`), and on its top a low bezel holding an oval cabochon (`colors.stone`), smooth and domed, with
+   * the soft blue sheen that floats across a moonstone (`colors.sheen`) and a glint where the light falls.
+   */
+  ring: (c: Colors, id: string) => {
+    const [cx, cy, R, r] = [200, 166, 50, 44.5];
+    // The bezel's rim (flattened by the view from above), its foot on the band, and how high the dome's curve pulls.
+    const [by, bR, bRy, fy, fR, fRy, pull] = [101, 21, 6.6, 113, 15, 4.6, 80];
+    const ring = (deg: number, x: number, y: number, rx: number, ry: number): [number, number] => {
+      const a = (deg * Math.PI) / 180;
+      return [x + rx * Math.cos(a), y + ry * Math.sin(a)];
+    };
+    const pt = ([x, y]: [number, number]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+    // The shade inside the band at its foot and the glint on its outside at the top left, as on the solitaire.
+    const [hole, rim] = [(deg: number) => ring(deg, cx, cy - 2, r, r), (deg: number) => ring(deg, cx, cy, R - 1.5, R - 1.5)];
+    const shade = `M${pt(hole(20))}A${r} ${r} 0 0 1 ${pt(hole(160))}`;
+    const glint = `M${pt(rim(196))}A${R - 1.5} ${R - 1.5} 0 0 1 ${pt(rim(246))}`;
+    // The bezel's side, from its rim down to its foot and back up, and the stone's dome over the front of the rim.
+    const side = `M${cx - bR} ${by}L${cx - fR} ${fy}A${fR} ${fRy} 0 0 0 ${cx + fR} ${fy}L${cx + bR} ${by}A${bR} ${bRy} 0 0 1 ${cx - bR} ${by}Z`;
+    const [sR, sRy] = [bR - 2.4, bRy - 0.8];
+    const dome = `M${cx - sR} ${by}C${cx - sR + 0.6} ${pull} ${cx + sR - 0.6} ${pull} ${cx + sR} ${by}A${sR} ${sRy} 0 0 1 ${cx - sR} ${by}Z`;
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pol`} metal={c.metal} />
+          <radialGradient id={`${id}-moon`} cx="0.38" cy="0.28" r="0.85">
+            <stop offset="0" stopColor="#fff" />
+            <stop offset="0.45" stopColor={c.stone} />
+            <stop offset="1" stopColor={tone(c.stone, -0.3)} />
+          </radialGradient>
+          <radialGradient id={`${id}-sheen`}>
+            <stop offset="0" stopColor={c.sheen} stopOpacity={0.85} />
+            <stop offset="1" stopColor={c.sheen} stopOpacity={0} />
+          </radialGradient>
+          <clipPath id={`${id}-dome`}>
+            <path d={dome} />
+          </clipPath>
+        </defs>
+        {/* Drawn a fifth larger than the frame's other pieces, about the middle of its foot: a ring is small. */}
+        <g transform="translate(200 219) scale(1.2) translate(-200 -219)">
+          <Ground id={id} cx={200} cy={219} rx={58} />
+          <path
+            d={`M${cx - R} ${cy}a${R} ${R} 0 1 0 ${R * 2} 0a${R} ${R} 0 1 0 ${-R * 2} 0ZM${cx - r} ${cy - 2}a${r} ${r} 0 1 1 ${r * 2} 0a${r} ${r} 0 1 1 ${-r * 2} 0Z`}
+            fill={`url(#${id}-pol)`}
+            fillRule="evenodd"
+          />
+          <path d={shade} fill="none" stroke={tone(c.metal, -0.4)} strokeWidth={1.6} />
+          <path d={glint} fill="none" stroke={tone(c.metal, 0.65)} strokeWidth={1.3} strokeLinecap="round" />
+          {/* The bezel's side and the top of its rim, the stone with its sheen and glint, and the rim's front lip. */}
+          <path d={side} fill={`url(#${id}-pol)`} />
+          <ellipse cx={cx} cy={by} rx={bR} ry={bRy} fill={tone(c.metal, 0.3)} stroke={tone(c.metal, -0.3)} strokeWidth={0.5} />
+          <path d={dome} fill={`url(#${id}-moon)`} stroke={tone(c.stone, -0.4)} strokeWidth={0.4} />
+          <g clipPath={`url(#${id}-dome)`}>
+            <ellipse cx={cx + 3} cy={by - 6} rx={14} ry={5.5} transform={`rotate(-10 ${cx + 3} ${by - 6})`} fill={`url(#${id}-sheen)`} />
+          </g>
+          <ellipse cx={cx - 8} cy={by - 9.5} rx={4.4} ry={1.7} transform={`rotate(-14 ${cx - 8} ${by - 9.5})`} fill="#fff" fillOpacity={0.9} />
+          <path d={`M${cx - bR} ${by}A${bR} ${bRy} 0 0 0 ${cx + bR} ${by}`} fill="none" stroke={tone(c.metal, 0.55)} strokeWidth={1.4} />
+          <path d={`M${cx - sR} ${by}A${sR} ${sRy} 0 0 0 ${cx + sR} ${by}`} fill="none" stroke={tone(c.metal, -0.35)} strokeWidth={0.5} />
         </g>
       </>
     );
