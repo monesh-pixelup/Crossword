@@ -138,15 +138,17 @@ function Grid({ demo, collection, view, device }: Props & { device: Device }) {
   const grid = phone ? "grid grid-cols-2 gap-3" : "grid grid-cols-4 gap-4";
   const tile = (id: string, pick = false) => <ProductTile key={id} id={id} pick={pick} tag={collection.tags?.[id]} view={view} device={device} />;
   if (view.page.sorted) {
-    // While the chat is open over the first two columns on desktop, two picks or fewer start beside it, where the
-    // shopper sees them; once it closes, they move back to the start of the grid.
-    const beside = !phone && view.page.panel !== "closed" && collection.picks.length <= 2;
+    // While the chat is open over the first two columns on desktop, three picks or fewer start beside it, where the
+    // shopper sees them, two to a row; once it closes, they move back to the start of the grid.
+    const beside = !phone && view.page.panel !== "closed" && collection.picks.length <= 3;
     return (
       <div key="sorted" className={cn("motion-safe:animate-[jd-in_400ms_ease-out]", phone ? "px-4 pt-0.5" : "px-8 pt-1")}>
         <InlineFit demo={demo} view={view} device={device} at="grid" />
         <div className={cn(grid, phone ? "mt-3" : "mt-4")}>
           {beside && <div aria-hidden className="col-span-2" />}
-          {collection.picks.map((id) => tile(id, true))}
+          {collection.picks.slice(0, 2).map((id) => tile(id, true))}
+          {beside && collection.picks.length > 2 && <div aria-hidden className="col-span-2" />}
+          {collection.picks.slice(2).map((id) => tile(id, true))}
           {collection.rest.map((id) => tile(id))}
         </div>
       </div>

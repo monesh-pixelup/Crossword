@@ -100,7 +100,7 @@ export const jewelry: JourneySummary[] = [
     brand: "keepside",
     title: "60-second gift finder",
     problem: "A shopper scrolls past fifteen pieces without clicking, anxious about picking the wrong gift.",
-    does: "A short finder asks about the person, the occasion, their birthstone or sign, metal and budget, then returns three picks with the story behind each.",
+    does: "A short finder asks who the gift is for, the occasion, the metal they wear and the budget, then returns three picks that need no size, with the story behind each.",
     trigger: "A tap on ‘Find the perfect gift’, or 15 or more products scrolled with no click.",
     goal: "The shopper leaves the finder with three gifts they feel good about.",
     channels: ["on-page", "website-chat"],

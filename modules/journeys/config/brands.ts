@@ -1041,6 +1041,25 @@ export const brands: Record<BrandId, Brand> = {
         charms: ["crystal"],
       },
       {
+        // Two more months for the gift finder's page of gifts: September's crystal in sapphire's blue, on the chain,
+        // and January's in garnet's deep red, on the bangle.
+        id: "keepside-birth-month-drop-september",
+        name: "Birth Month Drop",
+        variant: "Gold tone · September, blue crystal",
+        price: 42,
+        art: "necklace",
+        colors: { metal: "#d9ad3c", stone: "#2b4fae" },
+      },
+      {
+        id: "keepside-birth-month-bangle-january",
+        name: "Birth Month Bangle",
+        variant: "Gold tone · January, red crystal",
+        price: 36,
+        art: "bangle",
+        colors: { metal: "#d9ad3c", stone: "#8f1d2c" },
+        charms: ["crystal"],
+      },
+      {
         id: "keepside-letter-charm",
         name: "Letter Charm",
         variant: "Gold tone · A to Z",
