@@ -102,8 +102,8 @@ export const jewelryShopTheMakersStory: JourneyPage = {
           "They tap Which pieces are made this way? The chat opens over the story with the three it tells of: the Pebble Stack, the Tide Hoops and the Moss Signet.",
         tap: "Which pieces are made this way?",
         shopper: "Which pieces are made this way?",
-        agent:
-          "Three pieces in this story are hammered at Ruth and Dev’s bench: the **Pebble Stack** in sterling silver, the **Tide Hoops** in gold vermeil and the **Moss Signet**, with its moss agate.",
+        // One line, so the answer starts in view over its card on both devices.
+        agent: "These three, all hammered at our bench:",
         // Its card fills the demo's window: rating buttons under it would push the answer's start under the head.
         rating: false,
         card: {
@@ -212,7 +212,7 @@ export const jewelryShopTheMakersStory: JourneyPage = {
     proactive: [
       {
         when: "The reader taps Which pieces are made this way?",
-        says: "Three pieces in this story are hammered at Ruth and Dev’s bench: the Pebble Stack in sterling silver, the Tide Hoops in gold vermeil and the Moss Signet, with its moss agate.",
+        says: "These three, all hammered at our bench: the Pebble Stack in sterling silver, the Tide Hoops in gold vermeil and the Moss Signet, with its moss agate.",
       },
       {
         when: "The reader taps Will mine look like the photo?",
