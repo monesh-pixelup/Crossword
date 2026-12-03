@@ -7,6 +7,7 @@ import { VideoStill } from "../art/video-still";
 import { StatusBar } from "./frames";
 import {
   type DemoView,
+  addedPrice,
   bagSet,
   bagTotal,
   engravingOf,
@@ -490,11 +491,23 @@ function MoreDetails({ device }: { device: Device }) {
 }
 
 /**
+ * A line's details with each dot kept on the line before it, so a second line starts after a dot where it can, and a
+ * number kept with the word after it ("1.00 ct total" breaks before "total", never after "1.00"). Not where the two
+ * are the whole part ("60 gummies"): the page's no-widows wrapping would take them for one word alone, and pull the
+ * words before the dot down to keep them company.
+ */
+const atDots = (d: string) =>
+  d
+    .split(" · ")
+    .map((part) => (part.split(" ").length > 2 ? part.replace(/(\d) (?=\S)/g, "$1\u00a0") : part))
+    .join("\u00a0· ");
+
+/**
  * A line in the bag (and the checkout's order summary): the product's picture, maker, name and details, a tag such as
  * "Limited drop" under them, and its price, for as many as the shopper buys (`qty`): `price` where the line sells for
- * less (a subscription), with the full price struck through under it. New lines rise into place. A rule closes it,
- * unless the ways to buy follow it (`open`); then its price keeps one width, so the details wrap the same at either
- * price, and the line holds its height.
+ * less (a subscription), with the full price struck through under it, or Free at nothing (a gift with purchase). New
+ * lines rise into place. A rule closes it, unless the ways to buy follow it (`open`); then its price keeps one width,
+ * so the details wrap the same at either price, and the line holds its height.
  */
 export function BagLine(props: { product: Props["product"]; details: string[]; tag?: string; fresh?: boolean; price?: number; unit?: number; open?: boolean; qty?: number }) {
   const { product, details, tag, fresh, price, unit = product.price, open, qty = 1 } = props;
@@ -509,11 +522,12 @@ export function BagLine(props: { product: Props["product"]; details: string[]; t
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         {product.label && <span className="text-[10px] leading-[14px] font-semibold tracking-[0.12em] text-(--b-ink)/50 uppercase">{product.label}</span>}
-        <span className="truncate text-[14px] leading-[18px] font-semibold">{product.name}</span>
+        {/* A long name ("Diamond Line Bracelet" beside $2,400) takes a second line rather than losing its end. */}
+        <span className="line-clamp-2 text-[14px] leading-[18px] font-semibold">{product.name}</span>
         {/* A long variant ("Cordyceps and lion's mane · 60 gummies" on the phone) takes a second line, breaking after a dot. */}
         {details.map((d) => (
           <span key={d} className="line-clamp-2 text-[12px] leading-4 text-(--b-ink)/60">
-            {d.replaceAll(" · ", "\u00a0· ")}
+            {atDots(d)}
           </span>
         ))}
         {tag && (
@@ -521,7 +535,7 @@ export function BagLine(props: { product: Props["product"]; details: string[]; t
         )}
       </span>
       <span className={cn("flex flex-col items-end self-start pt-3.5", open && "min-w-12")}>
-        <span className="text-[13.5px] font-semibold">{formatPrice(less ? price : full)}</span>
+        <span className="text-[13.5px] font-semibold">{less && price === 0 ? "Free" : formatPrice(less ? price : full)}</span>
         {less && <span className="text-[11px] leading-[14px] text-(--b-ink)/45 line-through">{formatPrice(full)}</span>}
       </span>
     </div>
@@ -594,7 +608,7 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
           />
           {demo.plans?.cart && <CartPlans plans={demo.plans} picked={plan?.name} product={product} view={view} device={device} />}
           {extras.map((p) => (
-            <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} tag={demo.bagTags?.[p.id]} fresh />
+            <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} price={addedPrice(demo, p)} tag={demo.bagTags?.[p.id]} fresh />
           ))}
           {set && (
             <p className="flex items-center justify-between gap-3 border-b border-black/[0.07] py-3 motion-safe:animate-[jd-in_400ms_ease-out]">

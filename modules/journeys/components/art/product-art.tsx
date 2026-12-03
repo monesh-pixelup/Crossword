@@ -2946,11 +2946,13 @@ const jewelry = {
   },
   /**
    * A pair of studs laid on the surface, seen from above, with their shadows: on the left one face up, a round faceted
-   * crystal (`colors.stone`) in a polished bezel (`colors.metal`); on the right the other on its side, its crystal edge
-   * on, with the cup behind it, its post and the butterfly back on the post, so the pair reads as earrings.
+   * crystal (`colors.stone`) in a polished bezel (`colors.metal`), or a round brilliant where the stone is clear (a
+   * diamond); on the right the other on its side, its stone edge on, with the cup behind it, its post and the
+   * butterfly back on the post, so the pair reads as earrings.
    */
   studs: (c: Colors, id: string) => {
     const [x, y, R, r] = [164, 128, 33, 25];
+    const clear = isClear(c.stone);
     // The stud on its side, turned a little: its middle, and its height (the bezel's width, seen edge on).
     const [sx, sy, h] = [248, 132, 33];
     const turn = `rotate(-16 ${sx} ${sy})`;
@@ -2972,15 +2974,24 @@ const jewelry = {
             <rect x={sx + 38} y={sy - 15} width={7} height={30} rx={3.5} />
           </g>
         </Drop>
-        {/* The stud face up: the bezel, the crystal in it, its facets and a glint at the top left. */}
+        {/* The stud face up: the bezel, the stone in it (a crystal with its facets, or a brilliant), and a glint at the
+            top left. */}
         <circle cx={x} cy={y} r={R} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.4)} strokeWidth={1} />
-        <circle cx={x} cy={y} r={r} fill={`url(#${id}-gem)`} />
-        <g stroke="#fff" strokeOpacity={0.28} strokeWidth={1.2} fill="none">
-          <path d={`M${x} ${y - r}V${y + r}M${x - r} ${y}H${x + r}M${x - d} ${y - d}L${x + d} ${y + d}M${x + d} ${y - d}L${x - d} ${y + d}`} />
-          <circle cx={x} cy={y} r={r / 2} />
-        </g>
+        {clear ? (
+          <g transform={`translate(${x} ${y})`}>
+            <Brilliant r={r} stone={c.stone} />
+          </g>
+        ) : (
+          <>
+            <circle cx={x} cy={y} r={r} fill={`url(#${id}-gem)`} />
+            <g stroke="#fff" strokeOpacity={0.28} strokeWidth={1.2} fill="none">
+              <path d={`M${x} ${y - r}V${y + r}M${x - r} ${y}H${x + r}M${x - d} ${y - d}L${x + d} ${y + d}M${x + d} ${y - d}L${x - d} ${y + d}`} />
+              <circle cx={x} cy={y} r={r / 2} />
+            </g>
+          </>
+        )}
         <ellipse cx={x - 9} cy={y - 11} rx={7} ry={4.5} transform={`rotate(-35 ${x - 9} ${y - 11})`} fill="#fff" fillOpacity={0.85} />
-        {/* The stud on its side: the post and the butterfly back on it, the cup, then the crystal's face edge on. */}
+        {/* The stud on its side: the post and the butterfly back on it, the cup, then the stone's face edge on. */}
         <g transform={turn}>
           <rect x={sx + 8} y={sy - 2} width={52} height={4} rx={2} fill={tone(c.metal, 0.1)} stroke={tone(c.metal, -0.35)} strokeWidth={0.6} />
           <path d={`M${sx + 38} ${sy - 5}C${sx + 28} ${sy - 9} ${sx + 28} ${sy - 1} ${sx + 38} ${sy - 1}M${sx + 38} ${sy + 5}C${sx + 28} ${sy + 9} ${sx + 28} ${sy + 1} ${sx + 38} ${sy + 1}`} fill="none" stroke={tone(c.metal, -0.15)} strokeWidth={2} />

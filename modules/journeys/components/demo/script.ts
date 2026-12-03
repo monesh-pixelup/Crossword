@@ -657,14 +657,17 @@ export function bagSet(demo: PdpDemo, view: DemoView, product: { id: string }) {
 /** What the shopper's points take off the order once a step uses them (`page.points`), in dollars. */
 export const pointsOff = (demo: PdpDemo, view: DemoView) => (view.page.points && demo.points ? demo.points.off : 0);
 
+/** What a product added to the bag costs there: nothing for the store's gift with purchase (`demo.gifts`). */
+export const addedPrice = (demo: PdpDemo, product: { id: string; price: number }) => (demo.gifts?.includes(product.id) ? 0 : product.price);
+
 /**
  * The bag's subtotal, as its foot shows it: its first product (the page's, unless the bag is given one) at the price of
- * its size and the way it's bought, less any reward won, for as many as the shopper buys; then anything added; less a
- * set's saving and the points used.
+ * its size and the way it's bought, less any reward won, for as many as the shopper buys; then anything added (a gift
+ * with purchase at nothing); less a set's saving and the points used.
  */
 export function bagTotal(demo: PdpDemo, view: DemoView, product = findProduct(shownProduct(demo, view)).product) {
   const price = (planPrice(sizePrice(demo, product, view.page.size), planOf(demo, view)?.save) - rewardOf(demo).off) * (demo.qty ?? 1);
-  const extras = view.page.added.reduce((sum, id) => sum + findProduct(id).product.price, 0);
+  const extras = view.page.added.reduce((sum, id) => sum + addedPrice(demo, findProduct(id).product), 0);
   return Math.round((price + extras - (bagSet(demo, view, product)?.off ?? 0) - pointsOff(demo, view)) * 100) / 100;
 }
 

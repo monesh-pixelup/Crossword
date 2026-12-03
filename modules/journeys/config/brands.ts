@@ -1282,6 +1282,8 @@ export const brands: Record<BrandId, Brand> = {
     mark: "M6 4h12l3.5 5L12 20.5 2.5 9Z M2.5 9h19 M9 4 7.5 9 12 20.5 16.5 9 15 4",
     logo: { ratio: 2.91, scale: 2, ground: "#242733", light: true },
     nav: ["Engagement", "Earrings", "Bracelets", "Bands", "Appointments"],
+    // Denver's sales tax, as for Keepside, at the checkout of the installments page.
+    tax: 0.0915,
     policies: ["Every diamond comes with its grading report.", "Insured delivery; signature required.", "Free resizing within 60 days."],
     products: [
       // The brand pack's oval solitaire, on the sizing page: a natural diamond, its price mine.
@@ -1318,6 +1320,16 @@ export const brands: Record<BrandId, Brand> = {
         variant: "14k white gold · 0.50 ct · 20-inch chain, made to order",
         price: 1710,
         art: "necklace",
+        colors: { metal: "#d9dce2", stone: "#f4f8ff" },
+      },
+      // The studs Arvell gives with orders over $2,000 in December, on the installments page: natural diamonds in a
+      // bezel of 14k white gold. The price is what they're worth, struck beside Free in the bag. Mine.
+      {
+        id: "arvell-diamond-studs",
+        name: "Diamond Studs",
+        variant: "14k white gold · 0.20 ct total",
+        price: 395,
+        art: "studs",
         colors: { metal: "#d9dce2", stone: "#f4f8ff" },
       },
     ],

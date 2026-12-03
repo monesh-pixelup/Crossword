@@ -271,7 +271,7 @@ export const jewelry: JourneySummary[] = [
     brand: "arvell",
     title: "Pay in installments",
     problem: "A shopper pauses at checkout on a solid gold piece and wants to spread the cost, or wonders what happens to a free gift if they return the order.",
-    does: "Crossword shows the installment options, confirms the cards and wallets the store takes, and explains the rules for gifts with purchase.",
+    does: "Crossword shows what each payment comes to on the plans the order can use, picks the one the shopper wants, and explains the rule on a free gift before they pay.",
     trigger: "A pause at checkout on a large order, or a free gift in the bag.",
     goal: "The shopper pays in a way that works for them and finishes the order.",
     channels: ["on-page", "website-chat"],

@@ -6,7 +6,7 @@ import { BrandLockup } from "../art/brand-mark";
 import { ProductArt } from "../art/product-art";
 import { StatusBar } from "./frames";
 import { BagLine, Icon, PointsLine, QueueBanner } from "./pdp";
-import { type DemoView, inlineSpot, isTapping, planOf, planPrice, planWords, pointsOff, rewardOf, shipOf, shownProduct, sizePrice, sizeWords } from "./script";
+import { type DemoView, addedPrice, inlineSpot, isTapping, planOf, planPrice, planWords, pointsOff, rewardOf, shipOf, shownProduct, sizePrice, sizeWords } from "./script";
 import { ChatPanel } from "./chat";
 import { type Device, Pointer } from "./parts";
 import { InlineFit } from "./widget";
@@ -75,10 +75,10 @@ const holding = (demo: PdpDemo, view: DemoView) => Boolean(demo.queue && view.pa
  * What the shopper pays for: the page's shoe in the chosen size ("US 10"), or a product sold by subscription the way
  * they buy it, at that way's price ("Every 30 days", or how often it ships where the app asks), less any reward the
  * shopper won (`off`, on a line of its own under the product's name), times how many they buy (`qty`); anything added
- * to the bag; the points the shopper used (`points`, off the subtotal); the subtotal; shipping, when the checkout
- * charges for it (the way it ships, at a checkout with `methods`; nothing once the order reaches the store's
- * free-shipping line, `freeShipping`); the store's package protection, once the shopper adds it (`page.protect`); the
- * sales tax the store adds on the goods (to the cent); and the total.
+ * to the bag (a gift with purchase at nothing); the points the shopper used (`points`, off the subtotal); the subtotal;
+ * shipping, when the checkout charges for it (the way it ships, at a checkout with `methods`; nothing once the order
+ * reaches the store's free-shipping line, `freeShipping`); the store's package protection, once the shopper adds it
+ * (`page.protect`); the sales tax the store adds on the goods (to the cent); and the total.
  */
 function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const { product } = findProduct(shownProduct(demo, view));
@@ -89,7 +89,7 @@ function orderOf(demo: PdpDemo, view: DemoView, brand: Brand) {
   const unit = sizePrice(demo, product, view.page.size);
   const price = (planPrice(unit, plan?.save) - reward.off) * qty;
   const points = pointsOff(demo, view);
-  const subtotal = extras.reduce((sum, p) => sum + p.price, price) - points;
+  const subtotal = extras.reduce((sum, p) => sum + addedPrice(demo, p), price) - points;
   const fee = shipOf(demo, view)?.price ?? demo.checkout?.shipping ?? 0;
   const shipping = demo.freeShipping !== undefined && subtotal >= demo.freeShipping ? 0 : fee;
   const protection = view.page.protect ? (demo.checkout?.protection?.price ?? 0) : 0;
@@ -372,7 +372,7 @@ function Summary({ demo, checkout, view, brand }: Props) {
       <p className="text-[15px] leading-5 font-semibold">Order summary</p>
       <BagLine product={product} price={price} unit={unit} qty={qty} details={details} tag={demo.badges[0]} />
       {extras.map((p) => (
-        <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} />
+        <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} price={addedPrice(demo, p)} tag={demo.bagTags?.[p.id]} />
       ))}
       {points > 0 && demo.points && <PointsLine count={demo.points.count} off={points} />}
       <dl className="mt-3 flex flex-col gap-1.5 text-[13px]">
@@ -565,7 +565,7 @@ function CheckoutPhone({ demo, checkout, view, brand }: Props) {
             <div className="mt-5 w-full rounded-[14px] bg-white px-4 pb-4 text-left shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
               <BagLine product={product} price={price} unit={unit} qty={qty} details={details} />
               {extras.map((p) => (
-                <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} />
+                <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} price={addedPrice(demo, p)} tag={demo.bagTags?.[p.id]} />
               ))}
               <div className="pt-3.5">
                 <ConfirmationLines lines={checkout.placed.lines} />

@@ -1166,10 +1166,15 @@ export type PdpDemo = {
    */
   checkoutDoor?: string;
   /**
-   * The store's own tags on lines in the bag drawer, by product id ("Final sale" on an engraved piece), under the
-   * line's details, as the store's builder tags the piece it builds (`builder.tag`).
+   * The store's own tags on lines in the bag drawer and the checkout's order summary, by product id ("Final sale" on
+   * an engraved piece), under the line's details, as the store's builder tags the piece it builds (`builder.tag`).
    */
   bagTags?: Record<string, string>;
+  /**
+   * The store's gifts with purchase in the bag (ids from the brand's products, added as any other through
+   * `page.added`): each line says Free, with the gift's value struck under it, and adds nothing to the subtotal.
+   */
+  gifts?: string[];
   /**
    * Crossword's line on paying in installments, above the bag's Checkout button, in the look of Storybook's Review
    * Line, as Storybook has no piece for it: `line` gives what each payment comes to, and `link`, dashed under, unfolds
