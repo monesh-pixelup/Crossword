@@ -975,7 +975,7 @@ export const brands: Record<BrandId, Brand> = {
     // Denver's sales tax, as for the other brands.
     tax: 0.0915,
     policies: [
-      "Engraved and custom pieces are final sale.",
+      "Engraved, custom and charity pieces are final sale.",
       "1-year happiness guarantee on plating and clasps.",
       "Free shipping over $85, and a gift box with every order.",
     ],
@@ -1057,6 +1057,26 @@ export const brands: Record<BrandId, Brand> = {
         art: "cuff",
         colors: { metal: "#d9ad3c" },
         printed: "Always you",
+      },
+      {
+        // The holiday's limited bangle, 2,000 made, $10 of each to a Denver charity (the limited and charity drops
+        // page): made up, with its wishbone charm, as the pack has no holiday piece.
+        id: "keepside-wishbone-bangle",
+        name: "Wishbone Bangle",
+        variant: "Gold tone · Holiday 2026",
+        price: 38,
+        art: "bangle",
+        colors: { metal: "#d9ad3c" },
+        charms: ["wishbone"],
+      },
+      {
+        id: "keepside-wishbone-bangle-silver",
+        name: "Wishbone Bangle",
+        variant: "Silver tone · Holiday 2026",
+        price: 38,
+        art: "bangle",
+        colors: { metal: "#c3c7cc" },
+        charms: ["wishbone"],
       },
     ],
   },

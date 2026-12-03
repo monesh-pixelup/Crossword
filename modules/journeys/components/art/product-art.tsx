@@ -2279,13 +2279,21 @@ export function Gem({ id, stone }: { id: string; stone: string }) {
   );
 }
 
+/** A wishbone, 30 tall with its middle at 0 0: the knob at the top, the arms spreading to a foot each, open between. */
+const WISHBONE =
+  "M0 -15.4C2.4 -15.4 3.9 -13.8 3.8 -11.8C6.6 -8.6 10.4 -4.4 11.4 1.6C12.2 6.2 12.3 10.2 12 12.6C11.8 14.4 10.6 15.2 9.3 15.2" +
+  "C8 15.2 7.1 14.3 7.1 12.9C7.2 9.8 7.2 5.6 6.6 2.4C5.8 -1.2 3.2 -4.2 0 -6.2C-3.2 -4.2 -5.8 -1.2 -6.6 2.4" +
+  "C-7.2 5.6 -7.2 9.8 -7.1 12.9C-7.1 14.3 -8 15.2 -9.3 15.2C-10.6 15.2 -11.8 14.4 -12 12.6C-12.3 10.2 -12.2 6.2 -11.4 1.6" +
+  "C-10.4 -4.4 -6.6 -8.6 -3.8 -11.8C-3.9 -13.8 -2.4 -15.4 0 -15.4Z";
+
 /** A heart with its point at the foot, 30 across, its middle at 0 0. */
-const HEART = "M0 12C-4 8 -15 1.6 -15 -5.6C-15 -11.2 -10.8 -14 -7.2 -14C-3.6 -14 -1.2 -11.8 0 -9.4C1.2 -11.8 3.6 -14 7.2 -14C10.8 -14 15 -11.2 15 -5.6C15 1.6 4 8 0 12Z";
+const HEART ="M0 12C-4 8 -15 1.6 -15 -5.6C-15 -11.2 -10.8 -14 -7.2 -14C-3.6 -14 -1.2 -11.8 0 -9.4C1.2 -11.8 3.6 -14 7.2 -14C10.8 -14 15 -11.2 15 -5.6C15 1.6 4 8 0 12Z";
 
 /**
  * One charm on a bangle, hung at `x`, `y` where its jump ring meets the wire (the ring goes first, under the wire, and
  * the charm with `body`): a beveled star, a puffed heart, a disc engraved with flowers, a round crystal
- * (`colors.stone`) in a polished bezel, or a four-leaf clover in green enamel (`colors.charm`) set in the metal.
+ * (`colors.stone`) in a polished bezel, a wishbone in rounded metal, or a four-leaf clover in green enamel
+ * (`colors.charm`) set in the metal.
  */
 export function Charm({ kind, x, y, id, c, body = false }: { kind: string; x: number; y: number; id: string; c: Colors; body?: boolean }) {
   if (!body) return <ellipse cx={x} cy={y + 5.5} rx={3.8} ry={5.4} fill="none" stroke={tone(c.metal, -0.12)} strokeWidth={2.1} />;
@@ -2352,6 +2360,16 @@ export function Charm({ kind, x, y, id, c, body = false }: { kind: string; x: nu
           <circle cx={x} cy={at} r={4.7} />
         </g>
         <ellipse cx={x - 3.5} cy={at - 4.3} rx={2.7} ry={1.75} transform={`rotate(-35 ${x - 3.5} ${at - 4.3})`} fill="#fff" fillOpacity={0.85} />
+      </g>
+    );
+  }
+  if (kind === "wishbone") {
+    // A knob at the top where the two arms meet, the arms spreading down to a rounded foot each, the gap between them
+    // open; light along the left arm's outer edge.
+    return (
+      <g transform={`translate(${x} ${cy})`}>
+        <path d={WISHBONE} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.35)} strokeWidth={0.7} strokeLinejoin="round" />
+        <path d="M-3.4 -12.4C-6 -9.4 -9.4 -4.8 -10.2 1C-10.7 4.6 -10.8 8.4 -10.7 11.2" fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth={1.3} strokeLinecap="round" />
       </g>
     );
   }

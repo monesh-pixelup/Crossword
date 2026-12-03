@@ -86,7 +86,7 @@ export const jewelry: JourneySummary[] = [
     brand: "keepside",
     title: "Limited and charity drops",
     problem: "A shopper lands on a limited holiday bangle or a charity piece and wants to know what’s left and what the rules are.",
-    does: "Crossword shows live stock without fake timers, explains where the charity money goes, says up front that charity pieces are final sale, and takes waitlist sign-ups when sizes sell out.",
+    does: "Crossword shows live stock without fake timers, explains where the charity money goes, says up front that charity pieces are final sale, and takes waitlist sign-ups on WhatsApp when a finish sells out.",
     trigger: "A visit to a limited, holiday or charity collection page.",
     goal: "The shopper buys before it sells out, with no surprise about returns.",
     channels: ["on-page", "whatsapp"],

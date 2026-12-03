@@ -126,7 +126,7 @@ export type Product = {
    */
   printed?: string;
   /** The charms hanging on a bangle, left to right; a `crystal` is a round one in a bezel, in `colors.stone`. */
-  charms?: ("star" | "heart" | "flower" | "clover" | "crystal")[];
+  charms?: ("star" | "heart" | "flower" | "clover" | "crystal" | "wishbone")[];
   /** A brand whose logo file (see brandFile) is printed on the pack: Daygrove's pouches, sprays and kit. */
   logo?: BrandId;
   /**
@@ -730,7 +730,8 @@ export type PdpDemo = {
     kind?: "summary";
     /**
      * What an AI Summary unfolds to once a step sets `page.fit` to done (the shopper taps Show more): under its words, a
-     * second heading and its points, then Show less and Ask about this, which a step taps to open the chat.
+     * second heading and its points, then Show less and Ask about this, which a step taps to open the chat. Under the
+     * add-to-bag button (`at: "bag"`), the page scrolls down as it unfolds, to show it whole under the button.
      */
     unfold?: { title: string; points: string[] };
     done?: string;
@@ -877,9 +878,10 @@ export type PdpDemo = {
    * A limited edition on sale now, for a demo set on its page: a banner across the top (on the phone, under the store's
    * header) names it and counts how many of the `made` are left (`left`, then `page.left`), with a bar along its foot
    * that empties as they sell, and how soon orders ship (`ships`, desktop only); at its right, the switch for restock
-   * alerts, with its words (`alerts`, a bell on the phone), on once the shopper has asked for them (`page.alerts`).
+   * alerts, with its words (`alerts`, a bell on the phone), on once the shopper has asked for them (`page.alerts`). A
+   * run that won't be made again leaves `alerts` out, and the banner has no switch.
    */
-  edition?: { name: string; made: number; left: number; ships: string; alerts: string };
+  edition?: { name: string; made: number; left: number; ships: string; alerts?: string };
   /**
    * A limited drop's line, for a demo that starts in it: a banner across the top of the product page (on the phone,
    * under the store's header) shows how many people are ahead of the shopper (`page.queue`), about how long that takes

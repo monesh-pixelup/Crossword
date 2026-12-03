@@ -896,9 +896,9 @@ function Switch({ on }: { on: boolean }) {
 /**
  * The banner across the top of a limited edition's page (`demo.edition`): a live dot, the edition's name and how many
  * of all made are left, which drops as they sell (`page.left`), and on desktop how soon orders ship. At its right, the
- * switch for restock alerts (on the phone, a bell for its words), on once the shopper has asked (`page.alerts`). A bar
- * along its foot empties with the stock. On desktop it takes the promo line's place; on the phone it sits under the
- * store's header.
+ * switch for restock alerts (on the phone, a bell for its words), on once the shopper has asked (`page.alerts`); a run
+ * that won't be made again has none. A bar along its foot empties with the stock. On desktop it takes the promo line's
+ * place; on the phone it sits under the store's header.
  */
 function EditionBanner({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   const { edition } = demo;
@@ -916,10 +916,12 @@ function EditionBanner({ demo, view, device }: { demo: PdpDemo; view: DemoView; 
         of {edition.made.toLocaleString("en-US")} left
         {!phone && <span className="text-[rgb(255_255_255/0.65)]"> · {edition.ships}</span>}
       </span>
-      <span className={cn("flex shrink-0 items-center gap-2 font-medium", phone ? "ml-auto" : "absolute right-8")}>
-        {phone ? <Icon d={icons.bell} className="size-4" /> : edition.alerts}
-        <Switch on={view.page.alerts} />
-      </span>
+      {edition.alerts && (
+        <span className={cn("flex shrink-0 items-center gap-2 font-medium", phone ? "ml-auto" : "absolute right-8")}>
+          {phone ? <Icon d={icons.bell} className="size-4" /> : edition.alerts}
+          <Switch on={view.page.alerts} />
+        </span>
+      )}
       <span className="absolute inset-x-0 bottom-0 h-[3px] bg-[rgb(255_255_255/0.16)]">
         <span className="block h-full bg-(--b-accent2) transition-[width] duration-700 ease-out" style={{ width: `${Math.round((left / edition.made) * 1000) / 10}%` }} />
       </span>
@@ -987,10 +989,12 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
   // A styling section below the fold: the page scrolls down to it once it shows, under a header that stays put. A
   // supplement's label is below the fold too, and the page opens scrolled down to it. Once Crossword sets the photo
   // filter under the delivery line, the page scrolls down far enough to show it whole, the price and shades above it
-  // (the Review Line just under the header).
+  // (the Review Line just under the header). An AI Summary that unfolds under the button takes the page down with it,
+  // far enough to show it whole, the finish and the button above it.
   const below = inlineSpot(demo) === "below";
   const label = inlineSpot(demo) === "label";
   const twins = Boolean(demo.twins && view.page.twins);
+  const unfolds = inlineSpot(demo) === "bag" && Boolean(demo.inline.unfold);
   const { photo } = view.page;
   const shoe = product.art.startsWith("sneaker");
   const pack = isPack(product);
@@ -1001,9 +1005,10 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div
           className={cn(
-            (below || demo.twins) && "transition-transform duration-700 ease-in-out",
+            (below || demo.twins || unfolds) && "transition-transform duration-700 ease-in-out",
             ((below && view.page.fit !== "hidden") || label) && "-translate-y-[500px]",
             twins && "-translate-y-[138px]",
+            unfolds && view.page.fit === "done" && "-translate-y-[144px]",
           )}
         >
           <div className="flex gap-9 px-8 pt-6">
@@ -1116,7 +1121,9 @@ function PdpDesktop({ demo, view, brand, product }: Props) {
 // Crossword's button under a waitlist takes the delivery line lower, so the page goes down far enough to keep it clear
 // of the screen's foot ("door"). Where the store's subscription app asks how often it ships, its list makes the plans
 // taller still, so the page starts low enough for the delivery line to clear the orb ("every"), and goes on down as the
-// list opens, so its gaps stand clear of a proactive message rising over the orb ("everyOpen").
+// list opens, so its gaps stand clear of a proactive message rising over the orb ("everyOpen"). An AI Summary that
+// unfolds under the button takes the page down far enough for its foot to clear the orb, the button just under the
+// banner and the swatches gone up behind it ("unfold").
 const phoneScroll = {
   none: "translate-y-0",
   launcher: "-translate-y-[64px]",
@@ -1137,6 +1144,7 @@ const phoneScroll = {
   door: "-translate-y-[68px]",
   every: "-translate-y-[150px]",
   everyOpen: "-translate-y-[290px]",
+  unfold: "-translate-y-[484px]",
 };
 
 function PdpPhone({ demo, view, brand, product }: Props) {
@@ -1179,15 +1187,17 @@ function PdpPhone({ demo, view, brand, product }: Props) {
                 ? "belowSwatches"
                 : "below"
               : "belowNoSizes"
-            : spot === "name" && !demo.inline.badge
-              ? size
-                ? "open"
-                : "none"
-              : fit !== "badge"
-                ? "open"
-                : spot === "bag"
-                  ? "badge"
-                  : "none";
+            : spot === "bag" && demo.inline.unfold && fit === "done"
+              ? "unfold"
+              : spot === "name" && !demo.inline.badge
+                ? size
+                  ? "open"
+                  : "none"
+                : fit !== "badge"
+                  ? "open"
+                  : spot === "bag"
+                    ? "badge"
+                    : "none";
   return (
     <div className="relative h-[740px] w-[360px] bg-white font-dm-sans text-(--b-ink)">
       <PhoneHeader demo={demo} view={view} brand={brand} />
