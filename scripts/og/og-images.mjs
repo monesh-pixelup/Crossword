@@ -31,6 +31,7 @@ const PAGES = [
   { dir: "app/(marketing)/blog", eyebrow: "The journal", initial: "N", rest: "otes on conversational commerce and AI shopping" },
   { dir: "app/(marketing)/legal/privacy-policy", eyebrow: "Legal", initial: "P", rest: "rivacy policy" },
   { dir: "app/(marketing)/legal/terms-of-service", eyebrow: "Legal", initial: "T", rest: "erms of service" },
+  { dir: "app/(marketing)/legal/vulnerability-disclosure", eyebrow: "Legal", initial: "V", rest: "ulnerability disclosure program" },
 ];
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

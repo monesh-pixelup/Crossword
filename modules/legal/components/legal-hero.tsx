@@ -13,7 +13,16 @@ import damask from "../assets/privacy-damask.webp";
  * headline scales down with the screen (80px from 1440px); the damask shows from 992px. `title` is the headline as
  * [swash capital, rest] pairs; `id` names the page ("privacy" labels the section with #privacy-hero-title).
  */
-export function LegalHero({ id, title }: { id: string; title: [string, string][] }) {
+export function LegalHero({
+  id,
+  title,
+  titleSize = "text-[clamp(44px,5.556vw,80px)] whitespace-nowrap max-md:text-[min(44px,11vw)]",
+}: {
+  id: string;
+  title: [string, string][];
+  /** The headline's size and wrapping; a title too long for one line at the default size passes its own. */
+  titleSize?: string;
+}) {
   return (
     <section aria-labelledby={`${id}-hero-title`} className="relative h-[303.5px] overflow-hidden bg-cream max-md:h-[220px]">
       {/*
@@ -35,7 +44,7 @@ export function LegalHero({ id, title }: { id: string; title: [string, string][]
       <div className="relative content-width pt-[71.5px] max-md:pt-12">
         <h1
           id={`${id}-hero-title`}
-          className="font-serif text-[clamp(44px,5.556vw,80px)] leading-none font-extralight whitespace-nowrap text-ink max-md:text-[min(44px,11vw)]"
+          className={`font-serif leading-none font-extralight text-ink ${titleSize}`}
         >
           {title.map(([capital, rest]) => (
             <Fragment key={capital + rest}>

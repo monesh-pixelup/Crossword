@@ -15,7 +15,7 @@ export function LegalBody({
   children,
 }: {
   label: string;
-  updated: string;
+  updated?: string;
   summary: string;
   sections: string[];
   children: ReactNode;
