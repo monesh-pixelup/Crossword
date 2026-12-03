@@ -128,17 +128,24 @@ export function RefillArt({ card, className }: { card: Extract<DemoCard, { type:
 }
 
 /**
- * A review before it's posted, as the store sends it in a message, a picture: the customer's photo beside their stars
- * and the tags it's filed under (their shade and skin), on the brand's soft colour. WhatsApp sets it at the top of the
- * message, and Messages over the words; the words say the same, so screen readers skip it.
+ * A review before it's posted, as the store sends it in a message, a picture: the customer's photo, or the product's
+ * drawing if they sent none, beside their stars and the tags it's filed under (their shade and skin, say), on the
+ * brand's soft colour. WhatsApp sets it at the top of the message, and Messages over the words; the words say the same,
+ * so screen readers skip it.
  */
 export function ReviewArt({ card, className }: { card: Extract<DemoCard, { type: "review" }>; className?: string }) {
   return (
     <span aria-hidden className={cn("flex items-stretch gap-3 bg-(--b-soft) p-2.5", className)}>
-      {card.photo && (
+      {card.photo ? (
         <span className="relative aspect-square h-full shrink-0 overflow-hidden rounded-[6px]">
           <WearPhoto skin={card.photo.skin} shade={card.photo.shade} className="absolute inset-0 size-full" />
         </span>
+      ) : (
+        card.product && (
+          <span className="relative aspect-square h-full shrink-0">
+            <ProductArt product={findProduct(card.product).product} fit className="absolute inset-0 size-full" />
+          </span>
+        )
       )}
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-2">
         <Stars stars={card.stars} className="size-4" />
@@ -667,15 +674,22 @@ export function Card({ card, view, device, picked }: { card: DemoCard; view?: De
   }
 
   if (card.type === "review") {
-    // The kit's card: the customer's photo on a tile beside the card's title, their stars, their words and the tags
-    // it's filed under; under a rule, the line on who wrote it and what they got for reviewing.
+    // The kit's card: the customer's photo (or the product's drawing) on a tile beside the card's title, their stars,
+    // their words and the tags it's filed under; under a rule, the line on who wrote it and what they got for
+    // reviewing.
     return (
       <div className={kit}>
         <div className="flex gap-3 p-[14px]">
-          {card.photo && (
+          {card.photo ? (
             <span className="relative size-16 shrink-0 overflow-hidden rounded-[10px]">
               <WearPhoto skin={card.photo.skin} shade={card.photo.shade} className="absolute inset-0 size-full" />
             </span>
+          ) : (
+            card.product && (
+              <span className="relative size-16 shrink-0 overflow-hidden rounded-[10px] bg-(--b-soft)">
+                <ProductArt product={findProduct(card.product).product} fit className="absolute inset-1 size-14" />
+              </span>
+            )
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
             <span className={label}>{card.title}</span>

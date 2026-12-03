@@ -321,11 +321,21 @@ export type DemoCard =
   | { type: "milestone"; title: string; rows: { product: string; tag: string; line: string }[]; crop?: [number, number, number, number] }
   /**
    * The customer's review before it's posted, as shoppers will see it: their photo (`photo`, the shade they wear swiped
-   * on their skin, both colours), their stars out of five, their words, the tags it's filed under (their shade and
-   * skin), and a line under it (`note`: that they bought it, and what they got for reviewing). In WhatsApp or Messages
-   * it comes as a picture of the photo beside its stars and tags, then its words.
+   * on their skin, both colours) or, if they sent none, the product's drawing (`product`, an id), their stars out of
+   * five, their words, the tags it's filed under (their shade and skin, or a ring's size and fit), and a line under it
+   * (`note`: that they bought it, and what they got for reviewing, if anything). In WhatsApp or Messages it comes as a
+   * picture of the photo or the drawing beside its stars and tags, then its words.
    */
-  | { type: "review"; title: string; stars: number; text: string; tags: string[]; photo?: { skin: string; shade: string }; note: string }
+  | {
+      type: "review";
+      title: string;
+      stars: number;
+      text: string;
+      tags: string[];
+      photo?: { skin: string; shade: string };
+      product?: string;
+      note: string;
+    }
   /**
    * Where each part of a customer's empties goes under their city's rules: its title, then a row per part, each one of
    * the brand's products (an id) with the part (`part`, "jar"), where it goes (`to`: the city's recycling cart, back

@@ -372,10 +372,10 @@ export const jewelry: JourneySummary[] = [
     brand: "arvell",
     title: "Did the ring fit? Did they love it?",
     problem: "A buyer now knows whether the ring fit and how the gift landed, and that is worth something to the next shopper.",
-    does: "A short WhatsApp check-in asks about fit, wear and how the gift went down, turns the answers into a review, and catches any fit problem early.",
+    does: "Crossword asks on WhatsApp or by text how the ring fits and how the gift went, fixes a fit problem first, then turns the answers into a review tagged with the size and fit.",
     trigger: "Ten to fourteen days after delivery.",
     goal: "Real sizing reviews for future buyers, and fit problems fixed before they become returns.",
-    channels: ["whatsapp"],
+    channels: ["whatsapp", "texts"],
     agent: "Fit feedback concierge",
   },
   {
