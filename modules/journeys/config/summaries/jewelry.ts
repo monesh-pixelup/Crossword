@@ -44,7 +44,7 @@ export const jewelry: JourneySummary[] = [
     title: "Find a gift by what it means",
     problem: "A shopper searches for a March birthstone gift or a meaningful anniversary bracelet, and worries about getting the size wrong.",
     does: "Crossword matches the occasion, birthstone or symbol to pieces that carry that meaning, and puts adjustable pieces first so size isn’t a risk.",
-    trigger: "A search for a birthstone, a symbol or an occasion, like ‘gifts under $40’.",
+    trigger: "A visit from a search engine or AI assistant to a page about a birthstone, a symbol or an occasion.",
     goal: "The shopper picks a gift that means something and will fit.",
     channels: ["on-page", "website-chat"],
     agent: "Symbol and birthstone guide",

@@ -323,12 +323,16 @@ function MoodBand({ mood, brand, phone }: { mood: Mood; brand: Brand; phone?: bo
   );
 }
 
-/** One shape the look comes in: one of its pairs, drawn on a panel in the pair's colour, its name and (on desktop) a line on it. */
+/**
+ * One shape the look comes in: one of its products, drawn on a panel in the shoe's colour (a piece of jewelry, which
+ * has none, on the brand's soft colour), its name and (on desktop) a line on it.
+ */
 function StyleCard({ style, phone }: { style: Mood["styles"][number]; phone?: boolean }) {
   const { product } = findProduct(style.product);
+  const panel = product.colors.upper ? `color-mix(in srgb, ${product.colors.upper} 24%, white)` : "color-mix(in srgb, var(--b-soft) 70%, white)";
   return (
     <div className="flex min-w-0 flex-col overflow-hidden rounded-[12px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_1px_2px_rgba(0,0,0,0.05)]">
-      <span className={cn("relative block", phone ? "h-[54px]" : "h-[74px]")} style={{ background: `color-mix(in srgb, ${product.colors.upper} 24%, white)` }}>
+      <span className={cn("relative block", phone ? "h-[54px]" : "h-[74px]")} style={{ background: panel }}>
         <ProductArt
           product={product}
           fit
@@ -417,7 +421,10 @@ function LookGrid({ demo, collection, view, device }: Props & { device: Device }
   );
 }
 
-/** A look's page on desktop: the band, the filters, then the grid, with the note beside the first two products. */
+/**
+ * A look's page on desktop: the band, the filters, then the grid, with the note beside the first two products. A step
+ * that opens the bag slides it in over the page.
+ */
 function LookDesktop({ demo, collection, mood, view, brand }: LookProps) {
   return (
     <div className="relative flex h-[600px] w-[1000px] flex-col bg-(--b-paper) font-dm-sans text-(--b-ink)">
@@ -427,6 +434,7 @@ function LookDesktop({ demo, collection, mood, view, brand }: LookProps) {
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <LookGrid demo={demo} collection={collection} view={view} brand={brand} device="desktop" />
       </div>
+      <BagDrawer demo={demo} view={view} brand={brand} product={findProduct(demo.product).product} device="desktop" />
       <ChatPanel demo={demo} view={view} brand={brand} device="desktop" />
     </div>
   );
@@ -435,7 +443,7 @@ function LookDesktop({ demo, collection, mood, view, brand }: LookProps) {
 /**
  * A look's page on the phone: the band, the filters and the note, with the products below. Once the note has narrowed
  * the page, it scrolls down past the band, so the filters sit at the top of the screen with the note and the products
- * under them.
+ * under them. A step that opens the bag slides it in over the page.
  */
 function LookPhone({ demo, collection, mood, view, brand }: LookProps) {
   const scrolled = view.page.filtered || view.page.sorted;
@@ -449,6 +457,7 @@ function LookPhone({ demo, collection, mood, view, brand }: LookProps) {
           <LookGrid demo={demo} collection={collection} view={view} brand={brand} device="phone" />
         </div>
       </div>
+      <BagDrawer demo={demo} view={view} brand={brand} product={findProduct(demo.product).product} device="phone" />
       <ChatPanel demo={demo} view={view} brand={brand} device="phone" />
       <span className="absolute bottom-2 left-1/2 z-40 h-[5px] w-[120px] -translate-x-1/2 rounded-full bg-black/80" />
     </div>

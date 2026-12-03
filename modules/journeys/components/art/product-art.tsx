@@ -2265,13 +2265,24 @@ function Dome({ id, metal }: { id: string; metal: string }) {
   );
 }
 
+/** Light in a faceted crystal (`stone`): bright up and to the left, deep down and right. */
+function Gem({ id, stone }: { id: string; stone: string }) {
+  return (
+    <radialGradient id={id} cx="0.36" cy="0.32" r="0.8">
+      <stop offset="0" stopColor={tone(stone, 0.55)} />
+      <stop offset="0.4" stopColor={stone} />
+      <stop offset="1" stopColor={tone(stone, -0.55)} />
+    </radialGradient>
+  );
+}
+
 /** A heart with its point at the foot, 30 across, its middle at 0 0. */
 const HEART = "M0 12C-4 8 -15 1.6 -15 -5.6C-15 -11.2 -10.8 -14 -7.2 -14C-3.6 -14 -1.2 -11.8 0 -9.4C1.2 -11.8 3.6 -14 7.2 -14C10.8 -14 15 -11.2 15 -5.6C15 1.6 4 8 0 12Z";
 
 /**
  * One charm on a bangle, hung at `x`, `y` where its jump ring meets the wire (the ring goes first, under the wire, and
- * the charm with `body`): a beveled star, a puffed heart, a disc engraved with flowers, or a four-leaf clover in green
- * enamel (`colors.charm`) set in the metal.
+ * the charm with `body`): a beveled star, a puffed heart, a disc engraved with flowers, a round crystal
+ * (`colors.stone`) in a polished bezel, or a four-leaf clover in green enamel (`colors.charm`) set in the metal.
  */
 function Charm({ kind, x, y, id, c, body = false }: { kind: string; x: number; y: number; id: string; c: Colors; body?: boolean }) {
   if (!body) return <ellipse cx={x} cy={y + 5.5} rx={3.8} ry={5.4} fill="none" stroke={tone(c.metal, -0.12)} strokeWidth={2.1} />;
@@ -2326,6 +2337,21 @@ function Charm({ kind, x, y, id, c, body = false }: { kind: string; x: number; y
       </g>
     );
   }
+  if (kind === "crystal") {
+    // As the necklace's drop, smaller: the bezel, the crystal in it, its facets and a glint at the top left.
+    const at = y + 25;
+    return (
+      <g>
+        <circle cx={x} cy={at} r={12.5} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.4)} strokeWidth={0.8} />
+        <circle cx={x} cy={at} r={9.4} fill={`url(#${id}-gem)`} />
+        <g stroke="#fff" strokeOpacity={0.28} strokeWidth={0.6} fill="none">
+          <path d={`M${x} ${at - 9.4}V${at + 9.4}M${x - 9.4} ${at}H${x + 9.4}M${x - 6.6} ${at - 6.6}L${x + 6.6} ${at + 6.6}M${x + 6.6} ${at - 6.6}L${x - 6.6} ${at + 6.6}`} />
+          <circle cx={x} cy={at} r={4.7} />
+        </g>
+        <ellipse cx={x - 3.5} cy={at - 4.3} rx={2.7} ry={1.75} transform={`rotate(-35 ${x - 3.5} ${at - 4.3})`} fill="#fff" fillOpacity={0.85} />
+      </g>
+    );
+  }
   // The four-leaf clover: each leaf a small heart with its point at the middle, in enamel ringed with metal.
   return (
     <g transform={`translate(${x} ${cy - 1})`}>
@@ -2366,6 +2392,7 @@ const jewelry = {
         <defs>
           <Polish id={`${id}-pol`} metal={c.metal} />
           <Dome id={`${id}-dome`} metal={c.metal} />
+          {c.stone && <Gem id={`${id}-gem`} stone={c.stone} />}
         </defs>
         <Ground id={id} cx={200} cy={210} rx={122} />
         {/* The back of the wire, in shade, with a thin line of light along its top. */}
@@ -2402,11 +2429,7 @@ const jewelry = {
         <defs>
           <Polish id={`${id}-pol`} metal={c.metal} />
           <Dome id={`${id}-dome`} metal={c.metal} />
-          <radialGradient id={`${id}-gem`} cx="0.36" cy="0.32" r="0.8">
-            <stop offset="0" stopColor={tone(c.stone, 0.55)} />
-            <stop offset="0.4" stopColor={c.stone} />
-            <stop offset="1" stopColor={tone(c.stone, -0.55)} />
-          </radialGradient>
+          <Gem id={`${id}-gem`} stone={c.stone} />
         </defs>
         <Drop id={id} dy={4}>
           {chain.map((d) => (

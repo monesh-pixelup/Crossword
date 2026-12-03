@@ -122,8 +122,8 @@ export type Product = {
    * letter).
    */
   printed?: string;
-  /** The charms hanging on a bangle, left to right. */
-  charms?: ("star" | "heart" | "flower" | "clover")[];
+  /** The charms hanging on a bangle, left to right; a `crystal` is a round one in a bezel, in `colors.stone`. */
+  charms?: ("star" | "heart" | "flower" | "clover" | "crystal")[];
   /** A brand whose logo file (see brandFile) is printed on the pack: Daygrove's pouches, sprays and kit. */
   logo?: BrandId;
   /**

@@ -59,7 +59,8 @@ export const jewelryGiftOrSelfFinder: JourneyPage = {
         {
           kicker: "New to Keepside?",
           title: "For you, or for someone special",
-          line: "Bangles, charms and birthstones.",
+          // A no-break space keeps "birth month" on one line.
+          line: "Bangles, charms and birth month crystals.",
           product: "keepside-story-bangle",
           cta: "Find a gift",
         },

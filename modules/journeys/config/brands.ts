@@ -962,14 +962,15 @@ export const brands: Record<BrandId, Brand> = {
     name: "Keepside",
     vertical: "jewelry",
     archetype: "Charms & personalized jewelry",
-    about: "Charm bangles, birthstones and engraving, made for stacking and gifting.",
+    about: "Charm bangles, birth month crystals and engraving, made for stacking and gifting.",
     domain: "shopkeepside.com",
     voice: "Cheerful and heartfelt. Talks about what a charm means and who it is for.",
     palette: { ink: "#4a1714", accent: "#c5443b", accent2: "#e7c36b", paper: "#fdf6f4", soft: "#f5dcdd" },
     wordmark: { font: "var(--font-crimson-pro)", weight: 700, case: "lower" },
     mark: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z",
     logo: { ratio: 4.667, scale: 1.5, ground: "#fdf6f4" },
-    nav: ["Bangles", "Charms", "Birthstones", "Personalize", "Gifts"],
+    // "Birth months", not "Birthstones": its crystals aren't mined stones (see the Birth Month Drop).
+    nav: ["Bangles", "Charms", "Birth months", "Personalize", "Gifts"],
     promo: "Free shipping over $85 · A gift box with every order",
     // Denver's sales tax, as for the other brands.
     tax: 0.0915,
@@ -1011,12 +1012,33 @@ export const brands: Record<BrandId, Brand> = {
         charms: ["clover"],
       },
       {
+        // The pack's Birthstone Drop, named for its month: its crystal isn't mined, and the FTC's jewelry guides
+        // (16 CFR 23.25(b)) let an imitation be called a "birthstone" only after "imitation" or "simulated".
         id: "keepside-birthstone-drop",
-        name: "Birthstone Drop",
+        name: "Birth Month Drop",
         variant: "Gold tone · May, green crystal",
         price: 42,
         art: "necklace",
         colors: { metal: "#d9ad3c", stone: "#1e9a5a" },
+      },
+      {
+        // March's, for the page on March birthdays: a crystal in aquamarine's pale sea blue, on the same chain.
+        id: "keepside-birth-month-drop-march",
+        name: "Birth Month Drop",
+        variant: "Gold tone · March, blue crystal",
+        price: 42,
+        art: "necklace",
+        colors: { metal: "#d9ad3c", stone: "#86c5d8" },
+      },
+      {
+        // The month's crystal as a charm on the expandable bangle, March's here.
+        id: "keepside-birth-month-bangle-march",
+        name: "Birth Month Bangle",
+        variant: "Gold tone · March, blue crystal",
+        price: 36,
+        art: "bangle",
+        colors: { metal: "#d9ad3c", stone: "#86c5d8" },
+        charms: ["crystal"],
       },
       {
         id: "keepside-letter-charm",
