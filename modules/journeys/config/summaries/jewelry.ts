@@ -29,7 +29,7 @@ export const jewelry: JourneySummary[] = [
     brand: "keepside",
     title: "Landing page that matches the ad",
     problem: "A shopper taps an Instagram or Pinterest ad for one bangle and wants to land on that piece, not the home page.",
-    does: "Crossword builds a landing page in the ad’s look, with the piece shown on a wrist, its finishes and live stock.",
+    does: "Crossword builds a landing page in the ad’s look, with the piece, its price, its finishes and live stock, and switches the finish in place.",
     trigger: "A visit from a Meta, Instagram or Pinterest ad, read from its campaign tags.",
     goal: "The shopper goes from ad to the piece they saw, in the finish they want.",
     channels: ["landing-page", "website-chat"],

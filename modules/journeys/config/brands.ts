@@ -1001,6 +1001,16 @@ export const brands: Record<BrandId, Brand> = {
         charms: ["clover"],
       },
       {
+        // The same bangle in silver tone, the steel's own colour with no plating, for the page that switches finishes.
+        id: "keepside-clover-bangle-silver",
+        name: "Four-Leaf Clover Bangle",
+        variant: "Silver tone · 1 charm",
+        price: 34,
+        art: "bangle",
+        colors: { metal: "#c3c7cc", charm: "#11a26b" },
+        charms: ["clover"],
+      },
+      {
         id: "keepside-birthstone-drop",
         name: "Birthstone Drop",
         variant: "Gold tone · May, green crystal",

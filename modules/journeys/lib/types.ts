@@ -900,7 +900,8 @@ export type PdpDemo = {
    * line, as the page's own words. The ad is an Instagram story: the store's handle, a kicker, its title and line over
    * the demo's product, and its button. With `video`, it is a video in a short-video feed instead (TikTok's): its
    * title over the product, the store's handle, the video's `caption` and `sound` at its foot over the button, and its
-   * `counts` (likes, comments, saves and shares) down its side, at the feed's `site`. The page, as Storybook's adaptive
+   * `counts` (likes, comments, saves and shares) down its side, at the feed's `site`; with `reels`, the feed is
+   * Instagram's Reels, whose `counts` are likes, comments, reposts and shares. The page, as Storybook's adaptive
    * pages draw it, takes the ad's `palette` in place of the brand's, at `path` (its address after the store's domain,
    * with the ad's campaign tag): its hero repeats the ad (the kicker in a pill, the title, the line, then any `pills`,
    * the first in the ad's accent, and any `shades`), over the product, or for a page built from a search ad,
@@ -913,7 +914,7 @@ export type PdpDemo = {
       title: string;
       line: string;
       cta: string;
-      video?: { site: string; caption: string; sound: string; counts: [string, string, string, string] };
+      video?: { site: string; caption: string; sound: string; counts: [string, string, string, string]; reels?: boolean };
     };
     palette: Brand["palette"];
     path: string;

@@ -145,12 +145,22 @@ const feedIcons = [
   "M13.6 4.2 21.3 11l-7.7 6.8v-4c-5.2 0-8.6 1.5-11 5.4.6-5.8 3.9-10.2 11-11Z",
 ];
 
+/** Reels' icons, white lines on the video: a heart, a speech bubble, two arrows in a loop and a paper plane. */
+const reelsIcons = [
+  "M12 20.2s-7.6-4.6-9.2-9.1C1.7 8 3.6 4.9 6.8 4.9c2.2 0 3.8 1.3 5.2 3.1 1.4-1.8 3-3.1 5.2-3.1 3.2 0 5.1 3.1 4 6.2-1.6 4.5-9.2 9.1-9.2 9.1Z",
+  "M20.4 16.2A9.6 9.6 0 1 0 16.6 19.9L21.6 21.6Z",
+  "M4.5 11V9.4a3.2 3.2 0 0 1 3.2-3.2h11.8M16.2 3l3.3 3.2-3.3 3.2M19.5 13v1.6a3.2 3.2 0 0 1-3.2 3.2H4.5M7.8 21l-3.3-3.2 3.3-3.2",
+  "M21.6 2.4 2.8 9.2l7.4 4.6 4.6 7.4ZM10.2 13.8 21.6 2.4",
+];
+
 /**
  * The store's ad as a video in a short-video feed (TikTok's), drawn without the app's own marks: the video fills the
  * phone's screen, or stands in the middle of the browser's dark page on desktop, as the feed's web page shows it. Over
  * the video, in the ad's colours, its title (in the feed's text boxes) over the product on a pale disc; at its foot,
  * the store's handle, the caption, "Sponsored", the sound, then the button and the video's progress. Down its right
- * side (beside it on desktop), the store's picture and the likes, comments, saves and shares.
+ * side (beside it on desktop), the store's picture and the likes, comments, saves and shares. In Instagram's Reels
+ * (`video.reels`), the side has likes, comments, reposts and shares, then the menu's dots and the sound's tile, and the
+ * foot starts with the store's picture and handle, "Sponsored" under it and a Follow button.
  */
 function VideoAd({ demo, landing, view, brand, device }: Props & { device: Device }) {
   const { product } = findProduct(demo.product);
@@ -158,7 +168,36 @@ function VideoAd({ demo, landing, view, brand, device }: Props & { device: Devic
   const video = ad.video;
   if (!video) return null;
   const phone = device === "phone";
-  const rail = (
+  const reels = Boolean(video.reels);
+  const shade = "drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]";
+  const count = "text-[12px] leading-4 font-semibold [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]";
+  const rail = reels ? (
+    <div className={cn("flex flex-col items-center", phone ? "gap-[17px]" : "gap-5")}>
+      {reelsIcons.map((d, i) => (
+        <span key={d} className="flex flex-col items-center gap-1">
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className={cn(shade, phone ? "size-[27px]" : "size-[25px]")}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.9}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d={d} />
+          </svg>
+          <span className={count}>{video.counts[i]}</span>
+        </span>
+      ))}
+      <svg aria-hidden viewBox="0 0 24 24" className={cn(shade, "size-6")} fill="currentColor">
+        {[5, 12, 19].map((cx) => (
+          <circle key={cx} cx={cx} cy={12} r={1.7} />
+        ))}
+      </svg>
+      <BrandMark brand={brand} size={phone ? 26 : 28} className="shadow-[0_0_0_2px_rgba(255,255,255,0.95)]" />
+    </div>
+  ) : (
     <div className={cn("flex flex-col items-center", phone ? "gap-3.5" : "gap-3")}>
       <span className="relative mb-2">
         <BrandMark brand={brand} size={phone ? 44 : 46} round className="shadow-[0_0_0_1.5px_rgba(255,255,255,0.95)]" />
@@ -171,12 +210,12 @@ function VideoAd({ demo, landing, view, brand, device }: Props & { device: Devic
       {feedIcons.map((d, i) => (
         <span key={d} className="flex flex-col items-center gap-0.5">
           <span className={cn("grid place-items-center", phone ? "size-9" : "size-12 rounded-full bg-white/12")}>
-            <svg aria-hidden viewBox="0 0 24 24" className={cn("drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]", phone ? "size-[30px]" : "size-[26px]")} fill="currentColor">
+            <svg aria-hidden viewBox="0 0 24 24" className={cn(shade, phone ? "size-[30px]" : "size-[26px]")} fill="currentColor">
               <path d={d} />
               {i === 1 && [8.2, 12, 15.8].map((cx) => <circle key={cx} cx={cx} cy={11.7} r={1.15} fill="#1d1d1d" fillOpacity={0.55} />)}
             </svg>
           </span>
-          <span className="text-[12px] leading-4 font-semibold [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]">{video.counts[i]}</span>
+          <span className={count}>{video.counts[i]}</span>
         </span>
       ))}
     </div>
@@ -186,7 +225,7 @@ function VideoAd({ demo, landing, view, brand, device }: Props & { device: Devic
       <span className="absolute inset-0 bg-[radial-gradient(circle_at_50%_44%,var(--b-paper)_0%,var(--b-soft)_42%,var(--b-accent2)_100%)]" />
       <p
         className={cn(
-          "absolute inset-x-0 px-8 text-center font-semibold text-(--b-ink)",
+          "absolute inset-x-0 px-8 text-center font-semibold text-balance text-(--b-ink)",
           phone ? "top-[132px] text-[25px] leading-[38px]" : "top-[88px] text-[21px] leading-[32px]",
         )}
       >
@@ -203,11 +242,28 @@ function VideoAd({ demo, landing, view, brand, device }: Props & { device: Devic
       {phone && <span className="absolute inset-x-0 top-0 h-[110px] bg-linear-to-b from-black/30 to-black/0" />}
       {phone && <span className="absolute inset-y-0 right-0 w-[96px] bg-linear-to-l from-black/22 to-black/0" />}
       {phone && <div className="absolute right-2 bottom-[176px]">{rail}</div>}
-      <div className={cn("absolute left-3 flex flex-col gap-1.5 [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]", phone ? "right-[64px] bottom-[100px]" : "right-4 bottom-[64px]")}>
-        <span className={cn("font-semibold", phone ? "text-[16px] leading-5" : "text-[15px] leading-5")}>{ad.handle}</span>
+      <div
+        className={cn(
+          "absolute left-3 flex flex-col [text-shadow:0_1px_2px_rgba(0,0,0,0.35)]",
+          reels ? "gap-2" : "gap-1.5",
+          phone ? "right-[64px] bottom-[100px]" : "right-4 bottom-[64px]",
+        )}
+      >
+        {reels ? (
+          <span className="flex items-center gap-2.5">
+            <BrandMark brand={brand} size={phone ? 32 : 30} round className="shadow-[0_0_0_1.5px_rgba(255,255,255,0.9)]" />
+            <span className="flex flex-col">
+              <span className={cn("font-semibold", phone ? "text-[15px] leading-[19px]" : "text-[14px] leading-[18px]")}>{ad.handle}</span>
+              <span className="text-[12px] leading-4 text-white/85">Sponsored</span>
+            </span>
+            <span className="flex h-7 items-center rounded-[8px] px-3 text-[13px] font-semibold shadow-[inset_0_0_0_1px_rgba(255,255,255,0.8)]">Follow</span>
+          </span>
+        ) : (
+          <span className={cn("font-semibold", phone ? "text-[16px] leading-5" : "text-[15px] leading-5")}>{ad.handle}</span>
+        )}
         <span className={cn(phone ? "text-[14px] leading-[19px]" : "text-[13px] leading-[18px]")}>{video.caption}</span>
         <span className="flex items-center gap-2 text-[12.5px] leading-4">
-          <span className="rounded-[3px] bg-white/25 px-1.5 py-px text-[11px] leading-4 font-medium [text-shadow:none]">Sponsored</span>
+          {!reels && <span className="rounded-[3px] bg-white/25 px-1.5 py-px text-[11px] leading-4 font-medium [text-shadow:none]">Sponsored</span>}
           <svg aria-hidden viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
             <path d="M9 17.5V5.8l10-2.3v11.7" />
             <circle cx="6.5" cy="17.5" r="2.5" fill="currentColor" stroke="none" />
@@ -218,7 +274,8 @@ function VideoAd({ demo, landing, view, brand, device }: Props & { device: Devic
       </div>
       <span
         className={cn(
-          "absolute inset-x-3 flex items-center justify-between rounded-[4px] bg-(--b-accent) px-4 font-semibold text-white",
+          "absolute inset-x-3 flex items-center justify-between bg-(--b-accent) px-4 font-semibold text-white",
+          reels ? "rounded-[8px]" : "rounded-[4px]",
           phone ? "bottom-[46px] h-11 text-[15px]" : "bottom-4 h-[38px] text-[14px]",
         )}
       >
