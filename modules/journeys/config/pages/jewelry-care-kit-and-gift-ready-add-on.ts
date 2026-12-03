@@ -45,7 +45,7 @@ export const jewelryCareKitAndGiftReadyAddOn: JourneyPage = {
   },
   demo: {
     kind: "pdp",
-    product: "keepside-birthstone-drop",
+    product: "keepside-birth-month-drop-may",
     badges: ["Birth months", "Gift box included"],
     // Crossword's shelf in the bag, under the one piece in it: the care its finish needs, each with an Add button, and
     // the line it folds to once they're in.

@@ -69,7 +69,7 @@ export const jewelryGiftOrSelfFinder: JourneyPage = {
       ],
       row: {
         title: "Best sellers",
-        products: ["keepside-story-bangle", "keepside-clover-bangle", "keepside-birthstone-drop", "keepside-letter-charm", "keepside-message-cuff"],
+        products: ["keepside-story-bangle", "keepside-clover-bangle", "keepside-birth-month-drop-may", "keepside-letter-charm", "keepside-message-cuff"],
       },
       // Blush, as on the brand's board: its gold would hide the gold-tone bangle.
       disc: "soft",

@@ -84,7 +84,7 @@ export const jewelryStylingVideoToStack: JourneyPage = {
           title: "Tess’s stack, to scale",
           panels: [
             { tag: "6-inch wrist", wrist: 6, products: ["keepside-story-bangle", "keepside-clover-bangle"], caption: "Story Bangle, Four-Leaf Clover Bangle" },
-            { tag: "13-inch neck", neck: [16, 18], products: ["keepside-birthstone-drop"], caption: "Birth Month Drop, May" },
+            { tag: "13-inch neck", neck: [16, 18], products: ["keepside-birth-month-drop-may"], caption: "Birth Month Drop, May" },
           ],
         },
         chips: ["Shop her stack · $114", "Will it fit my wrist?"],
@@ -114,7 +114,7 @@ export const jewelryStylingVideoToStack: JourneyPage = {
       {
         caption: "They tap Shop her stack. The chat steps aside, and the bag opens with all three: $114, with free shipping, in the gift box Tess opens in her video.",
         tap: "Shop her stack · $114",
-        page: { panel: "closed", cart: "open", items: 3, added: ["keepside-clover-bangle", "keepside-birthstone-drop"] },
+        page: { panel: "closed", cart: "open", items: 3, added: ["keepside-clover-bangle", "keepside-birth-month-drop-may"] },
         time: "9:08 PM",
         hold: 3000,
       },

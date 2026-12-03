@@ -64,15 +64,15 @@ export const jewelryGiftFinderQuiz: JourneyPage = {
       // The last three rows of the page, in the store's order: the shopper has scrolled nearly to its foot.
       rows: [
         ["keepside-birth-month-bangle-march", "keepside-wishbone-bangle", "keepside-letter-charm", "keepside-birth-month-drop-september"],
-        ["keepside-clover-bangle-silver", "keepside-message-cuff", "keepside-birthstone-drop", "keepside-wishbone-bangle-silver"],
+        ["keepside-clover-bangle-silver", "keepside-message-cuff", "keepside-birth-month-drop-may", "keepside-wishbone-bangle-silver"],
         ["keepside-birth-month-bangle-january", "keepside-story-bangle", "keepside-birth-month-drop-march", "keepside-clover-bangle"],
       ],
       phone: [
-        ["keepside-birthstone-drop", "keepside-wishbone-bangle-silver"],
+        ["keepside-birth-month-drop-may", "keepside-wishbone-bangle-silver"],
         ["keepside-birth-month-bangle-january", "keepside-story-bangle"],
         ["keepside-birth-month-drop-march", "keepside-clover-bangle"],
       ],
-      picks: ["keepside-birthstone-drop", "keepside-clover-bangle", "keepside-story-bangle"],
+      picks: ["keepside-birth-month-drop-may", "keepside-clover-bangle", "keepside-story-bangle"],
       rest: [
         "keepside-birth-month-bangle-march",
         "keepside-wishbone-bangle",
@@ -142,7 +142,7 @@ export const jewelryGiftFinderQuiz: JourneyPage = {
         card: {
           type: "picks",
           title: "Three for your friend",
-          products: ["keepside-birthstone-drop", "keepside-clover-bangle", "keepside-story-bangle"],
+          products: ["keepside-birth-month-drop-may", "keepside-clover-bangle", "keepside-story-bangle"],
           lines: ["May", "Luck", "Her story"],
         },
         // The cards fill the window, and the stories follow them.

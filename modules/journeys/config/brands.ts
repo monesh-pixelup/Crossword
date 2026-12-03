@@ -1023,8 +1023,9 @@ export const brands: Record<BrandId, Brand> = {
       },
       {
         // The pack's Birthstone Drop, named for its month: its crystal isn't mined, and the FTC's jewelry guides
-        // (16 CFR 23.25(b)) let an imitation be called a "birthstone" only after "imitation" or "simulated".
-        id: "keepside-birthstone-drop",
+        // (16 CFR 23.25(b)) let an imitation be called a "birthstone" only after "imitation" or "simulated". The id
+        // goes by the month too, as it shows in the demo's address bar.
+        id: "keepside-birth-month-drop-may",
         name: "Birth Month Drop",
         variant: "Gold tone · May, green crystal",
         price: 42,
