@@ -108,7 +108,7 @@ export const jewelryShopTheMakersStory: JourneyPage = {
         rating: false,
         card: {
           type: "picks",
-          title: "Hammered at our bench",
+          title: "In this story",
           products: ["orewild-pebble-stack", "orewild-tide-hoops", "orewild-moss-signet"],
           lines: ["Sterling silver", "Gold vermeil", "Moss agate"],
         },
