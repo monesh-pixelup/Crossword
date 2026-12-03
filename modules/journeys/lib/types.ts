@@ -1157,9 +1157,15 @@ export type PdpDemo = {
   /**
    * Crossword's button in the bag drawer (Dynamic components › Button), directly under the Checkout button and over the
    * store's returns link: the store's policy in short ("Wrong shade? Free swap, even opened"). It rises into place once
-   * a step sets `page.fit` past hidden, and a step taps it by its words to open the chat.
+   * a step sets `page.fit` past hidden, a step taps it by its words to open the chat, and it folds away if a later step
+   * sets `page.fit` back to hidden (once the bag no longer holds what it was about).
    */
   checkoutDoor?: string;
+  /**
+   * The store's own tags on lines in the bag drawer, by product id ("Final sale" on an engraved piece), under the
+   * line's details, as the store's builder tags the piece it builds (`builder.tag`).
+   */
+  bagTags?: Record<string, string>;
   /**
    * Crossword's line on paying in installments, above the bag's Checkout button, in the look of Storybook's Review
    * Line, as Storybook has no piece for it: `line` gives what each payment comes to, and `link`, dashed under, unfolds

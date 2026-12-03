@@ -583,10 +583,18 @@ export function BagDrawer({ demo, view, brand, product, device }: Props & { devi
         {demo.freeShipping !== undefined && <ShippingBar line={demo.freeShipping} total={total} />}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-5">
           {/* A product with no size (a supplement) shows its variant, as the products added after it do. */}
-          <BagLine product={product} price={price} unit={unit} qty={qty} details={details.filter(Boolean)} tag={demo.builder?.tag} open={Boolean(demo.plans?.cart)} />
+          <BagLine
+            product={product}
+            price={price}
+            unit={unit}
+            qty={qty}
+            details={details.filter(Boolean)}
+            tag={demo.builder?.tag ?? demo.bagTags?.[product.id]}
+            open={Boolean(demo.plans?.cart)}
+          />
           {demo.plans?.cart && <CartPlans plans={demo.plans} picked={plan?.name} product={product} view={view} device={device} />}
           {extras.map((p) => (
-            <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} fresh />
+            <BagLine key={p.id} product={p} details={[p.variant ?? "Qty 1"]} tag={demo.bagTags?.[p.id]} fresh />
           ))}
           {set && (
             <p className="flex items-center justify-between gap-3 border-b border-black/[0.07] py-3 motion-safe:animate-[jd-in_400ms_ease-out]">
@@ -682,15 +690,17 @@ function PayNote({ demo, view, device }: { demo: PdpDemo; view: DemoView; device
  * Crossword's button directly under the bag's Checkout button (`demo.checkoutDoor`), centred over the store's returns
  * link: it grows into place once the journey starts (`page.fit` past hidden), so the Checkout button and the subtotal
  * rise over it while the link under it, and the pointer resting there, stay put. Its padding leaves room for the
- * button's glow, which the growing row would otherwise clip.
+ * button's glow, which the growing row would otherwise clip. Where a later step hides it again, the button stays in
+ * the row as the row folds away, so it fades out with it.
  */
 function CheckoutDoor({ demo, view, device }: { demo: PdpDemo; view: DemoView; device: Device }) {
   if (!demo.checkoutDoor) return null;
   const shown = view.page.fit !== "hidden";
+  const seen = demo.steps.slice(0, view.step + 1).some((s) => s.page?.fit !== undefined && s.page.fit !== "hidden");
   return (
     <Reveal shown={shown} gap="mt-0.5">
       <span className="flex justify-center px-4 py-2.5">
-        {shown && <AskButton label={demo.checkoutDoor} small={device === "phone"} view={view} device={device} />}
+        {(shown || seen) && <AskButton label={demo.checkoutDoor} small={device === "phone"} view={view} device={device} />}
       </span>
     </Reveal>
   );

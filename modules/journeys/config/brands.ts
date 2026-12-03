@@ -975,7 +975,7 @@ export const brands: Record<BrandId, Brand> = {
     // Denver's sales tax, as for the other brands.
     tax: 0.0915,
     policies: [
-      "Engraved, custom and charity pieces are final sale.",
+      "Engraved, custom and charity pieces, and earrings, are final sale.",
       "A year’s cover on plating and clasps.",
       "Free shipping over $85, and a gift box with every order.",
     ],
@@ -1087,6 +1087,16 @@ export const brands: Record<BrandId, Brand> = {
         art: "bangle",
         colors: { metal: "#d9ad3c", stone: "#5ab8d0" },
         charms: ["crystal"],
+      },
+      {
+        // The same crystal on a pair of studs, for the final-sale page: earrings, which Keepside can't take back once
+        // they ship, for hygiene. Price made up, in the board's tiers.
+        id: "keepside-birth-month-studs-december",
+        name: "Birth Month Studs",
+        variant: "Gold tone · December, sky blue crystal",
+        price: 28,
+        art: "studs",
+        colors: { metal: "#d9ad3c", stone: "#5ab8d0" },
       },
       {
         id: "keepside-letter-charm",

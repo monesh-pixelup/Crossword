@@ -84,6 +84,7 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   cuff: [40, 56, 320, 148],
   stack: [110, 112, 180, 112],
   hoops: [96, 84, 214, 140],
+  studs: [74, 76, 250, 114],
   signet: [140, 76, 120, 148],
   solitaire: [132, 44, 136, 184],
   line: [62, 32, 276, 180],
@@ -2940,6 +2941,56 @@ const jewelry = {
         <Ground id={id} cx={204} cy={217} rx={104} />
         {hoop(252, 154, 0.95, 7)}
         {hoop(156, 158, 1, 3)}
+      </>
+    );
+  },
+  /**
+   * A pair of studs laid on the surface, seen from above, with their shadows: on the left one face up, a round faceted
+   * crystal (`colors.stone`) in a polished bezel (`colors.metal`); on the right the other on its side, its crystal edge
+   * on, with the cup behind it, its post and the butterfly back on the post, so the pair reads as earrings.
+   */
+  studs: (c: Colors, id: string) => {
+    const [x, y, R, r] = [164, 128, 33, 25];
+    // The stud on its side, turned a little: its middle, and its height (the bezel's width, seen edge on).
+    const [sx, sy, h] = [248, 132, 33];
+    const turn = `rotate(-16 ${sx} ${sy})`;
+    const d = r * 0.71;
+    return (
+      <>
+        <defs>
+          <Polish id={`${id}-pv`} metal={c.metal} vertical />
+          <Dome id={`${id}-dome`} metal={c.metal} />
+          <Gem id={`${id}-gem`} stone={c.stone} />
+        </defs>
+        {/* Drawn 1.3 times the sizes above, the pair's middle (218 130) moved to the frame's. */}
+        <g transform="translate(200 130) scale(1.3) translate(-218 -130)">
+        <Drop id={id} dy={4}>
+          <circle cx={x} cy={y} r={R} />
+          <g transform={turn}>
+            <path d={`M${sx - 6} ${sy - h}C${sx + 20} ${sy - h + 4} ${sx + 20} ${sy + h - 4} ${sx - 6} ${sy + h}Z`} />
+            <rect x={sx + 8} y={sy - 2} width={52} height={4} rx={2} />
+            <rect x={sx + 38} y={sy - 15} width={7} height={30} rx={3.5} />
+          </g>
+        </Drop>
+        {/* The stud face up: the bezel, the crystal in it, its facets and a glint at the top left. */}
+        <circle cx={x} cy={y} r={R} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.4)} strokeWidth={1} />
+        <circle cx={x} cy={y} r={r} fill={`url(#${id}-gem)`} />
+        <g stroke="#fff" strokeOpacity={0.28} strokeWidth={1.2} fill="none">
+          <path d={`M${x} ${y - r}V${y + r}M${x - r} ${y}H${x + r}M${x - d} ${y - d}L${x + d} ${y + d}M${x + d} ${y - d}L${x - d} ${y + d}`} />
+          <circle cx={x} cy={y} r={r / 2} />
+        </g>
+        <ellipse cx={x - 9} cy={y - 11} rx={7} ry={4.5} transform={`rotate(-35 ${x - 9} ${y - 11})`} fill="#fff" fillOpacity={0.85} />
+        {/* The stud on its side: the post and the butterfly back on it, the cup, then the crystal's face edge on. */}
+        <g transform={turn}>
+          <rect x={sx + 8} y={sy - 2} width={52} height={4} rx={2} fill={tone(c.metal, 0.1)} stroke={tone(c.metal, -0.35)} strokeWidth={0.6} />
+          <path d={`M${sx + 38} ${sy - 5}C${sx + 28} ${sy - 9} ${sx + 28} ${sy - 1} ${sx + 38} ${sy - 1}M${sx + 38} ${sy + 5}C${sx + 28} ${sy + 9} ${sx + 28} ${sy + 1} ${sx + 38} ${sy + 1}`} fill="none" stroke={tone(c.metal, -0.15)} strokeWidth={2} />
+          <rect x={sx + 38} y={sy - 15} width={7} height={30} rx={3.5} fill={`url(#${id}-pv)`} stroke={tone(c.metal, -0.4)} strokeWidth={0.6} />
+          <path d={`M${sx - 6} ${sy - h}C${sx + 20} ${sy - h + 4} ${sx + 20} ${sy + h - 4} ${sx - 6} ${sy + h}Z`} fill={`url(#${id}-pv)`} stroke={tone(c.metal, -0.4)} strokeWidth={0.8} />
+          <ellipse cx={sx - 6} cy={sy} rx={7} ry={h} fill={`url(#${id}-dome)`} stroke={tone(c.metal, -0.4)} strokeWidth={0.8} />
+          <ellipse cx={sx - 7} cy={sy} rx={4.6} ry={h - 7} fill={`url(#${id}-gem)`} />
+          <ellipse cx={sx - 8.5} cy={sy - 12} rx={1.6} ry={5} fill="#fff" fillOpacity={0.8} />
+        </g>
+        </g>
       </>
     );
   },
