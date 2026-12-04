@@ -23,7 +23,7 @@ import type { JourneyPage } from "../../lib/types";
  * sizing page's promise); and its pause of the review ask becomes help first, then the review, open to every buyer
  * whatever they say, as on the beauty reviews page (holding reviews back from unhappy customers is what the FTC calls
  * review gating). Its wrist or ring photo isn't asked for, as the demos draw no hands (the setup's controls have it),
- * so the review shows the ring's drawing instead. Its points lever goes, as Arvell runs no rewards (the FAQ says how
+ * so the review shows the ring's photo instead. Its points lever goes, as Arvell runs no rewards (the FAQ says how
  * points work where a brand does). Mine alone: the dates, the turning, the two fixes and their wording, the beads done
  * the same day, and the review's words. Sources, read 3 Dec 2026: Jewelers Mutual on stopping a ring spinning (Aug
  * 2025: a large center stone on a thin band is top-heavy, and turns to the underside), making a ring smaller without
@@ -137,7 +137,7 @@ export const jewelryRingFitAndGiftCheckIn: JourneyPage = {
           stars: 5,
           text: "She said yes, and hasn’t taken it off since.",
           tags: ["US 6.5", "Fit: a touch big", "Gift"],
-          // No photo of her hand (the demos draw none): the ring's drawing stands in.
+          // No photo of her hand (the demos show none): the ring's photo stands in.
           product: "arvell-solitaire",
           note: "Verified buyer",
         },

@@ -17,7 +17,7 @@ import type { JourneyPage } from "../../lib/types";
  * its hand-offs: fit to the sizing specialist (AGENT-SIZING-01), metals to the metals and stones specialist
  * (AGENT-MATERIAL-01), the bag to the cart and gift concierge (AGENT-THRESHOLD-01). Changed: its four finish chips (two
  * golds, a silver and a vermeil) become the page's two finish pills, as Keepside sells gold tone and silver tone; its
- * "on-body scale" isn't drawn, as the demos draw pieces, not wrists; its installment tags go, and its line on free
+ * "on-body scale" isn't drawn, as the demos show pieces, not wrists; its installment tags go, and its line on free
  * shipping over $85 is in the setup, as the shopper buys one $34 bangle and the checkout shows the shipping; its
  * holiday and fine-jewelry greetings are in the setup and the voices; and its named brands, collabs and carrier go, as
  * the site names no real brands. The wording says gold tone and silver tone, never bare gold or silver, as jewelry

@@ -37,7 +37,7 @@ export function ProductArt({
   return (
     <svg viewBox={box.join(" ")} className={className} style={style} role="img" aria-label={`${product.label ? `${product.label} ` : ""}${product.name}`}>
       {photo ? (
-        <image href={`/journeys/products/${product.id}.webp`} x={photo.box[0]} y={photo.box[1]} width={photo.box[2]} height={photo.box[3]} />
+        <image href={`/journeys/products/${photo.src ?? product.id}.webp`} x={photo.box[0]} y={photo.box[1]} width={photo.box[2]} height={photo.box[3]} />
       ) : draw ? (
         draw(product.colors, id, product)
       ) : (
@@ -107,10 +107,14 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
 };
 
 /**
- * A product's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it: its photo's, else its drawing's, or
- * the whole frame for a drawing with none.
+ * A product's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it: its photo's (the box its photo names
+ * for this, as a necklace's chain runs out of the frame, else where the photo sits), else its drawing's, or the whole
+ * frame for a drawing with none.
  */
-export const artBox = (product: Product): [number, number, number, number] => photoOf(product)?.box ?? boxes[product.art] ?? [0, 0, 400, 260];
+export const artBox = (product: Product): [number, number, number, number] => {
+  const photo = photoOf(product);
+  return photo?.fit ?? photo?.box ?? boxes[product.art] ?? [0, 0, 400, 260];
+};
 
 /** Whether a product's photo or drawing carries words or a logo, which a mirrored picture would print backwards. */
 export const isPack = (product: Product) => Boolean(product.printed || product.logo || photoOf(product)?.words);
