@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { RailAccent } from "@/components/ui/rail-accent";
 import { StampButton } from "@/components/ui/stamp-button";
-import { TextLink } from "@/components/ui/text-link";
 import { cn } from "@/lib/cn";
 import { GiltPanel } from "@/modules/dynamic-landing-pages/components/shared/livery";
 import { Rails } from "@/modules/marketing/components/rails";
@@ -13,11 +12,18 @@ import { channelLabel, stageLabel } from "../../config/taxonomy";
 import type { JourneyPage, JourneySummary } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { DemoAutoplay } from "../demo/journey-demo";
+import { AllJourneysLink, ListCrumb } from "./all-journeys-link";
 import { Label } from "./section-head";
 
 export type Crumb = { name: string; href?: string };
 
-/** Where the page sits (Home / Journeys / its vertical / itself), as the BreadcrumbList in its structured data. */
+const crumbLink =
+  "underline-offset-[3px] transition-colors hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon";
+
+/**
+ * Where the page sits (Home / Journeys / its vertical / itself), as the BreadcrumbList in its structured data. The
+ * Journeys crumb leads back to the list as the reader left it, when they came from it (see ListCrumb).
+ */
 export function Crumbs({ crumbs }: { crumbs: Crumb[] }) {
   return (
     <nav aria-label="Breadcrumb">
@@ -29,8 +35,10 @@ export function Crumbs({ crumbs }: { crumbs: Crumb[] }) {
                 /
               </span>
             )}
-            {c.href ? (
-              <Link href={c.href} className="underline-offset-[3px] transition-colors hover:text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon">
+            {c.href === "/journeys" ? (
+              <ListCrumb className={crumbLink}>{c.name}</ListCrumb>
+            ) : c.href ? (
+              <Link href={c.href} className={crumbLink}>
                 {c.name}
               </Link>
             ) : (
@@ -102,7 +110,7 @@ export function DetailHero({ summary, page, crumbs, accent }: { summary: Journey
             <StampButton href={ctaLinks.bookDemo} variant="wine">
               BOOK A DEMO
             </StampButton>
-            <TextLink href="/journeys">{detail.hero.all}</TextLink>
+            <AllJourneysLink>{detail.hero.all}</AllJourneysLink>
           </div>
         </div>
 

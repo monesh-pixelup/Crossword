@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
 import { hub, stageColors } from "../../config/hub";
 import { channelLabel, channels, stageLabel, stages, verticalLabel, verticals } from "../../config/taxonomy";
 import type { ChannelId, StageId, VerticalId } from "../../lib/types";
 import { type CardJourney, JourneyCard } from "./journey-card";
+import { forgetList } from "./journey-link";
 
 type Filters = { q: string; vertical: VerticalId | "all"; stage: StageId | "all"; channel: ChannelId | "all" };
 
@@ -38,7 +39,10 @@ function haystack({ summary }: CardJourney) {
   );
 }
 
-/** The address only changes here through writeFilters, which the component's own state already follows. */
+/**
+ * No subscription: the address changes through writeFilters, which the component's own state already follows, or by a
+ * navigation, which draws the list again.
+ */
 const noSubscription = () => () => {};
 
 /** Reads the filters from the address (?q=&vertical=&stage=&channel=), ignoring values it doesn't know. */
@@ -56,14 +60,16 @@ function readFilters(search: string): Filters {
   };
 }
 
+/** Writes the filters into the address and returns the query written there (empty for none), as location.search has it. */
 function writeFilters(f: Filters) {
   const params = new URLSearchParams();
   if (f.q.trim()) params.set("q", f.q.trim());
   if (f.vertical !== "all") params.set("vertical", f.vertical);
   if (f.stage !== "all") params.set("stage", f.stage);
   if (f.channel !== "all") params.set("channel", f.channel);
-  const query = params.toString();
-  window.history.replaceState(window.history.state, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
+  const query = params.toString() ? `?${params.toString()}` : "";
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${query}${window.location.hash}`);
+  return query;
 }
 
 /**
@@ -76,8 +82,13 @@ export function JourneyFinder({ journeys }: { journeys: CardJourney[] }) {
   // hydration matches it); once the reader changes one, their choice holds and is written back to the address.
   const search = useSyncExternalStore(noSubscription, () => window.location.search, () => "");
   const fromAddress = useMemo(() => readFilters(search), [search]);
-  const [chosen, setFilters] = useState<Filters>();
-  const filters = chosen ?? fromAddress;
+  // The reader's choice holds while the address still has it. Next keeps the list's state while a journey hides it, so
+  // after back the address has the choice, but after a link with filters of its own (a vertical's crumb) or none, the
+  // list follows the link.
+  const [chosen, setChosen] = useState<{ filters: Filters; query: string }>();
+  const filters = chosen?.query === search ? chosen.filters : fromAddress;
+  // Each time the list shows, a journey's "All journeys" link opens it afresh again (see AllJourneysLink).
+  useEffect(() => forgetList(), []);
 
   const indexed = useMemo(() => journeys.map((j) => ({ journey: j, text: haystack(j) })), [journeys]);
 
@@ -98,8 +109,7 @@ export function JourneyFinder({ journeys }: { journeys: CardJourney[] }) {
 
   const update = (patch: Partial<Filters>) => {
     const next = { ...filters, ...patch };
-    setFilters(next);
-    writeFilters(next);
+    setChosen({ filters: next, query: writeFilters(next) });
   };
 
   const countBy = <K extends "vertical" | "stage" | "channel">(key: K) => {
