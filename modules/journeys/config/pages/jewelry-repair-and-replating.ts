@@ -26,8 +26,8 @@ import type { JourneyPage } from "../../lib/types";
  * pages), and its cords go, as Orewild sells none: a claw and a chain stand in. Its six-month warranty is a real
  * brand's term, so Orewild's own first year applies (the trust and metals pages). Its "affordable" fee becomes
  * Orewild's own prices, given in the chat and confirmed at the bench. Its in-app chat becomes WhatsApp and texts, as on
- * the care page. Mine alone: the piano teacher, the dates, the lifted claw and the worn gold (drawn, as the demos use
- * no photos), the prices, the free mailer and the link to pay. Sources, read 3 Dec 2026: Jewelers Mutual on what to do
+ * the care page. Mine alone: the piano teacher, the dates, the lifted claw and the worn gold (in an image model's
+ * photos), the prices, the free mailer and the link to pay. Sources, read 3 Dec 2026: Jewelers Mutual on what to do
  * if you need a ring repair (Jun 2024: a loose stone is often fixed by tightening the prongs that hold it; don't keep
  * wearing it, and keep it safe until a jeweler sees it), six warning signs a piece is about to break (Mar 2024: a bent
  * prong or a shifted stone; don't bend a prong back yourself) and labradorite (Jan 2026: it can chip or crack on

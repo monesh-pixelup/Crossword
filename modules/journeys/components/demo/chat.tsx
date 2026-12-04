@@ -1,9 +1,8 @@
 import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { findProduct } from "../../config/brands";
-import type { Brand, PdpDemo, Person, Product, ShopperPhoto } from "../../lib/types";
+import type { Brand, PdpDemo, Person, ShopperPhoto } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
-import { Charm, Dome, Gem, hash, ProductArt, tone, WearPhoto } from "../art/product-art";
+import { WearPhoto } from "../art/product-art";
 import { Card } from "./cards";
 import { Wash } from "./game";
 import { type Device, Pointer, Text, widgetFont } from "./parts";
@@ -443,130 +442,12 @@ function HeadButton({ d }: { d: string }) {
   );
 }
 
-/** What a photo shows of a product's 400 × 260 frame: a compact, close, with a little of the counter round it. */
-const photoCrop: [number, number, number, number] = [60, 16, 280, 210];
-
-/** A bangle's photo, closer: the front of the wire and the counter before it, the back of the wire out of the frame. */
-const ringCrop: [number, number, number, number] = [84, 66, 232, 174];
-
-/** A pendant's photo: the whole of it, close, the chain running out at the top. */
-const pendantCrop: [number, number, number, number] = [93, 52, 213, 160];
-
-/** A pendant's claw at the lower right of the stone, close up, with the claw at the lower left beside it. */
-const clawCrop: [number, number, number, number] = [168, 158, 76, 57];
-
-/** The pale stone counter a photo is taken on (`crop` of the frame), lit from a window at its top left, veined. */
-function Counter({ crop }: { crop: [number, number, number, number] }) {
-  const [x, y, width, height] = crop;
-  return (
-    <svg aria-hidden viewBox={crop.join(" ")} className="absolute inset-0 size-full">
-      <defs>
-        <linearGradient id="jd-photo-stone" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#d6d2cb" />
-          <stop offset="1" stopColor="#ece9e4" />
-        </linearGradient>
-        <radialGradient id="jd-photo-window" cx="0.15" cy="0.05" r="0.9">
-          <stop offset="0" stopColor="#fff" stopOpacity={0.45} />
-          <stop offset="1" stopColor="#fff" stopOpacity={0} />
-        </radialGradient>
-      </defs>
-      <rect x={x} y={y} width={width} height={height} fill="url(#jd-photo-stone)" />
-      <path d="M60 92C112 80 150 104 198 96S286 64 340 78" fill="none" stroke="#a9a29a" strokeOpacity={0.35} strokeWidth={0.8} />
-      <path d="M60 194C96 186 128 206 158 226" fill="none" stroke="#a9a29a" strokeOpacity={0.25} strokeWidth={0.7} />
-      <rect x={x} y={y} width={width} height={height} fill="url(#jd-photo-window)" />
-    </svg>
-  );
-}
-
-/** The phone camera's falloff: the photo darker toward its corners. */
-function Corners({ crop }: { crop: [number, number, number, number] }) {
-  const [x, y, width, height] = crop;
-  return (
-    <>
-      <defs>
-        <radialGradient id="jd-photo-corners" cx="0.5" cy="0.45" r="0.75">
-          <stop offset="0.6" stopColor="#000" stopOpacity={0} />
-          <stop offset="1" stopColor="#000" stopOpacity={0.16} />
-        </radialGradient>
-      </defs>
-      <rect x={x} y={y} width={width} height={height} fill="url(#jd-photo-corners)" />
-    </>
-  );
-}
-
-/**
- * A bangle whose charm fell off ("ring-open"), close up: the bangle bare, the jump ring that held the charm still on
- * the front of the wire but twisted open at its foot, empty, and the charm on the counter in front, whole, lying flat
- * (squashed as the bangle is, seen from a little above), with the loop it hung by pointing back at the bangle and its
- * soft shadow down and to the right.
- */
-function OpenRing({ alt, product, className }: { alt: string; product: Product; className: string }) {
-  const c = product.colors;
-  const id = `jd-ring-${hash(product.id)}`;
-  // Where the charm hung, the front of the wire at its middle (the bangle drawing's spot for one charm), and the
-  // ring's middle under it.
-  const [x, y] = [200, 166];
-  const ry = y + 5.5;
-  // The ring from just right of its foot, round its top (under the wire) to just left of its foot: the gap it opened.
-  const ring = `M${x + 1.6} ${ry + 4.9}A3.8 5.4 0 1 0 ${x - 1.6} ${ry + 4.9}`;
-  // The charm, its bezel's middle at `at`, a little larger than on the wire as it's nearer, and flattened as it lies.
-  const at = [244, 203];
-  const [near, flat] = [1.15, 0.62];
-  return (
-    <span role="img" aria-label={alt} className={cn("relative block overflow-hidden bg-[#e4e1dc]", className)}>
-      <Counter crop={ringCrop} />
-      <ProductArt product={{ ...product, charms: [] }} crop={ringCrop} className="absolute inset-0 size-full" />
-      <svg aria-hidden viewBox={ringCrop.join(" ")} className="absolute inset-0 size-full">
-        <defs>
-          <Dome id={`${id}-dome`} metal={c.metal} />
-          {c.stone && <Gem id={`${id}-gem`} stone={c.stone} />}
-          {/* The ring shows only under the wire, which hides its top. */}
-          <clipPath id={`${id}-under`}>
-            <rect x={x - 10} y={y + 3.4} width={20} height={14} />
-          </clipPath>
-          <radialGradient id={`${id}-shade`}>
-            <stop offset="0" stopColor="#000" stopOpacity={0.24} />
-            <stop offset="1" stopColor="#000" stopOpacity={0} />
-          </radialGradient>
-        </defs>
-        <path d={ring} clipPath={`url(#${id}-under)`} fill="none" stroke={tone(c.metal, -0.12)} strokeWidth={2.1} strokeLinecap="round" />
-        <ellipse cx={at[0] + 2} cy={at[1] + 3} rx={17 * near} ry={17 * near * flat} fill={`url(#${id}-shade)`} />
-        <g transform={`translate(${at[0]} ${at[1]}) scale(${near} ${near * flat})`}>
-          <circle cx={-11.2} cy={-9.4} r={2.3} fill="none" stroke={tone(c.metal, -0.12)} strokeWidth={1.4} />
-          <Charm kind={product.charms?.[0] ?? "crystal"} x={0} y={-25} id={id} c={c} body />
-        </g>
-        <Corners crop={ringCrop} />
-      </svg>
-    </span>
-  );
-}
-
-/**
- * A vermeil pendant a year or more on ("lifted-claw"), the gold worn through to the silver and the claw at its lower
- * right lifted off the stone (the pendant drawing's `worn`): the whole pendant on the counter, or, `close`, that claw
- * close up, the next claw round still holding beside it.
- */
-function LiftedClaw({ alt, product, close, className }: { alt: string; product: Product; close?: boolean; className: string }) {
-  const crop = close ? clawCrop : pendantCrop;
-  return (
-    <span role="img" aria-label={alt} className={cn("relative block overflow-hidden bg-[#e4e1dc]", className)}>
-      <Counter crop={crop} />
-      <ProductArt product={{ ...product, worn: { claw: 150 } }} crop={crop} className="absolute inset-0 size-full" />
-      <svg aria-hidden viewBox={crop.join(" ")} className="absolute inset-0 size-full">
-        <Corners crop={crop} />
-      </svg>
-    </span>
-  );
-}
-
 /**
  * A photo the shopper sends (`step.photo`), as their phone took it, 4:3 in a tile with the bubbles' corners over their
- * words: WhatsApp and Messages give it their own size and corners (`className`). A product shows close up on a pale
- * stone counter, in window light, darker at the corners, with the damage drawn on it. For "cracked", a pressed
- * powder's pan breaks across in a jagged line with two branches, a piece is out at its right, showing the metal under
- * it, and that piece and its crumbs lie on the compact and the counter; for "ring-open", see OpenRing, and for
- * "lifted-claw", LiftedClaw. A shade on their skin shows its swipe close up, as the product page draws the buyers'
- * photos, its top and foot cropped.
+ * words: WhatsApp and Messages give it their own size and corners (`className`). A product with something wrong with
+ * it (`damage`) is a photo made of just that, on a stone counter: public/journeys/damage/<product>-<damage>.webp, with
+ * -close on the end for a close-up. A shade on their skin shows its swipe close up, as the product page draws the
+ * buyers' photos, its top and foot cropped.
  */
 export function Snapshot({ photo, className = "h-[162px] w-[216px] rounded-[18px]" }: { photo: ShopperPhoto; className?: string }) {
   if ("wear" in photo)
@@ -575,73 +456,21 @@ export function Snapshot({ photo, className = "h-[162px] w-[216px] rounded-[18px
         <WearPhoto skin={photo.wear.skin} shade={photo.wear.shade} className="absolute top-1/2 left-0 aspect-square h-auto w-full -translate-y-1/2" />
       </span>
     );
-  const { product } = findProduct(photo.product);
-  if (photo.damage === "ring-open") return <OpenRing alt={photo.alt} product={product} className={className} />;
-  if (photo.damage === "lifted-claw") return <LiftedClaw alt={photo.alt} product={product} close={photo.close} className={className} />;
-  const powder = product.colors.powder ?? "#cfa074";
-  const view = photoCrop.join(" ");
-  const pan = "M140 138C140 132.5 144.5 128 150 128L250 128C255.5 128 260 132.5 260 138L260 172C260 177.5 255.5 182 250 182L150 182C144.5 182 140 177.5 140 172Z";
-  // The break: across the pan, then a branch down to its front edge and one up to its back edge; finer lines off it.
-  const cracks = [
-    "M140 161L151 158L158 163L169 154L180 157L190 149L199 153L211 144L222 149L233 141",
-    "M199 153L203 161L200 168L207 176L205 182",
-    "M169 154L165 145L171 138L168 128",
-  ];
-  const fine = ["M151 158L148 150L152 143", "M222 149L226 160L221 170", "M180 157L183 166"];
-  // Where the piece came out, between the break and the pan's right edge.
-  const gap = "M233 141L244 146L252 140L262 141L262 167L250 158L239 152Z";
-  // The piece, on the compact's ledge in front of the pan, and its crumbs there and on the counter.
-  const piece = "M254 193L260 189L266 190L271 195L267 201L259 201L255 198Z";
-  const crumbs: [number, number, number][] = [
-    [246, 195, 1.8],
-    [241, 201, 1.4],
-    [276, 191, 1.6],
-    [283, 203, 1.3],
-    [291, 209, 2],
-    [298, 205, 1.2],
-    [233, 189, 1.1],
-    [103, 207, 1.4],
-  ];
+  const close = photo.damage === "lifted-claw" && photo.close ? "-close" : "";
   return (
     <span role="img" aria-label={photo.alt} className={cn("relative block overflow-hidden bg-[#e4e1dc]", className)}>
-      <Counter crop={photoCrop} />
-      <ProductArt product={product} crop={photoCrop} className="absolute inset-0 size-full" />
-      <svg aria-hidden viewBox={view} className="absolute inset-0 size-full">
-        <defs>
-          <clipPath id="jd-photo-pan">
-            <path d={pan} />
-          </clipPath>
-          <linearGradient id="jd-photo-metal" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#d4d0cb" />
-            <stop offset="1" stopColor="#9e9891" />
-          </linearGradient>
-          <radialGradient id="jd-photo-corners" cx="0.5" cy="0.45" r="0.75">
-            <stop offset="0.6" stopColor="#000" stopOpacity={0} />
-            <stop offset="1" stopColor="#000" stopOpacity={0.16} />
-          </radialGradient>
-        </defs>
-        <g clipPath="url(#jd-photo-pan)">
-          <path d={gap} fill="url(#jd-photo-metal)" />
-          <path d={gap} fill="none" stroke="#000" strokeOpacity={0.3} strokeWidth={1.4} strokeLinejoin="round" />
-          {cracks.map((d) => (
-            <g key={d} fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <path d={d} stroke="#000" strokeOpacity={0.4} strokeWidth={1.5} />
-              <path d={d} transform="translate(0.8 0.9)" stroke="#fff" strokeOpacity={0.4} strokeWidth={0.7} />
-            </g>
-          ))}
-          {fine.map((d) => (
-            <path key={d} d={d} fill="none" stroke="#000" strokeOpacity={0.22} strokeWidth={0.7} strokeLinecap="round" strokeLinejoin="round" />
-          ))}
-        </g>
-        <path d={piece} fill={powder} />
-        <path d={piece} fill="#000" fillOpacity={0.08} />
-        <path d="M255 198L259 201L267 201L271 195" fill="none" stroke="#000" strokeOpacity={0.25} strokeWidth={0.9} strokeLinejoin="round" />
-        <path d="M254 193L260 189L266 190" fill="none" stroke="#fff" strokeOpacity={0.45} strokeWidth={0.8} strokeLinejoin="round" />
-        {crumbs.map(([x, y, r]) => (
-          <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={powder} stroke="#000" strokeOpacity={0.15} strokeWidth={0.4} />
-        ))}
-        <rect x={60} y={16} width={280} height={210} fill="url(#jd-photo-corners)" />
-      </svg>
+      {/* The photos are WebP already cut to 720 × 540, three times the largest tile, so the image optimizer would add
+          nothing. */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
+      <img
+        src={`/journeys/damage/${photo.product}-${photo.damage}${close}.webp`}
+        alt=""
+        width={720}
+        height={540}
+        decoding="async"
+        draggable={false}
+        className="absolute inset-0 size-full object-cover"
+      />
     </span>
   );
 }
@@ -841,8 +670,9 @@ function Arrival({ at, children }: { at: number; children: ReactNode }) {
 }
 
 /**
- * A person's face, drawn, since the demos use no photos (Storybook's are portraits): their hair falling to their
- * shoulders behind their head, their neck, their top in its colour, their face, then their fringe, on a warm ground.
+ * A person's face, drawn, since the demos show no photos of people (Storybook's are portraits): their hair falling
+ * to their shoulders behind their head, their neck, their top in its colour, their face, then their fringe, on a warm
+ * ground.
  */
 function Face({ face, size, className }: { face: Person["face"]; size: number; className?: string }) {
   return (

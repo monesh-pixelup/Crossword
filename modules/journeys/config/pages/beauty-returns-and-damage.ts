@@ -23,7 +23,7 @@ import type { JourneyPage } from "../../lib/types";
  * demo, as Melloa sells no tools; Swayloom's voice keeps the brush, with a pin snapped or out. Its free return label
  * "with Perks" is Melloa's package protection, which covers damage and a label for unused returns, as on the shipping
  * and protection page. Its "keep items until your claim is filed" goes, since the claim is settled in the chat. Mine
- * alone: the court reporter, the order, the times, the photo (drawn, as the demos use no photos), the shade question
+ * alone: the court reporter, the order, the times, the photo (an image model's), the shade question
  * and the swap.
  */
 export const beautyReturnsAndDamage: JourneyPage = {

@@ -23,7 +23,7 @@ import type { JourneyPage } from "../../lib/types";
  * out, with a new piece or a repair, free. Its "stone" is a crystal, as Keepside's pieces hold crystals (FTC, 16 CFR
  * 23.25(b)). Its stretch bracelets and resin go, as Keepside sells neither, and its packaging photos for returns go
  * with the return, which the demo doesn't show (returns are in the starters and the FAQ, as on the final-sale page).
- * Mine alone: the bike mechanic, the dates, the order, the photo (drawn, as the demos use no photos), the wording on
+ * Mine alone: the bike mechanic, the dates, the order, the photo (an image model's), the wording on
  * wear and the spare backs.
  */
 export const jewelryWarrantyOrNormalWear: JourneyPage = {

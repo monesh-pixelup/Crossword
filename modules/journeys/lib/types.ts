@@ -664,11 +664,12 @@ export type DemoStep = {
 /**
  * A photo the shopper takes and sends in the store's chat or messages, with what it shows in words (`alt`), for screen
  * readers and the transcript: one of the brand's products (an id), close up on a stone counter, with what's wrong with
- * it drawn on it (`damage`: "cracked", a pressed powder broken across its pan, a piece out and crumbs around it;
- * "ring-open", a bangle whose charm fell off, the jump ring that held it twisted open on the wire and the charm lying
- * in front, whole; or "lifted-claw", a vermeil pendant a year or more on, its gold worn through to the silver and the
- * claw at its lower right lifted off the stone, the whole pendant on its chain or, `close`, that claw close up); or
- * the shade they wear swiped on their skin (`wear`: both colours), as the buyers' photos on a product page are drawn.
+ * it (`damage`: "cracked", a pressed powder broken across its pan, a piece out and crumbs around it; "ring-open", a
+ * bangle whose charm fell off, the jump ring that held it twisted open on the wire and the charm lying in front, whole;
+ * or "lifted-claw", a vermeil pendant a year or more on, its gold worn through to the silver and the claw at its lower
+ * right bent off the stone, the whole pendant on its chain or, `close`, that claw close up), in a photo made of just
+ * that product and that damage (see Snapshot); or the shade they wear swiped on their skin (`wear`: both colours),
+ * drawn, as the buyers' photos on a product page are.
  */
 export type ShopperPhoto = { alt: string } & (
   | { product: string; damage: "cracked" | "ring-open" }
@@ -1161,8 +1162,8 @@ export type PdpDemo = {
   notice?: { title: string; text: string; fine: string };
   /**
    * A person on the store's team who joins the chat (Storybook's Help Desk), at the steps that name them (`person`).
-   * The demos use no photos, so their face is drawn: their skin, their hair and the colour of their top. While the
-   * chat connects to them, its strip rolls from `connecting` to `replies`.
+   * The demos show no photos of people, so their face is drawn: their skin, their hair and the colour of their top.
+   * While the chat connects to them, its strip rolls from `connecting` to `replies`.
    */
   person?: Person;
   /**
