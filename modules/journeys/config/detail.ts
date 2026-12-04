@@ -9,6 +9,7 @@ export const detail = {
     shownOn: "Shown on",
     fictional: (brand: string) => `${brand} is a made-up store we use to show the journey.`,
     all: "All journeys",
+    loading: "Loading the journey",
   },
   moment: { eyebrow: "The moment", title: "When it starts", trigger: "What sets it off", state: "Where the shopper’s head is" },
   sees: {

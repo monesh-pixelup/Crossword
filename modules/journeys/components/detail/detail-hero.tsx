@@ -3,6 +3,7 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { RailAccent } from "@/components/ui/rail-accent";
 import { StampButton } from "@/components/ui/stamp-button";
 import { TextLink } from "@/components/ui/text-link";
+import { cn } from "@/lib/cn";
 import { GiltPanel } from "@/modules/dynamic-landing-pages/components/shared/livery";
 import { Rails } from "@/modules/marketing/components/rails";
 import { ctaLinks } from "@/modules/marketing/config/navigation";
@@ -110,6 +111,51 @@ export function DetailHero({ summary, page, crumbs, accent }: { summary: Journey
             <DemoAutoplay demo={page.demo} brandId={summary.brand} device="phone" short className="w-full max-w-[290px]" />
             <p className="max-w-[300px] text-center font-sans text-[12px] leading-[17px] text-cream/50">{detail.hero.fictional(brand.name)}</p>
           </div>
+        </GiltPanel>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The hero's place while a journey loads: its frame and columns, soft bars where the words go and the forest panel
+ * with an empty phone. It's at least a screen tall, so what comes after the journey (the call to action, the footer)
+ * never shows first.
+ */
+export function DetailHeroSkeleton() {
+  const bar = "block rounded-full bg-ink/[0.07] motion-safe:animate-pulse";
+  return (
+    <section aria-busy className="relative min-h-lvh bg-cream pt-16 max-md:pt-8">
+      <Rails />
+      <p role="status" className="sr-only">
+        {detail.hero.loading}
+      </p>
+      <div
+        aria-hidden
+        className="grid content-width items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_minmax(0,460px)] xl:gap-24"
+      >
+        <div className="flex flex-col items-start gap-7 max-md:gap-6">
+          <span className={cn(bar, "h-3 w-[260px] max-w-full")} />
+          <span className={cn(bar, "h-3 w-[120px]")} />
+          <span className="flex w-full max-w-[680px] flex-col gap-3 pt-[0.28em]">
+            <span className={cn(bar, "h-12 w-full max-md:h-9")} />
+            <span className={cn(bar, "h-12 w-[88%] max-md:h-9")} />
+            <span className={cn(bar, "h-12 w-[52%] max-md:h-9")} />
+          </span>
+          <span className="flex w-full max-w-[600px] flex-col gap-2.5">
+            <span className={cn(bar, "h-3.5 w-full")} />
+            <span className={cn(bar, "h-3.5 w-[94%]")} />
+            <span className={cn(bar, "h-3.5 w-[70%]")} />
+          </span>
+          <span className="flex w-full max-w-[600px] gap-10 border-t-[0.5px] border-line pt-6">
+            <span className={cn(bar, "h-9 w-[120px]")} />
+            <span className={cn(bar, "h-9 w-[120px]")} />
+            <span className={cn(bar, "h-9 w-[120px] max-sm:hidden")} />
+          </span>
+          <span className={cn(bar, "h-12 w-[180px] rounded-none")} />
+        </div>
+        <GiltPanel tone="forest" inset={12} className="px-10 pt-11 pb-8 max-md:px-6 max-md:pt-8">
+          <span className="relative mx-auto block aspect-[384/764] w-full max-w-[290px] rounded-[44px] bg-cream/[0.08] motion-safe:animate-pulse" />
         </GiltPanel>
       </div>
     </section>

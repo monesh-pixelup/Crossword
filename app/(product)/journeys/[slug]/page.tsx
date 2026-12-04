@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SITE_URL } from "@/modules/blog/lib/site";
-import { DetailHero, type Crumb } from "@/modules/journeys/components/detail/detail-hero";
+import { DetailHero, DetailHeroSkeleton, type Crumb } from "@/modules/journeys/components/detail/detail-hero";
 import { HowSection } from "@/modules/journeys/components/detail/how-section";
 import { JourneySchema } from "@/modules/journeys/components/detail/journey-schema";
 import { MomentSection } from "@/modules/journeys/components/detail/moment-section";
@@ -43,12 +43,13 @@ export async function generateMetadata({ params }: PageProps<"/journeys/[slug]">
  * search, an answer that stands alone, the demo on a loop), the moment it starts, the demo step by step with its
  * transcript, what each side gets, how it works and where its specialist sits, the same answer in three brands'
  * voices, the setup as the journey editor shows it, related journeys and the questions brands ask. As on a journal
- * post, the slug is read inside a Suspense boundary, so a navigation shows the page's shell at once.
+ * post, the slug is read inside a Suspense boundary, so a navigation shows the page's shell at once: the hero's frame,
+ * at least a screen tall, until the journey comes in.
  */
 export default function JourneyDetailPage({ params }: PageProps<"/journeys/[slug]">) {
   return (
     <main data-no-curtain>
-      <Suspense fallback={<div className="min-h-svh bg-cream" />}>
+      <Suspense fallback={<DetailHeroSkeleton />}>
         <Journey params={params} />
       </Suspense>
       <PilotCta />

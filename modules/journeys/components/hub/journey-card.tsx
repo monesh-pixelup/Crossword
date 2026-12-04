@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { hub, stageColors } from "../../config/hub";
 import { channelLabel, verticals } from "../../config/taxonomy";
 import type { JourneySummary } from "../../lib/types";
+import { JourneyLink } from "./journey-link";
 
 export type CardJourney = { summary: JourneySummary; href?: string };
 
@@ -28,9 +28,9 @@ export function JourneyCard({ journey, headingLevel = 3, className }: { journey:
 
       <Heading className="font-serif text-[25px] leading-[1.12] font-light tracking-[-0.02em] text-balance text-ink">
         {href ? (
-          <Link href={href} className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline">
+          <JourneyLink href={href} className="outline-none after:absolute after:inset-0 after:content-[''] focus-visible:underline">
             {summary.title}
-          </Link>
+          </JourneyLink>
         ) : (
           summary.title
         )}
