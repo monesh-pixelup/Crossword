@@ -1,16 +1,17 @@
 import type { CSSProperties, ReactNode } from "react";
+import { productPhotos } from "../../config/product-photos";
 import type { Product } from "../../lib/types";
 import { brandFile } from "./brand-mark";
 
 /**
- * The demo brands' products, drawn: flat shapes with soft light and a shadow, so every fictional store has
- * real-looking stock without photos that carry another brand's marks. Each drawing reads the colours it needs from
- * the product (`colors`), so one shoe drawing serves every colourway.
+ * The demo brands' products: a photo where the product has one (config/product-photos.ts), else a drawing, flat
+ * shapes with soft light and a shadow. Each drawing reads the colours it needs from the product (`colors`), so one
+ * shoe drawing serves every colourway.
  *
- * Every drawing sits in the same 400 × 260 frame, so products of a kind line up wherever they're shown. With `fit`,
- * the frame closes in on the drawing instead (see `boxes`), for a thumbnail or a flat lay that sizes each piece on its
- * own: a pair of trousers fills its tile's height, a tee its width. With `crop`, it shows only that region of the frame
- * (x, y, width, height), as a photo taken close up does.
+ * Every photo and drawing sits in the same 400 × 260 frame, so products of a kind line up wherever they're shown. With
+ * `fit`, the frame closes in on the product instead (see `artBox`), for a thumbnail or a flat lay that sizes each piece
+ * on its own: a pair of trousers fills its tile's height, a tee its width. With `crop`, it shows only that region of the
+ * frame (x, y, width, height), as a photo taken close up does.
  *
  * Gradient and filter ids come from the product's id and colours (no hooks), so a drawing works in server and client
  * components alike; the same product twice on a page shares identical definitions, which is harmless.
@@ -30,14 +31,24 @@ export function ProductArt({
 }) {
   // A worn piece (`product.worn`) gets ids of its own, as it can sit beside the new one on a page.
   const id = `pa-${hash(product.id + JSON.stringify(product.colors) + (product.worn ? JSON.stringify(product.worn) : ""))}`;
+  const photo = photoOf(product);
   const draw = drawings[product.art as keyof typeof drawings];
-  const box = crop ?? ((fit && boxes[product.art]) || [0, 0, 400, 260]);
+  const box = crop ?? (fit ? artBox(product) : [0, 0, 400, 260]);
   return (
     <svg viewBox={box.join(" ")} className={className} style={style} role="img" aria-label={`${product.label ? `${product.label} ` : ""}${product.name}`}>
-      {draw ? draw(product.colors, id, product) : <Placeholder product={product} id={id} />}
+      {photo ? (
+        <image href={`/journeys/products/${product.id}.webp`} x={photo.box[0]} y={photo.box[1]} width={photo.box[2]} height={photo.box[3]} />
+      ) : draw ? (
+        draw(product.colors, id, product)
+      ) : (
+        <Placeholder product={product} id={id} />
+      )}
     </svg>
   );
 }
+
+/** A product's photo, if it has one; a piece drawn worn (`worn`) keeps its drawing, which shows the wear. */
+const photoOf = (product: Product) => (product.worn ? undefined : productPhotos[product.id]);
 
 /** Each drawing's own box in the frame (x, y, width, height), its shadow included, for `fit`. */
 const boxes: Partial<Record<Product["art"], [number, number, number, number]>> = {
@@ -95,11 +106,14 @@ const boxes: Partial<Record<Product["art"], [number, number, number, number]>> =
   "travel-case": [96, 56, 210, 172],
 };
 
-/** A drawing's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it, or the whole frame for one with none. */
-export const artBox = (product: Product): [number, number, number, number] => boxes[product.art] ?? [0, 0, 400, 260];
+/**
+ * A product's box in the 400 × 260 frame (x, y, width, height), as `fit` draws it: its photo's, else its drawing's, or
+ * the whole frame for a drawing with none.
+ */
+export const artBox = (product: Product): [number, number, number, number] => photoOf(product)?.box ?? boxes[product.art] ?? [0, 0, 400, 260];
 
-/** Whether a product's drawing carries words or a logo, which a mirrored picture would print backwards. */
-export const isPack = (product: Product) => Boolean(product.printed || product.logo);
+/** Whether a product's photo or drawing carries words or a logo, which a mirrored picture would print backwards. */
+export const isPack = (product: Product) => Boolean(product.printed || product.logo || photoOf(product)?.words);
 
 /**
  * A word printed on a label at most `width` across: at its set size and spacing, or both scaled down until it fits
