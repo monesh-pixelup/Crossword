@@ -42,7 +42,8 @@ export const jewelryTalkToAJeweler: JourneyPage = {
     product: "arvell-bezel-pendant",
     badges: ["Natural diamond"],
     inline: { title: "" },
-    // One of Arvell's jewelers, who joins the chat at step 3. Her face is drawn, and her top is Arvell's ink.
+    // One of Arvell's jewelers, who joins the chat at step 3. Her face is a photo of a made-up person (`face` draws it
+    // if the photo goes), and her top is Arvell's ink.
     person: {
       name: "Mei Takeda",
       role: "Jeweler",

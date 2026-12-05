@@ -47,7 +47,8 @@ export const beautyTalkToAnArtist: JourneyPage = {
     },
     badges: ["Best seller", "Vegan"],
     inline: { title: "" },
-    // One of Melloa's makeup artists, who joins the chat at step 4. Her face is drawn, and her top is Melloa's red.
+    // One of Melloa's makeup artists, who joins the chat at step 4. Her face is a photo of a made-up person (`face`
+    // draws it if the photo goes), and her top is Melloa's red.
     person: {
       name: "Ines Ruiz",
       role: "Makeup artist",

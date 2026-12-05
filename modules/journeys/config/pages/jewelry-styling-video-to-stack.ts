@@ -21,8 +21,8 @@ import type { JourneyPage } from "../../lib/types";
  * big the stone is, which on Keepside is the drop's crystal); the pieces are pinned in the chat, not below, since a
  * product page shows one piece; its swap to silver or 22k vermeil goes (Keepside sells no vermeil, and switching to
  * silver tone is TOFU-02's page); its cotton pouch goes (every Keepside order comes in a gift box); its ring fit and
- * on-face pictures go (no ring or earrings in this stack); and the wrist and the neck are a display form's, drawn to
- * scale, standing in for the store's photos of each piece at known sizes.
+ * on-face pictures go (no ring or earrings in this stack); and the wrist and the neck are a display form's, photos made
+ * to scale, standing in for the store's photos of each piece at known sizes.
  */
 export const jewelryStylingVideoToStack: JourneyPage = {
   slug: "jewelry-styling-video-to-stack",

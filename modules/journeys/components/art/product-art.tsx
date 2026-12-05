@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { productPhotos } from "../../config/product-photos";
+import { scenePhoto } from "../../config/scene-photos";
 import type { Product } from "../../lib/types";
 import { brandFile } from "./brand-mark";
 
@@ -1463,10 +1464,18 @@ const wearPoses = [
 
 /**
  * A buyer's photo of a shade on their skin, as a store's reviews show them: the swipe they made, close up, across their
- * skin (`skin`), lit from the top left and shaded toward the bottom right, in the shade they wear (`shade`). `pose`
- * (0 to 3) moves and turns the swipe a little, so four photos side by side don't look the same.
+ * skin (`skin`), in the shade they wear (`shade`). A photo where the pair has one (config/scene-photos.ts), each taken
+ * on its own part of the arm and in its own light; else a drawing, lit from the top left and shaded toward the bottom
+ * right, where `pose` (0 to 3) moves and turns the swipe a little, so four photos side by side don't look the same.
  */
 export function WearPhoto({ skin, shade, pose = 0, className }: { skin: string; shade: string; pose?: number; className?: string }) {
+  const photo = scenePhoto("wear", `${skin} ${shade}`);
+  if (photo)
+    return (
+      <svg aria-hidden viewBox="0 0 100 100" className={className}>
+        <image href={photo} width={100} height={100} />
+      </svg>
+    );
   const id = `wp-${hash(skin + shade + pose)}`;
   const at = wearPoses[pose % wearPoses.length];
   return (
@@ -2527,12 +2536,20 @@ export function Charm(props: { kind: string; x: number; y: number; id: string; c
 
 /**
  * One charm on its own, for a tile in a store's builder: its jump ring and the charm (see Charm), in the piece's metal,
- * a Shaker Heart with the piece's crystals `inside` it. Every charm sits in the same box, so a letter shows smaller
- * than the heart, as it is.
+ * a Shaker Heart with the piece's crystals `inside` it. A photo where the charm has one (config/scene-photos.ts), else
+ * a drawing. Every charm sits in the same box, its jump ring at the top, so a letter shows smaller than the heart, as
+ * it is: the photos all come from one, taken of the four side by side.
  */
 export function CharmArt({ kind, product, className }: { kind: string; product: Product; className?: string }) {
-  const id = `ca-${hash(product.id + kind + JSON.stringify(product.inside ?? []))}`;
   const c = product.colors;
+  const photo = scenePhoto("charms", [c.metal, kind, ...(kind === "shaker" ? (product.inside ?? []) : [])].join(" "));
+  if (photo)
+    return (
+      <svg viewBox="-27 -3 54 58" className={className} aria-hidden>
+        <image href={photo} x={-27} y={-3} width={54} height={58} />
+      </svg>
+    );
+  const id = `ca-${hash(product.id + kind + JSON.stringify(product.inside ?? []))}`;
   return (
     <svg viewBox="-27 -3 54 58" className={className} aria-hidden>
       <defs>

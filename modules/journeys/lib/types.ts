@@ -668,8 +668,8 @@ export type DemoStep = {
  * bangle whose charm fell off, the jump ring that held it twisted open on the wire and the charm lying in front, whole;
  * or "lifted-claw", a vermeil pendant a year or more on, its gold worn through to the silver and the claw at its lower
  * right bent off the stone, the whole pendant on its chain or, `close`, that claw close up), in a photo made of just
- * that product and that damage (see Snapshot); or the shade they wear swiped on their skin (`wear`: both colours),
- * drawn, as the buyers' photos on a product page are.
+ * that product and that damage (see Snapshot); or the shade they wear swiped on their skin (`wear`: both colours), as
+ * the buyers' photos on a product page show it (see WearPhoto).
  */
 export type ShopperPhoto = { alt: string } & (
   | { product: string; damage: "cracked" | "ring-open" }
@@ -724,8 +724,8 @@ export type StoreInfo = {
   /** Today's hours: "11 AM to 9 PM". */
   hours: string;
   /**
-   * How its front is drawn: its floors, its colour, and what marks it out (a roof terrace, a tree beside it, a balcony,
-   * arched windows).
+   * How its front looks: its floors, its colour, and what marks it out (a roof terrace, a tree beside it, a balcony,
+   * arched windows), drawn where it has no photo (config/scene-photos.ts).
    */
   look: { floors: 1 | 2 | 3; tone: string; extra?: "terrace" | "tree" | "balcony" | "arches" };
 };
@@ -739,9 +739,9 @@ export type StoreInfo = {
 export type TwinsView = { photos: { skin: string; shade: string; tag?: string }[]; line: string };
 
 /**
- * Someone on the store's team, by name and role (as their messages are signed), with what their drawn face shows, and
- * the strip's two lines while the chat connects to them ("Connecting you to a makeup artist", then "Usually replies in
- * minutes").
+ * Someone on the store's team, by name and role (as their messages are signed), with what their face shows (drawn,
+ * where they have no photo), and the strip's two lines while the chat connects to them ("Connecting you to a makeup
+ * artist", then "Usually replies in minutes").
  */
 export type Person = { name: string; role: string; face: { skin: string; hair: string; top: string }; connecting: string; replies: string };
 
@@ -918,7 +918,7 @@ export type PdpDemo = {
   };
   /**
    * The store's page about its shops, for a demo that goes there (`page.screen: "stores"`): its heading, the line under
-   * it, then each shop, drawn.
+   * it, then each shop with its front.
    */
   stores?: { title: string; intro: string; list: StoreInfo[] };
   /**
@@ -1162,7 +1162,8 @@ export type PdpDemo = {
   notice?: { title: string; text: string; fine: string };
   /**
    * A person on the store's team who joins the chat (Storybook's Help Desk), at the steps that name them (`person`).
-   * The demos show no photos of people, so their face is drawn: their skin, their hair and the colour of their top.
+   * Their face is a photo of a made-up person (config/scene-photos.ts), or where they have none, drawn from `face`:
+   * their skin, their hair and the colour of their top.
    * While the chat connects to them, its strip rolls from `connecting` to `replies`.
    */
   person?: Person;

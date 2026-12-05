@@ -5,7 +5,7 @@ import type { JourneyPage } from "../../lib/types";
  * AGENT-COMMUNITY-01): a shopper in Denver's Five Points opens Stillblock's stores page, where Crossword's Ask Block
  * under the heading lists questions about the stores, their cafés and what's on. They ask about RiNo, the store nearest
  * them, then this week's events, and join Sunday's run club by text or WhatsApp, with a reminder on Saturday. Shown on
- * Stillblock, a made-up Denver store with four made-up stores drawn on the page; the shoe on `product` doesn't show.
+ * Stillblock, a made-up Denver store with four made-up stores on the page; the shoe on `product` doesn't show.
  * The board's hub page, its welcome (made Stillblock's own), its four chips (now the Ask Block's questions), its
  * flagship overview (three floors, a garden stage, a terrace café, open 11 AM to 9 PM), its runs and weekend music
  * nights, its café menu and the sign-ups saved to the CRM are kept. Its real store and architects are left out, its

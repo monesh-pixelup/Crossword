@@ -45,7 +45,7 @@ export const productPhotos: Readonly<Record<string, { box: Box; words?: true; sr
   "keepside-birth-month-ring-december": { box: [124, 53.8, 152, 183.2] },
   "keepside-birth-month-studs-december": { box: [74, 85.8, 250, 94.3] },
   "keepside-care-cloth": { box: [105.9, 48, 192.2, 182] },
-  "keepside-charm-bangle-mj": { box: [76, 40.8, 248, 180.4], words: true },
+  "keepside-charm-bangle-mj": { box: [76, 39.1, 248, 183.9], words: true },
   "keepside-charm-necklace-mj": { box: [116.5, -3, 167.6, 231], fit: [122, 60, 156, 164], words: true },
   "keepside-charm-necklace-mj-march-october": { box: [116.5, -3, 167.7, 231], fit: [122, 60, 156, 164], words: true },
   "keepside-clover-bangle": { box: [76, 37.6, 248, 186.7] },

@@ -1,5 +1,6 @@
 import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { scenePhoto } from "../../config/scene-photos";
 import type { Brand, PdpDemo, Person, ShopperPhoto } from "../../lib/types";
 import { BrandMark } from "../art/brand-mark";
 import { WearPhoto } from "../art/product-art";
@@ -446,8 +447,8 @@ function HeadButton({ d }: { d: string }) {
  * A photo the shopper sends (`step.photo`), as their phone took it, 4:3 in a tile with the bubbles' corners over their
  * words: WhatsApp and Messages give it their own size and corners (`className`). A product with something wrong with
  * it (`damage`) is a photo made of just that, on a stone counter: public/journeys/damage/<product>-<damage>.webp, with
- * -close on the end for a close-up. A shade on their skin shows its swipe close up, as the product page draws the
- * buyers' photos, its top and foot cropped.
+ * -close on the end for a close-up. A shade on their skin shows its swipe close up, as the product page shows the
+ * buyers' photos (see WearPhoto), its top and foot cropped.
  */
 export function Snapshot({ photo, className = "h-[162px] w-[216px] rounded-[18px]" }: { photo: ShopperPhoto; className?: string }) {
   if ("wear" in photo)
@@ -670,11 +671,19 @@ function Arrival({ at, children }: { at: number; children: ReactNode }) {
 }
 
 /**
- * A person's face, drawn, since the demos show no photos of people (Storybook's are portraits): their hair falling
- * to their shoulders behind their head, their neck, their top in its colour, their face, then their fringe, on a warm
- * ground.
+ * A person's face, as Storybook shows a portrait: a photo where they have one (config/scene-photos.ts), of a made-up
+ * person, head and shoulders on a warm ground; else drawn on that ground, their hair falling to their shoulders behind
+ * their head, their neck, their top in its colour, their face, then their fringe.
  */
-function Face({ face, size, className }: { face: Person["face"]; size: number; className?: string }) {
+function Face({ person, size, className }: { person: Person; size: number; className?: string }) {
+  const { face } = person;
+  const photo = scenePhoto("people", person.name);
+  if (photo)
+    return (
+      <svg aria-hidden viewBox="0 0 40 40" width={size} height={size} className={cn("block shrink-0", className)}>
+        <image href={photo} width={40} height={40} />
+      </svg>
+    );
   return (
     <svg aria-hidden viewBox="0 0 40 40" width={size} height={size} className={cn("block shrink-0", className)}>
       <rect width="40" height="40" fill="#efe4da" />
@@ -694,7 +703,7 @@ function Face({ face, size, className }: { face: Person["face"]; size: number; c
 function Avatar({ person, size }: { person: Person; size: number }) {
   return (
     <span className="relative shrink-0" style={{ width: size, height: size }}>
-      <Face face={person.face} size={size} className="rounded-full" />
+      <Face person={person} size={size} className="rounded-full" />
       <Dot />
     </span>
   );
@@ -727,7 +736,7 @@ function Joined({ person, phone }: { person: Person; phone: boolean }) {
         <Phosphor d={icons.close} className="size-3.5" />
       </span>
       <span className="relative size-11 shrink-0 rounded-[12px] bg-white shadow-[0_0_0_1px_var(--b-ink)]">
-        <Face face={person.face} size={44} className="rounded-[12px]" />
+        <Face person={person} size={44} className="rounded-[12px]" />
         <Dot />
       </span>
       <span className="flex min-w-0 flex-col self-center">
@@ -782,7 +791,7 @@ function Strip({ person, kind }: { person: Person; kind: "connect" | "joined" | 
           )}
           {kind === "joined" && (
             <>
-              <Face face={person.face} size={24} className="rounded-full shadow-[0_0_0_2px_white]" />
+              <Face person={person} size={24} className="rounded-full shadow-[0_0_0_2px_white]" />
               <span className="font-medium text-[#16171b]">{person.name}</span>
               <span>{stripWords.joined}</span>
             </>

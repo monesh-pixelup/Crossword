@@ -1,4 +1,5 @@
 import { cn } from "@/lib/cn";
+import { scenePhoto } from "../../config/scene-photos";
 import type { Brand, PdpDemo, StoreInfo } from "../../lib/types";
 import { StoreArt } from "../art/store-art";
 import { DesktopHeader, PhoneHeader } from "./pdp";
@@ -14,8 +15,9 @@ type Props = { demo: PdpDemo; stores: Stores; view: DemoView; brand: Brand };
 /**
  * The store's page about its shops, with Crossword on it: desktop (1000 × 600, the heading and Crossword's note or Ask
  * Block beside the shops, two by two) or phone (360 × 740, the note or Ask Block under the heading and the shops one
- * under another). Each shop shows its front, drawn, its corner, what it has besides the shoes and today's hours. The
- * Ask Block (`demo.askBlock`) stands from the start; the note shows once a step sets `fit`.
+ * under another). Each shop shows its front (a photo, or drawn where it has none), its corner, what it has besides the
+ * shoes and today's hours. The Ask Block (`demo.askBlock`) stands from the start; the note shows once a step sets
+ * `fit`.
  */
 export function StoresPage({ demo, view, brand, device }: { demo: PdpDemo; view: DemoView; brand: Brand; device: Device }) {
   const { stores } = demo;
@@ -42,10 +44,29 @@ function Heading({ stores, brand, device }: { stores: Stores; brand: Brand; devi
 
 function StoreCard({ store, brand, device }: { store: StoreInfo; brand: Brand; device: Device }) {
   const phone = device === "phone";
+  const photo = scenePhoto("stores", `${brand.name} ${store.name}`);
   return (
     <div className="overflow-hidden rounded-[16px] bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.05)]">
       <div className={cn("relative overflow-hidden bg-(--b-soft)", phone ? "h-[118px]" : "h-[124px]")}>
-        <StoreArt look={store.look} name={brand.name} className="absolute inset-0 size-full" />
+        {photo ? (
+          <>
+            {/* The photos are WebP already cut to 1000 wide, three times the widest card, so the image optimizer would
+                add nothing. On a card flatter than the photo, most of what's cut comes off its foot, so the roof
+                stays. */}
+            {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
+            <img
+              src={photo}
+              alt=""
+              width={1000}
+              height={429}
+              decoding="async"
+              draggable={false}
+              className="absolute inset-0 size-full object-cover object-[50%_20%]"
+            />
+          </>
+        ) : (
+          <StoreArt look={store.look} name={brand.name} className="absolute inset-0 size-full" />
+        )}
       </div>
       <div className={phone ? "px-3.5 pt-2.5 pb-3" : "px-4 pt-3 pb-3.5"}>
         <p className="flex items-baseline justify-between gap-2">

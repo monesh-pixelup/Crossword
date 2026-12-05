@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
+import { neckChains, scenePhoto } from "../../config/scene-photos";
 import type { Product } from "../../lib/types";
 import { Charm, Dome, Gem, hash, tone } from "./product-art";
 
 /**
- * Pieces drawn on a body, to scale: bangles on a wrist and a necklace on a neck, both at one scale (`U` units to the
- * inch), so the pieces are as big next to the wrist and the neck as they are in life, and a bigger wrist is drawn
- * bigger round the same bangles. No one's skin tone: the wrist and the neck are a display form's, in porcelain white.
+ * Pieces on a body, to scale: bangles on a wrist and a necklace on a neck, both at one scale (`U` units to the inch),
+ * so the pieces are as big next to the wrist and the neck as they are in life, and on a bigger wrist the charms keep
+ * their size. No one's skin tone: the wrist and the neck are a display form's, in porcelain white. A photo where the
+ * pieces have one at that size (config/scene-photos.ts), made to the same scale (the wrist's charms half an inch, the
+ * drop 8 mm across), else a drawing.
  */
 
 /** Units to the inch, for the body and the pieces alike. */
@@ -84,6 +87,13 @@ function placeBangle(wrist: number, i: number) {
  * hanging under the wrist. Its picture is 200 by 220.
  */
 export function WristPicture({ size, products, className }: { size: number; products: Product[]; className?: string }) {
+  const photo = scenePhoto("on-body", `wrist ${size} ${products.map((p) => p.id).join(" ")}`);
+  if (photo)
+    return (
+      <svg viewBox="0 0 200 220" className={className} aria-hidden>
+        <image href={photo} width={200} height={220} />
+      </svg>
+    );
   const form = FORM;
   const id = `wr-${hash(`${size}${products.map((p) => p.id).join()}`)}`;
   const k = halfWidth(size) / halfWidth(6);
@@ -158,11 +168,34 @@ export function WristPicture({ size, products, className }: { size: number; prod
 }
 
 /**
- * A necklace on a neck, from the front: the neck and the top of the chest, the collarbones, a dark top, and the
- * necklace's chain at `length` inches with its drop (`colors.stone`) at the foot, and with `max`, the chain let out to
- * that length, dashed. Its picture is 200 by 220.
+ * A necklace on a neck, from the front: the neck and the top of the chest, the necklace's chain at `length` inches with
+ * its drop (`colors.stone`) at the foot, and with `max`, the chain let out to that length, dashed. A photo, where the
+ * piece has one at that length; else drawn, with the collarbones and a dark top (`top`). Its picture is 200 by 220.
  */
 export function NeckPicture({ length, max, product, top, className }: { length: number; max?: number; product: Product; top: string; className?: string }) {
+  const label = (y: number, text: string, strong: boolean): ReactNode => (
+    <text x={110} y={y + 5} fontSize={15} fontWeight={strong ? 600 : 500} fill={strong ? "#262626" : "#737373"}>
+      {text}
+    </text>
+  );
+  const key = `neck ${length} ${product.id}`;
+  const photo = scenePhoto("on-body", key);
+  const worn = neckChains[key];
+  if (photo && worn) {
+    // The chain let out to `max`, dashed: the photo's chain with its ends where they are and its foot lower by half the
+    // extra length (as `foot` below has it), each point between moved down in proportion.
+    const [sy, low] = [worn[0][1], worn[3][1]];
+    const lower = max ? U * ((max - length) / 2) : 0;
+    const [a, b, c, d, e, f, g] = worn.map(([x, y]) => `${x} ${Math.round((sy + ((y - sy) * (low + lower - sy)) / (low - sy)) * 10) / 10}`);
+    return (
+      <svg viewBox="0 0 200 220" className={className} aria-hidden>
+        <image href={photo} width={200} height={220} />
+        {max && <path d={`M${a}C${b} ${c} ${d}C${e} ${f} ${g}`} fill="none" stroke={tone(product.colors.metal, -0.1)} strokeWidth={0.9} strokeDasharray="2.4 2.4" opacity={0.8} />}
+        {label(low + 6, `${length} in`, true)}
+        {max && label(low + lower + 2, `${max} in`, false)}
+      </svg>
+    );
+  }
   const form = FORM;
   const id = `nk-${hash(`${length}${max}${product.id}`)}`;
   // Where the chain comes round from the back of the neck, and how low it falls at each length: a 13-inch neck, so
@@ -176,11 +209,6 @@ export function NeckPicture({ length, max, product, top, className }: { length: 
   const drop = foot(length);
   const metal = product.colors.metal;
   const scale = (U * 0.315) / 25;
-  const label = (y: number, text: string, strong: boolean): ReactNode => (
-    <text x={110} y={y + 5} fontSize={15} fontWeight={strong ? 600 : 500} fill={strong ? "#262626" : "#737373"}>
-      {text}
-    </text>
-  );
   return (
     <svg viewBox="0 0 200 220" className={className} aria-hidden>
       <defs>
