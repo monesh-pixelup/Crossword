@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { StampButton } from "@/components/ui/stamp-button";
 import { cn } from "@/lib/cn";
+import { externalLinkProps } from "@/lib/external-link";
 import { ctaLinks, primaryNav } from "../config/navigation";
 import { MenuArrow } from "./menu-arrow";
 
@@ -127,6 +128,7 @@ export function MobileMenu({ tone = "dark", onOpenChange }: { tone?: "dark" | "l
                       <li key={child.label}>
                         <Link
                           href={child.href}
+                          {...externalLinkProps(child.href)}
                           onClick={() => setOpen(false)}
                           className={cn("flex items-center justify-between gap-3 transition-colors", navText, light ? "text-cream/60 hover:text-cream" : "text-black/60 hover:text-maroon")}
                         >
