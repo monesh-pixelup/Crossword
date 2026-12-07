@@ -22,7 +22,7 @@ export default function JourneysPage() {
 
   return (
     <main data-no-curtain>
-      <InnerHero id="journeys-hero-title" initial={hub.hero.initial} lines={hub.hero.lines} copy={hub.hero.copy(journeys.length)} />
+      <InnerHero id="journeys-hero-title" initial={hub.hero.initial} lines={hub.hero.lines} copy={hub.hero.copy} />
       <section aria-labelledby="journey-library-title" className="relative bg-cream">
         <Rails />
         <div className="relative flex content-width flex-col gap-8 pt-6 pb-(--section-pad-bottom) max-md:pt-2">

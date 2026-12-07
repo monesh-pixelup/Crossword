@@ -10,8 +10,7 @@ export const hub = {
   hero: {
     initial: "E",
     lines: ["very shopper journey,", "mapped"],
-    copy: (count: number) =>
-      `${count} moments where shoppers hesitate, from the first visit to the next order, and what Crossword does at each one.`,
+    copy: "The moments where shoppers hesitate, from the first visit to the next order, and what Crossword does at each one.",
   },
   finder: {
     eyebrow: "The library",
