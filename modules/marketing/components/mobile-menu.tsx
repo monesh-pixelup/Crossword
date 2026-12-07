@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { StampButton } from "@/components/ui/stamp-button";
 import { cn } from "@/lib/cn";
+import { externalLinkProps } from "@/lib/external-link";
 import { ctaLinks, primaryNav } from "../config/navigation";
 import { MenuArrow } from "./menu-arrow";
 
@@ -92,12 +93,15 @@ export function MobileMenu({ tone = "dark", onOpenChange }: { tone?: "dark" | "l
         <MenuIcon open={open} />
       </button>
 
-      {/* Unrolls from under the bar on open and rolls back up on close; inert (and hidden once closed). */}
+      {/*
+        Unrolls from under the bar on open and rolls back up on close; inert (and hidden once closed). The header is
+        fixed, so on a phone shorter than the menu the panel scrolls on its own, down to the button.
+      */}
       <div
         id={id}
         inert={!open}
         className={cn(
-          "absolute inset-x-0 top-full z-50 border-b-[0.5px] px-(--page-pad) pt-6 pb-8",
+          "absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-100%)] overflow-y-auto overscroll-contain border-b-[0.5px] px-(--page-pad) pt-6 pb-8",
           light ? "border-white/15 bg-[rgba(9,9,9,0.71)] backdrop-blur-[16px]" : "border-black/20 bg-cream",
           "transition-[clip-path,opacity,translate,visibility] duration-350 motion-reduce:transition-none",
           ease,
@@ -124,6 +128,7 @@ export function MobileMenu({ tone = "dark", onOpenChange }: { tone?: "dark" | "l
                       <li key={child.label}>
                         <Link
                           href={child.href}
+                          {...externalLinkProps(child.href)}
                           onClick={() => setOpen(false)}
                           className={cn("flex items-center justify-between gap-3 transition-colors", navText, light ? "text-cream/60 hover:text-cream" : "text-black/60 hover:text-maroon")}
                         >

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { StampButton } from "@/components/ui/stamp-button";
 import { cn } from "@/lib/cn";
+import { externalLinkProps } from "@/lib/external-link";
 import crosswordMarkLight from "../assets/crossword-mark-light.svg";
 import crosswordMark from "../assets/crossword-mark.svg";
 import featureCardDark from "@/modules/shared/assets/nav/card-dark.webp";
@@ -440,6 +441,7 @@ function ListPanel({ links, light, open, onChoose }: { links: NavLink[]; light: 
           <li key={link.label}>
             <Link
               href={link.href}
+              {...externalLinkProps(link.href)}
               onClick={onChoose}
               className={cn(
                 "block transition-colors duration-150",
