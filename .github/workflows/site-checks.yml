@@ -1,0 +1,248 @@
+# SEO/AEO and speed checks, started by Issue commands on the first "approved" or "ship it" on an issue (see the top of
+# issue-commands.yml). Measures the pages a change reaches, on the issue's preview (stage "preview") or on staging
+# (stage "staging"), compares each with production, and posts a report on the issue. The report starts with
+# <!-- site-check:<stage>:<sha> -->: that line is what lets the same command go ahead the second time, for that exact
+# commit only.
+#   Speed:   Lighthouse on phone and desktop, the middle of 3 runs per page (scripts/checks/speed.mjs).
+#   SEO/AEO: title, description, canonical and share tags, one H1, structured data, the sitemap, links between pages,
+#            words in the HTML before JavaScript runs, AI crawlers in robots.txt (scripts/checks/html.mjs).
+# A problem production already has is listed but not counted. New problems after "approved" get the label
+# ai-fix-checks; the issue watcher fixes them on the branch and runs this again with fix off.
+# The scripts always come from main: the branch only supplies the list of files it changes (scripts/checks/pages.mjs).
+name: Site checks
+run-name: "Site checks: #${{ inputs.issue }} ${{ inputs.stage }} ${{ inputs.sha }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number
+        required: true
+      command:
+        description: The command that asked for the checks
+        required: true
+        type: choice
+        options: [approved, ship it]
+      stage:
+        description: What to measure, the issue's preview or staging
+        required: true
+        type: choice
+        options: [preview, staging]
+      sha:
+        description: The commit being checked (the branch's newest, or the staging build's)
+        required: true
+      branch:
+        description: The issue's branch, named in the report
+        required: false
+        default: ""
+      fix:
+        description: Hand new problems to the issue watcher (label ai-fix-checks)
+        type: boolean
+        default: false
+      ships:
+        description: Issue numbers this staging build would send to production, for the report
+        required: false
+        default: ""
+      target:
+        description: Measure this preview or staging address instead (tests)
+        required: false
+        default: ""
+      dry_run:
+        description: Test run. Post the report, change no labels, and don't count as the check
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: site-checks-${{ inputs.issue }}-${{ inputs.stage }}
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+  N: ${{ inputs.issue }}
+  BASE: https://crossword.ai
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      pages: ${{ steps.plan.outputs.pages }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      robots: ${{ steps.plan.outputs.robots }}
+      target: ${{ steps.plan.outputs.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Pick the pages
+        id: plan
+        env:
+          STAGE: ${{ inputs.stage }}
+          SHA: ${{ inputs.sha }}
+          BRANCH: ${{ inputs.branch }}
+          SHIPS: ${{ inputs.ships }}
+          TARGET: ${{ inputs.target }}
+        run: |
+          [[ "$N" =~ ^[0-9]+$ ]] || { echo "Bad issue number: $N"; exit 1; }
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "Bad commit: $SHA"; exit 1; }
+          [[ "$BRANCH" =~ ^[A-Za-z0-9._/-]*$ ]] || { echo "Bad branch name"; exit 1; }
+          [[ "$SHIPS" =~ ^[0-9\ ]*$ ]] || { echo "Bad issue list"; exit 1; }
+          if [ -z "$TARGET" ]; then
+            if [ "$STAGE" = staging ]; then TARGET=https://staging.crossword.ai; else TARGET="https://issue-$N.preview.crossword.ai"; fi
+          fi
+          [[ "$TARGET" =~ ^https://(issue-[0-9]+\.preview|staging)\.crossword\.ai$ ]] || { echo "Bad address: $TARGET"; exit 1; }
+          git fetch --quiet origin "$SHA"
+          # Staging is measured against what production runs; a preview against the main it branched from.
+          if [ "$STAGE" = staging ]; then
+            from=$(git rev-parse -q --verify 'refs/tags/production^{commit}' || echo f7e7d28cbafae69d267414309eb32784d3c28fd7)
+          else
+            from=$(git merge-base origin/main "$SHA")
+          fi
+          node scripts/checks/pages.mjs "$from" "$SHA" > pages.json
+          cat pages.json
+          {
+            echo "pages=$(jq -c .pages pages.json)"
+            echo "matrix=$(jq -c '{include: [.pages[] as $p | ("phone", "desktop") as $d | {page: $p, device: $d}]}' pages.json)"
+            echo "robots=$(jq -r .robots pages.json)"
+            echo "target=$TARGET"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: check-pages
+          path: pages.json
+
+  speed:
+    needs: plan
+    if: needs.plan.outputs.pages != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Install Lighthouse
+        run: npm install --prefix "$RUNNER_TEMP/lighthouse" --no-audit --no-fund lighthouse@13.6.0
+      - name: Measure ${{ matrix.page }} on ${{ matrix.device }}
+        env:
+          LIGHTHOUSE: ${{ runner.temp }}/lighthouse/node_modules/.bin/lighthouse
+          PAGE: ${{ matrix.page }}
+          DEVICE: ${{ matrix.device }}
+          TARGET: ${{ needs.plan.outputs.target }}
+          OUT: speed-${{ strategy.job-index }}.json
+        run: |
+          CHROME_PATH=$(command -v google-chrome || command -v chromium) \
+            node scripts/checks/speed.mjs --page "$PAGE" --device "$DEVICE" --target "$TARGET" --base "$BASE" --runs 3 --out "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: check-speed-${{ strategy.job-index }}
+          path: speed-${{ strategy.job-index }}.json
+
+  html:
+    needs: plan
+    if: needs.plan.outputs.pages != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Check the HTML
+        env:
+          PAGES: ${{ join(fromJSON(needs.plan.outputs.pages), ',') }}
+          TARGET: ${{ needs.plan.outputs.target }}
+          ROBOTS: ${{ needs.plan.outputs.robots }}
+        run: |
+          flags=()
+          [ "$ROBOTS" = true ] && flags+=(--robots-changed)
+          node scripts/checks/html.mjs --pages "$PAGES" --target "$TARGET" --base "$BASE" --out html.json "${flags[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: check-html
+          path: html.json
+
+  report:
+    needs: [plan, speed, html]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: check-*
+          path: results
+          merge-multiple: true
+      - name: Post the report
+        env:
+          CMD: ${{ inputs.command }}
+          STAGE: ${{ inputs.stage }}
+          SHA: ${{ inputs.sha }}
+          BRANCH: ${{ inputs.branch }}
+          SHIPS: ${{ inputs.ships }}
+          FIX: ${{ inputs.fix }}
+          DRY: ${{ inputs.dry_run }}
+          TARGET: ${{ needs.plan.outputs.target }}
+        run: |
+          labelled() { gh issue view "$N" -R "$REPO" --json labels --jq '.labels[].name' | grep -qx "$1"; }
+          skip=false
+          labelled ai-skip && skip=true
+          : > ships.md
+          for i in $SHIPS; do
+            printf -- '- #%s %s\n' "$i" "$(gh issue view "$i" -R "$REPO" --json title --jq .title)" >> ships.md
+          done
+          flags=()
+          [ "$FIX" = true ] && flags+=(--fix)
+          [ "$DRY" = true ] && flags+=(--dry-run)
+          [ "$skip" = true ] && flags+=(--ai-skip)
+          problems=$(node scripts/checks/report.mjs --dir results --out report.md --command "$CMD" --stage "$STAGE" \
+            --sha "$SHA" --target "$TARGET" --base "$BASE" --branch "$BRANCH" --ships-file ships.md "${flags[@]}")
+          printf '%s\n\n---\n_Posted by the Site checks workflow_\n' "$(cat report.md)" > body.md
+          gh issue comment "$N" -R "$REPO" --body-file body.md >/dev/null
+          [ "$DRY" = true ] && exit 0
+          # New problems after "approved" go to the issue watcher; everything else waits on a person.
+          if [ "$CMD" = approved ] && [ "$STAGE" = preview ] && [ "$FIX" = true ] && [ "$problems" -gt 0 ] && [ "$skip" = false ]; then
+            gh issue edit "$N" -R "$REPO" --add-label ai-fix-checks >/dev/null
+          else
+            gh issue edit "$N" -R "$REPO" --add-label needs-you >/dev/null 2>&1 || true
+          fi
+
+  # No report means the command can't go ahead, so a failure is flagged for Anant with "check claude".
+  flag:
+    needs: [plan, report]
+    if: always() && (needs.plan.result == 'failure' || needs.report.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Flag the issue
+        env:
+          CMD: ${{ inputs.command }}
+          DRY: ${{ inputs.dry_run }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          said="This was a test run."
+          if [ "$DRY" != true ]; then
+            gh issue edit "$N" -R "$REPO" --add-label "check claude" >/dev/null 2>&1 || true
+            said="I've added \`check claude\` so Anant knows to look."
+          fi
+          gh issue comment "$N" -R "$REPO" --body "The SEO/AEO and speed checks stopped with an error, so there's no report: $RUN. $said
+
+          To go ahead without the checks, run Actions → Issue commands → Run workflow with this issue, \`$CMD\` and checks set to \`skip\`.
+
+          ---
+          _Posted by the Site checks workflow_" >/dev/null

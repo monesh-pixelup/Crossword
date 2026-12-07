@@ -29,7 +29,9 @@ const PAGES = [
   { dir: "app/(product)/managed-launch", eyebrow: "Managed Launch", initial: "A", rest: "I shouldn’t become another thing on your to-do list" },
   { dir: "app/(marketing)/pricing", eyebrow: "Pricing", initial: "S", rest: "tart free. Scale when you’re ready" },
   { dir: "app/(marketing)/blog", eyebrow: "The journal", initial: "N", rest: "otes on conversational commerce and AI shopping" },
-  { dir: "app/(marketing)/privacy", eyebrow: "Legal", initial: "P", rest: "rivacy policy" },
+  { dir: "app/(marketing)/legal/privacy-policy", eyebrow: "Legal", initial: "P", rest: "rivacy policy" },
+  { dir: "app/(marketing)/legal/terms-of-service", eyebrow: "Legal", initial: "T", rest: "erms of service" },
+  { dir: "app/(marketing)/legal/vulnerability-disclosure", eyebrow: "Legal", initial: "V", rest: "ulnerability disclosure program" },
   { dir: "app/(product)/journeys", eyebrow: "Shopper journeys", initial: "E", rest: "very shopper journey, mapped" },
 ];
 

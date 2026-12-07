@@ -5,8 +5,15 @@
 #   ship it   -> promote the staging build that contains that merge to production, then close every issue it shipped.
 #                On an issue not yet on staging it merges, builds and ships in one go, but only if staging holds
 #                nothing else that is not live; otherwise it refuses and asks for "approved" first.
-#                If staging holds other unshipped issues too, it lists them first and needs a second "ship it" within 30 min.
 #   Replies that wait on a person add the label needs-you; starting a command removes it.
+# SEO/AEO and speed checks (site-checks.yml, issue #51) come first: the first "approved" or "ship it" starts them and
+# stops, they post a report on the issue, and the same command again goes ahead. A report counts only for the commit
+# it measured: the branch's newest on the issue's preview, or, for "ship it" on a merged issue, the staging build that
+# would go live (its report lists every issue that build ships). So a new push, or a new staging build, is checked
+# again. New problems after "approved" get the label ai-fix-checks: the issue watcher fixes them on the branch and posts
+# a new report, and the command waits until the label is gone. Problems never block: the person who types the command
+# again decides. Blog posts skip the checks, and so does a run started by hand with checks=skip (the watcher re-runs a
+# blocked merge that way once the checks had passed).
 # Blog posts (issues labelled blog-post, from the Notion sync): "approved" on a post whose publishAt is still in the
 # future doesn't merge; it adds the label blog-scheduled, and Blog publishing runs "approved" again at that time.
 # Merging early would let anyone's "ship it" publish it early. Once a blog-post issue merges, "approved" starts
@@ -14,6 +21,8 @@
 # The comment must be just the command (case and a trailing "." or "!" don't matter). Anyone with write access to
 # the repository may use them. If a merge cannot happen (conflicts, a failed preview build), the issue gets the label
 # ai-merge-blocked and the issue watcher fixes the branch and runs this workflow again by hand (workflow_dispatch).
+# A run that fails adds the label "check claude" (stuck: Anant has to look) and says why on the issue; a successful
+# "approved" removes that label.
 name: Issue commands
 
 on:
@@ -33,6 +42,12 @@ on:
         description: Set by Blog publishing when a scheduled post is due (skips the wait for its publish time)
         required: false
         default: "false"
+      checks:
+        description: SEO/AEO and speed checks first (run), or go ahead without them (skip)
+        required: false
+        type: choice
+        options: [run, skip]
+        default: run
 
 permissions:
   contents: write
@@ -83,15 +98,18 @@ jobs:
     needs: parse
     if: needs.parse.outputs.cmd != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 65
     concurrency:
       group: issue-commands-${{ github.event.issue.number || inputs.issue }}
       cancel-in-progress: false
     steps:
       - name: Run the command
+        # The step's own limit leaves the job time to run "Flag the issue" when the command runs too long.
+        timeout-minutes: 60
         env:
           CMD: ${{ needs.parse.outputs.cmd }}
           SCHEDULED: ${{ inputs.scheduled }}
+          CHECKS: ${{ inputs.checks || 'run' }}
           ROUTES: ${{ vars.PRODUCTION_ROUTES }}
         run: |
           say() { gh issue comment "$N" -R "$REPO" --body "$(printf "%s$FOOTER" "$1")" >/dev/null; }
@@ -99,6 +117,8 @@ jobs:
           wait_on_people() { gh issue edit "$N" -R "$REPO" --add-label needs-you >/dev/null 2>&1 || true; }
           working() { gh issue edit "$N" -R "$REPO" --remove-label needs-you >/dev/null 2>&1 || true; }
           handback() { wait_on_people; say "$1"; exit 0; }
+          # A failure explained on the issue. The step "Flag the issue" then adds "check claude" without a second comment.
+          fail() { say "$1 I've added \`check claude\` so Anant knows to look."; touch "$RUNNER_TEMP/said-why"; exit 1; }
           # The watcher fixes blocked merges, except on ai-skip issues, where a person has to.
           block() {
             gh issue edit "$N" -R "$REPO" --add-label ai-merge-blocked >/dev/null 2>&1 || true
@@ -119,6 +139,10 @@ jobs:
           done
           # Before the first promote there is no "production" tag; count from the merge of the Cloudflare setup (#2).
           first_prod=f7e7d28cbafae69d267414309eb32784d3c28fd7
+          # Set when "ship it" checked the issue's preview, so its staging build doesn't need a second check.
+          on_preview=false
+          # The commit the checks measured on the issue's preview: the merge takes that commit and nothing newer.
+          checked=""
 
           # The newest commit on main for this issue: its first line ends in "(#N)", as "approved" merges do.
           merged_sha() {
@@ -135,7 +159,7 @@ jobs:
             [[ "$prod" =~ ^[0-9a-f]{40}$ ]] || prod=$first_prod
             list=$(gh api "repos/$REPO/compare/$prod...$1" \
               --jq '.commits[].commit.message | split("\n")[0] | (capture("\\(#(?<n>[0-9]+)\\)$") | .n)') \
-              || { say "I couldn't compare production (${prod::7}) with ${1::7}, so nothing went to production."; exit 1; }
+              || fail "I couldn't compare production (${prod::7}) with ${1::7}, so nothing went to production."
             : > "$2"
             for i in $(sort -un <<<"$list"); do
               [ "$(gh api "repos/$REPO/issues/$i" --jq .state)" = open ] && echo "$i" >> "$2"
@@ -167,25 +191,81 @@ jobs:
             echo "$due"
           }
 
+          # Waits for the preview build of commit $1 and blocks the command if it failed ($2: what didn't happen).
+          preview_ok() {
+            local status conclusion i
+            for i in $(seq 1 40); do
+              read -r status conclusion < <(gh api "repos/$REPO/actions/workflows/preview.yml/runs?head_sha=$1&per_page=1" --jq '.workflow_runs[0] | [.status // "none", .conclusion // "none"] | @tsv')
+              [ "$status" = completed ] || [ "$status" = none ] && break
+              sleep 30
+            done
+            [ "$conclusion" = success ] || block "The preview build for ${1::7} did not pass ($status/$conclusion), so I haven't $2. The watcher will look at it."
+          }
+
+          # SEO/AEO and speed checks (see the top of this file). Site checks' report for stage $1 and commit $2 is on
+          # the issue when a comment from github-actions holds its marker.
+          reported() {
+            gh api "repos/$REPO/issues/$N/comments?per_page=100" --paginate \
+              --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | contains(\"<!-- site-check:$1:$2 -->\")))] | length" \
+              | awk '{n += $1} END {print n + 0}'
+          }
+          checks_running() {
+            local s titles
+            for s in queued in_progress waiting pending requested; do
+              titles=$(gh api "repos/$REPO/actions/workflows/site-checks.yml/runs?status=$s&per_page=100" --jq '.workflow_runs[].display_title') || continue
+              grep -qxF "Site checks: #$N $1 $2" <<<"$titles" && return 0
+            done
+            return 1
+          }
+          # Starts Site checks for stage $1 and commit $2 ($3: hand new problems to the watcher, $4: issues that ship).
+          start_checks() {
+            local named=""
+            [ "$1" = preview ] && named=$branch
+            gh workflow run site-checks.yml -R "$REPO" --ref "$GITHUB_REF_NAME" -f issue="$N" -f command="$CMD" \
+              -f stage="$1" -f sha="$2" -f branch="$named" -f fix="$3" -f ships="$4" \
+              || fail "I couldn't start the SEO/AEO and speed checks, so nothing was merged or shipped."
+          }
+          # The checks on the issue's preview. Returns once there is a report for the branch's newest commit; until
+          # then it starts them, or says what they're waiting on, and stops the run.
+          checks_on_preview() {
+            [ "$CHECKS" = skip ] && return 0
+            gh api "repos/$REPO/branches/$branch" >/dev/null 2>&1 \
+              || handback "There's no branch \`$branch\`, so there's nothing to check yet."
+            local head fix=false
+            head=$(gh api "repos/$REPO/branches/$branch" --jq .commit.sha)
+            if labelled ai-fix-checks; then
+              say "Claude is still fixing what the SEO/AEO and speed checks found on \`$branch\`, and will post a new report here. Comment \`$CMD\` again after it. To go ahead as it is instead, remove the label \`ai-fix-checks\` and comment \`$CMD\` again."
+              exit 0
+            fi
+            if [ "$(reported preview "$head")" -gt 0 ]; then checked=$head; return 0; fi
+            if checks_running preview "$head"; then
+              say "The SEO/AEO and speed checks for ${head::7} are still running. The report will appear here; then comment \`$CMD\` again."
+              exit 0
+            fi
+            preview_ok "$head" "started the checks"
+            [ "$CMD" = approved ] && ! labelled ai-skip && fix=true
+            start_checks preview "$head" "$fix" ""
+            say "Got \`$CMD\` from @$ACTOR. First the SEO/AEO and speed checks run on https://issue-$N.preview.crossword.ai (\`$branch\` at ${head::7}), compared with production. That takes about 10 minutes. I'll post the report here; then comment \`$CMD\` again to go ahead."
+            exit 0
+          }
+
           # Merge the issue's branch into main and deploy staging. Leaves the merge in $sha.
           do_approve() {
             gh api "repos/$REPO/branches/$branch" >/dev/null 2>&1 \
               || handback "There's no branch \`$branch\`, so there's nothing to merge yet."
 
-            # The fix must have passed its preview build.
+            # The fix must have passed its preview build, and the checks, when they ran, must have measured it.
             head=$(gh api "repos/$REPO/branches/$branch" --jq .commit.sha)
-            for i in $(seq 1 40); do
-              read -r status conclusion < <(gh api "repos/$REPO/actions/workflows/preview.yml/runs?head_sha=$head&per_page=1" --jq '.workflow_runs[0] | [.status // "none", .conclusion // "none"] | @tsv')
-              [ "$status" = completed ] || [ "$status" = none ] && break
-              sleep 30
-            done
-            [ "$conclusion" = success ] || block "The preview build for ${head::7} did not pass ($status/$conclusion), so I haven't merged. The watcher will look at it."
+            [ -z "$checked" ] || [ "$head" = "$checked" ] \
+              || handback "\`$branch\` got a new commit (${head::7}) after the SEO/AEO and speed checks measured ${checked::7}, so I haven't merged. Comment \`$CMD\` again to check the new commit."
+            preview_ok "$head" merged
 
             # Merge with a merge commit. (The organization doesn't let workflows open pull requests, so the merge
-            # commit is the record: it names the issue and who approved it.)
+            # commit is the record: it names the issue and who approved it.) It merges the commit checked above,
+            # so a push that lands meanwhile stays out.
             title=$(gh issue view "$N" -R "$REPO" --json title --jq .title)
             msg=$(printf 'Merge %s: %s (#%s)\n\nApproved on issue #%s by @%s (%s).' "$branch" "$title" "$N" "$N" "$ACTOR" "$CMD")
-            code=$(gh api -X POST "repos/$REPO/merges" -f base=main -f head="$branch" -f commit_message="$msg" \
+            code=$(gh api -X POST "repos/$REPO/merges" -f base=main -f head="$head" -f commit_message="$msg" \
               -i 2>/dev/null | head -1 | awk '{print $2}')
             case "$code" in
               201) ;;
@@ -208,6 +288,8 @@ jobs:
             [ -n "$run" ] || block "Merged \`$branch\` into main (${sha::7}), but the staging deploy didn't start."
             gh run watch "$run" -R "$REPO" --exit-status --interval 20 >/dev/null \
               || block "Merged \`$branch\` into main (${sha::7}), but the staging deploy failed: $GITHUB_SERVER_URL/$REPO/actions/runs/$run"
+            # Merged and on staging, so nothing is stuck any more.
+            gh issue edit "$N" -R "$REPO" --remove-label "check claude" >/dev/null 2>&1 || true
           }
 
           # Send the newest staging build that contains $sha to production and close every issue it ships.
@@ -219,7 +301,7 @@ jobs:
               if [ "$st" = ahead ] || [ "$st" = identical ]; then run=$cand; break; fi
               sleep 30
             done
-            [ -n "$run" ] || { say "I couldn't find a staging deploy that includes ${sha::7}, so nothing went to production."; exit 1; }
+            [ -n "$run" ] || fail "I couldn't find a staging deploy that includes ${sha::7}, so nothing went to production."
 
             unshipped "$cand_sha" issues.txt
             if ! grep -qx "$N" issues.txt; then
@@ -229,21 +311,16 @@ jobs:
             fi
             grep -vx "$N" issues.txt > others.txt || true
 
-            # Staging holds other issues too: list them and wait for a second "ship it" on this issue within 30
-            # minutes, against the same staging build.
-            marker="<!-- ship-confirm:$cand_sha -->"
-            if [ -s others.txt ]; then
-              since=$(date -u -d '30 minutes ago' +%Y-%m-%dT%H:%M:%SZ)
-              asked=$(gh api "repos/$REPO/issues/$N/comments?since=$since&per_page=100" \
-                --jq "[.[] | select(.user.login == \"github-actions[bot]\" and .created_at >= \"$since\" and (.body | contains(\"$marker\")))] | length")
-              if [ "${asked:-0}" = 0 ]; then
-                handback "$marker
-          Production ships everything on staging at once, and staging has $(wc -l < issues.txt) issues that aren't live yet:
-
-          $(listing issues.txt)
-
-          **Next step:** comment \`ship it\` again on this issue within 30 minutes to send all of them to production. I'll close each one once it's live. If staging changes or the 30 minutes pass, I'll list them again first."
+            # The checks on staging, the exact build that would go live. Their report lists every issue it ships,
+            # so the second "ship it" is also the go-ahead for those.
+            if [ "$CHECKS" != skip ] && [ "$on_preview" != true ] && [ "$(reported staging "$cand_sha")" -eq 0 ]; then
+              if checks_running staging "$cand_sha"; then
+                say "The SEO/AEO and speed checks for the staging build (main at ${cand_sha::7}) are still running. The report will appear here; then comment \`ship it\` again."
+                exit 0
               fi
+              start_checks staging "$cand_sha" false "$(paste -sd' ' issues.txt)"
+              say "First the SEO/AEO and speed checks run on https://staging.crossword.ai, the build that would go live (main at ${cand_sha::7}), compared with production. That takes about 10 minutes. I'll post the report here, with every issue this build would ship; then comment \`ship it\` again to send it to production."
+              exit 0
             fi
 
             since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -254,9 +331,9 @@ jobs:
               prun=$(gh api "repos/$REPO/actions/workflows/promote.yml/runs?created=>=$since&per_page=1" --jq '.workflow_runs[0].id // empty')
               [ -n "$prun" ] && break
             done
-            [ -n "$prun" ] || { wait_on_people; say "The production deploy didn't start, so nothing changed on production."; exit 1; }
+            [ -n "$prun" ] || { wait_on_people; fail "The production deploy didn't start, so nothing changed on production."; }
             gh run watch "$prun" -R "$REPO" --exit-status --interval 20 >/dev/null \
-              || { wait_on_people; say "The production deploy failed, so production still serves the previous build: $GITHUB_SERVER_URL/$REPO/actions/runs/$prun"; exit 1; }
+              || { wait_on_people; fail "The production deploy failed, so production still serves the previous build: $GITHUB_SERVER_URL/$REPO/actions/runs/$prun."; }
             if [ -z "$ROUTES" ]; then
               where="Production isn't attached to crossword.ai yet, so the live site hasn't changed."
             else
@@ -305,6 +382,7 @@ jobs:
             exit 0
           fi
           if [ "$CMD" = approved ]; then
+            checks_on_preview
             say "Got \`approved\` from @$ACTOR. Merging \`$branch\` and deploying staging now. This takes about 5 minutes; I'll reply here when it's done."
             do_approve
             handback "Live on staging: https://staging.crossword.ai (main at ${sha::7}, which includes \`$branch\`).
@@ -330,9 +408,25 @@ jobs:
 
           **Next step:** comment \`approved\` to put this fix on staging first, then \`ship it\`. That ships all of them together."
             fi
+            # Checked on its preview, so the staging build this merge makes isn't checked again.
+            checks_on_preview
+            on_preview=true
             say "Got \`ship it\` from @$ACTOR. Nothing else is waiting on staging, so I'll merge \`$branch\`, build it and send it straight to production. This takes about 10 minutes; I'll reply here when it's done."
             do_approve
           else
             say "Got \`ship it\` from @$ACTOR. Checking what's on staging; I'll reply here in a few minutes."
           fi
           do_ship
+
+      # Any failed run, explained or not, flags the issue for Anant with "check claude". A failure that fail() already
+      # explained gets no second comment.
+      - name: Flag the issue
+        if: failure()
+        env:
+          CMD: ${{ needs.parse.outputs.cmd }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue edit "$N" -R "$REPO" --add-label "check claude" >/dev/null 2>&1 || true
+          if [ ! -f "$RUNNER_TEMP/said-why" ]; then
+            gh issue comment "$N" -R "$REPO" --body "$(printf "\`%s\` stopped with an error before it finished: %s. I've added \`check claude\` so Anant knows to look.$FOOTER" "$CMD" "$RUN")" >/dev/null || true
+          fi

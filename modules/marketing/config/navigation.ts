@@ -67,7 +67,16 @@ export const primaryNav: NavItem[] = [
   },
   { label: "Managed Launch", href: "/managed-launch" },
   { label: "Pricing", href: "/pricing" },
-  { label: "Blog", href: "/blog" },
+  {
+    label: "Resources",
+    href: "/blog",
+    hasMenu: true,
+    children: [
+      { label: "Blog", href: "/blog" },
+      { label: "Trust & security", href: "/trust-and-security" },
+      { label: "About us", href: "/about-us" },
+    ],
+  },
 ];
 
 export const ctaLinks = {
@@ -92,7 +101,10 @@ export const footerCompanyLinks: FooterLink[] = [
   { label: "Docs", href: "https://crossword.ai/docs" },
   { label: "Dashboard", href: "https://app.crossword.ai" },
   { label: "Book a Demo", href: ctaLinks.bookDemo },
-  { label: "Privacy", href: "/privacy" },
+  { label: "Privacy", href: "/legal/privacy-policy" },
+  { label: "Terms", href: "/legal/terms-of-service" },
+  // The Vulnerability Disclosure Program, under the label the earlier site's footer gave it.
+  { label: "Security", href: "/legal/vulnerability-disclosure" },
 ];
 
 /** Platform links in two groups; Figma fades only the "Sell" label. */

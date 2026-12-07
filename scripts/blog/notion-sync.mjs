@@ -232,7 +232,7 @@ async function convertBody(md) {
       } else errors.push(`an image wasn't downloaded (${src.slice(0, 80)})`);
     } else {
       const img = await processImage(local, "inline");
-      if (!caption) errors.push(`an image has no caption to use as alt text (${basename(local)}); the SEO (AI) stage writes one`);
+      if (!caption) errors.push(`an image has no caption to use as alt text (${basename(local)}); the AI edits stage writes one`);
       replacement = `![${caption.replace(/[[\]]/g, "")}](${img.src}${img.width ? ` "=${img.width}x${img.height}"` : ""})`;
     }
     s = s.replace(`@@IMAGE${i}@@`, replacement);

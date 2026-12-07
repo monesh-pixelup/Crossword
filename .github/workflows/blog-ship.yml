@@ -120,9 +120,11 @@ jobs:
             "${{ steps.commit.outputs.prod }}" "${{ steps.commit.outputs.merge }}" "$where")"
           gh issue close "$N" -R "$REPO" --reason completed
           echo "Production now serves ${SHA::7} (production ${{ steps.commit.outputs.prod }} plus the blog files of #$N)." >> "$GITHUB_STEP_SUMMARY"
+      # A failure flags the issue for Anant with "check claude" (a refusal above is not a failure).
       - name: Say why it failed
         if: failure()
         run: |
           gh issue edit "$N" -R "$REPO" --add-label needs-you >/dev/null 2>&1 || true
-          gh issue comment "$N" -R "$REPO" --body "$(printf "Shipping this post on its own failed, so production still serves the previous build: %s/%s/actions/runs/%s$FOOTER" \
+          gh issue edit "$N" -R "$REPO" --add-label "check claude" >/dev/null 2>&1 || true
+          gh issue comment "$N" -R "$REPO" --body "$(printf "Shipping this post on its own failed, so production still serves the previous build: %s/%s/actions/runs/%s. I've added \`check claude\` so Anant knows to look.$FOOTER" \
             "$GITHUB_SERVER_URL" "$REPO" "$GITHUB_RUN_ID")" || true
