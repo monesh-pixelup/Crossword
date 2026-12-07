@@ -73,6 +73,7 @@ export const primaryNav: NavItem[] = [
     hasMenu: true,
     children: [
       { label: "Blog", href: "/blog" },
+      { label: "Journeys", href: "/journeys" },
       { label: "Trust & security", href: "/trust-and-security" },
       { label: "About us", href: "/about-us" },
     ],
