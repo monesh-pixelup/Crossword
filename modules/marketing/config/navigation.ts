@@ -73,6 +73,7 @@ export const primaryNav: NavItem[] = [
     hasMenu: true,
     children: [
       { label: "Blog", href: "/blog" },
+      { label: "Journeys", href: "/journeys" },
       // Absolute, as the footer's Docs link: the docs are a separate Worker on crossword.ai/docs.
       { label: "Docs", href: "https://crossword.ai/docs" },
       { label: "Trust & security", href: "/trust-and-security" },

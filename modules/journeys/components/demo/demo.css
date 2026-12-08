@@ -1,0 +1,733 @@
+/* The journey demos' motion (modules/journeys/components/demo). Every use sits behind motion-safe. */
+
+@keyframes jd-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes jd-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: none;
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/* The pointer glides in, then clicks. */
+@keyframes jd-click {
+  0% {
+    opacity: 0;
+    transform: translate(16px, 12px);
+  }
+  45% {
+    opacity: 1;
+    transform: none;
+  }
+  65% {
+    transform: scale(0.82);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* A fingertip's press: the ring lands and spreads. */
+@keyframes jd-press {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0.55;
+    transform: scale(1.1);
+  }
+}
+
+/* The add-to-bag button's ring once the size is set. */
+@keyframes jd-ready {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--b-accent) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--b-accent) 0%, transparent);
+  }
+}
+
+/* The count on the bag icon when it changes. */
+@keyframes jd-pop {
+  0% {
+    transform: scale(0.4);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* The page dimming under the checkout's message. */
+@keyframes jd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A sheet rising from the foot of the phone's screen. */
+@keyframes jd-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* The live dot in a drop's queue banner: a ring spreads from it and fades. */
+@keyframes jd-live {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--b-accent2) 70%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--b-accent2) 0%, transparent);
+  }
+}
+
+/*
+ * Crossword's chat, as Storybook draws it (chat.tsx). A chip or a proactive message's button rises into place
+ * (vnv-chip-in, wm-pro-cta-in); a proactive message rises from a little below, a touch small, and its hand waves
+ * (wm-buzz-wave); the first starter on the roller turns into view from a click below (wm-chip-roll-in).
+ */
+@keyframes jd-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes jd-cta-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes jd-nudge-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes jd-roll-in {
+  from {
+    transform: perspective(420px) translateZ(-57.4px) rotateX(-36deg) translateZ(57.4px);
+  }
+  to {
+    transform: perspective(420px) translateZ(-57.4px) rotateX(0deg) translateZ(57.4px);
+  }
+}
+
+@keyframes jd-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20%,
+  60% {
+    transform: rotate(30deg);
+  }
+  40%,
+  80% {
+    transform: rotate(-30deg);
+  }
+}
+
+/*
+ * While the agent thinks: a four-pointed star in the brand's colour turns and swells to a circle and back
+ * (wm-ans-spark, wm-ans-morph), beside "Thinking…" with a light sweeping across it (wm-ans-shim-whole).
+ */
+.jd-star {
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--b-ink);
+  clip-path: polygon(50% 0%, 57.9% 10.4%, 59.9% 26.2%, 61.6% 32.7%, 64.6% 35.4%, 67.3% 38.4%, 73.8% 40.1%, 89.6% 42.1%, 100% 50%, 89.6% 57.9%, 73.8% 59.9%, 67.3% 61.6%, 64.6% 64.6%, 61.6% 67.3%, 59.9% 73.8%, 57.9% 89.6%, 50% 100%, 42.1% 89.6%, 40.1% 73.8%, 38.4% 67.3%, 35.4% 64.6%, 32.7% 61.6%, 26.2% 59.9%, 10.4% 57.9%, 0% 50%, 10.4% 42.1%, 26.2% 40.1%, 32.7% 38.4%, 35.4% 35.4%, 38.4% 32.7%, 40.1% 26.2%, 42.1% 10.4%);
+}
+
+.jd-shimmer {
+  color: transparent;
+  background-color: #6f7178;
+  background-image: linear-gradient(100deg, #6f7178 0%, #6f7178 36%, #c6c7cc 50%, #6f7178 64%, #6f7178 100%);
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-star {
+    animation:
+      jd-spark 4s cubic-bezier(0.33, 0, 0.67, 1) infinite,
+      jd-morph 4s cubic-bezier(0.33, 0, 0.67, 1) infinite;
+  }
+  .jd-shimmer {
+    animation: jd-shim 3.2s cubic-bezier(0.33, 0, 0.15, 1) infinite;
+  }
+}
+
+@keyframes jd-spark {
+  0% {
+    transform: rotate(0deg);
+  }
+  12% {
+    transform: rotate(135deg);
+  }
+  25% {
+    transform: rotate(180deg);
+    animation-timing-function: linear;
+  }
+  37.5% {
+    transform: rotate(315deg);
+  }
+  50% {
+    transform: rotate(360deg);
+    animation-timing-function: linear;
+  }
+  62.5% {
+    transform: rotate(495deg);
+  }
+  75% {
+    transform: rotate(540deg);
+    animation-timing-function: linear;
+  }
+  87.5% {
+    transform: rotate(675deg);
+  }
+  100% {
+    transform: rotate(720deg);
+  }
+}
+
+@keyframes jd-morph {
+  0%,
+  100% {
+    clip-path: polygon(50% 0%, 57.9% 10.4%, 59.9% 26.2%, 61.6% 32.7%, 64.6% 35.4%, 67.3% 38.4%, 73.8% 40.1%, 89.6% 42.1%, 100% 50%, 89.6% 57.9%, 73.8% 59.9%, 67.3% 61.6%, 64.6% 64.6%, 61.6% 67.3%, 59.9% 73.8%, 57.9% 89.6%, 50% 100%, 42.1% 89.6%, 40.1% 73.8%, 38.4% 67.3%, 35.4% 64.6%, 32.7% 61.6%, 26.2% 59.9%, 10.4% 57.9%, 0% 50%, 10.4% 42.1%, 26.2% 40.1%, 32.7% 38.4%, 35.4% 35.4%, 38.4% 32.7%, 40.1% 26.2%, 42.1% 10.4%);
+  }
+  12%,
+  25% {
+    clip-path: polygon(50% 0%, 58.2% 8.6%, 61.6% 21.9%, 64.7% 28%, 68.5% 31.5%, 72% 35.3%, 78.1% 38.4%, 91.4% 41.8%, 100% 50%, 91.4% 58.2%, 78.1% 61.6%, 72% 64.7%, 68.5% 68.5%, 64.7% 72%, 61.6% 78.1%, 58.2% 91.4%, 50% 100%, 41.8% 91.4%, 38.4% 78.1%, 35.3% 72%, 31.5% 68.5%, 28% 64.7%, 21.9% 61.6%, 8.6% 58.2%, 0% 50%, 8.6% 41.8%, 21.9% 38.4%, 28% 35.3%, 31.5% 31.5%, 35.3% 28%, 38.4% 21.9%, 41.8% 8.6%);
+  }
+  37.5%,
+  50% {
+    clip-path: polygon(50% 0%, 59.7% 1.1%, 69% 4.2%, 77.5% 8.8%, 85% 15%, 91.2% 22.5%, 95.8% 31%, 98.9% 40.3%, 100% 50%, 98.9% 59.7%, 95.8% 69%, 91.2% 77.5%, 85% 85%, 77.5% 91.2%, 69% 95.8%, 59.7% 98.9%, 50% 100%, 40.3% 98.9%, 31% 95.8%, 22.5% 91.2%, 15% 85%, 8.8% 77.5%, 4.2% 69%, 1.1% 59.7%, 0% 50%, 1.1% 40.3%, 4.2% 31%, 8.8% 22.5%, 15% 15%, 22.5% 8.8%, 31% 4.2%, 40.3% 1.1%);
+  }
+  62.5%,
+  75% {
+    clip-path: polygon(50% 0%, 58.9% 5.2%, 64.9% 14%, 70.4% 19.4%, 75.9% 24.1%, 80.6% 29.6%, 86% 35.1%, 94.8% 41.1%, 100% 50%, 94.8% 58.9%, 86% 64.9%, 80.6% 70.4%, 75.9% 75.9%, 70.4% 80.6%, 64.9% 86%, 58.9% 94.8%, 50% 100%, 41.1% 94.8%, 35.1% 86%, 29.6% 80.6%, 24.1% 75.9%, 19.4% 70.4%, 14% 64.9%, 5.2% 58.9%, 0% 50%, 5.2% 41.1%, 14% 35.1%, 19.4% 29.6%, 24.1% 24.1%, 29.6% 19.4%, 35.1% 14%, 41.1% 5.2%);
+  }
+}
+
+@keyframes jd-shim {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -125% 0;
+  }
+}
+
+/* A chart's line draws itself from its left end, uncovered from left to right. */
+@keyframes jd-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/*
+ * The Ask AI Button's glow (Storybook's nww-btn-glow, its is-glow): a light of the store's colour breathes out and back
+ * over the door's own ring, one lap in 2.4 seconds, without end. Under reduced motion the door stands still, ringed.
+ */
+.jd-btn-glow {
+  box-shadow: inset 0 0 0 1px var(--b-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-btn-glow {
+    animation: jd-btn-glow 2400ms ease-in-out infinite;
+  }
+}
+
+@keyframes jd-btn-glow {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px var(--b-ink),
+      0 0 0 0 color-mix(in srgb, var(--b-ink) 25%, transparent),
+      0 0 12px color-mix(in srgb, var(--b-ink) 20%, transparent);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1px var(--b-ink),
+      0 0 0 4px color-mix(in srgb, var(--b-ink) 8%, transparent),
+      0 0 20px color-mix(in srgb, var(--b-ink) 35%, transparent);
+  }
+}
+
+/*
+ * The Thinking Orb's mark (Storybook's dh-thinker, Loader6; see ThinkingMark), drawn in once as it first shows, over
+ * 3 seconds: the star at its centre bursts and shrinks back, the squares fly out from the centre, the petals pop past
+ * their place and settle, the whole turns once, and the star goes. Under reduced motion it stands drawn, without its
+ * star. Each part scales about its own centre; the whole turns about the mark's, the centre of its view box (which
+ * starts at 0 0: a view box's reference box starts at the origin of its coordinates, not at its own top left corner).
+ */
+.jd-l6 .jd-l6-petal,
+.jd-l6 .jd-l6-sq,
+.jd-l6 .jd-l6-star {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.jd-l6 .jd-l6-turn {
+  transform-box: view-box;
+  transform-origin: center;
+}
+.jd-l6 .jd-l6-star {
+  transform: scale(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-l6 .jd-l6-turn {
+    animation: jd-l6-turn 3s cubic-bezier(0.333, 0, 0.667, 1) both;
+  }
+  .jd-l6 .jd-l6-star {
+    animation: jd-l6-star 3s cubic-bezier(0.7, 0, 0.3, 1) both;
+  }
+  .jd-l6 .jd-l6-sq {
+    animation: jd-l6-sq 3s cubic-bezier(0.7, 0, 0.3, 1) both;
+  }
+  .jd-l6 .jd-l6-petal {
+    animation: jd-l6-petal 3s cubic-bezier(0.7, 0, 0.3, 1) both;
+  }
+}
+
+@keyframes jd-l6-turn {
+  0%,
+  43.8% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes jd-l6-star {
+  0% {
+    transform: scale(0);
+  }
+  8.3% {
+    transform: scale(2);
+  }
+  16.6%,
+  37.7% {
+    transform: scale(1);
+  }
+  41.6% {
+    transform: scale(1.2);
+  }
+  47.8%,
+  100% {
+    transform: scale(0);
+  }
+}
+
+@keyframes jd-l6-sq {
+  0%,
+  12.8% {
+    transform: translate(var(--sx), var(--sy)) scale(0);
+  }
+  17.5% {
+    transform: translate(calc(var(--sx) * 0.45), calc(var(--sy) * 0.45)) scale(1);
+  }
+  21.1%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes jd-l6-petal {
+  0%,
+  22.3% {
+    transform: scale(0);
+  }
+  34.9% {
+    transform: translate(var(--px), var(--py)) scale(1.1);
+  }
+  41.6%,
+  100% {
+    transform: none;
+  }
+}
+
+/* The Ask Block's chips rise in together as it first shows. */
+@keyframes jd-ask-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * A quiz in the chat (chat.tsx, Storybook's Interaction › Quiz). Its answers rise in as the Ask Block's chips do
+ * (jd-ask-in, Storybook's nw-win-followup-in); the product it ends on stands as a skeleton whose bones, in the colour
+ * of the chat's chips, have a sheen sweeping across them every 2 seconds, the bars a third of a second behind the
+ * photo (wm-skel-sweep); the skeleton goes at once (jd-gone) as the card rises into its place, from a little below and
+ * a touch small (wm-card-in).
+ */
+.jd-bone {
+  background-color: color-mix(in srgb, var(--b-ink) 8%, white);
+  background-image: linear-gradient(
+    115deg,
+    transparent 30%,
+    color-mix(in srgb, var(--b-ink) 16%, color-mix(in srgb, var(--b-ink) 8%, white)) 50%,
+    transparent 70%
+  );
+  background-size: 250% 250%;
+  background-repeat: no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-bone {
+    animation: jd-sweep 2s linear infinite;
+  }
+  .jd-bone + .jd-bone {
+    animation-delay: 0.33s;
+  }
+}
+
+@keyframes jd-sweep {
+  0% {
+    background-position: 250% 250%;
+  }
+  75%,
+  100% {
+    background-position: -150% -150%;
+  }
+}
+
+/*
+ * The Review Line's first read (pieces.tsx): "Reading the reviews…" under a sweep of the store's colour, one sweep
+ * every 2.4 seconds, while the mark draws in (3 seconds); then the words fade out (200ms), the line fades into their
+ * seat (200ms) and See more stands at once. Under reduced motion nothing sweeps, and the words still give way on time.
+ */
+.jd-rl-shimmer {
+  color: transparent;
+  background-color: #6f7178;
+  background-image: linear-gradient(
+    100deg,
+    #6f7178 0%,
+    #6f7178 32%,
+    var(--b-ink) 44%,
+    color-mix(in srgb, var(--b-ink) 25%, white) 52%,
+    var(--b-ink) 60%,
+    #6f7178 72%,
+    #6f7178 100%
+  );
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  background-position: 125% 0;
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-rl-shimmer {
+    animation: jd-shim 2.4s linear infinite;
+  }
+}
+
+.jd-rl-wait {
+  animation: jd-rl-out 200ms ease 3s both;
+}
+
+.jd-rl-said {
+  animation: jd-rl-in 200ms ease 3.2s both;
+}
+
+.jd-rl-more {
+  animation: jd-rl-in 1ms linear 3.2s both;
+}
+
+@keyframes jd-rl-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes jd-rl-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes jd-gone {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes jd-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.96);
+  }
+}
+
+/*
+ * A person on the store's team in the chat, as Storybook's Help Desk moves them (chat.tsx): the note that they joined
+ * drops in under the head (wm-pc-from-top), the strip's words swap in place (nw-win-join-swap) and, while it connects,
+ * its two lines roll one into the other (nw-win-join-roll), their message rises in whole (nw-win-human-in), and their
+ * typing dots brighten and lift in turn (nw-win-typing). The connecting lines shimmer to the chat's ink, not to grey.
+ */
+@keyframes jd-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem);
+  }
+}
+
+@keyframes jd-swap {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+}
+
+@keyframes jd-join-roll {
+  0%,
+  42% {
+    transform: translateY(0);
+  }
+  50%,
+  92% {
+    transform: translateY(-33.3333%);
+  }
+  100% {
+    transform: translateY(-66.6667%);
+  }
+}
+
+@keyframes jd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes jd-type {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-0.125rem);
+  }
+}
+
+.jd-shimmer.jd-shimmer-ink {
+  background-image: linear-gradient(100deg, #6f7178 0%, #6f7178 38%, #16171b 50%, #6f7178 62%, #6f7178 100%);
+}
+
+/*
+ * Storybook's game in the chat (game.tsx; Interaction › Games and Rewards). Its night sky, and the road's dashes,
+ * which roll left with the hurdles (jd-mj-roll, jd-mj-slide) from `--at` for `--for`, from `--r0` and `--x0` to
+ * `--r1` and `--x1`; the runner hops from `--at` (jd-mj-hop: up as gravity slows it, the top a third of the stage's
+ * height over the road, then down as it pulls, 0.72 seconds); a count or a line shows from `--at` for `--for`
+ * (jd-mj-show), or waits `--for` before it shows for good (jd-mj-hide); and the pointer presses Jump at `--at`.
+ * Under reduced motion each stands where its run ends.
+ */
+.jd-mj-sky {
+  background: linear-gradient(180deg, #172048 10%, #2b3a70 72%, #34427a 100%);
+}
+
+.jd-mj-dashes {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(157, 179, 238, 0.7) 0 11%,
+    transparent 11% 17%,
+    rgba(157, 179, 238, 0.7) 17% 25%,
+    transparent 25% 33%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-mj-roll {
+    animation: jd-mj-roll var(--for) linear var(--at) both;
+  }
+  .jd-mj-slide {
+    animation: jd-mj-slide var(--for) linear var(--at) both;
+  }
+  .jd-mj-hop {
+    animation: jd-mj-hop 720ms var(--at) both;
+  }
+  .jd-mj-while {
+    animation: jd-mj-show var(--for) linear var(--at);
+  }
+  .jd-mj-later {
+    animation: jd-mj-hide var(--for) linear var(--at);
+  }
+  .jd-mj-press {
+    animation: jd-mj-press 300ms ease-out var(--at);
+  }
+}
+
+@keyframes jd-mj-roll {
+  from {
+    background-position: var(--r0) 0;
+  }
+  to {
+    background-position: var(--r1) 0;
+  }
+}
+
+@keyframes jd-mj-slide {
+  from {
+    left: var(--x0);
+  }
+  to {
+    left: var(--x1);
+  }
+}
+
+/* The hop's height as Storybook's: 0.32 of the stage's height, which is 3.26 times the runner's. */
+@keyframes jd-mj-hop {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1);
+  }
+  50% {
+    transform: translateY(-325.8%);
+    animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes jd-mj-show {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes jd-mj-hide {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes jd-mj-press {
+  40% {
+    transform: scale(0.82);
+  }
+}
+
+/*
+ * The wash over the chat while the game loads (Wash, as Storybook's animation runs, 3 seconds): it fades in white,
+ * the store's colour rises from the foot from 0.5s (jd-mj-rise), a soft ring of light rises behind the mark from 1.3s
+ * (jd-mj-ring), and from 1.95s a white disc grows from the mark until the chat is white (jd-mj-white), as the game's
+ * message comes. Where the wash stays (a step looked at on its own), the disc goes again after 3.4s.
+ */
+.jd-mj-tint {
+  background: linear-gradient(
+    0deg,
+    var(--b-ink) 0%,
+    color-mix(in srgb, var(--b-ink) 62%, white) 42%,
+    color-mix(in srgb, var(--b-ink) 12%, white) 84%,
+    white 100%
+  );
+}
+
+.jd-mj-disc {
+  transform: scale(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .jd-mj-wash {
+    animation: jd-fade 250ms ease both;
+  }
+  .jd-mj-rise {
+    animation: jd-mj-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) 500ms both;
+  }
+  .jd-mj-ring {
+    animation: jd-mj-ring 900ms cubic-bezier(0.22, 1, 0.36, 1) 1300ms both;
+  }
+  .jd-mj-white {
+    animation: jd-mj-white 3400ms linear backwards;
+  }
+}
+
+@keyframes jd-mj-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes jd-mj-ring {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+}
+
+@keyframes jd-mj-white {
+  0%,
+  57.4% {
+    transform: scale(0);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  87.4%,
+  100% {
+    transform: scale(7);
+  }
+}
