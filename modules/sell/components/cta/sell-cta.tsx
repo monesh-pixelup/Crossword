@@ -4,7 +4,7 @@ import { ctaLinks } from "@/modules/marketing";
 
 /**
  * Closes the page in the site's CTA banner layout, as Managed launch's (PilotCta): the maroon twill panel with its gold
- * hairline frame 14px in and the postage stamp in its top right corner, the cream swash headline over the Primary
+ * hairline frame 14px in and the postage stamp centred at its top, the cream swash headline over the Primary
  * stamp, 28px apart.
  */
 export function SellCta() {

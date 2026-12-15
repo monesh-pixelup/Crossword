@@ -129,14 +129,14 @@ export function Personalization() {
             {/*
               The postage stamp, tilted 14.68° (Figma 3991:200961, from "Stamps · Sell — Dynamic landing pages" 4374:6514:
               the olive quill, its leather-emboss and guilloché shaders baked into a 3.9x export, cut out with its
-              perforations and shadow), its render box 46.42px in and 12.39px up from the card's corner. The 175px
-              bottom padding keeps the copy clear of it.
+              perforations and shadow), its render box 46.42px in and 12.39px up from the card's corner, turned back
+              14.68° about its centre so it stands straight. The 175px bottom padding keeps the copy clear of it.
             */}
             <Image
               src={stamp}
               alt=""
               sizes="137px"
-              className="pointer-events-none absolute bottom-[12.39px] left-[46.42px] h-[133.4px] w-[136.64px] max-w-none"
+              className="pointer-events-none absolute bottom-[12.39px] left-[46.42px] h-[133.4px] w-[136.64px] max-w-none -rotate-[14.68deg]"
             />
           </div>
 

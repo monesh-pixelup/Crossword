@@ -5,8 +5,8 @@ import { ctaLinks } from "@/modules/marketing";
 
 /**
  * Library · CTA banner (Figma 3564:23201), closing the page in the site's CTA banner layout (AI Assistants, Figma
- * 3305:1697): the maroon twill panel with its gold hairline frame 14px in and the postage stamp in its top right
- * corner, 96px of padding top and bottom and 28px between: the cream swash headline and on-dark copy, then the Wine
+ * 3305:1697): the maroon twill panel with its gold hairline frame 14px in and the postage stamp centred at its
+ * top, 96px of padding top and bottom and 28px between: the cream swash headline and on-dark copy, then the Wine
  * stamp beside a cream text link. 96px below it.
  */
 export function Engineer() {

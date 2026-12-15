@@ -7,7 +7,6 @@ import damaskSwirls from "../../assets/blog/damask-swirls.webp";
 import damaskTile from "../../assets/blog/damask-tile.webp";
 import dot from "../../assets/blog/dot.svg";
 import featureFrame from "../../assets/blog/feature-frame.webp";
-import stamp from "../../assets/blog/stamp.webp";
 import arrowRight from "../../assets/insights/arrow-right.svg";
 import railAccent from "@/components/ui/rail-accent/assets/rail-accent.svg";
 import { type BlogPost, type FeaturedPost, getHomeBlog } from "../../config/blog";
@@ -49,19 +48,6 @@ function FeaturedCover({ featuredPost }: { featuredPost: FeaturedPost }) {
         <span className="text-[49.103px] leading-[0.9]">{firstLine}</span>
         <span className="text-[49.103px] leading-[0.9]">{secondLine}</span>
       </p>
-
-      {/*
-        Embossed stamp: its leather and guilloché looks are Figma WebGPU shaders,
-        so it ships as an export (Figma "Stamps · Home Page" 4374:6418, the quill at -19.8°, 3.9x) cut out
-        along its rotated outline, perforations and shadow included. The image
-        box starts (-13.079, -8.985) from the stamp's own box (shadow bleed).
-      */}
-      <Image
-        src={stamp}
-        alt=""
-        sizes="121px"
-        className="absolute top-[178.118px] left-[611.924px] h-[117.76px] w-[120.079px] max-w-none"
-      />
 
       <div className="absolute top-[26.1px] left-[31px] h-[15.167px] w-[107.721px]">
         <Image src={crosswordMark} alt="" className="absolute top-0 left-0" />

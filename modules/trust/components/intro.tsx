@@ -3,8 +3,6 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { Rails } from "@/modules/marketing/components/rails";
 import damask from "../assets/intro-damask.png";
 import paper from "../assets/intro-paper.png";
-import shadow from "../assets/stamp-shadow.png";
-import stamp from "../assets/stamp-quill-red.png";
 
 const youBring = ["Policies and rules", "Brand tone", "Brand priorities"];
 const weHandle = [
@@ -37,11 +35,9 @@ function List({ title, items }: { title: string; items: string[] }) {
  * Figma "Introduction" (Trust & security, 4474:39264): between the rails, the 860 × 901 paper card turned -0.4° (a
  * 1px 13% black edge, a soft drop shadow, the paper multiplied over white and tinted cream), the Introduction eyebrow,
  * the 24px opening paragraph, then under a rail-coloured rule "How it works", the swash headline and the two lists
- * (what you bring / what we handle, each item on a gold bar), the damask strip along its foot and the red quill
- * stamp tucked behind its right edge.
+ * (what you bring / what we handle, each item on a gold bar) and the damask strip along its foot.
  *
- * Below 1280px the stamp moves into the card's top right corner, smaller; below 768px the card stands straight, is
- * padded in 24px and the lists stack.
+ * Below 768px the card stands straight, is padded in 24px and the lists stack.
  */
 export function TrustIntro() {
   return (
@@ -87,26 +83,6 @@ export function TrustIntro() {
           />
         </article>
 
-        {/*
-          Figma's stamp (a WebGPU emboss shader), shipped as its render with its tilt: from 1280px, tucked behind the
-          card's right edge as Figma draws it (the card hides its first 67px, measured against Figma's render), its
-          shadow falling on the card beside the edge (the render's shadow, taken from it as a dark layer). Narrower, it
-          sits whole on the card's top right corner.
-        */}
-        <Image
-          src={stamp}
-          alt=""
-          aria-hidden
-          unoptimized
-          className="pointer-events-none absolute top-[357px] left-[792.5px] z-2 h-[224px] w-[229px] max-w-none select-none [clip-path:inset(0_0_0_67px)] max-xl:top-[-56px] max-xl:right-[-28px] max-xl:left-auto max-xl:h-[140px] max-xl:w-[143px] max-xl:[clip-path:none] max-md:top-[-44px] max-md:right-[-14px] max-md:h-[104px] max-md:w-[106px]"
-        />
-        <Image
-          src={shadow}
-          alt=""
-          aria-hidden
-          unoptimized
-          className="pointer-events-none absolute top-[374px] left-[806.5px] z-2 h-[160px] w-[53px] max-w-none select-none max-xl:hidden"
-        />
       </div>
     </section>
   );

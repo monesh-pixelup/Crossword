@@ -5,7 +5,7 @@ import { ctaLinks } from "@/modules/marketing";
 /**
  * Figma "Section · CTA (team, not just a product)" (node 3262:692), closing the page in the site's CTA banner layout
  * (AI Assistants, Figma 3305:1697): the maroon twill panel with its gold hairline frame 14px in and the postage stamp
- * in its top right corner, 96px of padding inside and around it, and 28px between the cream swash headline, a line
+ * centred at its top, 96px of padding inside and around it, and 28px between the cream swash headline, a line
  * of on-dark Geist and the Primary stamp.
  */
 export function PilotCta() {

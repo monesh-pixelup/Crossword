@@ -106,8 +106,7 @@ export const footerCompanyLinks: FooterLink[] = [
   { label: "Book a Demo", href: ctaLinks.bookDemo },
   { label: "Privacy", href: "/legal/privacy-policy" },
   { label: "Terms", href: "/legal/terms-of-service" },
-  // The Vulnerability Disclosure Program, under the label the earlier site's footer gave it.
-  { label: "Security", href: "/legal/vulnerability-disclosure" },
+  { label: "Security", href: "/trust-and-security" },
 ];
 
 /** Platform links in two groups; Figma fades only the "Sell" label. */

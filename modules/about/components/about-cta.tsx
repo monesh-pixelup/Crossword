@@ -4,7 +4,7 @@ import { ctaLinks } from "@/modules/marketing/config/navigation";
 
 /**
  * Figma "Container" (About us, 4464:37368), closing the page in the site's CTA banner layout (the maroon twill panel,
- * its gold hairline frame 14px in, the studs and the tilted quill stamp in its top right corner): the cream two-line
+ * its gold hairline frame 14px in, the studs and the upright quill stamp centred at its top): the cream two-line
  * swash headline (539px), two lines of Geist 18/27 in the on-dark label colour, and the Primary LET'S TALK stamp (as the site's other CTA banners), 28px
  * apart.
  */
